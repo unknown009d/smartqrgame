@@ -199,7 +199,7 @@ void main(){
   static project(c, x, y, v) { const m = c.vp, z = -v, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, w]; }
 
   draw(cam, w, h, {inside, full, names, people, dots, roof = 0, mist = .012, wind = [.8, -.3, 0]}) {
-    const gl = this.gl, {u} = this.lit, ink = this.ink?.ok && this.ink, sky = Sky.now(); mist = mist * sky.mist + (sky.wx ? Weather.haze(mist) : 0); if (this.moved(sky)) this.shadows(); if (ink) ink.begin(w, h);
+    this.cam = cam; const gl = this.gl, {u} = this.lit, ink = this.ink?.ok && this.ink, sky = Sky.now(); mist = mist * sky.mist + (sky.wx ? Weather.haze(mist) : 0); if (this.moved(sky)) this.shadows(); if (ink) ink.begin(w, h);
     gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     { const d = this.dome; gl.useProgram(d.p); Sky.give(gl, d.u, sky, true, wind[2]); gl.uniform3fv(d.u.f, cam.f); gl.uniform3fv(d.u.r, cam.r); gl.uniform3fv(d.u.u, cam.u); gl.uniform4f(d.u.lens, cam.t, cam.aspect, cam.ox, cam.oy); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     ink && ink.shapes(true); gl.enable(gl.DEPTH_TEST);

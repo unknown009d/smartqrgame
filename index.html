@@ -115,10 +115,8 @@ body.wasted #wasted{display:grid}body.wasted #wasted::before,body.wasted #wasted
 @keyframes wasted{from{opacity:0;scale:1.15}}
 #black{position:fixed;inset:0;z-index:11;background:#000;opacity:0;pointer-events:none}
 body.dragged,body.wasted{background:#000}#wait{position:absolute;bottom:18.5%;margin:0;left:0;right:0;text-align:center;font-size:22px;color:#e8e2da;animation:wasted .5s 1.6s both}
-body.dragged :is(#right,#cane,#mapCard,#open-menu,#keys,#sheet,#menu,#story){opacity:0;pointer-events:none;transition:opacity .25s}
-#locked{position:fixed;z-index:10;left:50%;bottom:clamp(20px,7vh,70px);translate:-50% 0;width:min(400px,calc(100vw - 32px));padding:18px 20px;text-align:center;display:grid;gap:10px}#locked[hidden]{display:none}
-@media(min-width:901px){#locked{left:clamp(470px,33%,38%)}}#locked h2{margin:0;font-size:22px;line-height:1.2}#locked p{margin:0;color:var(--soft)}#locked div{height:10px;border-radius:5px;background:var(--line);overflow:hidden}#crack{display:block;height:100%;width:0;border-radius:5px;background:var(--brand);transition:width .12s}
-#smash{background:var(--brand);color:#fff;min-height:48px;border-radius:24px;border:0;font:inherit;font-weight:600;cursor:pointer}#smash kbd{font:inherit;font-weight:400;opacity:.8;margin-left:8px}
+body.waking :is(#right,#cane,#mapCard){opacity:0!important;pointer-events:none;transition:none}body.dragged :is(#right,#cane,#mapCard,#open-menu,#keys,#sheet,#menu,#story){opacity:0;pointer-events:none;transition:opacity .25s}
+#smash{position:fixed;left:0;top:0;z-index:10;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 8px;background:none;border:0;box-shadow:none;color:#fff;font:700 18px/1 inherit;font-family:inherit;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px #000a;cursor:pointer;-webkit-tap-highlight-color:transparent}#smash[hidden]{display:none}#smash kbd{font:inherit;font-size:14px;letter-spacing:0;padding:6px 9px 4px;border:2px solid #fff;border-radius:6px;background:#0009;box-shadow:0 1px 4px #0009}#smash.down kbd{background:#fff;color:#111;text-shadow:none}
 #fail{position:fixed;inset:0;display:grid;place-items:center;background:var(--card);padding:24px;text-align:center;z-index:20}#fail[hidden]{display:none}
 @media(max-width:900px){
  #mood,.palm,#keys{display:none}#controls dl::before{content:"Arrows to walk and turn. Hold the phone’s screen to talk to the app; its camera switch is at the top right.";color:var(--soft)}dl div{display:none!important}
@@ -173,16 +171,16 @@ body.dragged :is(#right,#cane,#mapCard,#open-menu,#keys,#sheet,#menu,#story){opa
 <div id="walkbar" class="card" hidden></div>
 <div id="black"></div>
 <div id="wasted" role="status"><b>Wasted</b><p id="wait"></p></div>
-<div id="locked" class="card" role="status" hidden><h2>You’re locked in</h2><p id="how"></p><div><i id="crack"></i></div><button id="smash">Break the door <kbd>Space</kbd></button></div>
+<button id="smash" hidden><kbd>Space</kbd><span>Break open</span></button>
 <div id="fail" hidden></div>
-<script src="world.js?v=1346"></script>
-<script src="sky.js?v=1346"></script><script src="weather.js?v=1346"></script><script src="look.js?v=1346"></script><script src="render.js?v=1346"></script>
-<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['models', 'level', 'campus']) document.write(`<script src="${f}.js?v=1346"><\/script>`);</script>
-<script src="own.js?v=1346"></script>
-<script src="phone.js?v=1346"></script>
-<script src="her.js?v=1346"></script>
-<script src="shades.js?v=1346"></script><script src="den.js?v=1346"></script><script src="haunt.js?v=1346"></script>
-<script src="main.js?v=1346"></script>
-<script src="voice.js?v=1346" async></script>
+<script src="world.js?v=1357"></script>
+<script src="sky.js?v=1357"></script><script src="weather.js?v=1357"></script><script src="look.js?v=1357"></script><script src="render.js?v=1357"></script>
+<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['models', 'level', 'campus']) document.write(`<script src="${f}.js?v=1357"><\/script>`);</script>
+<script src="own.js?v=1357"></script>
+<script src="phone.js?v=1357"></script>
+<script src="her.js?v=1357"></script>
+<script src="shades.js?v=1357"></script><script src="kid.js?v=1357"></script><script src="blood.js?v=1357"></script><script src="den.js?v=1357"></script><script src="haunt.js?v=1357"></script>
+<script src="main.js?v=1357"></script>
+<script src="voice.js?v=1357" async></script>
 </body>
 </html>

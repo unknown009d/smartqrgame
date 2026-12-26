@@ -115,7 +115,7 @@ function buildStorey(L, f, ys) {
   for (const w of walls) {
     const S = styleOf(w), {l, h, ux, uv} = wallLine(w), t = w.t || S.t, tall = min(w.h || S.h || H, 60), full = !w.h && !S.h, c = w.c ? colour(w.c) : S.c, k = w.m ?? S.k ?? '', mat = STUFF[k]?.[1] || 0, see = isGlass(k) && !S.wood, kit = see ? glass : b, up_ = wallUp(L, w), y0 = yb + up_, hi = full ? yb + H - .004 : y0 + tall;
     const meets = p => walls.some(o => o !== w && (() => { const q = wallLine(o), dx = p[0] - o.a[0], dv = p[1] - o.a[1], u = dx * q.ux + dv * q.uv; return u > -.05 && u < q.l + .05 && abs(dx * q.uv - dv * q.ux) < .06; })()), e0 = meets(w.a) && t < .5 ? -t / 2 : 0, e1 = meets(w.b) && t < .5 ? l + t / 2 : l;
-    const stop = (a, z, lo, up, step = false) => solids.push({x: w.a[0], v: w.a[1], c: cos(h), s: sin(h), x1: -t / 2, x2: t / 2, v1: a, v2: z, y1: lo, y2: up, step});
+    const stop = (a, z, lo, up, step = false) => solids.push({x: w.a[0], v: w.a[1], c: cos(h), s: sin(h), x1: -t / 2, x2: t / 2, v1: a, v2: z, y1: lo, y2: up, step, see: isGlass(k) && k !== 'mirror'});
     if (up_) b.at(w.a[0], 0, w.a[1], h, 0, 0, () => b.box(-t / 2 - .02, e0 - .02, t / 2 + .02, e1 + .02, yb, y0 + .002, [.34, .38, .36], 30));
     kit.at(w.a[0], 0, w.a[1], h, 0, 0, () => {
       if (w.k === 'fence' || w.k === 'rail') {
@@ -168,7 +168,7 @@ class Place {
     for (const o of L.objects) {
       const d = recipe(L, o.m), e = d && made(L, o); if (!e) continue; const y = footOf(L, o, ys), s = scaleOf(o), r = o.r * RAD, base = {x: o.x, v: o.v, c: cos(r), s: sin(r)};
       if (d.walks) { const m = (o.o?.far || 6), q = local(o, 0, m); this.folk.push({kind: 'person', id: o.id, x: o.x, v: o.v, y, f: o.f, h: r, to: [[o.x, o.v], q], gait: random() * 3, go: 0, shirt: colour(o.c || d.c)}); continue; }
-      for (const [x1, v1, x2, v2, y1, y2, step] of e.solid) this.add({...base, x1: x1 * s[0], x2: x2 * s[0], v1: v1 * s[2], v2: v2 * s[2], y1: y + y1 * (d.tall ? 1 : s[1]), y2: y + y2 * (d.tall ? 1 : s[1]), step, who: d.seen === 'Person'});
+      for (const [x1, v1, x2, v2, y1, y2, step] of e.solid) this.add({...base, x1: x1 * s[0], x2: x2 * s[0], v1: v1 * s[2], v2: v2 * s[2], y1: y + y1 * (d.tall ? 1 : s[1]), y2: y + y2 * (d.tall ? 1 : s[1]), step, who: d.seen === 'Person', see: d.on === 'opening'});
       if (d.door) { const w = d.cut[0] / 2 * s[0], shut = o.o?.locked || d.rolls && !o.o?.open; this.doors.push({o, y, f: o.f, shut, open: o.o?.open}); this.swing.set(o.id, o.o?.open ? 1 : 0); if (shut) this.add(this.doors[this.doors.length - 1].bar = {...base, x1: -w, x2: w, v1: -.06, v2: .06, y1: y, y2: y + d.cut[2] * s[1], step: false}); }
       if (d.lift) this.lifts.push({o, ...base, z: s, ys: ys.slice(o.f, topOf(L, o) + 1).map((q, i) => i ? q : y), names: L.floors.slice(o.f, topOf(L, o) + 1).map(q => q.name), y, open: 0, to: null, ask: null});
     }
@@ -426,7 +426,7 @@ precision mediump float; flat in float M; void main(){ if (M > 14.5 && M < 15.5 
   /** [upTo]: the highest storey shown; [cut]: walls only so high; [open]: seen from above, without a roof. */
   draw(cam, w, h, {people, dots, mist = .012, wind = [.8, -.3, 0], upTo = 99, cut = 99, open = false, lift = 0, sel, ghost, codes = true, skip, grid = 0, bare, hide, day} = {}) {
     const gl = this.gl, {p: prog, u} = this.lit, L = this.L, sky = Sky.now(day || !!bare || undefined); mist = mist * sky.mist + (sky.wx ? Weather.haze(mist) : 0); if (!bare && this.moved(sky)) { this.sun = sky.sun; this.sunAt = [1e9, 0]; } this.show = upTo; { const x = cam.look?.[0] ?? cam.x, v = cam.look?.[1] ?? cam.v; if (hypot(this.sunAt[0] - x, this.sunAt[1] - v) > 18 || this.sunShow !== upTo) { this.sunShow = upTo; this.shine(round(x / 6) * 6, round(v / 6) * 6, cam.look ? 80 : 62); } }
-    if (lift) { const m = cam.vp, vp = m.slice(); for (let i = 0; i < 4; i++) vp[12 + i] = m[12 + i] - m[4 + i] * lift; cam = {...cam, vp, eye: [cam.eye[0], cam.eye[1] + lift, cam.eye[2]]}; }
+    if (lift) { const m = cam.vp, vp = m.slice(); for (let i = 0; i < 4; i++) vp[12 + i] = m[12 + i] - m[4 + i] * lift; cam = {...cam, vp, eye: [cam.eye[0], cam.eye[1] + lift, cam.eye[2]]}; } this.cam = cam;
     const ink = !bare && this.ink?.ok && this.ink; if (ink) ink.begin(w, h);
     gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     if (bare) { gl.clearColor(...bare, 1); gl.clear(gl.COLOR_BUFFER_BIT); } else { const d = this.dome; gl.useProgram(d.p); Sky.give(gl, d.u, sky, false, this.time); gl.uniform3fv(d.u.f, cam.f); gl.uniform3fv(d.u.r, cam.r); gl.uniform3fv(d.u.u, cam.u); gl.uniform4f(d.u.lens, cam.t, cam.aspect, cam.ox, cam.oy); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); }

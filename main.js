@@ -107,6 +107,7 @@ let pane = null; const asWindow = () => asEyes() && innerWidth > 900 && pane, co
 function settle(dt) { mid += (middle() - mid) * min(1, dt * 9); near_ += ((raised() && asEyes() && innerWidth > 900 ? 1 : 0) - near_) * min(1, dt * 9); }
 function measure() { const s = stage.getBoundingClientRect(); pane = corners.map(c => { const r = c.getBoundingClientRect(); return [(r.left - s.left) / s.width * 2 - 1, 1 - (r.top - s.top) / s.height * 2]; }); }
 function drawStage(dt) {
+  Haunt.view = asEyes() ? 'eyes' : '';
   Haunt.aim(asEyes() ? eyes() : Renderer.camera(you.x, 1.3, you.v, you.h, .15, 1, 1), you.y, dt);
   const near = min(1, dt * 5); at.x += (you.x - at.x) * near; at.v += (you.v - at.v) * near;  const aspect = W / H;
   if (!Own.on) { const d = max(-14.4 - at.x, at.x - 16, -at.v, at.v - 18.5); roof = cl(roof + (view === 'follow' && d > 12 ? dt : -dt) / .7); }
@@ -162,8 +163,10 @@ let kept = false, held2 = false; const raised = () => document.body.classList.co
 const show = (k, el, val, f = v => { el.textContent = v; }) => { if (shown[k] !== val) { shown[k] = val; f(val); } };
 /** The hand is held in the same light as everything else. */
 function handLight() { const q = Sky.now(), out = !indoors(you.x, you.v); show('hand', $('sway'), ((out ? mix(.60, 1, q.f[0]) : mix(.82, .97, q.f[0])) * (1 - .3 * Haunt.k) * (out ? 1 - .12 * Weather.v[0] ** 2 : 1)).toFixed(2), v => document.body.style.setProperty('--day', v)); }
+/** Beside the handle of the door that locks them in: which key, and what it does. */
+function doorWord() { const e = $('smash'), p = stageCam && Haunt.on ? Den.spot(R) : null, n = p && Renderer.project(stageCam, p[0], p[1] - you.y, p[2]), on = !!n && n[2] > .1 && abs(n[0]) < .94 && abs(n[1]) < .9; if (e.hidden === on) e.hidden = !on; if (!on) return; const s = stage.getBoundingClientRect(); e.style.transform = `translate(${(s.left + (n[0] + 1) / 2 * s.width + 10).toFixed(1)}px,${(s.top + (1 - n[1]) / 2 * s.height - 22).toFixed(1)}px)`; e.classList.toggle('down', Den.locked.jolt > .55); }
 function labels() {
-  handLight(); caneHand();
+  handLight(); caneHand(); doorWord();
   const on = App.phase !== 'home'; show('home', $('home'), on, v => $('home').classList.toggle('gone', v)); show('cap', $('caption'), !on ? '' : App.listening ? 'Listening…' : App.caption);
   show('left', $('left-to'), App.phase === 'go' ? `${max(1, round(App.total))} m to ${NODES[App.dest].name}` : ''); const col = `rgb(${Aura.tone.map(q => q * 255 | 0)})`;
   show('cam', $('camera'), App.camera ? '◉ Camera' : '◎ Camera'); $('camera').style.color = App.camera ? col : ''; show('det', $('detect'), `${App.detect ? '◉' : '◎'} ${Haunt.on ? 'Ghosts' : 'Detection'}`); $('detect').style.color = App.detect ? '#ffb020' : '';
@@ -361,5 +364,5 @@ async function begin() {
 begin();
 // For checking it: stop the clock, step it, and see one moment.
 $('smash').onclick = () => Den.hit();
-window.sim = {Haunt, Den, Shades, Own, people, get R() { return R; }, hold: on => { stopped = on; }, mouse, held, dark, get stageCam() { return stageCam; }, get phoneCam() { return phoneCam; }, run(s, draws = true) { for (let i = 0; i < s * 50; i++) advance(.02); if (draws) { for (let i = 0; i < 30; i++) { settle(.1); drawStage(.1); } mapDue = 0; draw(.02); } }, play: (t, i = 0) => play(TOURS[t], i, true), tours: TOURS, you, put, goHere, speak, roam, App, Aura, Voice, setView, setDim, everyLine, get step() { return tour ? [TOURS.indexOf(tour), at_, ended] : null; }, state: () => ({x: +you.x.toFixed(2), v: +you.v.toFixed(2), h: round(you.h / RAD), phase: App.phase, at: App.at, walked: +App.walked.toFixed(1), caption: App.caption, err: round(App.err / RAD), t: +time.toFixed(1)})};
+window.sim = {Haunt, Den, Shades, Kid, Still, Far, Lurk, Blood, Own, people, get R() { return R; }, hold: on => { stopped = on; }, mouse, held, dark, get stageCam() { return stageCam; }, get phoneCam() { return phoneCam; }, run(s, draws = true) { for (let i = 0; i < s * 50; i++) advance(.02); if (draws) { for (let i = 0; i < 30; i++) { settle(.1); drawStage(.1); } mapDue = 0; draw(.02); } }, play: (t, i = 0) => play(TOURS[t], i, true), tours: TOURS, you, put, goHere, speak, roam, App, Aura, Voice, setView, setDim, everyLine, get step() { return tour ? [TOURS.indexOf(tour), at_, ended] : null; }, state: () => ({x: +you.x.toFixed(2), v: +you.v.toFixed(2), h: round(you.h / RAD), phase: App.phase, at: App.at, walked: +App.walked.toFixed(1), caption: App.caption, err: round(App.err / RAD), t: +time.toFixed(1)})};
 }

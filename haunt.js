@@ -1,6 +1,7 @@
 'use strict';
 // Between midnight and half past three nobody is about. Nobody normal. Mostly nothing happens, and that's the point: a
-// lamp that fails, a step too many, a door. And her (her.js), and those only the phone sees (shades.js). Whom she
+// lamp that fails, a step too many, a door. And her (her.js), those only the phone sees (shades.js), and a
+// child and a figure only the eyes see (kid.js): one of them at a time. Whom she
 // catches she drags to her den (den.js). A joke for whoever opens the simulator that late; the real
 // app has nothing of it. "Night" in the menu shows a quiet night instead, and tours stay quiet too.
 const Haunt = {
@@ -10,26 +11,26 @@ const Haunt = {
   give(gl, u) { if (!u.dread) return; const g = this.her; gl.uniform4f(u.dread, this.k, this.alive, this.torch * this.k, this.t); if (u.beam) { gl.uniform3fv(u.beam, this.beam); gl.uniform3fv(u.beamAt, this.beamAt); } if (u.her) gl.uniform4f(u.her, g?.x ?? 0, g?.y ?? 0, -(g?.v ?? 0), g && this.on ? 1 : 0); },
   /** For the finished picture: which way it smears, how much towards its middle, and how far gone it all is. */
   daze() { return this.k < .01 ? null : [...this.smear, this.k * (.55 + .45 * (this.fear || 0))]; },
-  reset() { Object.assign(this, {her: null, trail: [], small: 7 + 5 * random(), next: 24 + 8 * random(), out: 0, dim: 0, rang: false, bells: 0, chase: false, safe: 0, grace: 0, frozen: 0, spared: false, told: false, beat: 0, tick_: 0, fear: 0, alive: 1, last: '', walked: 0, phantom: null}); Shades.clear(); },
+  reset() { Object.assign(this, {her: null, trail: [], small: 7 + 5 * random(), next: 24 + 8 * random(), out: 0, dim: 0, rang: false, bells: 0, chase: false, safe: 0, grace: 0, frozen: 0, told: false, beat: 0, tick_: 0, fear: 0, alive: 1, last: '', walked: 0, phantom: null}); Shades.clear(); Kid.clear(); Still.clear(); Far.clear(); },
   /** [w]: the walker; [quiet]: nothing of this just now; [back]: puts them back to where they start; [hint]: writes a line at the top. */
   tick(dt, w, {quiet, back, hint}) {
-    const m = Sky.shown(), want = !quiet && m < this.END; if (Den.rooms && !this.on) Den.tidy(w); if (!want && !this.k && !(Own.on && Own.place.empty)) return; if (want) Her.wake('her.js?v=1346'); this.t += dt; this.k = cl(this.k + (want ? dt / 3.5 : -dt / 2)); this.w = w; const was = this.on; this.on = this.k > .5;
+    const m = Sky.shown(), want = !quiet && m < this.END; if (Den.rooms && !this.on) Den.tidy(w); if (!want && !this.k && !(Own.on && Own.place.empty)) return; if (want) { Her.wake('her.js?v=1357'); Blood.wake('blood.js?v=1357'); } this.t += dt; this.k = cl(this.k + (want ? dt / 3.5 : -dt / 2)); this.w = w; const was = this.on; this.on = this.k > .5;
     if (Own.on && this.on !== Own.place.empty) { Own.place.empty = this.on; if (!this.on && Own.place.hit(w.x, w.v, .24, w.y)) Own.place.empty = true; } if (this.on !== was) { if (!this.on) Den.free(); this.reset(); if (!this.on && m >= this.END && m < 230 && !quiet) { hint('Half past three. The lights are back.'); Voice.say('Good morning. Nothing happened here.'); } }
-    this.nod = this.calm || !this.on ? 0 : .0035 * sin(this.t * 1.15) + (this.chase ? .006 * sin(this.t * 7.3) : 0); if (!this.on) { Night.drone(0); return; } if (!this.trail) this.reset(); Night.ears(w);
+    Den.move(dt); if (this.on) Blood.tick(dt, w); else if (Blood.on || Blood.passed) Blood.clear(); this.nod = this.calm || !this.on ? 0 : .0035 * sin(this.t * 1.15) + (this.chase ? .006 * sin(this.t * 7.3) : 0); if (!this.on) { Night.drone(0); return; } if (!this.trail) this.reset(); Night.ears(w);
     { const s = this.pos_, a = min(1, dt * 6); this.run = s ? (this.run || [0, 0]).map((q, i) => q + (cl(((i ? w.v : w.x) - s[i]) / max(dt, 1e-3), -4, 4) - q) * a) : [0, 0]; this.pos_ = [w.x, w.v]; } // how they move just now
-    Shades.tick(dt, w, want && !this.frozen && !this.chase && !Den.locked && !(this.bells > 0) && !(this.her && this.her.state !== 'watch' && this.her.state !== 'perch'));
+    { const still = want && !this.frozen && !this.chase && !Den.locked && !(this.bells > 0), one = still && !this.her && !this.phantom; Shades.tick(dt, w, one && !Kid.on && !Still.s); Still.tick(dt, w, one && !Kid.on && !Shades.list.length); Kid.tick(dt, w, one && !Still.s && !Shades.list.length); Far.tick(dt, w, still && !this.her); }
     if (!want && !this.frozen) { this.her = null; this.chase = false; Night.drone(0); return; } if (this.phantom && (this.phantom.left -= dt) < 0) this.phantom = null;
     if (this.frozen) { Den.play(dt, w, back, hint); return; } if (Den.locked) { Den.say = hint; this.light(dt); this.alive = 0; Den.tick(dt); this.nod += .02 * (Den.locked?.jolt || 0); return; }
     if (!this.told && App.phase !== 'home' && !Voice.busy) { this.told = true; App.detect = true; Voice.say('Ghost detector on. Only my camera can see them.'); }
-    { const l = this.trail[this.trail.length - 1]; if (!l || hypot(l[0] - w.x, l[1] - w.v, l[2] - w.y) > .3) { this.trail.push([w.x, w.v, w.y]); if (this.trail.length > 400) { this.trail.shift(); if (this.her?.at) this.her.at--; } } } // the way they came, for whoever follows
-    this.grace = max(0, this.grace - dt); this.light(dt); this.fear += ((this.her?.fear ?? 0) - this.fear) * min(1, dt * 2); Night.drone(this.chase ? 1.5 : this.hold > 0 ? 0 : .55 + .45 * sin(this.t * .07)); this.hold = max(0, (this.hold || 0) - dt); const out = this.outside(w);
+    { const l = this.trail[this.trail.length - 1]; if (!l || hypot(l[0] - w.x, l[1] - w.v, l[2] - w.y) > .3) { this.trail.push([w.x, w.v, w.y]); if (this.trail.length > 400) { this.trail.shift(); if (this.her?.at) this.her.at--; Kid.i--; } } } // the way they came, for whoever follows
+    this.grace = max(0, this.grace - dt); this.light(dt); this.fear += ((this.her?.fear ?? 0) - this.fear) * min(1, dt * 2); Night.drone(this.chase ? 1.5 : this.hold > 0 ? 0 : .55 + .45 * sin(this.t * .07), this.chase && this.her ? cl(1.3 - hypot(this.her.x - w.x, this.her.v - w.v) / 16, .35, 1) : 0); this.hold = max(0, (this.hold || 0) - dt); const out = this.outside(w);
     if (this.chase) { if (out) { this.chase = false; this.her = null; this.safe = 1; this.gone(.9); hint('You made it out.'); Voice.say('Okay. We never talk about this again.'); } else this.follow(dt, w); return; }
     if (this.safe) { this.safe = out ? 1 : this.safe + dt; if (this.safe > 14) this.safe = 0; }
     // Three o'clock and three: the bell, and with every stroke fewer lamps
     if (m >= this.BELL && !this.rang) { this.rang = true; if (m < this.BELL + 2 && !this.her) { this.bells = 14; this.hold = 30; Night.bell(); } } if (this.bells > 0) { this.bells -= dt; this.alive = max(0, this.alive - dt / 9); if (this.bells <= 0) { this.next = max(this.next, 9); this.small = 5; } return; } this.alive = min(1, this.alive + dt / 25);
     if (m >= this.CHASE && !this.grace && !this.safe && !this.her) { if (out) this.safe = 1; else { this.hunt(w, hint); return; } }
-    if (this.her) this[this.her.state](dt, w); else if ((this.next -= dt) <= 0) this.next = !out && this.appear(w) ? 99 : 4;
-    if (!this.her || this.her.state === 'watch' && !this.her.seen) { if ((this.small -= dt) <= 0 || this.extra) this.little(dt, w); }
+    if (this.her) this[this.her.state](dt, w); else if (!Kid.on && !Still.s && !Shades.list.length && (this.next -= dt) <= 0) this.next = !out && this.appear(w) ? 99 : 4;
+    if (!this.her || this.her.state === 'watch' && !this.her.seen) { if ((this.small -= dt) <= 0 && Far.next > 14 || this.extra) this.little(dt, w); }
     if (App.detect && App.phase !== 'home') { const all = [...(this.her ? [this.her] : []), ...Shades.list.filter(s => s.k > .5)].filter(q => abs(q.y - w.y) < 1), d = min(99, ...all.map(q => hypot(q.x - w.x, q.v - w.v))); if (d < 13 && (this.tick_ -= dt) <= 0) { this.tick_ = .25 + d * .17; Night.tick(d); } }
   },
   /** The torch: steady, except when it slowly fades and comes back, or goes out. */
@@ -39,10 +40,10 @@ const Haunt = {
   // ---- Small things, one at a time ----
   little(dt, w) {
     if (this.extra) { // one step too many, just after they stop
-      if (w.go > .3) { this.walked += dt; if (this.walked > 3 && random() < dt * .25) this.late = true; } else if (this.walked > 1.5) { this.extra = null; const h = w.h + PI + rnd(-.4, .4); for (let i = 0; i < 1 + floor(random() * 2); i++) Night.step(w.x + sin(h) * 2.6, w.v + cos(h) * 2.6, .30 + i * .52); this.small = 14 + 18 * random(); } else if ((this.extraFor -= dt) < 0) { this.extra = null; this.small = 3; } return;
+      if (w.go > .3) { this.walked += dt; if (this.walked > 3 && random() < dt * .25) this.late = true; } else if (this.walked > 1.5) { this.extra = null; const h = w.h + PI + rnd(-.4, .4); for (let i = 0; i < 1 + floor(random() * 2); i++) Night.step(w.x + sin(h) * 2.6, w.v + cos(h) * 2.6, .30 + i * .52); this.small = 32 + 40 * random(); } else if ((this.extraFor -= dt) < 0) { this.extra = null; this.small = 3; } return;
     }
     const h = random() * 6.28, d = 5 + 7 * random(), x = w.x + sin(h) * d, v = w.v + cos(h) * d, wet = this.wet().some(p => hypot(p[0] - w.x, p[1] - w.v) < 11), doors = Own.on && indoors(w.x, w.v) ? Own.place.doors.filter(q => q.f === w.f && !q.shut && !q.open && hypot(q.o.x - w.x, q.o.v - w.v) > 3 && hypot(q.o.x - w.x, q.o.v - w.v) < 13) : [];
-    const can = ['steps', 'steps', 'dim', 'thud', 'scrape', 'hum', ...(indoors(w.x, w.v) ? ['knock', 'breath'] : []), ...(wet ? ['drip', 'drip'] : []), ...(doors.length ? ['door', 'door', 'door'] : []), ...(App.phase !== 'home' && App.detect && !Voice.busy ? ['phantom'] : [])].filter(q => q !== this.last), what = this.last = can[floor(random() * can.length)]; this.small = 13 + 20 * random();
+    const can = [...(Kid.on ? [] : ['steps', 'steps']), 'dim', 'thud', 'scrape', 'hum', ...(indoors(w.x, w.v) ? ['knock', 'breath'] : []), ...(wet ? ['drip', 'drip'] : []), ...(doors.length ? ['door', 'door', 'door'] : []), ...(App.phase !== 'home' && App.detect && !Voice.busy ? ['phantom'] : [])].filter(q => q !== this.last), what = this.last = can[floor(random() * can.length)]; this.small = 32 + 40 * random();
     if (what === 'steps') { this.extra = true; this.extraFor = 25; this.walked = 0; } else if (what === 'dim') this.dim = 3.5; else if (what === 'door') { const q = doors[floor(random() * doors.length)]; q.slow = 7; Night.creak(q.o.x, q.o.v); } else if (what === 'phantom') { const a = room(w.x, w.v, w.h, 6); if (a > 2.5) { this.phantom = {x: w.x + sin(w.h) * min(3.2, a - .3), v: w.v + cos(w.h) * min(3.2, a - .3), y: w.y, f: w.f, left: 2.6}; } } else Night[what](x, v);
   },
   /** For the phone: her, and sometimes somebody who isn't there. */
@@ -72,13 +73,16 @@ const Haunt = {
   /** Slowly backwards, until her head hangs upside down and looks at them; then her hands are on the floor. */
   bend(dt, w) {
     const g = this.her, d = hypot(g.x - w.x, g.v - w.v), T = 4.2, was = g.b; g.age += dt; const k = cl(g.age / T); g.b = k < .42 ? .55 * sm(k / .42) : k < .60 ? .55 : .55 + .45 * sm((k - .60) / .40); if (floor(was * 9) !== floor(g.b * 9)) Night.crack(g.x, g.v, .5 + .5 * g.b); g.fear = .4 + .5 * k; Object.assign(g.how, {b: g.b, tip: .30 * sm((g.age - T - .3) / 1.2)}); this.show(dt);
-    if (d < 1.6) { this.leave(1.2); return; } if (g.age > T + 1.7) { g.state = 'crawl'; g.age = 0; g.to = !this.calm && random() < .5 && this.inView(w, g) ? null : this.away(w); }
+    if (this.reach_(w, d)) return; if (g.age > T + 1.7) { g.state = 'crawl'; g.age = 0; g.to = !this.calm && (random() < .75 || hypot(...this.run) > 1.1) && this.inView(w, g) ? null : this.away(w); }
   },
   /** Off round a corner, or straight at them until the torch goes out. Smooth, low, without a sound but her hands. */
   crawl(dt, w) {
-    const g = this.her, d = hypot(g.x - w.x, g.v - w.v), to = g.to?.[0], want = g.to ? to && atan2(to[0] - g.x, to[1] - g.v) : atan2(w.x - g.x, w.v - g.v); g.age += dt; g.fear = g.to ? .6 : 1; if (g.to && !to || g.age > 6 || d < 1.75) { if (d < 9) { this.leave(d < 2 ? 1.5 : .8); if (!g.to) Night.pass(w); } else { this.her = null; this.next = 30 + 35 * random(); } return; }
-    g.h += cl(ang(want - g.h), -2.6 * dt, 2.6 * dt); const v = (g.to ? 2.6 : 3.4) * sm(g.age / .9) * max(.15, cos(ang(want - g.h))) * dt; this.go(g, g.x + sin(want) * v, g.v + cos(want) * v, v, w, g.to ? 0 : g.y); if (to && hypot(to[0] - g.x, to[1] - g.v) < .25) g.to.shift(); this.show(dt);
+    const g = this.her, d = hypot(g.x - w.x, g.v - w.v), to = g.to?.[0], want = g.to ? to && atan2(to[0] - g.x, to[1] - g.v) : atan2(w.x - g.x, w.v - g.v); g.age += dt; g.fear = g.to ? .6 : 1; if (this.reach_(w, d)) return; if (g.to && !to || g.age > 6) { if (d < 9) { this.leave(d < 2 ? 1.5 : .8); if (!g.to) Night.pass(w); } else { this.her = null; this.next = 30 + 35 * random(); } return; }
+    g.h += cl(ang(want - g.h), -2.6 * dt, 2.6 * dt); const v = (g.to ? 2.6 : 3.9) * sm(g.age / .9) * max(.15, cos(ang(want - g.h))) * dt; this.go(g, g.x + sin(want) * v, g.v + cos(want) * v, v, w, g.to ? 0 : g.y); if (to && hypot(to[0] - g.x, to[1] - g.v) < .25) g.to.shift(); this.show(dt);
   },
+  /** Whoever she reaches is hers, every time and at any hour; so is whoever steps up to her. */
+  reach_(w, d, far = 1.6) { if (d > far || abs(this.her.y - w.y) > .9 || Own.on && !this.sees(w, this.her)) return false; this.grab(w); return true; },
+  grab(w) { const g = this.her; g.up = g.fw = undefined; g.ly = 0; g.over = 0; Voice.stop(); g.b = 0; const a = w.h - (innerWidth > 900 ? .10 : 0); Object.assign(g, {x: w.x + sin(a) * 1.15, v: w.v + cos(a) * 1.15, y: w.y, h: a, age: 0}); g.how = {b: 0, hair: 'open', bow: .22, reach: .25}; this.show(0, true); Den.take(w); },
   go(g, x, v, far, w) { g.x = x; g.v = v; const y = this.floorY(x, v, {y: g.y}); g.y += cl(y - g.y, -.03, .03); const was = g.gait || 0; g.gait = was + far / .62; if (floor(was * 2) !== floor(g.gait * 2)) Night.hand(g.x, g.v); Object.assign(g.how, {b: 1, gait: g.gait, go: min(1, (g.how.go || 0) + .05), hair: 'back', tip: .30 + .12 * sin(this.t * .9)}); },
   away(w) { const g = this.her; let best = null, far = 0; for (let i = 0; i < 40; i++) { const h = random() * 6.28, r = 4 + 7 * random(), x = g.x + sin(h) * r, v = g.v + cos(h) * r; if (!roomFor(x, v, .4)) continue; const d = hypot(x - w.x, v - w.v) + (this.sees(w, {x, v}) ? 0 : 5); if (d > far) { far = d; best = [x, v]; } } return best ? (findWalk(g.x, g.v, ...best) || []).slice() : []; },
   // ---- Up on the wall, or under the ceiling ----
@@ -108,15 +112,15 @@ const Haunt = {
   /** Down the wall and at them, or away over the ceiling until the light goes. */
   climb(dt, w) {
     const g = this.her, d = hypot(g.x - w.x, g.v - w.v); g.age += dt; g.fear = .8; const v = 1.9 * sm(g.age / 1.1) * dt; g.s += g.way * v / .06; const was = g.how.gait; g.how.gait += v / .62; g.how.go = min(1, g.how.go + dt * 1.5); g.how.lift = max(g.way < 0 ? .5 : 0, (g.how.lift || 0) - dt * .8); if (floor(was * 2) !== floor(g.how.gait * 2)) Night.hand(g.x, g.v); this.hold_on(g); this.show(dt);
-    if (g.way > 0) { if (g.age > g.end || g.s > g.route.length - 3) this.leave(1); return; } if (g.s <= 1) { g.up = g.fw = undefined; g.ly = 0; g.gait = g.how.gait; g.state = 'crawl'; g.age = .6; g.to = null; } else if (d < 1.1) this.leave(1.5);
+    if (g.way > 0) { if (g.age > g.end || g.s > g.route.length - 3) this.leave(1); return; } if (g.s <= 1) { g.up = g.fw = undefined; g.ly = 0; g.gait = g.how.gait; g.state = 'crawl'; g.age = .6; g.to = null; } else if (d < 1.3) this.grab(w);
   },
   /** While she hunts: up to the ceiling and down again, turning over on the way. */
   over(dt, g, d) {
     const H = this.ceiling(g.x, g.v, g.y), door = Own.on && Own.place.doors.some(q => abs(q.y - g.y) < 1 && hypot(q.o.x - g.x, q.o.v - g.v) < 1.5); g.up_ = (g.up_ ?? 5) - dt; if (g.up_ < -7) g.up_ = 6 + 6 * random(); const to = !this.calm && g.up_ < 0 && H > 2.3 && H < 4.6 && d > 4.2 && !door ? 1 : 0; g.over = cl((g.over || 0) + (to ? dt / .9 : -dt / .7)); if (!g.over) { g.up = g.fw = undefined; g.ly = 0; return; }
     const k = sm(g.over), a = PI * k, s = sin(g.h), c = cos(g.h); g.H = H || g.H || 2.6; g.up = [sin(a) * c, cos(a), -sin(a) * s]; g.fw = [s, 0, c]; g.ly = g.H * k + .25 * sin(a);
   },
-  /** Right behind them, breathing. She stays only until they turn round. */
-  behind(dt, w) { const g = this.her, d = hypot(g.x - w.x, g.v - w.v); g.age += dt; this.show(dt); if (!g.seen && this.inView(w, g, .55)) { g.seen = .001; g.fear = 1; this.fear = 1; Night.sting(); } if (g.seen) { g.seen += dt; g.how.bow = .24 - .22 * sm(g.seen / .5); if (g.seen > .75) this.leave(1.4); } else if (g.age > 13 || d > 3.6) { this.her = null; this.next = 15 + 20 * random(); } },
+  /** Right behind them, breathing, until they turn round. */
+  behind(dt, w) { const g = this.her, d = hypot(g.x - w.x, g.v - w.v); g.age += dt; this.show(dt); if (!g.seen && this.inView(w, g, .55)) { g.seen = .001; g.fear = 1; this.fear = 1; Night.sting(); } if (g.seen) { g.seen += dt; g.how.bow = .24 - .22 * sm(g.seen / .5); if (g.seen > (this.calm ? .75 : .45) && this.reach_(w, d, 2.6)) return; if (g.seen > .75) this.leave(1.4); } else if (g.age > 13 || d > 3.6) { this.her = null; this.next = 15 + 20 * random(); } },
   // ---- 3:13 ----
   hunt(w, hint) {
     this.say_ = hint; if (!Her.ready) return; let at = this.trail.length - 46; const far = q => hypot(q.x - w.x, q.v - w.v), z = this.trail[at]; if (!z || hypot(z[0] - w.x, z[1] - w.v) < 6) { // hardly walked yet: from somewhere else on this storey
@@ -127,12 +131,9 @@ const Haunt = {
   follow(dt, w) {
     const g = this.her, d = hypot(g.x - w.x, g.v - w.v), same = abs(g.y - w.y) < .8; g.age += dt; g.fear = cl(1.25 - d / 16, .45, 1);
     if (g.age < 3.4) { const was = g.b; g.b = sm((g.age - .5) / 2.6); if (floor(was * 8) !== floor(g.b * 8)) Night.crack(g.x, g.v, 1); g.how.b = g.b; this.show(dt); return; }
-    if (g.stun > 0) { g.stun -= dt; g.h += cl(ang(atan2(w.x - g.x, w.v - g.v) - g.h), -1.6 * dt, 1.6 * dt); const p = [w.x - g.x, w.v - g.v], l = hypot(...p) || 1; if (l < .75 && roomFor(g.x - p[0] / l * .02, g.v - p[1] / l * .02, .3)) { g.x -= p[0] / l * dt; g.v -= p[1] / l * dt; } g.how.go = max(0, (g.how.go || 0) - dt * 2); g.how.tip = .5 * sm(g.stun / 2); this.over(dt, g, 0); this.show(dt); g.at = max(0, this.trail.length - 1); g.pace = 1.9; return; }
     g.pace = min(2.4, g.pace + dt * .012); let go = g.pace * dt; const straight = d < 3 && same && this.sees(w, g), x0 = g.x, v0 = g.v; if (straight) { g.x += (w.x - g.x) / d * go; g.v += (w.v - g.v) / d * go; g.at = max(0, this.trail.length - 1); } else for (let n = 0; n < 60 && go > 1e-4; n++) { const p = this.trail[g.at]; if (!p) break; const l = hypot(p[0] - g.x, p[1] - g.v, p[2] - g.y); if (l < .02) { g.at++; continue; } const s = min(l, go) / l; g.x += (p[0] - g.x) * s; g.v += (p[1] - g.v) * s; g.y += (p[2] - g.y) * s; go -= s * l; }
     const far = hypot(g.x - x0, g.v - v0); if (far > 1e-4) g.h += cl(ang(atan2(g.x - x0, g.v - v0) - g.h), -4 * dt, 4 * dt); const y = g.y; this.go(g, g.x, g.v, far, w); if (!straight) g.y = y; this.over(dt, g, d); this.show(dt); if ((this.beat -= dt) <= 0) { this.beat = cl(d / 9, .45, 1.25); Night.heart(cl(1.3 - d / 14, .3, 1)); } if (d < 4 && random() < dt * .4) this.dim = .9;
-    if (d < .9 && same && !this.spared && hypot(...this.run) > .5 && abs(ang(atan2(g.x - w.x, g.v - w.v) - atan2(...this.run))) < 1.4) { // run into her: once she can be slipped past. From behind there's no such luck
-      this.spared = true; g.stun = 4.2; this.fear = 1; this.out = .45; this.dim = 1.6; Night.sting(); Night.pass(w); this.say_?.('You slipped past her. Run! Next time she won’t miss.'); return; }
-    if (d < .9 && same) { g.up = g.fw = undefined; g.ly = 0; g.over = 0; Voice.stop(); g.b = 0; const a = w.h - (innerWidth > 900 ? .10 : 0); Object.assign(g, {x: w.x + sin(a) * 1.15, v: w.v + cos(a) * 1.15, y: w.y, h: a, age: 0}); g.how = {b: 0, hair: 'open', bow: .22, reach: .25}; this.show(0, true); Den.take(w); }
+    if (d < .95 && same) this.grab(w);
   },
   /** She has them. */
   lunge(dt, w) { const g = this.her; if (!g) return; g.age += dt; const k = this.calm ? 0 : sm(g.age / .55), a = g.h; g.x = w.x + sin(a) * mix(1.15, .62, k); g.v = w.v + cos(a) * mix(1.15, .62, k); g.y = w.y - .13 * k; Object.assign(g.how, {reach: mix(.25, .85, k), bow: mix(.22, .02, k), tip: .32 * sm((g.age - .5) / 2.5)}); this.show(dt); },
@@ -145,53 +146,98 @@ const Haunt = {
   aim(cam, lift, dt = 1 / 60) {
     const k = min(1, dt * 7), f = this.beam.map((q, i) => mix(q, cam.f[i], k)), l = hypot(...f) || 1; this.beam = f.map(q => q / l); if (this.beam[0] * cam.f[0] + this.beam[1] * cam.f[1] + this.beam[2] * cam.f[2] < .8) this.beam = cam.f.slice(); this.beamAt = [0, 1, 2].map(i => cam.eye[i] + cam.r[i] * .10 - cam.u[i] * .22 + (i === 1 ? lift : 0));
     if (this.frozen && this.her && !Den.locked) { const g = this.her, d = [g.x - this.beamAt[0], g.y + 1.66 - this.beamAt[1], -g.v - this.beamAt[2]], z = hypot(...d) || 1; this.beam = d.map(q => q / z); } // on her face
-    const o = this.was_, r = o ? cam.r.reduce((t, q, i) => t + q * o[i], 0) : 0, u = o ? cam.u.reduce((t, q, i) => t + q * o[i], 0) : 0, fast = o ? hypot(...cam.eye.map((q, i) => q - this.eye_[i])) / max(dt, .004) : 0, g = this.calm || !this.on || Den.ride ? 0 : .010 / max(dt, .004), to = [cl(r * g, -.10, .10), cl(u * g, -.10, .10), this.calm || !this.on || fast > 6 ? 0 : min(1, fast / 2.7) * (this.chase ? .05 : .016) + .012 * (this.fear || 0)]; this.smear = this.smear.map((q, i) => mix(q, to[i], min(1, dt * 14))); this.was_ = cam.f.slice(); this.eye_ = cam.eye.slice();
+    const o = this.was_, r = o ? cam.r.reduce((t, q, i) => t + q * o[i], 0) : 0, u = o ? cam.u.reduce((t, q, i) => t + q * o[i], 0) : 0, fast = o ? hypot(...cam.eye.map((q, i) => q - this.eye_[i])) / max(dt, .004) : 0, g = this.calm || !this.on || Den.ride ? 0 : .010 / max(dt, .004), to = [cl(r * g, -.10, .10), cl(u * g, -.10, .10), this.calm || !this.on ? 0 : Den.pulled() ? min(.15, fast * .011) : fast > 6 ? 0 : min(1, fast / 2.7) * (this.chase ? .05 : .016) + .012 * (this.fear || 0)]; this.smear = this.smear.map((q, i) => mix(q, to[i], min(1, dt * 14))); this.was_ = cam.f.slice(); this.eye_ = cam.eye.slice();
   },
   /** Everybody else has gone home. */
   person: o => !!o.m && recipe(Own.L, o.m)?.seen === 'Person',
   draw(r) {
-    if (!this.on) return; const g = this.her; Shades.draw(r, this.lens); if (g) { r.rise = g.y ?? 0; Her.draw(r); }
+    if (!this.on) return; const g = this.her; Blood.draw(r); Shades.draw(r, this.lens); Kid.draw(r); Still.draw(r, this.lens); Den.draw(r); if (g) { r.rise = g.y ?? 0; Her.draw(r); }
     if (Den.ride && g && ['here', 'there'].includes(Den.s?.act)) { // their own legs, held by the ankles
       const w = this.w, s = sin(w.h), c = cos(w.h), at = (a, y, f) => [w.x + a * c + f * s, y, w.v - a * s + f * c], up = g.y - w.y, hands = Her.hands().map(q => [q[0], q[1] + up, q[2]]); r.rise = w.y; hands.sort((p, q) => (p[0] - w.x) * c - (p[2] - w.v) * s - (q[0] - w.x) * c + (q[2] - w.v) * s).forEach((h, i) => { const k = i ? 1 : -1, hip = at(k * .11, .12, .22), knee = at(k * .15, .48, .62), foot = [h[0] - s * .04, h[1] - .02, h[2] - c * .04]; r.bar(hip, knee, .088, [.20, .22, .30]); r.bar(knee, foot, .066, [.20, .22, .30]); r.bar(foot, [foot[0] + s * .09, foot[1] + .13, foot[2] + c * .09], .050, [.86, .86, .84], .042); }); }
     r.rise = this.w.y;
   },
 };
+/** Noises from rooms where nobody is: one, and then nothing for two or three minutes. */
+const Far = {
+  next: 70, last: '', from: null,
+  clear() { this.next = 55 + 35 * random(); this.screams = 0; },
+  tick(dt, w, free) { if (!free || (this.next -= dt) > 0) return; this.next = this.play(w) ? 120 + 60 * random() : 5; },
+  /** A real room, not in sight and not next to them; the storeys above and below count too. */
+  place(w) { const all = (Own.on ? Own.L.points : Object.values(NODES)).filter(p => !/GATE|OUTDOOR|JUNCTION|ENTRANCE/.test(p.type || '') && p !== this.from && abs((p.f ?? 0) - (w.f ?? 0)) < 2).map(p => [hypot(p.x - w.x, p.v - w.v), p]).filter(([d, p]) => d > 7 && d < 38 && !Lurk.seen(w, p.x, p.v)); return all.length ? all[floor(random() * all.length)][1] : null; },
+  play(w) {
+    const can = ['cry', 'door', 'cry', 'door', ...(this.screams > 1 ? ['scream', 'scream'] : [])].filter(q => q !== this.last), what = can[floor(random() * can.length)]; let done = false;
+    if (what === 'door' && Own.on) { const all = Own.place.doors.filter(d => d.f === w.f && !d.shut && !d.open && hypot(d.o.x - w.x, d.o.v - w.v) > 5 && hypot(d.o.x - w.x, d.o.v - w.v) < 26), d = all[floor(random() * all.length)]; if (d) { d.slow = 7; Night.creak(d.o.x, d.o.v, 1.9); done = true; } }
+    if (!done) { const p = this.place(w); if (!p) return false; this.from = p; const y = Own.on ? Own.level({...p, f: p.f ?? 0}) + 1 : 1; what === 'cry' ? Night.cry(p.x, p.v, y, 1700) : what === 'scream' ? Night.farScream(p.x, p.v, y, 1900) : Night.creak(p.x, p.v, 1.9); }
+    this.last = what; this.screams = what === 'scream' ? 0 : this.screams + 1; Haunt.hold = 11; Haunt.small = max(Haunt.small, 25); return true;
+  },
+};
 /** Its sounds, all made here, none is a recording; each comes from where it is, with an echo as in an empty building. */
 const Night = {
   get c() { const c = Voice.ctx; return Voice.on && c && c.state === 'running' ? c : null; }, w: null,
-  ears(w) { this.w = w; },
-  /** Where a sound goes to: from [x, v], or from nowhere in particular. */
-  from(x, v, wet = .5) {
+  /** Where they stand and look. What still sounds stays where it is while they turn. */
+  ears(w) { this.w = w; const c = this.live.length && this.c; if (!c) return; this.live = this.live.filter(q => q.end > c.currentTime); for (const q of this.live) this.aim(q); }, live: [],
+  aim({p, x, v, y}) { const a = atan2(x - this.w.x, v - this.w.v) - this.w.h, d = hypot(x - this.w.x, v - this.w.v); p.positionX.value = sin(a) * d; p.positionY.value = y === undefined ? 0 : y - this.w.y; p.positionZ.value = -cos(a) * d; },
+  /** Where a sound goes to: from [x, v] at the height [y], or from nowhere in particular. [dull]: through walls, nothing above that many hertz. */
+  from(x, v, wet = .5, {y, dull} = {}) {
     const c = this.c; if (!this.room) { const n = c.sampleRate * 2.8 | 0, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let s = 0; for (let i = 0; i < n; i++) { s += ((random() * 2 - 1) - s) * .35; d[i] = s * (1 - i / n) ** 3.2; } } this.room = c.createConvolver(); this.room.buffer = b; const g = c.createGain(); g.gain.value = .8; this.room.connect(g).connect(c.destination); }
-    const i = c.createGain(), e = c.createGain(); e.gain.value = wet; let o = i; if (x !== undefined && this.w) { const a = atan2(x - this.w.x, v - this.w.v) - this.w.h, d = hypot(x - this.w.x, v - this.w.v), p = c.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 2; p.rolloffFactor = .7; p.positionX.value = sin(a) * d; p.positionY.value = 0; p.positionZ.value = -cos(a) * d; i.connect(p); o = p; } o.connect(c.destination); o.connect(e).connect(this.room); return i;
+    const i = c.createGain(), e = c.createGain(); e.gain.value = wet; let o = i; if (x !== undefined && this.w) { const p = c.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 2; p.rolloffFactor = .7; const q = {p, x, v, y, end: c.currentTime + 14}; this.aim(q); this.live.push(q); if (dull) { const z = c.createBiquadFilter(); z.type = 'lowpass'; z.frequency.value = dull; z.Q.value = .4; i.connect(z).connect(p); } else i.connect(p); o = p; } o.connect(c.destination); o.connect(e).connect(this.room); return i;
   },
   tone(to, f, f2, len, gain, {type = 'sine', at = 0, cut = 0, soft = .01} = {}) { const c = this.c, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(max(1, f2), t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + soft); g.gain.exponentialRampToValueAtTime(.0001, t + len); let end = o; if (cut) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = cut; o.connect(q); end = q; } end.connect(g).connect(to); o.start(t); o.stop(t + len + .05); },
   rush(to, f, f2, len, gain, {q = 2, at = 0, soft = .01} = {}) { const c = this.c; if (!this.noise) { const b = this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; } const t = c.currentTime + at, s = c.createBufferSource(), z = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; s.loop = true; z.type = 'bandpass'; z.Q.value = q; z.frequency.setValueAtTime(f, t); z.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + soft); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(z).connect(g).connect(to); s.start(t, random()); s.stop(t + len + .05); },
-  /** The low note under it all. It stops before something happens. */
-  drone(k) { const c = this.c; if (!this.low) { if (!k || !c) return; const g = this.low = c.createGain(); g.gain.value = 0; g.connect(c.destination); for (const f of [41, 43.6, 82.7]) { const o = c.createOscillator(); o.frequency.value = f; o.connect(g); o.start(); } } const to = Voice.on ? .05 * k : 0; if (abs((this.had ?? 9) - to) > .002) { this.had = to; this.low.gain.setTargetAtTime(to, Voice.ctx.currentTime, k ? 2.5 : .5); } },
+  /** The low note under it all. It stops before something happens. [m]: how much music. */
+  drone(k, m = 0) { this.music(m); const c = this.c; if (!this.low) { if (!k || !c) return; const g = this.low = c.createGain(); g.gain.value = 0; g.connect(c.destination); for (const [f, l] of [[41, 1], [43.6, 1], [82.7, 1], [123, .55], [130.4, .55], [246, .16], [261, .16]]) { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f; q.gain.value = l; o.connect(q).connect(g); o.start(); } } const to = Voice.on ? .05 * k : 0; if (abs((this.had ?? 9) - to) > .002) { this.had = to; this.low.gain.setTargetAtTime(to, Voice.ctx.currentTime, k ? 2.5 : .5); } },
   step(x, v, at = 0) { if (!this.c) return; const o = this.from(x, v, .35); this.tone(o, 92, 55, .12, .42, {at}); this.rush(o, 700, 300, .09, .20, {at, q: 1}); },
   hand(x, v) { if (!this.c) return; const o = this.from(x, v, .3); this.rush(o, 520, 260, .07, .32, {q: 1.2, soft: .003}); this.rush(o, 3100, 2100, .05, .07, {q: 4, at: .02}); },
   thud(x, v) { if (!this.c) return; const o = this.from(x, v, 1); this.tone(o, 70, 34, .5, .5); this.rush(o, 260, 90, .4, .22, {q: .8, soft: .004}); },
   knock(x, v) { if (!this.c) return; const o = this.from(x, v, .7); [0, .62, 1.24].forEach((at, i) => { this.tone(o, 150, 95, .10, .38 + .1 * i, {at}); this.rush(o, 900, 500, .05, .16, {at, soft: .002}); }); },
   drip(x, v) { if (!this.c) return; const p = Haunt.wet().reduce((a, b) => !a || hypot(b[0] - this.w.x, b[1] - this.w.v) < hypot(a[0] - this.w.x, a[1] - this.w.v) ? b : a, null), o = this.from(p?.[0] ?? x, p?.[1] ?? v, .9); let at = 0; for (let i = 0; i < 7; i++) { this.tone(o, 900 + 300 * random(), 1900, .06, .14, {at}); at += .9 + .5 * random(); } },
+  /** A wet finger on glass. */
+  rub(x, v) { if (!this.c) return; const o = this.from(x, v, .35); this.rush(o, 1500, 900, .62, .16, {q: 7, soft: .06}); this.rush(o, 420, 300, .70, .20, {q: 1.2, soft: .08}); this.rush(o, 2700, 2100, .30, .05, {q: 16, at: .22, soft: .05}); },
   scrape(x, v) { if (!this.c) return; const o = this.from(x, v, .7); for (let i = 0; i < 4; i++) this.rush(o, 1700 + 160 * i, 2500 + 120 * i, 2.6, .045, {q: 14, at: i * .09, soft: .8}); },
   hum(x, v) { if (!this.c) return; const o = this.from(x, v, 1); [0, 3, 2, 0, -4, 0].forEach((n, i) => { const f = 330 * 2 ** (n / 12); this.tone(o, f, f * .988, 1.5, .075, {at: i * 1.05, soft: .35}); this.tone(o, f * 2.01, f * 1.99, 1.2, .012, {at: i * 1.05, soft: .4}); }); },
   breath(x, v) { if (!this.c) return; const o = this.from(x, v, .15); for (let i = 0; i < 3; i++) { this.rush(o, 700, 1300, 1.0, .11, {q: 1.1, at: i * 2.5, soft: .7}); this.rush(o, 1100, 500, 1.2, .14, {q: 1.1, at: i * 2.5 + 1.1, soft: .4}); } },
-  creak(x, v) { if (!this.c) return; const o = this.from(x, v, .8); let at = 0; for (let i = 0; i < 34; i++) { this.tone(o, 210 + 70 * sin(i * .28) + 25 * random(), 190 + 70 * sin(i * .28), .07, .05, {type: 'sawtooth', cut: 1500, at}); at += .05 + .07 * random() + (i % 11 === 10 ? .5 : 0); } },
+  creak(x, v, k = 1) { if (!this.c) return; const o = this.from(x, v, .8); o.gain.value = k; let at = 0; for (let i = 0; i < 34; i++) { this.tone(o, 210 + 70 * sin(i * .28) + 25 * random(), 190 + 70 * sin(i * .28), .07, .05, {type: 'sawtooth', cut: 1500, at}); at += .05 + .07 * random() + (i % 11 === 10 ? .5 : 0); } },
   crack(x, v, k) { if (!this.c) return; const o = this.from(x, v, .5); for (let i = 0; i < 3; i++) this.rush(o, 2300 - 500 * i, 700, .035, .55 * k, {q: 1.6, at: i * .045 * random(), soft: .001}); this.tone(o, 190, 90, .05, .3 * k); },
   click() { if (!this.c) return; const o = this.from(undefined, undefined, .4); this.rush(o, 3200, 1800, .02, .22, {soft: .001}); },
   /** Somebody goes by in the dark, from the front to behind. */
   pass(w) { if (!this.c) return; for (let i = 0; i < 9; i++) { const d = 2.4 - i * .62, a = w.h + .35, o = this.from(w.x + sin(a) * d + .5 * cos(w.h), w.v + cos(a) * d - .5 * sin(w.h), .3); this.rush(o, 520, 260, .07, .34, {q: 1.2, at: .15 + i * .105, soft: .003}); } },
   sting() { if (!this.c) return; const o = this.from(undefined, undefined, .8); for (const f of [233, 247, 370, 392]) this.tone(o, f, f * .96, 1.5, .05, {type: 'sawtooth', cut: 1600, soft: .03}); this.tone(o, 58, 34, 1.1, .5); },
   bell() { if (!this.c) return; const o = this.from(undefined, undefined, 1); for (let n = 0; n < 3; n++) for (const [k, g, d] of [[.5, .10, 7], [1, .13, 5.5], [1.19, .08, 4.5], [1.5, .05, 3.5], [2, .07, 3], [2.74, .04, 2], [3.76, .025, 1.3]]) this.tone(o, 174 * k, 173 * k, d, g, {at: n * 3.6, soft: .006}); },
-  heart(k) { if (!this.c) return; const o = this.from(undefined, undefined, .1); this.tone(o, 60, 38, .16, .34 * k); this.tone(o, 52, 34, .18, .24 * k, {at: .20}); },
-  scream() { if (!this.c) return; const o = this.from(undefined, undefined, .6); for (const f of [640, 678, 905, 1190]) this.tone(o, f * .8, f * 1.5, 1.1, .040, {type: 'sawtooth', cut: 3300, soft: .05}); this.rush(o, 1500, 2900, 1.0, .26, {q: 1.2, soft: .04}); this.tone(o, 66, 34, 1.1, .4); },
+  heart(k) { if (!this.c) return; const o = this.from(undefined, undefined, .1); for (const [at, l] of [[0, 1], [.2, .7]]) this.tone(o, 190, 70, .11, .30 * k * l, {type: 'triangle', cut: 420, at}); this.tone(o, 60, 38, .16, .34 * k); this.tone(o, 52, 34, .18, .24 * k, {at: .20}); },
+/** A throat made of filters: [f] its height and [loud] how loud, both over its length; [form]: what the mouth does to it; [rough]: torn. */
+  voice(to, {at = 0, len, f, loud, form = [[820, 7, 1], [1300, 8, .7], [2900, 9, .35]], rough = 0, air = .12, gain = .3, wob = .012, det = 0}) {
+    const c = this.c, t = c.currentTime + at, n = max(8, len * 45 | 0), along = q => i => { const k = min(i / (n - 1) * (q.length - 1), q.length - 1.001), a = floor(k); return mix(q[a], q[a + 1], sm(k - a)); }, high = along(f), how = along(loud), F = Float32Array.from({length: n}, (_, i) => high(i) * (1 + wob * sin(i * .76) + wob * (random() * 2 - 1))), G = Float32Array.from({length: n}, (_, i) => gain * how(i)), sum = c.createGain(), end = c.createGain(); end.gain.value = 0; end.gain.setValueCurveAtTime(G, t, len); end.connect(to); this.rush(sum, 2600, 2300, len, air, {q: .4, at, soft: .02});
+    for (const d of [0, 11]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.detune.value = det + d; o.frequency.setValueCurveAtTime(F, t, len); o.connect(sum); o.start(t); o.stop(t + len); } if (rough) { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = 58 + 30 * random(); g.gain.value = rough; o.connect(g).connect(sum.gain); o.start(t); o.stop(t + len); }
+    for (const [hz, q, l] of form) { const z = c.createBiquadFilter(), g = c.createGain(); z.type = 'bandpass'; z.frequency.value = hz; z.Q.value = q; g.gain.value = l; sum.connect(z).connect(g).connect(end); }
+  },
+  /** Everything at once, held back so that it doesn't crackle. */
+  loud_(wet = .5) { const c = this.c, l = c.createDynamicsCompressor(); l.threshold.value = -14; l.ratio.value = 12; l.attack.value = .002; l.release.value = .12; const g = c.createGain(); g.gain.value = .34; l.connect(g).connect(this.from(undefined, undefined, wet)); return l; },
+  scream() {
+    if (!this.c) return; const o = this.loud_(.45), wide = [[1150, 5, 1], [1950, 6, .9], [3300, 6, .7]]; this.voice(o, {len: 1.75, f: [620, 1380, 1620, 1560, 1690, 1240, 700], loud: [.2, 1, 1, .95, 1, .8, 0], form: wide, rough: .8, air: .5, gain: 1.5, wob: .022}); this.voice(o, {len: 1.6, f: [410, 930, 1090, 1010, 1120, 760], loud: [.1, 1, .9, 1, .9, 0], form: wide, rough: 1.1, air: .3, gain: 1.1, wob: .035, det: 40}); this.voice(o, {at: .05, len: 1.5, f: [150, 118, 96, 84], loud: [0, 1, 1, 0], form: [[420, 3, 1], [900, 4, .8], [2300, 5, .4]], rough: 1.3, air: .5, gain: 1.2, wob: .05});
+    for (const f of [932, 988, 1397, 1480]) this.tone(o, f * 1.05, f * .97, 1.3, .06, {type: 'sawtooth', cut: 5200, soft: .004}); this.rush(o, 1800, 3000, .9, .5, {q: .8, soft: .003}); this.tone(o, 160, 40, .9, .8, {soft: .003});
+  },
+  /** Somebody crying in a room somewhere, and holding their breath in between. */
+  cry(x, v, y, dull) {
+    if (!this.c) return; const o = this.from(x, v, 1.1, {y, dull}), form = [[640, 6, 1], [1180, 8, .55], [2700, 9, .22]]; let at = 0; for (let n = 0; n < 3; n++) { const h = 400 + 40 * random(), l = 1.2 + .5 * random(); this.voice(o, {at, len: l, f: [h, h * 1.22, h * 1.12, h * .84, h * .76], loud: [0, .9, .8, .45, 0], form, air: .22, gain: 1.6, wob: .014}); at += l + .06; for (let i = 0; i < 3 + 2 * random(); i++) { const k = h * (.98 - .05 * i); this.voice(o, {at, len: .15, f: [k, k * .9], loud: [0, .7 - .08 * i, 0], form, air: .4, gain: 1.5}); at += .25 + .05 * random(); } this.rush(o, 1300, 2300, .5, .10, {q: 1.4, at: at + .1, soft: .35}); at += 1.1 + .8 * random(); }
+  },
+  /** Far off, and cut short. */
+  farScream(x, v, y, dull) { if (!this.c) return; const o = this.from(x, v, 2.2, {y, dull}), h = 640 + 120 * random(); this.voice(o, {len: 2.3, f: [h * .7, h * 1.35, h * 1.5, h * 1.42, h * 1.2, h * .8], loud: [.1, .9, 1, .9, .7, 0], form: [[1050, 5, 1], [1750, 6, .7], [3000, 7, .4]], rough: .55, air: .3, gain: 2.6, wob: .02}); },
+  /** Small bare feet. */
+  patter(x, v, at = 0) { if (!this.c) return; const o = this.from(x, v, .4); this.tone(o, 260 + 40 * random(), 130, .05, .20, {at, type: 'triangle', cut: 900, soft: .002}); this.rush(o, 1500 + 500 * random(), 800, .045, .34, {at, q: 1.1, soft: .002}); },
+  /** Heavy steps, further off each time; and a key, turned slowly. */
+  leaves(x, v, h) { if (!this.c) return; for (let i = 0; i < 9; i++) { const d = .4 + i * 1.15, o = this.from(x + sin(h) * d, v + cos(h) * d, .8, {dull: 1500}); this.tone(o, 170, 60, .16, .8, {at: i * .56, type: 'triangle', cut: 500}); this.rush(o, 620, 240, .12, .5, {at: i * .56, q: .9, soft: .004}); } },
+  lock(x, v) { if (!this.c) return; const o = this.from(x, v, .6); for (const [at, f] of [[0, 2600], [.10, 1900], [.62, 3100], [.70, 1500]]) this.rush(o, f, f * .7, .035, .5, {at, q: 5, soft: .001}); this.tone(o, 210, 90, .12, .6, {at: .70, type: 'triangle', cut: 800}); },
+  /** Music: only strings that don't agree with each other, and from the chase on a beat. The closer she is, the more of it. */
+  music(k) {
+    const c = this.c; if (!this.band) { if (!k || !c) return; const g = this.band = c.createGain(), z = this.bow = c.createBiquadFilter(), s = c.createGain(), l = c.createOscillator(), m = c.createGain(); g.gain.value = 0; z.type = 'lowpass'; z.frequency.value = 500; l.frequency.value = 6.1; m.gain.value = .35; l.connect(m).connect(s.gain); l.start(); z.connect(s).connect(g).connect(c.destination); for (const [f, v] of [[110, 1], [116.5, .9], [164.8, .6], [174.6, .6], [466, .30], [494, .30], [932, .12], [988, .12]]) for (const d of [-7, 6]) { const o = c.createOscillator(), q = c.createGain(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d; q.gain.value = v; o.connect(q).connect(z); o.start(); } this.beat = 0; }
+    const on = Voice.on ? k : 0; if (abs((this.played ?? 9) - on) > .02) { this.played = on; const t = Voice.ctx.currentTime; this.band.gain.setTargetAtTime(.045 * on, t, on ? .8 : .12); this.bow.frequency.setTargetAtTime(350 + 2600 * on * on, t, .6); } if (!c || on < .3) return; if (this.beat < c.currentTime) this.beat = c.currentTime + .05; while (this.beat < c.currentTime + .2) { const at = this.beat - c.currentTime; this.tone(c.destination, 150, 52, .16, .30 * on, {type: 'triangle', cut: 600, at, soft: .003}); this.rush(c.destination, 240, 130, .10, .22 * on, {q: 1, at, soft: .003}); this.beat += mix(.46, .27, on); }
+  },
   /** Breath that is almost a word. */
   whisper(x, v) { if (!this.c) return; const o = this.from(x, v, .8); [[2600, 1500, .28], [1500, 2900, .22], [3200, 1200, .55]].reduce((at, [a, b, l]) => { this.rush(o, a, b, l, .10, {q: 3, at, soft: l * .4}); return at + l * .8; }, 0); },
   /** Something heavy pulled over the tiles. */
   drag() { if (!this.c) return; const o = this.from(undefined, undefined, .35); this.rush(o, 420, 240, 1.25, .26, {q: .9, soft: .35}); this.rush(o, 1900, 1300, 1.1, .05, {q: 5, soft: .4}); this.tone(o, 62, 40, .3, .22, {at: .9}); },
   slam(x, v) { if (!this.c) return; const o = this.from(x, v, 1); this.tone(o, 95, 30, .8, .9); this.rush(o, 700, 120, .5, .6, {q: .7, soft: .002}); this.rush(o, 2600, 1800, .07, .3, {q: 5, at: .34, soft: .002}); },
-  bash(x, v, p) { if (!this.c) return; const o = this.from(x, v, .7); this.tone(o, 130 - 30 * p, 48, .22, .6 + .3 * p); this.rush(o, 900, 260, .14, .4, {q: .9, soft: .002}); this.rush(o, 3400, 2200, .09, .10 + .2 * p, {q: 3, at: .05, soft: .002}); },
+  bash(x, v, p) { if (!this.c) return; const o = this.from(x, v, .7); this.tone(o, 330 - 90 * p, 120, .12, .35, {type: 'triangle', cut: 900}); if (p > .35) for (let i = 0; i < 1 + 5 * p; i++) this.rush(o, 2200 + 2200 * random(), 900, .04, .10 + .16 * p, {q: 3, at: .03 + .16 * random(), soft: .001}); this.tone(o, 130 - 30 * p, 48, .22, .6 + .3 * p); this.rush(o, 900, 260, .14, .4, {q: .9, soft: .002}); this.rush(o, 3400, 2200, .09, .10 + .2 * p, {q: 3, at: .05, soft: .002}); },
   crash(x, v) { if (!this.c) return; const o = this.from(x, v, 1); this.slam(x, v); for (let i = 0; i < 12; i++) this.rush(o, 1200 + 3000 * random(), 600, .06, .3 * random() + .08, {q: 2, at: .04 + .7 * random() ** 2, soft: .001}); },
   tick(d) { if (!this.c) return; this.tone(this.c.destination, 1500, 1500, .03, .02 + .04 * cl(1 - d / 12), {type: 'square', cut: 4200, soft: .002}); },
   wasted() { if (!this.c) return; const o = this.from(undefined, undefined, .5); this.tone(o, 82, 30, 3.6, .34, {at: .95, soft: .03}); this.tone(o, 55, 41, 4, .20, {type: 'triangle', at: .95, soft: .03}); this.rush(o, 260, 60, 2.8, .18, {q: .7, at: .95}); },

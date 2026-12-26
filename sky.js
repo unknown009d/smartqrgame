@@ -3,14 +3,14 @@
 // It follows the clock; the menu, or ?time=17:30 in the address, picks another time.
 const Sky = {
   LAT: 23.8755, LON: 91.3554, ZONE: 5.5, AHEAD: -36, // [AHEAD]: where 'ahead' on the drawing points, in degrees from north
-  pick: 'now', began: 0, from: 0, // [began]: 'midnight' starts at two minutes to three and runs on, ten seconds to the minute
+  pick: 'now', began: 0, from: 0, // [began]: 'midnight' starts at ten to three and runs on, twenty seconds to the minute
   since: -1e9, SWEEP: 3200, still: false, kept: null, keptAt: -1e9,
 
   minutes() { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; },
   /** Which minute of the day a choice stands for. Morning and evening move with the seasons. */
   goal(p) {
     if (/^\d{1,2}:\d\d$/.test(p)) { const [h, m] = p.split(':').map(Number); return (h * 60 + m) % 1440; }
-    if (p === 'midnight') return min(212, 178 + max(0, performance.now() - this.began - this.SWEEP) / 1e4); if (p === 'night') return 21 * 60; if (p === 'noon') return 12 * 60 + 15;
+    if (p === 'midnight') return min(212, 170 + max(0, performance.now() - this.began - this.SWEEP) / 2e4); if (p === 'night') return 21 * 60; if (p === 'noon') return 12 * 60 + 15;
     const morning = p === 'morning', up = morning ? 11 : 5; if (!morning && p !== 'evening') return this.minutes();
     for (let i = 0; i < 720; i += 2) { const m = morning ? 240 + i : 1200 - i; if (this.sun(m).up > up) return m; } return morning ? 450 : 990;
   },
