@@ -14,11 +14,12 @@ const Voice = {
   },
   seconds(s) { return window.VOICE_CLIPS?.[this.key(s)]?.[0] ?? .5 + s.length / 15; },
   say(text, {polite = false, then} = {}) {
+    if (this.dead || this.only && text !== this.only) { if (then) this.queue.push({then}); return true; } // the phone is broken for tonight
     if (polite && this.busy) return false; if (!polite) this.stop();
     for (const s of text.split(/(?<=[.!?]) /)) this.queue.push({s, left: this.seconds(s) + .12});
     if (then) this.queue.push({then}); return true;
   },
-  add(text, then) { if (text) for (const s of text.split(/(?<=[.!?]) /)) this.queue.push({s, left: this.seconds(s) + .12}); if (then) this.queue.push({then}); },
+  add(text, then) { if (text && !this.dead && !this.only) for (const s of text.split(/(?<=[.!?]) /)) this.queue.push({s, left: this.seconds(s) + .12}); if (then) this.queue.push({then}); },
   stop() { this.queue = []; this.hush(); this.now = null; },
   hush() { try { this.src?.stop(); } catch {} this.src = null; if (this.spoke) { speechSynthesis.cancel(); this.spoke = false; } },
   get busy() { return !!(this.now || this.queue.length); },
@@ -31,11 +32,11 @@ const Voice = {
     if (window.VOICE_CLIPS && !VOICE_CLIPS[this.key(q.s)]) this.missing.add(q.s);
     if (!this.on || !this.ctx) return;
     const buf = await this.clip(q.s); if (this.now !== q || !this.on) return;
-    if (buf) { this.hush(); const n = this.src = this.ctx.createBufferSource(); n.buffer = buf; n.connect(this.ctx.destination); n.start(); q.left = max(q.left, .1); }
+    if (buf) { this.hush(); const n = this.src = this.ctx.createBufferSource(); n.buffer = buf; n.playbackRate.value = this.rate || 1; n.connect(this.ctx.destination); n.start(); q.left = max(q.left, .1); }
     else if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(q.s); u.lang = 'en-IN'; u.rate = 1.05; this.spoke = true; speechSynthesis.speak(u); }
   },
   beep(notes) {
-    if (!this.on || !this.ctx) return; let t = this.ctx.currentTime + .01;
+    if (this.dead || !this.on || !this.ctx) return; let t = this.ctx.currentTime + .01;
     for (const [f, d, g = .12] of notes) { const o = this.ctx.createOscillator(), v = this.ctx.createGain(); o.frequency.value = f; o.type = 'sine'; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .012); v.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(v).connect(this.ctx.destination); o.start(t); o.stop(t + d + .02); t += d * .7; }
   },
 };
@@ -70,7 +71,7 @@ const App = {
   listening: false, last: '', gusts: 0, visit: null, arrived: -1, sos: '', block: null, codeBox: null, busy: false, t: 0,
   you: null,                                      // the walker: x, v, h
   reset() { Voice.stop(); Object.assign(this, {phase: 'home', camera: false, detect: false, caption: '', dest: null, way: null, at: 0, walked: 0, told: 0, doubt: 9e9, node: null, source: '', buzz: 0, knock: 0, listening: false, last: '', visit: null, arrived: -1, sos: '', block: null, met: {}, wrongFor: 0, corrected: -99, inRow: 0, seen: {}, near: false}); Aura.set('off'); },
-  open() { if (this.phase !== 'home') return; this.phase = 'idle'; this.opened = this.t; Aura.assemble(); this.caption = 'Locating…'; Voice.say(`${greeting()} ${L.guide}`); Voice.add('', () => this.locate()); },
+  open() { if (this.phase !== 'home' || Voice.dead) return; this.phase = 'idle'; this.opened = this.t; Aura.assemble(); this.caption = 'Locating…'; Voice.say(`${greeting()} ${L.guide}`); Voice.add('', () => this.locate()); },
   /** Where it thinks it is: a code in sight, or else roughly. */
   locate() {
     const c = CODES.find(c => sameFloor(c) && hypot(c.x - this.you.x, c.v - this.you.v) < 2.6);
@@ -221,7 +222,7 @@ function everyLine() {
 }
 
 // ---- The particles: the same 420 as in the app ----
-const ON = [46, 230, 166], AMBER = [245, 165, 36], STOP_RED = [255, 77, 94], HONEY = [255, 190, 88], IDLE = [139, 108, 255], LISTEN = [34, 211, 238], DEEP = [59, 91, 255], PALE = [191, 244, 255];
+const ON = [46, 230, 166], AMBER = [245, 165, 36], STOP_RED = [255, 77, 94], HONEY = [255, 190, 88], IDLE = [139, 108, 255], LISTEN = [34, 211, 238], DEEP = [59, 91, 255], PALE = [191, 244, 255], BLOOD = [214, 14, 18];
 const Aura = {
   N: 420, P: [], mode: 'off', was: 'off', since: 9, t: 0, orb: {x: 0, y: 1.2, v: 0, vx: 0, vy: 0, vv: 0, d: 2, spin: 0, push: 0}, away: 0, side: 1, dir: 0, sure: 1, tone: IDLE.map(q => q / 255), gold: 0, gust: 0, gustAt: -99, strong: 0, next: 2, wisps: [], cam: null, still: 0, pace: 0,
   init() {
@@ -269,7 +270,7 @@ const Aura = {
       if (t > this.next) this.blow(false);
     } else { this.away *= 1 - min(1, dt * 4); this.sure = App.sure ? 1 : 0; }
     this.gold += ((App.arrived >= 0 && App.t - App.arrived > .5 && App.t - App.arrived < 5.5 ? 1 : 0) - this.gold) * min(1, dt * 2.6);
-    const want = App.listening ? LISTEN : App.sos ? STOP_RED : go ? (off < 20 ? ON : off < 60 ? ON.map((q, j) => mix(q, AMBER[j], (off - 20) / 40)) : AMBER.map((q, j) => mix(q, STOP_RED[j], cl((off - 60) / 50)))) : IDLE; this.tone = this.tone.map((q, j) => q + (mix(want[j], HONEY[j], this.gold) / 255 - q) * min(1, dt * 4));
+    const want = App.dying ? BLOOD : App.listening ? LISTEN : App.sos ? STOP_RED : go ? (off < 20 ? ON : off < 60 ? ON.map((q, j) => mix(q, AMBER[j], (off - 20) / 40)) : AMBER.map((q, j) => mix(q, STOP_RED[j], cl((off - 60) / 50)))) : IDLE; this.tone = this.tone.map((q, j) => q + (mix(want[j], HONEY[j], this.gold) / 255 - q) * min(1, dt * (App.dying ? 9 : 4)));
     const ga = t - this.gustAt; this.gust = sm(ga / .7) * (1 - sm((ga - 1.6) / 2.2)) * (this.strong ? 1.5 : 1);
     const B = App.block;
     for (const p of this.P) {
@@ -327,7 +328,7 @@ const Aura = {
       const al0 = p.a * (1 - p.hid); if (al0 < .01) continue; const e = see(p.x, p.yy, p.v), d = e[2]; if (d < .15) continue; const [x, y] = e; if (x < -60 || x > W + 60 || y < -60 || y > H + 60) continue;
       const size = lead && p.small ? p.small : p.size, rc = min(H * .012, size * F * .0052 / d + .6), blur = cl((d - 3.4) / 6), rb = rc * (1 + 3 * blur * blur), haze = 1 - .45 * sm((d - 4) / 8), tw = .6 + .4 * sin(t * 2 + p.ph) ** 2;
       const al = cl(1.35 * al0 * p.grain * tw * haze * (rc / rb) ** .6 * sm((d - .35) / .8) * (1 + .18 * this.gold)); if (al < .01) continue;
-      const m = mix(p.kind === 3 && lead ? .35 : .5 + .35 * p.fly, .9, this.gold), s = .5 + .5 * (lead && !p.kind ? p.oy : p.uy), hz = .4 * (1 - haze), col = [0, 1, 2].map(j => mix(mix(mix(DEEP[j], PALE[j], s), this.tone[j] * 255, m), DEEP[j], hz) | 0);
+      const m = mix(p.kind === 3 && lead ? .35 : .5 + .35 * p.fly, .9, this.gold), s = .5 + .5 * (lead && !p.kind ? p.oy : p.uy), hz = .4 * (1 - haze), lo = App.dying ? [70, 0, 6] : DEEP, hi = App.dying ? [255, 92, 70] : PALE, col = [0, 1, 2].map(j => mix(mix(mix(lo[j], hi[j], s), this.tone[j] * 255, m), lo[j], hz) | 0);
       q.fillStyle = `rgb(${col})`; const disc = (r, a) => { q.globalAlpha = a; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); };
       if (rb > rc * 1.6) { disc(rb, al * .35); disc(rb * .5, al * .75); }
       else { const sp = t * p.spin + p.ph, tb = 1 - p.fly * (1 - (.3 + .7 * abs(cos(sp)))), flat = tb + (max(.2, (c.y - p.yy) / hypot(d, c.y - p.yy)) - tb) * p.lie; q.globalAlpha = al; q.beginPath(); q.ellipse(x, y, rb, rb * flat, sp * .5 * p.fly * (1 - p.lie), 0, 7); q.fill(); if (size > 1.5) disc(rb * 2, al * .08); }

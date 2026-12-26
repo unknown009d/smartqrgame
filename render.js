@@ -31,7 +31,8 @@ ${AIR}
 float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }
 ${Weather.GLSL}
-uniform vec4 dread, her; uniform vec3 beam, beamAt; // the haunted hours: how dark, how many lamps live, the phone's torch, seconds; where she is
+uniform vec4 dread, her; uniform vec3 beam, beamAt; uniform vec4 fire; // the haunted hours: how dark, how many lamps live, the phone's torch, seconds; where she is
+vec3 blaze(vec3 P, vec3 n){ vec3 q = fire.xyz - P; float l = length(q); return vec3(1., .47, .16) * fire.w * (.22 + .78 * max(dot(n, q / l), 0.)) / (.30 + l * l); } // candles
 vec3 torch(vec3 P, vec3 n, float rag){ vec3 q = P - beamAt; float l = length(q); q /= l; float c = dot(q, beam) + rag * .02; return vec3(1.04, 1., .88) * 2.9 * dread.z * (smoothstep(.83, .93, c) * .42 + smoothstep(.92, .975, c) * .58 + .035 * smoothstep(.1, .8, c)) * (.26 + .74 * abs(dot(n, q))) / (1. + .085 * l * l) * (.20 + .80 * smoothstep(.3, 3.6, l)); }
 float dice(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 // One lamp's own life: most are dead, the others come on slowly, sag, and go out again, each in its own time
@@ -93,7 +94,7 @@ void main(){
 #else
     float edge = 0.;
 #endif
-    if (m == 31) lit = vec3(1.); else { if (m == 5) lit = mix(lit, vec3(.07 + 1.1 * spark), dread.x); else lit = lit * mix(1., in_ ? .07 : .44, dread.x) + vec3(1., .78, .50) * min(lamp_, 1.25) * .8; lit += torch(P, n, edge); }
+    if (m == 31) lit = vec3(1.); else { if (m == 5) lit = mix(lit, vec3(.07 + 1.1 * spark), dread.x); else lit = lit * mix(1., in_ ? .07 : .44, dread.x) + vec3(1., .78, .50) * min(lamp_, 1.25) * .8; lit += torch(P, n, edge) + blaze(P, n); }
   }
   vec3 c = b * lit;
   if (wet > .01 && n.y > .6 && m != 1 && m != 5 && m != 10 && m != 11) { float ri = wx.z > .02 && far < 16. ? rings(g, wind.z) * smoothstep(16., 5., far) : 0., fr = pow(1. - abs(dot(n, d)), 3.); vec3 sky = air(normalize(reflect(d, vec3(0., 1., 0.)) + vec3(0., ri * .5, 0.))) * (.80 + .22 * st_); c = mix(c, sky, pud * (.30 + .58 * fr) + (1. - pud) * (1. - leaf) * wet * .20 * fr); c += SK[7] * ri * (.20 + .22 * pud) * (1. - .7 * leaf); }

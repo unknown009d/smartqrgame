@@ -100,7 +100,7 @@ let mid = 0;
 function crowd(r, withYou) { const on = q => { r.rise = q.y ?? 0; return r; }; if (Haunt.on) Haunt.draw(r); else for (const p of people) on(p).person(p); for (const p of props) on(p)[p.kind](p); for (const f of fences) on(f).barricade(f); if (withYou) on(you).person(you); on(you); }
 const titled = () => document.body.classList.contains('title'), asEyes = () => view === 'eyes' && !titled();
 /** What they see. When a code has just been read on a tour, they look at it for a moment. */
-let dip = 0, near_ = 0; const eyes = () => Den.ride ? Renderer.camera(you.x, Den.ride.y, you.v, you.h, Den.ride.pitch, 70 * RAD, W / H, 0, 0, .05, Own.on ? 420 : 260) : Renderer.camera(you.x + sin(you.h) * .08, 1.62 + .018 * abs(cos(you.gait * PI / .72)) * you.go, you.v + cos(you.h) * .08, you.h + (asWindow() ? aim : 0), mix(.13, .06, near_) + eyeTilt + dip + Haunt.nod, mix(66, 58, near_) * RAD, W / H, mid, 0, .06, Own.on ? 420 : 260);
+let dip = 0, near_ = 0; const eyes = () => Den.ride ? Renderer.camera(you.x, Den.ride.y, you.v, you.h + (Den.ride.turn || 0), Den.ride.pitch, 70 * RAD, W / H, 0, 0, .05, Own.on ? 420 : 260) : Renderer.camera(you.x + sin(you.h) * .08, 1.62 + .018 * abs(cos(you.gait * PI / .72)) * you.go, you.v + cos(you.h) * .08, you.h + (asWindow() ? aim : 0), mix(.13, .06, near_) + eyeTilt + dip + Haunt.nod, mix(66, 58, near_) * RAD, W / H, mid, 0, .06, Own.on ? 420 : 260);
 /** The phone is a window on what's behind it: its screen's corners, in the stage's picture. */
 let pane = null; const asWindow = () => asEyes() && innerWidth > 900 && pane, corners = [...document.querySelectorAll('#screen>u')];
 /** Before anything is drawn, so that both pictures are of the same moment. */
@@ -133,7 +133,7 @@ function lookPhone(dt) {
   }
 }
 function drawPhone() {
-  if (Haunt.frozen) return;
+  if (Haunt.frozen && !(Den.s?.act === 'wake' && Den.s.t > 4.4) || Glass.dead) return;
   g.globalAlpha = 1; g.fillStyle = '#060814'; g.fillRect(0, 0, PW_, PH_); if (App.phase === 'home' && App.t - (App.shut ?? -9) > .5) return;
   if (camK > 0) {
     const s = min(1, W / PW_, H / PH_), w = PW_ * s | 0, h = PH_ * s | 0, win = asWindow(), c = win ? Renderer.through(eyes(), pane) : Renderer.camera(phoneCam.x, phoneCam.y, phoneCam.v, phoneCam.yaw, phoneCam.tilt, phoneCam.fov, PW_ / PH_); if (win && phoneCam.win) phoneCam.win = c;
@@ -286,7 +286,7 @@ $('open').onclick = () => { Voice.unlock(); if (tour || document.body.classList.
 $('camera').onclick = () => { App.camera = !App.camera; }; $('detect').onclick = () => { App.detect = !App.detect; Voice.say(App.detect ? L.detOn : L.detOff); };
 function speak(text) { App.listening = false; Voice.beep([[720, .08], [960, .1]]); App.hear(text); }
 function listen(on) { $('sheet').hidden = !on; lift(); App.listening = on; if (!on) return; Voice.stop(); Voice.beep([[720, .08], [960, .1]]); const go = App.phase === 'go', list = App.sos ? ['Cancel'] : Own.on ? (go ? ['Which way?', 'What’s in front of me?', 'Where am I?', 'Read this to me', 'I’d rather take the stairs', 'Use the lift', 'Stop', 'I need help'] : [...[...PLACES].filter(n => n !== App.node).slice(0, 9).map(n => `Take me to ${NODES[n].name}`), 'Where am I?', 'Read this to me']) : go ? ['Which way?', 'What’s in front of me?', 'Where am I?', 'Take me to the toilet', 'Stop', 'I need help'] : ['Take me to Reception', 'Take me to the Library', 'Take me to the Startup Incubation Centre', 'Where’s the toilet?', 'Take me to the Academic Building', 'Where am I?', 'Tell me a joke']; $('phrases').replaceChildren(...list.map(t => el('button', t, () => { listen(false); if (tour) roam(); if (again) grab(); speak(t.replace('’', "'")); }))); }
-function talk() { Voice.unlock(); if (App.phase === 'home') { roam(); App.open(); return; } const on = $('sheet').hidden; if (on) { again = caught(); free_(); } listen(on); if (on && innerWidth > 900) $('type').focus(); }
+function talk() { Voice.unlock(); if (Glass.dead) return; if (App.phase === 'home') { roam(); App.open(); return; } const on = $('sheet').hidden; if (on) { again = caught(); free_(); } listen(on); if (on && innerWidth > 900) $('type').focus(); }
 // The mouse looks around once they've clicked, as in any first-person game; Esc lets go of it.
 // Where the browser won't hand the mouse over, moving it looks around all the same, and near the edge it keeps turning.
 let again = false, given = false, soft = false, edge = 0, px_ = null; const CONTROLS = 'Hold right click to lift the phone, left click to talk to it. Esc frees the mouse.';
@@ -304,7 +304,7 @@ document.addEventListener('mousemove', e => {
 });
 document.documentElement.addEventListener('mouseleave', () => { edge = 0; px_ = null; });
 $('say').onsubmit = e => { e.preventDefault(); const t = $('type').value.trim(); if (!t) return; $('type').value = ''; $('type').blur(); listen(false); if (tour) roam(); if (again) grab(); speak(t); };
-let taps = 0, tapWait = 0; function tap() { if (App.phase === 'home') { talk(); return; } if (!$('sheet').hidden) { listen(false); return; } taps++; clearTimeout(tapWait); tapWait = setTimeout(() => { taps > 1 ? App.tapTwice() : App.tap(); taps = 0; }, 280); }
+let taps = 0, tapWait = 0; function tap() { if (Glass.dead) return; if (App.phase === 'home') { talk(); return; } if (!$('sheet').hidden) { listen(false); return; } taps++; clearTimeout(tapWait); tapWait = setTimeout(() => { taps > 1 ? App.tapTwice() : App.tap(); taps = 0; }, 280); }
 { // The screen: tap, tap twice, hold
   let down = 0, timer = 0; glass.onpointerdown = e => { if (App.phase === 'home' || e.button) return; Voice.unlock(); down = performance.now(); glass.setPointerCapture(e.pointerId); timer = setTimeout(() => { down = 0; talk(); }, 550); };
   glass.onpointerup = () => { clearTimeout(timer); if (!down) return; down = 0; if (innerWidth > 900 && !raised()) { raise(true); return; } tap(); }; glass.onpointercancel = () => { clearTimeout(timer); down = 0; };
@@ -359,10 +359,10 @@ async function begin() {
     people.splice(0, people.length, ...Own.place.folk); mist = .007; at.x = you.x; at.v = you.v; camYaw = you.h; setFences(); document.title = Own.L.name; $('menu').querySelector('h1').textContent = Own.L.name; $('lead').textContent = 'Walk through it with the phone and the app.'; $('more').querySelector('p').remove(); $('controls').querySelector('dl').append(el('div', '', null, {innerHTML: '<dt>0 to 9</dt><dd>Floor, in a lift</dd>'}));
   }
   try { if (Own.on) { R = new Scene(stage); Own.dress(R); } else R = new Renderer(stage, buildWorld()); } catch (e) { $('fail').hidden = false; $('fail').textContent = `The 3D picture can’t be shown here. ${e.message}`; throw e; }
-  fit(); new ResizeObserver(fit).observe(stage); new ResizeObserver(fit).observe(glass); new ResizeObserver(fit).observe(mapC); lookPhone(0); Aura.cam = phoneCam; story(); requestAnimationFrame(frame);
+  fit(); new ResizeObserver(fit).observe(stage); new ResizeObserver(fit).observe(glass); new ResizeObserver(() => { if (Glass.hurt) Glass.paint(); }).observe($('screen')); new ResizeObserver(fit).observe(mapC); lookPhone(0); Aura.cam = phoneCam; story(); requestAnimationFrame(frame);
 }
 begin();
 // For checking it: stop the clock, step it, and see one moment.
 $('smash').onclick = () => Den.hit();
-window.sim = {Haunt, Den, Shades, Kid, Still, Far, Lurk, Blood, Own, people, get R() { return R; }, hold: on => { stopped = on; }, mouse, held, dark, get stageCam() { return stageCam; }, get phoneCam() { return phoneCam; }, run(s, draws = true) { for (let i = 0; i < s * 50; i++) advance(.02); if (draws) { for (let i = 0; i < 30; i++) { settle(.1); drawStage(.1); } mapDue = 0; draw(.02); } }, play: (t, i = 0) => play(TOURS[t], i, true), tours: TOURS, you, put, goHere, speak, roam, App, Aura, Voice, setView, setDim, everyLine, get step() { return tour ? [TOURS.indexOf(tour), at_, ended] : null; }, state: () => ({x: +you.x.toFixed(2), v: +you.v.toFixed(2), h: round(you.h / RAD), phase: App.phase, at: App.at, walked: +App.walked.toFixed(1), caption: App.caption, err: round(App.err / RAD), t: +time.toFixed(1)})};
+window.sim = {Haunt, Den, Rite, Glass, Shades, Kid, Still, Far, Lurk, Blood, Own, people, get R() { return R; }, hold: on => { stopped = on; }, mouse, held, dark, get stageCam() { return stageCam; }, get phoneCam() { return phoneCam; }, run(s, draws = true) { for (let i = 0; i < s * 50; i++) advance(.02); if (draws) { for (let i = 0; i < 30; i++) { settle(.1); drawStage(.1); } mapDue = 0; draw(.02); } }, play: (t, i = 0) => play(TOURS[t], i, true), tours: TOURS, you, put, goHere, speak, roam, App, Aura, Voice, setView, setDim, everyLine, get step() { return tour ? [TOURS.indexOf(tour), at_, ended] : null; }, state: () => ({x: +you.x.toFixed(2), v: +you.v.toFixed(2), h: round(you.h / RAD), phase: App.phase, at: App.at, walked: +App.walked.toFixed(1), caption: App.caption, err: round(App.err / RAD), t: +time.toFixed(1)})};
 }
