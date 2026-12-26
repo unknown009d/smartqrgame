@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartQrNav simulator</title>
+<meta name="claude:search" content="A walkable first-person 3D campus in a low-poly morning look. The walker holds an Android phone running a voice navigation app for blind people, and its camera shows exactly what is behind it. Watch a guided tour or walk freely with mouse and keyboard, talk to the app, switch its camera, block the way or close a path.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#14323a,#eef3ee);--soft:light-dark(#4c6266,#a9bdbd);--line:light-dark(#14323a29,#ffffff29);--card:light-dark(#f8f1e4f2,#10262cf0);--brand:light-dark(#b0421f,#c24f26);--veil:light-dark(#f6efe2,#091c23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#7d9fa1;color:var(--ink);font:16px/1.45 Hind,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:10px;padding:6px 12px;font-weight:500}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+[aria-pressed=true]{background:var(--brand);color:#fff}
+h1,h2,h3,p{margin:0}h1,#lead{display:none}
+h2{font-size:19px;line-height:1.2;font-weight:600}
+h3{font-size:14px;font-weight:500;color:var(--soft)}
+.card{background:var(--card);border-radius:14px;box-shadow:0 4px 20px #0b1f2633}
+.row{display:flex;flex-wrap:wrap;gap:4px}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}body.caught #stage{cursor:crosshair}
+body.dim #stage{scale:1.05;filter:blur(11px) saturate(.6) brightness(.72) contrast(.85)}
+#open-menu{position:fixed;left:16px;top:16px;width:44px;padding:0;display:grid;place-items:center;z-index:9}
+#open-menu svg,#steps svg,#mapSize svg{width:20px;height:20px;display:block}
+#menu{position:fixed;left:16px;top:68px;width:304px;max-height:calc(100dvh - 84px);overflow:auto;padding:8px;z-index:9;display:none}
+body.menu #menu{display:block}
+#tours{display:grid}body:not(.title) #menu button{min-height:38px;padding-block:3px}
+#tours button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#tours button:hover,#more button:not([aria-pressed=true]):hover,#steps button:hover,#sheet .row button:hover{background:var(--line)}
+#tours small{white-space:nowrap;font-size:14px;font-weight:400;color:var(--soft)}
+#more{border-top:1px solid var(--line);margin-top:8px;padding:10px 0 2px;display:grid;gap:4px}
+#more h3{padding:4px 12px 0}
+#more button{padding-inline:12px}
+#more p{font-size:14px;color:var(--soft);padding:6px 12px}
+#controls{border-top:1px solid var(--line);margin-top:8px;padding:10px 12px 6px;font-size:14px}
+dl{margin:4px 0 6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:3px 20px}
+dl div{display:flex;gap:10px}dt{font-weight:600;flex:0 0 108px}dd{margin:0;color:var(--soft)}
+#controls p{color:var(--soft)}
+#story{position:fixed;left:72px;top:16px;width:300px;padding:14px 14px 6px;display:none;z-index:4}
+body.touring #story{display:block}
+#story p{color:var(--soft);font-size:15px;margin-top:4px}
+#dots{display:flex;gap:4px;margin:-8px 0 2px}
+#dots button{flex:1;min-height:24px;padding:0}
+#dots button::before{content:"";display:block;height:3px;border-radius:2px;background:var(--line)}
+#dots button.on::before{background:var(--brand)}
+#steps{display:flex;margin:4px -8px 0}#steps button{width:44px;padding:0;display:grid;place-items:center}#steps button:last-child{margin-left:auto}
+#mapCard{position:fixed;left:16px;bottom:16px;width:230px;overflow:hidden;z-index:4}
+#map{display:block;width:100%;height:160px;cursor:pointer}
+#mapCard p{display:none;font-size:15px;color:var(--soft);padding:10px 16px}
+#mapSize{position:absolute;right:0;top:0;width:44px;padding:0;display:grid;place-items:center}
+body.bigmap #mapCard{width:min(1080px,calc(100vw - 32px));z-index:10}
+body.bigmap #map{height:min(calc(100dvh - 90px),700px)}body.bigmap #mapCard p{display:block}
+#right{position:fixed;left:58vw;bottom:1.5vh;transform:translateX(-50%) perspective(1500px) rotateX(12deg) rotateY(-4deg) rotate(2deg) scale(.7);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,.9,.3,1),left .45s,bottom .45s;z-index:3}
+body.raised #right{left:50vw;bottom:60px;transform:translateX(-50%) perspective(1500px) rotateX(0) rotateY(0) rotate(0) scale(1)}
+body:not([data-view=eyes]) #right,body.title #right{left:calc(100vw - 250px)}
+#sway{position:relative}
+#screen>u{position:absolute;width:0;height:0}#screen>u:nth-of-type(2),#screen>u:nth-of-type(3){left:100%}#screen>u:nth-of-type(3),#screen>u:nth-of-type(4){top:100%}
+#feel{position:absolute;left:50%;top:-46px;translate:-50% 0;background:#ffe08a;color:#3a2a00;border-radius:10px;padding:5px 14px;font-weight:600;white-space:nowrap}#feel:empty{display:none}
+.palm{position:absolute;left:-28%;top:calc(100%*60/214.4);width:240%;max-width:none;pointer-events:none;user-select:none;-webkit-user-select:none;filter:brightness(var(--day,1))}
+#cane{position:fixed;left:0;top:0;width:100px;transform-origin:0 0;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:2;filter:brightness(var(--day,1))}#cane[hidden]{display:none}body.dim #cane{filter:blur(8px) saturate(.6) brightness(.72)}
+#phone{position:relative;height:min(calc(100dvh - 120px),760px);aspect-ratio:9/19.3;border-radius:13% / 6.1%;background:#17151c;padding:9px;box-shadow:0 0 0 2px #45414f,0 18px 40px #0b1f2699;user-select:none;-webkit-user-select:none}
+#phone.buzz{animation:buzz .09s linear infinite}
+#phone::after{content:"";position:absolute;right:-4px;top:23%;width:3px;height:9%;background:#45414f;border-radius:2px}
+@keyframes buzz{25%{translate:1.3px 0}75%{translate:-1.3px 0}}
+#screen{position:relative;width:100%;height:100%;overflow:hidden;border-radius:11% / 5.2%;background:#060814;color:#e6ecf5;touch-action:none}
+#glass{position:absolute;inset:0;width:100%;height:100%}
+#status{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;padding:9px 22px 0;font-size:14px;font-weight:600;color:#fff;pointer-events:none}
+#status svg{height:14px;width:auto;vertical-align:-2px}
+#cam-hole{position:absolute;left:50%;top:11px;width:12px;height:12px;border-radius:50%;background:#000;translate:-50% 0}
+#nav-pill{position:absolute;bottom:7px;left:50%;width:34%;height:4px;border-radius:2px;background:#fff;opacity:.85;translate:-50% 0;pointer-events:none}
+#app>*{position:absolute}
+#toggles{right:10px;top:42px;display:grid;justify-items:end}
+#toggles button{background:none;border:0;color:#ffffffb3;font-size:14px;font-weight:400;padding:2px 8px;min-height:36px;text-shadow:0 1px 4px #000c,0 0 2px #000a}
+#sos{left:10px;top:44px;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:0;background:#0a0d1cb3;box-shadow:inset 0 0 0 1px #ffffff26;color:#ff8a7a;display:grid;place-items:center}
+#sos svg{width:22px;height:22px}
+#sos::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid #ff6b5e;clip-path:inset(100% 0 0);transition:clip-path .2s}
+#sos.held::after{clip-path:inset(0);transition:clip-path 2s linear}
+#sos.on{background:#c1272d;color:#fff}
+#words{left:22px;right:22px;bottom:30px;text-align:center;pointer-events:none;text-shadow:0 1px 6px #000}
+#left-to{color:#9fb3c8;font-size:15px}
+#home{position:absolute;inset:0;background:linear-gradient(165deg,#2b2466,#5b3f9b 45%,#c76a86 85%,#e9a27c);display:flex;flex-direction:column;align-items:center;padding-top:21%;transition:opacity .35s,scale .35s;color:#fff}
+#home.gone{opacity:0;scale:1.25;pointer-events:none}
+#clock{font-size:64px;line-height:1;font-weight:500}
+#open{margin-top:auto;margin-bottom:21%;background:none;border:0;color:#fff;display:grid;justify-items:center;gap:8px;font-weight:500}
+#open span{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#060814;box-shadow:0 8px 24px #0006}
+#open svg{width:54px;height:54px}
+@media(min-width:901px){body:not(.raised) #caption{font-size:24px;line-height:1.25}body:not(.raised) #left-to{font-size:20px}body:not(.raised) #toggles button{font-size:19px;min-height:46px}body:not(.raised) #status{font-size:19px}body:not(.raised) #words{left:12px;right:12px;bottom:36px}}
+#sheet{position:fixed;z-index:6;right:max(16px,calc(42vw - 540px));bottom:32px;width:310px;padding:12px;display:grid;gap:8px}
+#sheet[hidden]{display:none}
+#sheet .row{flex-direction:column}#sheet .row button{text-align:left}
+#sheet form{display:flex;gap:6px}#sheet input{flex:1;font-size:16px;border:1px solid var(--line);background:none;border-radius:10px;padding:0 12px;min-height:44px}
+#say button{background:var(--brand);color:#fff}
+#pad{position:fixed;z-index:3;display:none;grid:"a b c" 52px "d e f" 52px/52px 52px 52px;gap:4px}
+#pad button{padding:0;display:grid;place-items:center;background:var(--card)}#pad svg{width:24px}
+#fwd{grid-area:b}#lft{grid-area:d}#bck{grid-area:e}#rgt{grid-area:f}
+#keys{position:fixed;top:20px;left:58vw;translate:-50% 0;color:#fff;font-size:16px;text-align:center;text-shadow:0 1px 3px #06181e,0 0 12px #06181e;pointer-events:none;transition:opacity .6s;z-index:4;max-width:calc(84vw - 400px)}
+#keys.gone{opacity:0}
+#walkbar{position:fixed;left:50%;top:16px;translate:-50% 0;padding:6px;display:flex;flex-wrap:wrap;gap:4px;z-index:6;max-width:calc(100vw - 32px)}#walkbar[hidden]{display:none}#walkbar button{min-height:44px;padding:0 14px}#tours a{display:flex;align-items:center;min-height:44px;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}#fail a{color:inherit}
+#mood{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0b1f2600 60%,#0b1f2659)}
+body.title #mood{background:linear-gradient(90deg,color-mix(in srgb,var(--veil) 94%,transparent),color-mix(in srgb,var(--veil) 82%,transparent) 28%,color-mix(in srgb,var(--veil) 0%,transparent) 60%)}
+body.title #story,body.title #mapCard,body.title #more,body.title #open-menu,body.title #keys{display:none}
+body.title #menu{display:flex;flex-direction:column;justify-content:center;gap:18px;background:none;box-shadow:none;width:min(470px,46vw);overflow:visible;left:clamp(16px,5vw,80px);top:0;bottom:0;max-height:none;padding:0}
+body.title h1{display:block;font-size:clamp(46px,5.4vw,80px);line-height:1;letter-spacing:-.02em;font-weight:700}
+body.title #lead{display:block;font-size:20px;line-height:1.4}
+body.title #tours button:not(#free){margin-inline:-12px;width:340px;max-width:100%}
+body.title #controls{margin:0;padding:14px 0 0;font-size:15px}body.title dl{gap:4px 24px}
+@media(min-width:901px) and (max-height:760px){body.title #menu{gap:12px}body.title #tours button:not(#free){min-height:36px;padding-block:2px}body.title h1{font-size:52px}body.title #lead{font-size:17px}}
+#free{background:var(--brand);color:#fff}body.title #free{justify-self:start;padding:8px 26px;min-height:50px;margin-bottom:12px;font-size:18px}
+body:not(.title) #free{background:none;color:inherit}
+#wasted{position:fixed;inset:0;z-index:12;display:none;place-items:center;pointer-events:none}#wasted::before{content:"";position:absolute;inset:54% 0 16%;background:#000000b8}#wasted b{position:relative;top:15vh;font:400 clamp(70px,11vw,170px)/1 Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;letter-spacing:.01em;color:#b3201c;-webkit-text-stroke:.03em #12060a;paint-order:stroke}
+body.wasted #wasted{display:grid}body.wasted #wasted::before,body.wasted #wasted b{animation:wasted .5s .9s both}body.wasted #stage{filter:grayscale(1) contrast(1.15) brightness(.8);transition:filter 1.2s .3s}body.wasted :is(#right,#cane,#mapCard,#open-menu,#keys,#sheet){opacity:0;transition:opacity .5s}
+@keyframes wasted{from{opacity:0;scale:1.15}}
+#black{position:fixed;inset:0;z-index:11;background:#000;opacity:0;pointer-events:none}
+body.dragged,body.wasted{background:#000}#wait{position:absolute;bottom:18.5%;margin:0;left:0;right:0;text-align:center;font-size:22px;color:#e8e2da;animation:wasted .5s 1.6s both}
+body.dragged :is(#right,#cane,#mapCard,#open-menu,#keys,#sheet,#menu,#story){opacity:0;pointer-events:none;transition:opacity .25s}
+#locked{position:fixed;z-index:10;left:50%;bottom:clamp(20px,7vh,70px);translate:-50% 0;width:min(400px,calc(100vw - 32px));padding:18px 20px;text-align:center;display:grid;gap:10px}#locked[hidden]{display:none}
+@media(min-width:901px){#locked{left:clamp(470px,33%,38%)}}#locked h2{margin:0;font-size:22px;line-height:1.2}#locked p{margin:0;color:var(--soft)}#locked div{height:10px;border-radius:5px;background:var(--line);overflow:hidden}#crack{display:block;height:100%;width:0;border-radius:5px;background:var(--brand);transition:width .12s}
+#smash{background:var(--brand);color:#fff;min-height:48px;border-radius:24px;border:0;font:inherit;font-weight:600;cursor:pointer}#smash kbd{font:inherit;font-weight:400;opacity:.8;margin-left:8px}
+#fail{position:fixed;inset:0;display:grid;place-items:center;background:var(--card);padding:24px;text-align:center;z-index:20}#fail[hidden]{display:none}
+@media(max-width:900px){
+ #mood,.palm,#keys{display:none}#controls dl::before{content:"Arrows to walk and turn. Hold the phone’s screen to talk to the app; its camera switch is at the top right.";color:var(--soft)}dl div{display:none!important}
+ html,body{height:auto}body{overflow:auto;display:flex;flex-direction:column;gap:12px;background:light-dark(#efe6d6,#0a1c22)}#stage{position:sticky;top:0;height:46dvh;z-index:2;flex:none}
+ #right,body.raised #right,body:not([data-view=eyes]) #right,#story,#mapCard,#sheet,body.title #menu{position:static;transform:none;width:auto;margin:0 16px}
+ body.title #menu{padding:12px 0 24px;order:1;z-index:1}body.title #right{display:none}
+ #story{order:2}#right{order:3}#sheet{order:3}#mapCard{order:4;position:relative!important;margin-bottom:24px!important}
+ #phone{height:auto;width:min(82vw,340px);margin:auto}#feel{top:8px;z-index:2}
+ #pad{display:grid;right:12px;top:calc(46dvh - 120px)}body.title #pad{display:none}
+ body.bigmap #mapCard{width:auto}body.bigmap #map{height:56dvh}
+}
+@media(prefers-reduced-motion:reduce){#phone.buzz{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body class="title" data-view="eyes">
+<canvas id="stage" role="img" aria-label="The campus from above, with a person walking through it holding a phone and a white cane"></canvas>
+<div id="mood"></div>
+<button id="open-menu" class="card" aria-label="Menu" aria-controls="menu"></button>
+<div id="menu" class="card"><h1>SmartQrNav</h1><p id="lead">Walk through a campus with the app that guides blind people by voice.</p><div id="tours"></div>
+ <div id="more">
+  <h3>View</h3><div class="row"><button data-view="eyes" aria-pressed="true">First person</button><button data-view="follow" aria-pressed="false">Follow</button><button data-view="above" aria-pressed="false">Above</button></div>
+  <div class="row"><button id="dim" aria-pressed="false">Low vision</button><button id="sound" aria-pressed="true">Sound</button></div>
+  <h3>Time of day</h3><div class="row"><button data-time="now">Now</button><button data-time="morning">Morning</button><button data-time="noon">Noon</button><button data-time="evening">Evening</button><button data-time="night">Night</button><button data-time="midnight">Midnight</button></div>
+  <h3>Weather</h3><div class="row"><button data-weather="clear">Clear</button><button data-weather="clouds">Clouds</button><button data-weather="mist">Mist</button><button data-weather="rain">Rain</button><button data-weather="auto">Changing</button></div>
+  <h3>Put in the way</h3><div class="row" id="put"></div>
+  <p>The paths are the real campus map; the rooms are drawn around them.</p>
+ </div>
+ <div id="controls"><h3>Controls</h3><dl><div><dt>Mouse</dt><dd>Look around</dd></div><div><dt>W A S D</dt><dd>Walk</dd></div><div><dt>Shift</dt><dd>Hurry</dd></div><div><dt>Hold right click</dt><dd>Lift the phone</dd></div><div><dt>Hold left click</dt><dd>Talk to the app</dd></div><div><dt>C</dt><dd>Phone’s camera</dd></div><div><dt>M</dt><dd>Large map</dd></div><div><dt>Esc</dt><dd>Free the mouse</dd></div></dl><p>Walk around starts in first person. Follow and Above are in the menu.</p></div>
+</div>
+<div id="story" class="card" aria-live="polite"></div>
+<div id="mapCard" class="card"><canvas id="map" role="img" aria-label="Map of the campus"></canvas><button id="mapSize"></button><p>Click a path to close or open it. Click anywhere else to walk there.</p></div>
+<img id="cane" src="hand-cane.webp?v=2" alt="" hidden>
+<div id="right"><div id="sway">
+ <img class="palm" src="hand-back.webp?v=5" alt="">
+ <div id="phone"><div id="feel" role="status"></div><div id="screen"><u></u><u></u><u></u><u></u>
+  <canvas id="glass"></canvas>
+  <div id="app">
+   <button id="sos" aria-label="Hold to call the campus staff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM12 8v4M12 16h.01"/></svg></button>
+   <div id="toggles"><button id="camera">◎ Camera</button><button id="detect">◎ Detection</button></div>
+   <div id="words"><div id="left-to"></div><div id="caption"></div></div>
+  </div>
+  <div id="home"><div id="clock"></div><div id="date"></div>
+   <button id="open"><span><svg viewBox="0 0 24 24"><defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#dee3ff"/><stop offset=".5" stop-color="#a998ff"/><stop offset="1" stop-color="#7162ff"/></linearGradient></defs><path d="M6 13c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm0 4c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm0-8c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm-3 .5c-.28 0-.5.22-.5.5s.22.5.5.5.5-.22.5-.5-.22-.5-.5-.5zM6 5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm15 5.5c.28 0 .5-.22.5-.5s-.22-.5-.5-.5-.5.22-.5.5.22.5.5.5zM14 7c.55 0 1-.45 1-1s-.45-1-1-1-1 .45-1 1 .45 1 1 1zm0-3.5c.28 0 .5-.22.5-.5s-.22-.5-.5-.5-.5.22-.5.5.22.5.5.5zm-11 10c-.28 0-.5.22-.5.5s.22.5.5.5.5-.22.5-.5-.22-.5-.5-.5zm7 7c-.28 0-.5.22-.5.5s.22.5.5.5.5-.22.5-.5-.22-.5-.5-.5zm0-17c.28 0 .5-.22.5-.5s-.22-.5-.5-.5-.5.22-.5.5.22.5.5.5zM10 7c.55 0 1-.45 1-1s-.45-1-1-1-1 .45-1 1 .45 1 1 1zm0 5.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm8 .5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm0 4c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm0-8c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm0-4c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm3 8.5c-.28 0-.5.22-.5.5s.22.5.5.5.5-.22.5-.5-.22-.5-.5-.5zM14 17c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm0 3.5c-.28 0-.5.22-.5.5s.22.5.5.5.5-.22.5-.5-.22-.5-.5-.5zm-4-12c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0 8.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1zm4-4.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-4c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z" fill="url(#lg)"/></svg></span>SmartQrNav</button></div>
+  <div id="status"><span id="time"></span><span><svg viewBox="0 0 46 14" fill="#fff"><path d="M0 14 14 0v14z"/><rect x="20" y="1" width="22" height="12" rx="3" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="22.5" y="3.5" width="14" height="7" rx="1"/><rect x="43" y="5" width="2" height="4" rx="1"/></svg></span></div>
+  <div id="cam-hole"></div><div id="nav-pill"></div>
+ </div></div>
+ <img class="palm" src="hand-front.webp?v=5" alt="">
+</div></div>
+<div id="sheet" class="card" hidden><div class="row" id="phrases"></div><form id="say"><input id="type" placeholder="Or type it" aria-label="What to say to the app" autocomplete="off"><button>Say</button></form></div>
+<div id="pad"><button id="fwd" aria-label="Walk forward"></button><button id="lft" aria-label="Turn left"></button><button id="bck" aria-label="Walk back"></button><button id="rgt" aria-label="Turn right"></button></div>
+<div id="keys" class="gone"></div>
+<div id="walkbar" class="card" hidden></div>
+<div id="black"></div>
+<div id="wasted" role="status"><b>Wasted</b><p id="wait"></p></div>
+<div id="locked" class="card" role="status" hidden><h2>You’re locked in</h2><p id="how"></p><div><i id="crack"></i></div><button id="smash">Break the door <kbd>Space</kbd></button></div>
+<div id="fail" hidden></div>
+<script src="world.js?v=1346"></script>
+<script src="sky.js?v=1346"></script><script src="weather.js?v=1346"></script><script src="look.js?v=1346"></script><script src="render.js?v=1346"></script>
+<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['models', 'level', 'campus']) document.write(`<script src="${f}.js?v=1346"><\/script>`);</script>
+<script src="own.js?v=1346"></script>
+<script src="phone.js?v=1346"></script>
+<script src="her.js?v=1346"></script>
+<script src="shades.js?v=1346"></script><script src="den.js?v=1346"></script><script src="haunt.js?v=1346"></script>
+<script src="main.js?v=1346"></script>
+<script src="voice.js?v=1346" async></script>
+</body>
+</html>

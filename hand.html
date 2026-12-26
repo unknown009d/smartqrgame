@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><title>Drawing the hand</title>
+<style>body{margin:0;background:#96968c;font:16px Hind,"Segoe UI",sans-serif}#show{position:relative;width:900px;height:900px;overflow:hidden}#show>*{position:absolute}#phone{background:linear-gradient(165deg,#2b2466,#5b3f9b 45%,#c76a86 85%,#e9a27c);border:9px solid #17151c;box-sizing:border-box}</style>
+<div id="show"></div><p>Draws hand-back.webp (behind the phone), hand-front.webp (over it) and hand-cane.webp (the other hand, on the cane), which index.html shows. To change a hand, change its outline below and save the pictures from here.</p>
+<script>
+'use strict';
+// The hand that holds the phone, drawn as outlines and painted as the campus is: light in brushed steps, strokes, thin uneven ink, paper.
+// Units: the phone is 100 wide and 214.4 high, y down. The picture shows x from -28 to 212 and y from 60 to 300.
+const K = 9; let X0 = -28, Y0 = 60, SIZE = [240, 240], OUT = 1200, W = SIZE[0] * K, H = SIZE[1] * K; const frame = (x, y, size, out) => { X0 = x; Y0 = y; SIZE = size; OUT = out; W = size[0] * K; H = size[1] * K; };
+const HAND = [[214, 322], [196, 293], [180, 266], [166, 241], [153, 217], [143.5, 199], [140.5, 180], [140.8, 160], [139, 142], [134, 126], [128.4, 111], [122.6, 98], [117, 87], [113.6, 78], [110.8, 71.2], [106.4, 68], [101.8, 69.8], [98.6, 76], [97.6, 85], [98.6, 94], [101.8, 104], [105, 113.5], [107.4, 123], [108, 131], [105.5, 141], [101.5, 151], [94, 168], [70, 180], [44, 196], [44, 212], [53, 222.5], [65, 231], [79, 237.5], [91, 244], [98.5, 254], [104, 270], [112, 295], [120, 322]];
+const PALM = [[90, 108], [98, 111], [103.5, 117], [107, 126], [109, 142], [104, 160], [90, 165], [84, 135]];
+const FINGERS = [ // index to little, the last three come round over the edge of the phone
+  [[8, 92], [1, 88.8], [-5, 89.2], [-10.4, 93.8], [-13.8, 100.4], [-13.4, 107], [-8.4, 111.6], [0, 112], [8, 111]],
+  [[3.2, 116.4], [-2.4, 113.8], [-8.6, 116.2], [-13, 122.6], [-14.4, 130], [-11.8, 136.6], [-5.4, 139.8], [1.4, 138.2], [5, 132], [5.4, 123]],
+  [[4.4, 142], [-1.4, 139.4], [-7.6, 141.2], [-11.8, 147], [-12.6, 153.4], [-9.4, 159.4], [-3, 162], [3.4, 160.2], [6.8, 154.2], [6.8, 147]],
+  [[4, 164.2], [-1, 161.8], [-6.2, 163.4], [-9.8, 168.4], [-10, 173.8], [-6.8, 178.8], [-1.2, 181], [3.8, 179.2], [6.6, 174.2], [6.4, 168.4]]];
+// The other hand, on the cane, as its owner sees it: thumb on top, first finger along the handle, the arm running out below. The cane goes up at x 50.
+const GRIP = [[45.4, 14], [54.6, 14], [55.2, 60], [55.2, 118], [44.8, 118], [44.8, 60]];
+const REAR = [[58, 71], [65, 69.4], [71, 72.6], [73, 78.4], [70, 84], [62, 86], [57, 82]], REAR2 = [[58, 85], [66, 84], [72, 87.4], [73, 93], [69.6, 98.4], [62, 100], [57, 96]];
+const POINT = [[30, 92], [31.4, 78], [34, 63], [37.6, 48], [40.6, 37], [44, 31.6], [48, 32], [50.2, 37], [50, 47], [48.6, 61], [48.4, 76], [48, 92], [40, 100]];
+const BACK = [[35, 160], [35.4, 141], [33, 127], [28.6, 113], [26.4, 99], [28.6, 86], [34, 80], [42, 80], [52, 84], [61, 90], [66, 100], [65.4, 112], [62, 126], [61, 141], [62, 160]];
+const THUMB = [[46.6, 118], [45.2, 103], [45.8, 89], [47, 76], [48.6, 65], [51.4, 58.4], [55.6, 57], [59.4, 60.4], [61, 68], [61.4, 79], [63.4, 91], [65.4, 103], [63.6, 118], [55, 126]];
+const CUFF = [[29, 150.5], [38, 147.6], [48.5, 146.8], [59, 147.8], [67.4, 151], [67.8, 161], [58, 158.4], [48.5, 157.6], [38, 158.4], [28.6, 161]], SLEEVE = [[29.4, 152], [48.5, 149], [67, 152], [71, 190], [75, 240], [80, 320], [86, 440], [10, 440], [16, 320], [21, 240], [25.6, 190]];
+/** A smooth line through points. */
+function line(g, p, shut = true) { const n = p.length, at = i => shut ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]; g.beginPath(); g.moveTo(...p[0]); for (let i = 0; i < (shut ? n : n - 1); i++) { const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; g.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, ...c); } }
+const sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.setTransform(K, 0, 0, K, -X0 * K, -Y0 * K); return g; };
+const fill = (g, p, c, soft = 0) => { g.filter = soft ? `blur(${soft * K}px)` : 'none'; g.fillStyle = c; line(g, p); g.fill(); g.filter = 'none'; };
+const inside = (g, p, f) => { g.save(); line(g, p); g.clip(); f(); g.restore(); };
+const grey = v => `rgb(${v * 255},${v * 255},${v * 255})`;
+/** One of the two pictures: which part is where (r), the light on it (g), where the blood shows (b); and lines within. */
+function layer(front) {
+  const parts = sheet(), light = sheet(), warm = sheet(), ink = sheet(); for (const g of [parts, light, warm, ink]) { g.fillStyle = '#000'; g.fillRect(X0, Y0, ...SIZE); }
+  const part = (p, id, lit, shade) => { fill(parts, p, grey(id / 10)); inside(light, p, () => { light.fillStyle = grey(lit); light.fillRect(X0, Y0, ...SIZE); shade?.(); }); inside(warm, p, () => { warm.fillStyle = '#000'; warm.fillRect(X0, Y0, ...SIZE); }); };
+  const finger = i => { const p = FINGERS[i], x = p.map(q => q[0]), y = p.map(q => q[1]), cx = (Math.min(...x) + Math.max(...x)) / 2, cy = (Math.min(...y) + Math.max(...y)) / 2;
+    part(p, 4 + i, .86, () => { const s = p.map(([a, b]) => [cx + (a - cx) * 1.02 - 5.4, cy + (b - cy) * 1.02 - 3.0]); light.save(); light.beginPath(); light.rect(X0, Y0, ...SIZE); const u = new Path2D(); light.restore(); fill(light, [[-30, cy - 30], [40, cy - 30], [40, cy + 30], [-30, cy + 30]], grey(.22)); fill(light, s, grey(.86), .5); });
+    inside(warm, p, () => fill(warm, [[cx - 5, cy - 5], [cx + 3, cy - 5], [cx + 4, cy + 4], [cx - 4, cy + 5]], '#f00', 2.4)); };
+  if (front) { for (const i of [1, 2, 3]) finger(i); }
+  else {
+    part(PALM, 2, .30, () => fill(light, [[80, 128], [112, 124], [114, 170], [80, 170]], grey(.10), 1.5)); finger(0);
+    part(HAND, 3, .88, () => {
+      // Away from the light: the back of the thumb and the hand's far side, then the hollow of the wrist and the arm's far side
+      fill(light, [[112.4, 70], [111.8, 80], [115, 92], [119.4, 104], [123.4, 117], [126.2, 132], [126.6, 148], [124.6, 165], [122.4, 182], [118, 197], [112, 205], [105, 212], [100, 217], [110, 219], [124, 215], [137, 209], [150, 216], [162, 250], [150, 180], [150, 130], [126, 80]], grey(.24), .5);
+      fill(light, [[97, 246], [103, 236], [112, 226.5], [124, 219.5], [137, 211.5], [146, 205], [160, 226], [172, 246], [190, 278], [214, 322], [166, 322], [154, 290], [143, 262], [133, 240], [124, 230], [113, 232.5], [104, 240]], grey(.24), .5); });
+    inside(warm, HAND, () => { fill(warm, [[100, 72], [107, 70], [110, 82], [109, 96], [103, 97], [99, 86]], '#f00', 3); fill(warm, [[101, 152], [113, 148], [119, 165], [115, 190], [102, 204], [96, 180]], '#b00', 5); });
+    ink.strokeStyle = '#fff'; ink.lineCap = 'round'; for (const [w, p] of [[.55, [[107.6, 127], [105.6, 137], [102.4, 147], [99, 156]]], [.42, [[98, 245], [103.5, 236.5], [111, 228], [120, 222]]], [.28, [[99.6, 97], [103, 97.6], [106.4, 96.4]]], [.26, [[100.8, 100.6], [104, 101], [107, 99.8]]]]) { ink.lineWidth = w; line(ink, p, false); ink.stroke(); }
+  }
+  return [parts, light, warm, ink].map(g => g.canvas);
+}
+/** The hand on the cane, in the same four sheets. In the third: red where the blood shows, green cloth, blue the handle. */
+function onCane() {
+  const [parts, light, warm, ink] = [0, 1, 2, 3].map(() => { const g = sheet(); g.fillStyle = '#000'; g.fillRect(X0, Y0, ...SIZE); return g; });
+  const part = (p, id, lit, stuff, shade) => { fill(parts, p, grey(id / 10)); inside(light, p, () => { light.fillStyle = grey(lit); light.fillRect(X0, Y0, ...SIZE); shade?.(); }); inside(warm, p, () => { warm.fillStyle = stuff; warm.fillRect(X0, Y0, ...SIZE); }); };
+  const dark = (p, v = .24, soft = .5) => fill(light, p, grey(v), soft), blush = (p, s = 3) => fill(warm, p, '#f00', s);
+  part(GRIP, 1, .86, '#00f', () => dark([[50.6, 10], [58, 10], [58, 120], [51, 120]]));
+  for (const p of [REAR2, REAR]) { part(p, p === REAR ? 3 : 2, .80, '#000', () => { const y = p[1][1]; dark([[54, y + 9], [66, y + 9], [75, y + 4], [76, y + 18], [54, y + 18]]); }); }
+  part(BACK, 4, .88, '#000', () => { dark([[57, 90], [59.6, 104], [59, 118], [56, 132], [55, 146], [54, 164], [70, 164], [72, 90]]); }); part(POINT, 5, .88, '#000', () => { dark([[45.4, 34], [46.6, 46], [44.8, 62], [44, 78], [43, 94], [52, 94], [54, 40]]); });
+  inside(warm, POINT, () => blush([[39, 36], [47, 33], [48, 46], [40, 50]])); inside(warm, BACK, () => blush([[27, 88], [38, 82], [40, 94], [29, 100]], 4));
+  part(THUMB, 6, .90, '#000', () => dark([[57.4, 62], [57.6, 76], [58.6, 90], [59.6, 104], [59, 126], [72, 126], [70, 60]])); inside(warm, THUMB, () => blush([[49, 62], [58, 60], [59, 72], [49, 74]]));
+  // Where thumb and first finger go over into the hand there is no edge
+  for (const [q, id, y1, y2] of [[POINT, .5, 74, 96], [THUMB, .6, 84, 114]]) inside(parts, q, () => { const c = parts.createLinearGradient(0, y1, 0, y2); c.addColorStop(0, grey(id)); c.addColorStop(1, grey(.4)); parts.fillStyle = c; parts.fillRect(X0, Y0, ...SIZE); });
+  part(SLEEVE, 8, .86, '#0f0', () => { dark([[56, 156], [60, 190], [59, 240], [62, 320], [64, 440], [92, 440], [80, 240], [72, 156]]); for (const [y, k] of [[176, 1], [204, -1], [246, 1], [300, -1]]) dark(k > 0 ? [[24, y], [36, y + 4], [47, y + 13], [36, y + 9], [23, y + 6]] : [[64, y], [52, y + 5], [42, y + 14], [53, y + 11], [66, y + 8]], .26, .8); });
+  fill(light, [[34, 141], [48, 144], [63, 141], [64, 150], [33, 150]], grey(.26), .8); part(CUFF, 9, .90, '#0f0', () => dark([[56, 144], [55.6, 162], [72, 164], [72, 144]]));
+  ink.strokeStyle = '#fff'; ink.lineCap = 'round'; for (const [w, p] of [[.34, [[50.6, 62.4], [50, 67], [51.6, 71.2], [55.2, 72], [58.2, 70], [58.6, 65.6], [57.4, 61.6]]], [.28, [[47.8, 82.6], [52, 83.8], [57, 83]]], [.24, [[47.8, 85.4], [52, 86.6], [56.4, 85.8]]], [.28, [[34.6, 64.6], [38.6, 66], [43, 65.6]]], [.24, [[34.4, 67.6], [38, 68.8], [42, 68.4]]], [.26, [[38, 49.6], [41.6, 50.8], [45.6, 50.2]]]]) { ink.lineWidth = w; line(ink, p, false); ink.stroke(); }
+  return [parts, light, warm, ink].map(g => g.canvas);
+}
+const PAINT = `#version 300 es
+precision highp float; uniform sampler2D parts, light, warm, ink, C; uniform float K, step_, front; uniform vec2 org, size; out vec4 O;
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }
+#define ss smoothstep
+float get(sampler2D t, vec2 u){ return texture(t, clamp(u / size, 0., 1.)).r; }
+/** Over the phone? */
+bool on(vec2 u){ vec2 q = abs(u + org - vec2(50., 107.2)) - vec2(37., 94.2); return length(max(q, 0.)) + min(max(q.x, q.y), 0.) < 13.; }
+vec4 paint(vec2 u){
+  if (get(parts, u) < .05) return vec4(0.); vec2 p = u + org; float st = soft(mat2(.8, .6, -.6, .8) * p * vec2(.03, .20)), wash = soft(p * .035 + 7.), rag = (soft(p * .16) - .5) * .16 + (st - .5) * .16, x = get(light, u), band = ss(.42, .54, x + rag), deep = ss(.10, .22, x + rag * .5);
+  vec3 b = mix(vec3(.77, .575, .455), vec3(.80, .50, .41), get(warm, u) * .55); vec3 what = texture(warm, u / size).rgb; b = mix(b, vec3(.80, .53, .22), what.g); b = mix(b, vec3(.20, .21, .24), what.b); b *= 1. + (st - .5) * .08 + (wash - .5) * .11; b += (st - .5) * vec3(.02, 0., -.025);
+  return vec4(clamp(b * mix(mix(vec3(.44, .43, .47), vec3(.67, .63, .64), deep), vec3(1.10, 1.08, 1.02) * mix(.93, 1.02, x), band), 0., 1.), 1.);
+}
+void main(){ vec2 u = gl_FragCoord.xy / K; if (step_ < .5) { O = paint(u); return; }
+  // Dabs: the calmest of the four patches around a point
+  vec3 pick = vec3(0.); float best = 1e9; for (int q = 0; q < 4; q++) { vec2 s = vec2(q & 1, q >> 1) * 2. - 1.; vec3 m = vec3(0.), v = vec3(0.); float k = 0.; for (int i = 0; i <= 4; i++) for (int j = 0; j <= 4; j++) { vec4 z = texelFetch(C, ivec2(clamp((u + s * vec2(i, j) * .24) * K, vec2(0.), size * K - 1.)), 0); m += z.rgb * z.a; v += z.rgb * z.rgb * z.a; k += z.a; } if (k < 1.) continue; m /= k; v = abs(v / k - m * m); float e = v.r + v.g + v.b + (25. - k) * .01; if (e < best) { best = e; pick = m; } }
+  vec2 p = u + org, q = u + (vec2(soft(p / 8.), soft(p / 8. + 50.)) - .5) * .7; float swell = .45 + 1.0 * soft(p / 17. + 9.), wd = .40 * swell, L = 0.;
+  for (int i = 0; i < 4; i++) { vec2 o = i == 0 ? vec2(1., 0.) : i == 1 ? vec2(0., 1.) : i == 2 ? vec2(.7, .7) : vec2(.7, -.7); L = max(L, ss(.04, .09, abs(get(parts, q + o * wd) - get(parts, q - o * wd)))); }
+  L = max(L, get(ink, q) * .7) * ss(.0, .22, soft(p / 1.6) + .5 * swell) * .84; vec3 c = pick; vec2 f = u * 3.1; float grain = soft(f / 1.4) * .5 + soft(vec2(f.x / 9., f.y / 1.6) + 31.) * .3 + soft(f / 90. + 3.) * .4; c *= 1. + (grain - .6) * .12; c = mix(c, vec3(.055, .075, .09) + c * .10, L);
+  float a = max(get(parts, u) > .05 ? 1. : 0., L);
+  if (front > .5 && on(u) && a < 1.) { float s = 0.; for (int i = 0; i < 9; i++) s += get(parts, u - vec2(2.2, 1.8) + vec2(i % 3 - 1, i / 3 - 1) * .5) > .05 ? 1. / 9. : 0.; s = ss(.35, .65, s + (soft(p * .5) - .5) * .3) * .38; float t = a + s * (1. - a); c *= a / max(t, 1e-4); a = t; }
+  O = vec4(c, a); }`;
+function paint(front, sheets = layer(front)) {
+  const c = document.createElement('canvas'), gl = c.getContext('webgl2', {premultipliedAlpha: false, preserveDrawingBuffer: true}); c.width = W; c.height = H; const make = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram();
+  gl.attachShader(p, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }')); gl.attachShader(p, make(gl.FRAGMENT_SHADER, PAINT)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); gl.useProgram(p); const u = n => gl.getUniformLocation(p, n);
+  const tex = (i, from) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ...(from ? [gl.RGBA, gl.UNSIGNED_BYTE, from] : [W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null])); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+  sheets.forEach((q, i) => tex(i, q)); ['parts', 'light', 'warm', 'ink', 'C'].forEach((n, i) => gl.uniform1i(u(n), i)); gl.uniform1f(u('K'), K); gl.uniform1f(u('front'), front ? 1 : 0); gl.uniform2f(u('org'), X0, Y0); gl.uniform2f(u('size'), ...SIZE); gl.viewport(0, 0, W, H);
+  const mid = tex(4), f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mid, 0); gl.uniform1f(u('step_'), 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, mid); gl.uniform1f(u('step_'), 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const a = new Uint8ClampedArray(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, a); const b = document.createElement('canvas'); b.width = W; b.height = H; b.getContext('2d').putImageData(new ImageData(a, W, H), 0, 0); const d = document.createElement('canvas'); d.width = OUT; d.height = OUT * H / W; const x = d.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, d.width, d.height); return d.toDataURL('image/webp', .9);
+}
+const two = [paint(false), paint(true)]; frame(0, 0, [100, 420], 400); window.made = [...two, paint(false, onCane())]; frame(-28, 60, [240, 240], 1200);
+{ const k = 900 / 240, show = document.getElementById('show'), img = s => { const i = new Image(900); i.src = s; i.style.left = i.style.top = 0; return i; }, ph = document.createElement('div'); ph.id = 'phone'; Object.assign(ph.style, {left: -X0 * k + 'px', top: -Y0 * k + 'px', width: 100 * k + 'px', height: 214.4 * k + 'px', borderRadius: 13 * k + 'px'}); show.append(img(made[0]), ph, img(made[1])); const other = new Image(214); other.src = made[2]; other.style.left = '660px'; other.style.top = 0; show.append(other); }
+</script>

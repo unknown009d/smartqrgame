@@ -1,0 +1,4 @@
+levels/older/
+levels/*.tmp
+__pycache__/
+levels/.edit-key

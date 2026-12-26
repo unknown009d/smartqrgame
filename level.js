@@ -1,0 +1,514 @@
+'use strict';
+// A campus that can be edited: floors, walls, floors and roads, things, and the points and ways of the app's map.
+// Here it's turned into what is seen (Scene), and into what one can walk on and bump into (Place).
+
+const SLAB = .2;
+/** Kinds of surface that can be put on nearly anything. The number is the shader's. */
+const STUFF = {
+  '': ['Plain', 0], wood: ['Wood', 12], brick: ['Brick', 13], stone: ['Stone', 26], concrete: ['Concrete', 30], tile: ['Tiles', 2], panel: ['Panels', 28], metal: ['Metal', 27], sheet: ['Corrugated sheet', 19],
+  clear: ['Clear glass', 20], frosted: ['Frosted glass', 21], ribbed: ['Ribbed glass', 22], pattern: ['Patterned glass', 23], mirror: ['Tinted glass', 24],
+};
+const isGlass = k => (STUFF[k]?.[1] ?? 0) >= 20 && STUFF[k][1] <= 24;
+/** Walls one can draw. h: how high (else to the ceiling), t: how thick. */
+const WALL_STYLES = {
+  wall: {name: 'Wall', t: .2, c: [.93, .88, .80]}, panel: {name: 'Outer wall, panels', t: .24, c: [.80, .70, .56], k: 'panel'}, brick: {name: 'Brick wall', t: .22, c: [.70, .34, .24], k: 'brick'},
+  school: {name: 'Wall, lower half grey-blue', t: .2, c: [.93, .91, .86], low: 1.35, lowc: [.62, .71, .74]}, board: {name: 'Partition board', t: .06, h: 2.1, c: [.74, .80, .80]}, glass: {name: 'Glass wall', t: .05, c: [.70, .86, .88], k: 'clear'}, framed: {name: 'Glass wall in a steel frame', t: .05, c: [.72, .88, .90], k: 'clear', bars: [1.02, 2.12]}, framed2: {name: 'Glass wall in a dark frame, on a base', t: .05, c: [.70, .84, .86], k: 'clear', bars: [1.08, 2.4], bar: [.25, .27, .28], foot: .16}, frosted: {name: 'Frosted glass wall', t: .05, h: 2.3, c: [.80, .90, .90], k: 'frosted'}, curtain: {name: 'Glass front', t: .12, c: [.05, .33, .39], k: 'mirror'},
+  office: {name: 'Wood and frosted glass, to the ceiling', t: .07, c: [.80, .54, .25], k: 'frosted', wood: 1.1}, cubicle: {name: 'Wood and frosted glass, low', t: .06, h: 1.4, c: [.80, .54, .25], k: 'frosted', wood: .98},
+  low: {name: 'Low wall', t: .2, h: 1, c: [.93, .88, .80]}, parapet: {name: 'Roof edge', t: .24, h: .8, c: [.86, .74, .56], cap: [.52, .22, .16]}, boundary: {name: 'Boundary wall', t: .22, h: 1.9, c: [.92, .88, .76], cap: [.52, .22, .16]},
+  fence: {name: 'Iron fence', t: .06, h: 1.7, c: [.14, .16, .18]}, rail: {name: 'Railing', t: .06, h: 1, c: [.66, .70, .72]}, hedge: {name: 'Hedge', t: .6, h: .8, c: [.26, .44, .18]}, kerb: {name: 'Kerb, striped', t: .28, h: .22, c: [.86, .74, .26]}, kerb2: {name: 'Kerb, white', t: .24, h: .22, c: [.94, .93, .90]},
+};
+/** What can lie on the ground or on a floor. */
+const GROUNDS = {
+  tile: ['Floor tiles', [.80, .81, .78], 2], wood: ['Wooden floor', [.62, .42, .28], 12], carpet: ['Carpet', [.36, .46, .50], 17], concrete: ['Concrete', [.66, .66, .63], 30], paver: ['Paving stones', [.82, .56, .48], 14], path: ['Footpath', [.78, .70, .60], 30],
+  road: ['Road', [.34, .335, .33], 16], parking: ['Gravel', [.62, .58, .52], 16], lawn: ['Lawn', [.38, .52, .20], 3], earth: ['Bare earth', [.62, .44, .32], 3], water: ['Water', [.24, .50, .58], 18], forest: ['Trees', [.24, .42, .34], 3],
+};
+const LEVEL_Y = {forest: -.024, lawn: -.02, earth: -.018, water: -.012, parking: -.016, road: -.014, path: -.010, paver: -.008, concrete: -.005};
+
+const newLevel = (name = 'New campus') => ({v: 1, id: 'l' + Date.now().toString(36) + floor(random() * 1e4).toString(36), name, floors: [{name: 'Ground floor', h: 3.2}], walls: [], areas: [], objects: [], points: [], paths: [], models: {}, files: {}, start: {x: 0, v: -4, h: 0, f: 0}, next: 1});
+const floorYs = L => { const y = [0]; for (const f of L.floors) y.push(y[y.length - 1] + f.h); return y; };
+/** How much higher the floor is here than its storey: a building may stand on a base (an area with [up]). */
+function upAt(L, f, x, v) { let u = 0; for (const a of L.areas) if (a.up && a.f === f && a.up > u && areaPieces(a).some(p => inPiece(p, x, v))) u = a.up; return u; }
+const wallUp = (L, w) => upAt(L, w.f, (w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2);
+const freshId = L => 'n' + (L.next++).toString(36);
+const colour = c => typeof c === 'string' ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255) : c, hex = c => typeof c === 'string' ? c : '#' + c.map(q => round(cl(q) * 255).toString(16).padStart(2, '0')).join('');
+
+// ---- Flat shapes ----
+/** What's left of a piece without corners pointing inwards, after a hole of the same sort was cut into it. */
+function without(piece, hole) {
+  const out = []; let rest = piece; const A = hole.reduce((t, p, i) => { const q = hole[(i + 1) % hole.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1;
+  const side = (p, a, b) => A * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]));
+  const clip = (poly, a, b, k) => { const o = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], s = k * side(p, a, b), t = k * side(q, a, b); if (s >= 0) o.push(p); if (s > 0 && t < 0 || s < 0 && t > 0) { const u = s / (s - t); o.push([mix(p[0], q[0], u), mix(p[1], q[1], u)]); } } return o; };
+  for (let i = 0; i < hole.length && rest.length > 2; i++) { const a = hole[i], b = hole[(i + 1) % hole.length], off = clip(rest, a, b, -1); if (off.length > 2 && sizeOf(off) > 1e-4) out.push(off); rest = clip(rest, a, b, 1); }
+  return rest.length > 2 && sizeOf(rest) > 1e-4 ? out : [piece];
+}
+const sizeOf = p => abs(p.reduce((t, a, i) => { const b = p[(i + 1) % p.length]; return t + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
+const inPiece = (p, x, v) => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], c = (b[0] - a[0]) * (v - a[1]) - (b[1] - a[1]) * (x - a[0]); if (abs(c) < 1e-9) continue; if (s && s !== sign(c)) return false; s = sign(c); } return true; };
+/** An area as pieces without corners pointing inwards: a shape by its corners, or a strip (w wide) along its points. */
+function areaPieces(a) {
+  if (!a.w) return ears(a.pts).map(t => t.map(i => a.pts[i]));
+  const out = [], r = a.w / 2; for (let i = 0; i + 1 < a.pts.length; i++) { const [p, q] = [a.pts[i], a.pts[i + 1]], l = hypot(q[0] - p[0], q[1] - p[1]); if (l < .01) continue; const nx = (q[1] - p[1]) / l * r, nv = -(q[0] - p[0]) / l * r; out.push([[p[0] + nx, p[1] + nv], [q[0] + nx, q[1] + nv], [q[0] - nx, q[1] - nv], [p[0] - nx, p[1] - nv]]); }
+  a.pts.forEach((p, i) => { if (i && i < a.pts.length - 1 || a.round) out.push(Array.from({length: 14}, (_, k) => [p[0] + r * cos(k * PI / 7), p[1] + r * sin(k * PI / 7)])); }); return out;
+}
+/** The highest floor a lift goes to. */
+const topOf = (L, o) => max(o.f, min(L.floors.length - 1, o.o?.to ?? 99));
+const local = (o, lx, lv) => { const r = o.r * RAD; return [o.x + lx * cos(r) + lv * sin(r), o.v - lx * sin(r) + lv * cos(r)]; };
+const scaleOf = o => o.s || [1, 1, 1];
+/** Holes in floor f, for the stairs and lifts that come up through it. */
+function holesIn(L, f) {
+  const out = []; for (const o of L.objects) { const d = MODELS[o.m]; if (!d?.hole || !(d.lift ? o.f < f && f <= topOf(L, o) : o.f === f - 1)) continue; const s = scaleOf(o), w = d.hole[0] / 2 * s[0], q = d.hole[1] / 2 * s[2]; out.push([[-w, -q], [w, -q], [w, q], [-w, q]].map(p => local(o, ...p))); } return out;
+}
+
+// ---- Models, ready to be drawn ----
+const MADE = new Map();
+/** The recipe of a model, one's own ones included. */
+const recipe = (L, m) => MODELS[m] || (L.models[m] ? {id: m, name: L.models[m].name, on: L.models[m].on || 'floor', y: L.models[m].y || 0, c: L.models[m].c || [.7, .7, .7], own: true, opts: null, text: L.models[m].text, tags: ''} : null);
+function made(L, o) {
+  const d = recipe(L, o.m); if (!d) return null; const up = d.tall ? upAt(L, o.f, o.x, o.v) : 0, H = +((L.floors[o.f]?.h ?? 3.2) - up).toFixed(3), ys = d.lift ? floorYs(L).slice(o.f, topOf(L, o) + 2).map((y, i, a) => i ? +(y - a[0] - up).toFixed(3) : 0) : null;
+  const more = d.hole && !d.lift && L.objects.some(q => q.f === o.f + 1 && q.m === o.m && hypot(q.x - o.x, q.v - o.v) < .6 && abs(((q.r - o.r) % 360 + 540) % 360 - 180) < 5) ? {...o.o, on: true} : o.o;
+  const key = d.own ? `${L.id}/${o.m}/${L.models[o.m].rev || 0}` : `${o.m}|${d.tall ? H : ''}|${ys || ''}|${more ? JSON.stringify(more) : ''}`; let e = MADE.get(key); if (e) return e;
+  const b = new Kit(); if (d.own) bakeOwn(L, L.models[o.m], b); else d.make(b, more || {}, H, ys);
+  e = finish(b, d); e.key = key; MADE.set(key, e); return e;
+}
+function finish(b, d) {
+  const e = {d, a: new Float32Array(b.a), tags: b.tags, parts: {}, box: [9e9, 9e9, 9e9, -9e9, -9e9, -9e9]}, grow = (a, at) => { for (let i = 0; i < a.length; i += 12) for (const [k, q] of [[0, a[i] + at[0]], [1, a[i + 1] + at[1]], [2, -a[i + 2] + at[2]]]) { e.box[k] = min(e.box[k], q); e.box[k + 3] = max(e.box[k + 3], q); } };
+  grow(e.a, [0, 0, 0]); for (const k in b.parts) { const p = b.parts[k], at = p.pos || [0, 0, 0]; e.parts[k] = {a: new Float32Array(p.a), at}; for (const q in p.parts) e.parts[`${k}.${q}`] = {a: new Float32Array(p.parts[q].a), at}; grow(e.parts[k].a, at); if (p.parts.glass) grow(e.parts[`${k}.glass`].a, at); }
+  for (const t of e.tags) { const r = (t.fit ? min(t.w, t.h * (max(1, ...String(t.text ?? d.text ?? '').split('\n').map(q => q.length)) * .46 + .5)) : t.w) / 2; const up = t.h / 2 * abs(cos(t.p || 0)), deep = t.h / 2 * abs(sin(t.p || 0)) + .02; e.box = [min(e.box[0], t.x - r), min(e.box[1], t.y - up), min(e.box[2], t.v - deep), max(e.box[3], t.x + r), max(e.box[4], t.y + up), max(e.box[5], t.v + deep)]; }
+  if (e.box[0] > 1e8) e.box = [-.1, 0, -.1, .1, .1, .1];
+  const [x1, y1, v1, x2, y2, v2] = e.box; e.solid = b.solid.length ? b.solid : d.solid === 0 ? [] : Array.isArray(d.solid) ? [[...d.solid, !!d.step]] : d.own || d.on === 'floor' || d.solid === undefined && d.on === 'wall' && !d.y ? (y2 - y1 > .12 && !d.own ? [[x1, v1, x2, v2, y1, y2, !!d.step]] : []) : [];
+  e.see = Object.keys(e.parts).some(k => /glass/.test(k)); e.r = hypot(max(-x1, x2), max(abs(y1), abs(y2)), max(-v1, v2)); return e;
+}
+/** Somebody's own model: its parts, put together into one. */
+function bakeOwn(L, m, b, depth = 0) {
+  if (m.mesh) { const f = L.files[m.mesh]; if (f) { const a = unpack(f), n = a.length / 9, s = m.size || 1; for (let i = 0; i < n; i++) { const k = i * 9, main = m.tint ? -1 : 1; b.a.push(a[k] * s, a[k + 1] * s, a[k + 2] * s, a[k + 3], a[k + 4], a[k + 5], main * max(.002, a[k + 6]), main * max(.002, a[k + 7]), main * max(.002, a[k + 8]), 0, 0, 0); b.n++; } if (!m.through) { const bx = [9e9, 9e9, 9e9, -9e9, -9e9, -9e9]; for (let i = 0; i < b.a.length; i += 12) [b.a[i], b.a[i + 1], -b.a[i + 2]].forEach((q, j) => { bx[j] = min(bx[j], q); bx[j + 3] = max(bx[j + 3], q); }); if (bx[4] - bx[1] > .12) b.stop(bx[0], bx[2], bx[3], bx[5], bx[1], bx[4]); } } return; }
+  for (const p of m.parts || []) {
+    if (L.models[p.m] && depth > 4) continue; const d = recipe(L, p.m); if (!d) continue; const e = made(L, {...p, f: 0}), s = scaleOf(p), c = colour(p.c || d.c), R = turning(p.r * RAD, (p.p || 0) * RAD, (p.q || 0) * RAD), y0 = d.on === 'ceiling' ? 3 - (p.y || 0) : (p.y ?? d.y ?? 0), put = (x, y, v) => { const q = [x * s[0], y * s[1], v * s[2]]; return R.map((r, i) => r[0] * q[0] + r[1] * q[1] + r[2] * q[2] + [p.x, y0, p.v][i]); };
+    const glass = isGlass(p.k), stuff = STUFF[p.k || '']?.[1] || 0;
+    const pour = (a, at, see) => { for (let i = 0; i < a.length; i += 12) { const q = put(a[i] + at[0], a[i + 1] + at[1], -a[i + 2] + at[2]), n0 = [a[i + 3] / s[0], a[i + 4] / s[1], -a[i + 5] / s[2]], n1 = R.map(r => r[0] * n0[0] + r[1] * n0[1] + r[2] * n0[2]), l = hypot(...n1) || 1, own = a[i + 6] < 0, keep = own && p.main, col = own ? [0, 1, 2].map(k => keep ? a[i + 6 + k] : -a[i + 6 + k] * c[k]) : [a[i + 6], a[i + 7], a[i + 8]], to = see || own && glass ? b.part('glass') : b, mat = see ? (glass ? stuff : a[i + 11]) : own && stuff ? stuff : a[i + 11]; to.a.push(q[0], q[1], -q[2], n1[0] / l, n1[1] / l, -n1[2] / l, ...col, a[i + 9], a[i + 10], mat); to.n++; } };
+    pour(e.a, [0, 0, 0], false); for (const k in e.parts) pour(e.parts[k].a, e.parts[k].at, /glass/.test(k));
+    for (const t of e.tags) { const q = put(t.x, t.y, t.v); b.tags.push({...t, x: q[0], y: q[1], v: q[2], w: t.w * s[0], h: t.h * s[1], r: (t.r || 0) + p.r * RAD, p: (t.p || 0) + (p.p || 0) * RAD, text: t.text ?? p.t ?? d.text ?? '', ground: t.ground ?? hex(c), ink: t.ink ?? (p.c ? null : d.ink), arrow: p.o?.arrow, img: p.img, image: d.image}); }
+    if (!m.through) for (const [x1, v1, x2, v2, y1, y2, step] of e.solid) { const q = [x1, x2].flatMap(x => [v1, v2].flatMap(v => [y1, y2].map(y => put(x, y, v)))), lo = k => min(...q.map(w => w[k])), hi = k => max(...q.map(w => w[k])); b.stop(lo(0), lo(2), hi(0), hi(2), lo(1), hi(1), step); }
+  }
+}
+// Shapes from a file (Blender and the like) are kept small: place, direction and colour as short numbers.
+function pack(a) { let lo = 9e9, hi = -9e9; for (let i = 0; i < a.length; i += 9) for (let k = 0; k < 3; k++) { lo = min(lo, a[i + k]); hi = max(hi, a[i + k]); } const s = max(1e-6, hi - lo), n = a.length / 9, u = new Uint8Array(n * 12 + 8), d = new DataView(u.buffer); d.setFloat32(0, lo); d.setFloat32(4, s); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) d.setUint16(8 + i * 12 + k * 2, round((a[i * 9 + k] - lo) / s * 65535)); for (let k = 0; k < 3; k++) { d.setInt8(14 + i * 12 + k, round(cl(a[i * 9 + 3 + k], -1, 1) * 127)); u[17 + i * 12 + k] = round(cl(a[i * 9 + 6 + k]) * 255); } } let s_ = ''; for (let i = 0; i < u.length; i += 8192) s_ += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s_); }
+function unpack(t) { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const d = new DataView(u.buffer), lo = d.getFloat32(0), s = d.getFloat32(4), n = (u.length - 8) / 12, a = new Float32Array(n * 9); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { a[i * 9 + k] = lo + d.getUint16(8 + i * 12 + k * 2) / 65535 * s; a[i * 9 + 3 + k] = d.getInt8(14 + i * 12 + k) / 127; a[i * 9 + 6 + k] = u[17 + i * 12 + k] / 255; } return a; }
+
+/** Where a thing stands: the height of its foot. */
+function footOf(L, o, ys = floorYs(L)) { const d = recipe(L, o.m), y = o.y ?? d?.y ?? 0; return d?.on === 'ceiling' ? ys[o.f + 1] - SLAB - y : ys[o.f] + y + upAt(L, o.f, o.x, o.v); }
+function matrixOf(x, y, v, r, p = 0, q = 0, s = [1, 1, 1]) { const R = turning(r, p, q); return new Float32Array([R[0][0] * s[0], R[1][0] * s[0], -R[2][0] * s[0], 0, R[0][1] * s[1], R[1][1] * s[1], -R[2][1] * s[1], 0, -R[0][2] * s[2], -R[1][2] * s[2], R[2][2] * s[2], 0, x, y, -v, 1]); }
+const times = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+
+// ---- Walls and floors ----
+const styleOf = w => WALL_STYLES[w.k] || WALL_STYLES.wall;
+const wallLine = w => { const dx = w.b[0] - w.a[0], dv = w.b[1] - w.a[1], l = hypot(dx, dv) || .001; return {l, h: atan2(dx, dv), ux: dx / l, uv: dv / l}; };
+/** Doors and windows that stand in this wall: [from, to, sill, top]. */
+function gapsIn(L, w, list) {
+  const {l, h, ux, uv} = wallLine(w), out = [];
+  for (const o of list) { const d = MODELS[o.m], dx = o.x - w.a[0], dv = o.v - w.a[1], t = dx * ux + dv * uv, off = abs(dx * uv - dv * ux); if (off > .3 || t < -.2 || t > l + .2 || abs(cos(o.r * RAD - h)) > .25) continue; const s = scaleOf(o), q = d.cut[0] / 2 * s[0], y = o.y || 0; out.push([t - q, t + q, y + d.cut[1] * s[1], y + d.cut[2] * s[1], o]); }
+  return out.sort((a, b) => a[0] - b[0]);
+}
+const openingsOf = (L, f) => L.objects.filter(o => o.f === f && MODELS[o.m]?.on === 'opening');
+const CUT = [.13, .25, .30];
+/** Walls and floors of one storey: what's seen, what's see-through, and what's solid. */
+function buildStorey(L, f, ys) {
+  const b = new Kit(), glass = new Kit(), top = new Kit(), solids = [], floors = [], H = L.floors[f].h, yb = ys[f], gaps = openingsOf(L, f), walls = L.walls.filter(w => w.f === f), luck = (n => () => (n = n * 16807 % 2147483647) / 2147483647)(77);
+  for (const w of walls) {
+    const S = styleOf(w), {l, h, ux, uv} = wallLine(w), t = w.t || S.t, tall = min(w.h || S.h || H, 60), full = !w.h && !S.h, c = w.c ? colour(w.c) : S.c, k = w.m ?? S.k ?? '', mat = STUFF[k]?.[1] || 0, see = isGlass(k) && !S.wood, kit = see ? glass : b, up_ = wallUp(L, w), y0 = yb + up_, hi = full ? yb + H - .004 : y0 + tall;
+    const meets = p => walls.some(o => o !== w && (() => { const q = wallLine(o), dx = p[0] - o.a[0], dv = p[1] - o.a[1], u = dx * q.ux + dv * q.uv; return u > -.05 && u < q.l + .05 && abs(dx * q.uv - dv * q.ux) < .06; })()), e0 = meets(w.a) && t < .5 ? -t / 2 : 0, e1 = meets(w.b) && t < .5 ? l + t / 2 : l;
+    const stop = (a, z, lo, up, step = false) => solids.push({x: w.a[0], v: w.a[1], c: cos(h), s: sin(h), x1: -t / 2, x2: t / 2, v1: a, v2: z, y1: lo, y2: up, step});
+    if (up_) b.at(w.a[0], 0, w.a[1], h, 0, 0, () => b.box(-t / 2 - .02, e0 - .02, t / 2 + .02, e1 + .02, yb, y0 + .002, [.34, .38, .36], 30));
+    kit.at(w.a[0], 0, w.a[1], h, 0, 0, () => {
+      if (w.k === 'fence' || w.k === 'rail') {
+        const n = max(1, round(l / 2.2)); for (let i = 0; i <= n; i++) kit.b(0, y0, l * i / n, .06, tall, .06, c); const hs = w.k === 'fence' ? [.12, tall - .16] : [.1, .4, .68, tall - .05]; for (const q of hs) kit.box(-.02, 0, .02, l, y0 + q, y0 + q + .045, c);
+        if (w.k === 'fence') for (let q = .16; q < l; q += .16) { kit.quad([-.008, y0 + .1, q], [.008, y0 + .1, q], [.008, y0 + tall, q], [-.008, y0 + tall, q], c); kit.quad([0, y0 + .1, q - .008], [0, y0 + .1, q + .008], [0, y0 + tall, q + .008], [0, y0 + tall, q - .008], c); } stop(0, l, y0, y0 + tall); return;
+      }
+      if (w.k === 'kerb' || w.k === 'kerb2') { const n = w.k === 'kerb' ? max(1, round(l / .9)) : 1; for (let i = 0; i < n; i++) kit.box(-t / 2, l * i / n, t / 2, l * (i + 1) / n, y0 - .02, y0 + tall, i % 2 && n > 1 ? [.19, .21, .24] : c); stop(0, l, y0, y0 + tall, true); return; }
+      if (w.k === 'hedge') { const n = max(1, round(l / .5)); for (let i = 0; i < n; i++) { const q = .97 + .03 * luck(), r = c.map(z => z * (.95 + .10 * luck())); kit.taper(0, y0, l * (i + .5) / n, t, l / n + .04, t * .84, l / n, tall * q, r); } stop(0, l, y0, y0 + tall); return; }
+      let run = (a, z, lo, up) => { if (z - a < .005 || up - lo < .005) return; const m = S.low ? cl(y0 + S.low, lo, up) : lo, part = (p, q, c) => { if (q - p > .005) kit.box(-t / 2, a, t / 2, z, p, q, c, mat, see ? c : c.map(q => q * .55), see ? mat : 0); }; part(lo, m, S.lowc); part(m, up, c); if (w.in && !see) kit.box(-t / 2 - .008, a, -t / 2 + .02, z, lo, up, colour(w.in), 0); stop(a, z, lo, up); };
+      if (S.wood) { // wood below, glass in a wooden frame above
+        const low = y0 + S.wood, top = min(hi, y0 + 2.75), dark = c.map(q => q * .72), J = .06; run = (a, z, lo, up) => {
+          if (z - a < .005 || up - lo < .005) return; stop(a, z, lo, up); const put = (y1, y2, kit, col, m, d = t) => { const p = max(lo, y1), q = min(up, y2); if (q - p > .005) kit.box(-d / 2, a, d / 2, z, p, q, col, m); }; put(y0, low, b, c, 0); put(top, hi, b, [.93, .88, .80], 0); if (up <= low) return;
+          glass.at(w.a[0], 0, w.a[1], h, 0, 0, () => { const p = max(lo, low + .02), q = min(up, top) - .02, e = min(.02, (z - a) / 4); if (q - p > .005) (isGlass(k) ? glass : b).box(-.008, a + e, .008, z - e, p, q, [.80, .88, .88], mat); }); for (const y of [low, ...(top - low > 1 ? [y0 + 1.98] : []), top - J]) put(y, y + J, b, dark, 0, t + .012); const n = max(1, round((z - a) / 1.15)); for (let i = 0; i <= n; i++) { const q = cl(a + (z - a) * i / n, a + J / 2, max(a + J / 2, z - J / 2)); b.box(-t / 2 - .004, q - J / 2, t / 2 + .004, q + J / 2, max(lo, low), min(up, top), dark); }
+        };
+      }
+      if (w.skirt) { const go = run; run = (a, z, lo, up) => { go(a, z, lo, up); if (!see && lo <= y0 && z - a > .01) b.box(-t / 2 - .012, a, t / 2 + .012, z, y0, y0 + .12, [.17, .24, .22]); }; }
+      let at = e0; for (const [a, z, sill, head] of gapsIn(L, w, gaps)) { const p = max(at, a + .003), q = min(e1, z - .003); if (q <= p) continue; run(at, p, y0, hi); run(p, q, y0, min(hi, y0 + (sill ? sill + .003 : 0))); run(p, q, min(hi, y0 + head - .003), hi); at = q; } run(at, e1, y0, hi);
+      if (see && k !== 'mirror') { b.at(w.a[0], 0, w.a[1], h, 0, 0, () => { const n = max(1, round(l / (S.bars ? 1.1 : 1.5))), m = S.bar || (S.bars ? [.60, .62, .62] : [.30, .36, .38]), open = gapsIn(L, w, gaps);
+        for (const q of S.bars || []) { let from = 0; for (const g of [...open.filter(g => g[2] < q && g[3] > q).sort((a, b) => a[0] - b[0]), [l, l]]) { if (g[0] > from) b.box(-.03, from, .03, g[0], y0 + q, y0 + q + .06, m); from = max(from, g[1]); } } for (const q of [y0, hi - .05]) b.box(-.03, 0, .03, l, q, q + .05, m); for (let i = 0; i <= n; i++) { const q = l * i / n, g = open.find(g => q > g[0] - .04 && q < g[1] + .04 && g[2] < .3), lo = g ? min(hi, y0 + g[3]) : y0; b.b(0, lo, q, .05, hi - lo, .05, m); } if (S.foot) { let from = 0; for (const g of [...open.filter(g => g[2] < .1).sort((a, b) => a[0] - b[0]), [l, l]]) { if (g[0] > from) b.box(-.09, from, .09, g[0], y0, y0 + S.foot, [.50, .51, .49]); from = max(from, g[1]); } } }); }
+      if (w.band) kit.box(-t / 2 - .16, e0 - .1, t / 2 + .16, e1 + .1, hi - .22, hi, [.52, .22, .16]);
+      if (S.cap) kit.box(-t / 2 - .06, e0 - .06, t / 2 + .06, e1 + .06, hi, hi + .12, S.cap); if (w.k === 'boundary') for (let q = 5; q < l - 2; q += 7) for (const s of w.out ? [w.out] : [-1, 1]) { kit.b(s * t / 2, y0, q, .03, .95, 2.4, S.cap); kit.b(s * t / 2, y0 + .95, q, .03, .3, 1.3, S.cap); }
+    });
+  }
+  const holes = f ? holesIn(L, f) : [], over = holesIn(L, f + 1);
+  L.areas.filter(a => a.f === f).forEach((a, i) => {
+    const y0 = yb + (a.up || 0);
+    const [, c0, m0] = GROUNDS[a.m] || GROUNDS.tile, c = a.c ? colour(a.c) : c0, flat = f === 0 ? (LEVEL_Y[a.m] ?? .002) + (a.over ? .0112 : 0) + min(i, 60) * 4e-5 : min(i, 25) * .0015; let pieces = areaPieces(a); const whole = pieces; for (const h of holes) pieces = pieces.flatMap(p => without(p, h));
+    const lay = (kit, ps, y, up, col, m) => { for (const p of ps) { const mid = [0, y - up, 0]; mid[0] = p[0][0]; mid[2] = p[0][1]; kit.face(p.map(q => [q[0], y, q[1]]), col, mid, m); } };
+    lay(b, pieces, y0 + flat, 1, c, m0); for (const p of pieces) floors.push({p, y: y0, sky: a.sky});
+    const edge = (kit, ps, lo, up, col) => { for (const p of ps) { const mid = [p.reduce((t, q) => t + q[0], 0) / p.length, (lo + up) / 2, p.reduce((t, q) => t + q[1], 0) / p.length]; for (let k = 0; k < p.length; k++) { const q = p[(k + 1) % p.length]; kit.face([[p[k][0], lo, p[k][1]], [q[0], lo, q[1]], [q[0], up, q[1]], [p[k][0], up, p[k][1]]], col, mid); } } };
+    if (a.up && !a.w) { edge(b, pieces, yb, y0 - .002, [.34, .38, .36]); a.pts.forEach((p, i) => { const q = a.pts[(i + 1) % a.pts.length], {l, h} = wallLine({a: p, b: q}); solids.push({x: p[0], v: p[1], c: cos(h), s: sin(h), x1: -.05, x2: .05, v1: 0, v2: l, y1: yb - .5, y2: y0, step: false}); }); }
+    if (f) { const u = a.pts && !a.w ? [a.pts] : whole; edge(b, u.length === 1 && a.pts.length > 4 ? pieces : pieces, y0 - SLAB + .004, y0 - .002, [.70, .66, .60]); lay(b, pieces, y0 - SLAB, -1, [.90, .91, .88], a.tiles ? 29 : 0); }
+    if (a.roof) { let r = whole; for (const h of over) r = r.flatMap(p => without(p, h)); const y = ys[f + 1]; lay(top, r, y - SLAB, -1, [.90, .91, .88], a.tiles ? 29 : 0); lay(top, r, y, 1, [.60, .60, .57], 30); edge(top, r, y - SLAB + .004, y - .002, [.52, .24, .18]); for (const p of r) floors.push({p, y}); }
+    if (a.m === 'forest') plant(b, whole, yb, luck, solids);
+  });
+  return {b, glass, top, solids, floors};
+}
+/** Trees all over an area, close together. */
+function plant(b, pieces, y, luck, solids) {
+  b.far = true; for (const p of pieces) { const n = sizeOf(p) / 26, x = p.map(q => q[0]), v = p.map(q => q[1]); let got = 0; for (let i = 0; i < n * 6 && got < n; i++) { const a = mix(min(...x), max(...x), luck()), c = mix(min(...v), max(...v), luck()); if (!inPiece(p, a, c)) continue; got++; const s = .9 + luck() * .9, g = luck(), col = [mix(.12, .24, g), mix(.30, .42, luck()), mix(.15, .21, g)]; b.up(a, c, .2 * s, y, y + 2.4 * s, [.27, .24, .24], .13 * s, 5); const k = (dx, h, dv, r, q, m) => b.ball(a + dx * s, y + h * s, c + dv * s, r * s, q * s, col.map(z => z * m), .12, i + r * 9); k(0, 3.4, 0, 1.9, 1.5, .92); k(.9, 2.8, .5, 1.2, .95, .8); if (luck() > .4) k(-.6, 4.4, -.3, 1.2, 1.05, 1.14); solids.push({x: a, v: c, c: 1, s: 0, x1: -.22, x2: .22, v1: -.22, v2: .22, y1: y, y2: y + 2.4, step: false}); } } b.far = false;
+}
+/** How far the campus reaches: x1, v1, x2, v2. */
+function reach(L, pad = 0) { let b = [1e9, 1e9, -1e9, -1e9]; const g = (x, v, r = 0) => { b = [min(b[0], x - r), min(b[1], v - r), max(b[2], x + r), max(b[3], v + r)]; }; for (const w of L.walls) { g(...w.a); g(...w.b); } for (const a of L.areas) for (const p of a.pts) g(...p, (a.w || 0) / 2); for (const o of L.objects) g(o.x, o.v, 1); for (const p of L.points) g(p.x, p.v, 1); if (b[0] > b[2]) b = [-12, -12, 12, 12]; return [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]; }
+
+// ---- What one can walk on and bump into ----
+class Place {
+  constructor(L, people = true) {
+    this.L = L; const ys = this.ys = floorYs(L); this.cells = new Map(); this.floors = new Map(); this.doors = []; this.lifts = []; this.swing = new Map(); this.folk = []; this.roofs = [];
+    L.floors.forEach((_, f) => { const s = buildStorey(L, f, ys); for (const q of s.solids) this.add(q); for (const p of s.floors) this.tiles(p); });
+    for (const o of L.objects) {
+      const d = recipe(L, o.m), e = d && made(L, o); if (!e) continue; const y = footOf(L, o, ys), s = scaleOf(o), r = o.r * RAD, base = {x: o.x, v: o.v, c: cos(r), s: sin(r)};
+      if (d.walks) { const m = (o.o?.far || 6), q = local(o, 0, m); this.folk.push({kind: 'person', id: o.id, x: o.x, v: o.v, y, f: o.f, h: r, to: [[o.x, o.v], q], gait: random() * 3, go: 0, shirt: colour(o.c || d.c)}); continue; }
+      for (const [x1, v1, x2, v2, y1, y2, step] of e.solid) this.add({...base, x1: x1 * s[0], x2: x2 * s[0], v1: v1 * s[2], v2: v2 * s[2], y1: y + y1 * (d.tall ? 1 : s[1]), y2: y + y2 * (d.tall ? 1 : s[1]), step, who: d.seen === 'Person'});
+      if (d.door) { const w = d.cut[0] / 2 * s[0], shut = o.o?.locked || d.rolls && !o.o?.open; this.doors.push({o, y, f: o.f, shut, open: o.o?.open}); this.swing.set(o.id, o.o?.open ? 1 : 0); if (shut) this.add(this.doors[this.doors.length - 1].bar = {...base, x1: -w, x2: w, v1: -.06, v2: .06, y1: y, y2: y + d.cut[2] * s[1], step: false}); }
+      if (d.lift) this.lifts.push({o, ...base, z: s, ys: ys.slice(o.f, topOf(L, o) + 1).map((q, i) => i ? q : y), names: L.floors.slice(o.f, topOf(L, o) + 1).map(q => q.name), y, open: 0, to: null, ask: null});
+    }
+  }
+  key(i, j) { return i * 4096 + j; }
+  add(q) { const xs = [], vs = []; for (const x of [q.x1, q.x2]) for (const v of [q.v1, q.v2]) { xs.push(q.x + x * q.c + v * q.s); vs.push(q.v - x * q.s + v * q.c); } this.into(this.cells, q, min(...xs), min(...vs), max(...xs), max(...vs)); }
+  tiles(p) { this.into(this.floors, p, min(...p.p.map(q => q[0])), min(...p.p.map(q => q[1])), max(...p.p.map(q => q[0])), max(...p.p.map(q => q[1]))); }
+  into(map, q, a, b, c, d) { for (let i = floor((a - .4) / 2); i <= floor((c + .4) / 2); i++) for (let j = floor((b - .4) / 2); j <= floor((d + .4) / 2); j++) { const k = this.key(i, j); map.has(k) ? map.get(k).push(q) : map.set(k, [q]); } }
+  empty = false; // nobody about: whoever stands or sits there by day is gone
+  /** Whether somebody as wide as r, with their feet at y, would touch something solid. */
+  hit(x, v, r, y, head = 1.7) {
+    for (const q of this.cells.get(this.key(floor(x / 2), floor(v / 2))) || []) { if (q.off || q.who && this.empty || q.y1 >= y + head || q.y2 <= y + (q.step ? .46 : .12)) continue; const dx = x - q.x, dv = v - q.v, a = dx * q.c - dv * q.s, b = dx * q.s + dv * q.c, ex = max(q.x1 - a, 0, a - q.x2), ev = max(q.v1 - b, 0, b - q.v2); if (ex * ex + ev * ev < r * r || !ex && !ev) return true; }
+    for (const t of this.lifts) { const [a, b] = this.inLift(t, x, v), w = .85 * t.z[0], z = .85 * t.z[2]; if (abs(a) < .5 * t.z[0] + r && b > z - .16 - r && b < z + r && !(t.open > .7 && abs(t.y - y) < .4)) return true; }
+    return false;
+  }
+  inLift(t, x, v) { const dx = x - t.o.x, dv = v - t.o.v; return [dx * t.c - dv * t.s, dx * t.s + dv * t.c]; }
+  /** The height of what's underfoot: the highest that can be stepped onto from y. */
+  ground(x, v, y) {
+    let best = 0; for (const p of this.floors.get(this.key(floor(x / 2), floor(v / 2))) || []) if (p.y > best && p.y <= y + .46 && inPiece(p.p, x, v)) best = p.y;
+    for (const q of this.cells.get(this.key(floor(x / 2), floor(v / 2))) || []) if (q.step && q.y2 > best && q.y2 <= y + .46) { const dx = x - q.x, dv = v - q.v, a = dx * q.c - dv * q.s, b = dx * q.s + dv * q.c; if (a >= q.x1 && a <= q.x2 && b >= q.v1 && b <= q.v2) best = q.y2; }
+    for (const t of this.lifts) { const [a, b] = this.inLift(t, x, v); if (abs(a) < .85 * t.z[0] && abs(b) < .85 * t.z[2] && t.y <= y + .5) best = max(best, t.y); }
+    return best;
+  }
+  floorAt(y) { let k = 0; this.ys.forEach((q, i) => { if (i < this.L.floors.length && q <= y + .5) k = i; }); return k; }
+  indoors(x, v, y) { const k = this.floorAt(y); for (const p of this.floors.get(this.key(floor(x / 2), floor(v / 2))) || []) if (!p.sky && abs(p.y - this.ys[k + 1]) < .01 && inPiece(p.p, x, v)) return true; return false; }
+  /** Feet follow the ground; doors, lifts and people move. [w]: the walker, x, v, y. */
+  tick(dt, w) {
+    const g = this.ground(w.x, w.v, w.y); if (g > w.y) w.y = min(g, w.y + dt * 2.2); else if (g < w.y) { w.fall = w.y - g > .5 ? (w.fall || 0) + 9.8 * dt : 2.2; w.y = max(g, w.y - w.fall * dt); if (w.y === g) w.fall = 0; }
+    for (const d of this.doors) { const near = !d.shut && abs(d.y - w.y) < 1.5 && hypot(d.o.x - w.x, d.o.v - w.v) < 1.7, slow = d.slow = max(0, (d.slow || 0) - dt), to = d.open || near ? 1 : slow ? .55 : 0, was = this.swing.get(d.o.id); if (was !== to) { if (to && d.side === undefined) { const [, b] = this.inLift({o: d.o, c: cos(d.o.r * RAD), s: sin(d.o.r * RAD)}, w.x, w.v); d.side = b > 0 ? -1 : 1; } const q = was + cl(to - was, -dt * (d.slow ? .16 : 1.6), dt * (d.slow && !near ? .15 : 2.4)); this.swing.set(d.o.id, q); if (!q) d.side = undefined; } }
+    this.ride = null; for (const t of this.lifts) {
+      const [a, b] = this.inLift(t, w.x, w.v), inn = abs(a) < .8 * t.z[0] && b > -.85 * t.z[2] && b < .74 * t.z[2] && abs(w.y - t.y) < .6, k = t.ys.findIndex(y => abs(y - t.y) < .01), front = abs(a) < 1.2 && b > .7 * t.z[2] && b < 2.4 ? t.ys.findIndex(y => abs(y - w.y) < .5) : -1;
+      if (inn) this.ride = {t, at: k, moving: t.to !== null};
+      if (t.to !== null) { if (t.open > 0) t.open = max(0, t.open - dt * 1.3); else { const d = t.ys[t.to] - t.y, far = min(abs(d), dt * min(1.4, .35 + abs(d) * 1.6)); t.y += sign(d) * far; if (inn) w.y = t.y; if (abs(d) < .004) { t.y = t.ys[t.to]; if (inn) w.y = t.y; t.to = null; t.rang = true; } } }
+      else if (inn || front >= 0 && front === k || b > .6 * t.z[2] && b < 1.15 && abs(a) < .6) t.open = min(1, t.open + dt * 1.2); else if (front >= 0) t.to = front; else t.open = max(0, t.open - dt * .8);
+    }
+  }
+  /** Go on to another floor, from inside the lift. */
+  send(k) { const r = this.ride; if (r && !r.moving && k !== r.at) r.t.to = k; }
+}
+
+// ---- What's seen ----
+const LEVEL_GLSL = {
+  // Clouds, the sun or the moon and the stars, and nothing but trees on the horizon
+  air: `
+uniform vec3 sun, orb, SK[10]; uniform vec4 hour;
+float h1(float n){ return fract(sin(n * 91.7) * 4358.545); }
+vec3 air(vec3 d){ float s = max(dot(normalize(d.xz + 1e-5), normalize(orb.xz)), 0.); return mix(mix(SK[0], SK[1], pow(s, 2.4)), mix(SK[2], SK[3], s), smoothstep(-.02, .62, d.y)) + SK[4] * pow(max(dot(d, orb), 0.), 16.); }`,
+  sky: `{ float o = dot(d, orb); c = mix(c, mix(vec3(1.05, .60, .30), vec3(1., .98, .92), hour.x * hour.x), smoothstep(.99955, .99975, o) * step(-.06, orb.y)); float mo = dot(d, sun); c = mix(c, vec3(.93, .94, .88) * (.92 + .10 * puff(d.xy * 90.)), smoothstep(.99935, .99955, mo) * hour.w); c += vec3(.10, .13, .18) * pow(max(mo, 0.), 90.) * hour.w;
+  if (hour.z > 0. && d.y > .01) { vec3 q = d * 130., i = floor(q); float r = h3(i.xy + i.z * 17.3), w = length(fract(q) - .5); c += vec3(.85, .90, 1.) * step(.988, r) * smoothstep(.34, .05, w) * hour.z * smoothstep(.01, .25, d.y) * (.4 + 60. * (r - .988)); } }
+  if (d.y > .015) { vec2 p = d.xz / (d.y + .16) * 1.5 + vec2(.006, .003) * drift.x, o = p + normalize(orb.xz) * .16; float a = cloud(p), z = smoothstep(.50 - drift.y, .66 - drift.y, a) * smoothstep(.015, .16, d.y); float body = max(a - .50 + drift.y, 0.), li = clamp(.55 + (a - cloud(o)) * 3.5 - body * wx.x * .9 + (puff(p * .55 + 3.) - .5) * wx.x * .9, 0., 1.), br = (puff(vec2(dot(p, vec2(.8, .6)) * 3., dot(p, vec2(-.6, .8)) * 16.)) - .5) * .5; li = mix(li, (floor(li * 4. + br) + smoothstep(.2, .8, fract(li * 4. + br))) / 4., .6 * min(wx.x * 2., 1.)); c = mix(c, mix(SK[8], SK[9], clamp(li, 0., 1.)), z * mix(.82, .97, min(wx.x * 1.6, 1.))); }
+  float az = atan(d.x, -d.z) / 6.2831853 + .5, h = d.y;
+  for (int i = 0; i < 2; i++) { float n = 150. + float(i) * 70., x = az * n, k = floor(x), f = fract(x), r = h1(mod(k, n) + float(i) * 57.), top = (.040 - .014 * float(i)) * (.45 + .4 * h1(floor(mod(k, n) / 9.) + float(i) * 9.) + .5 * r * sqrt(max(1. - pow(2. * f - 1., 2.), 0.))), w = fwidth(h) + 1e-5;
+    c = mix(c, mix(vec3(.17, .29, .16) * (.85 + .3 * r) * SK[7] / vec3(.70, .73, .75), air(vec3(d.x, .03, d.z)), .50 - .16 * float(i)), 1. - smoothstep(top - w, top + w, h)); }
+  c = mix(c, air(vec3(d.x, max(d.y, 0.) * .3, d.z)), clamp(wx.y * 1.06 * exp(-max(d.y, 0.) * 3.2) + wx.z * .35 * exp(-max(d.y, 0.) * 9.), 0., .985));`,
+  v: `#version 300 es
+precision highp sampler2DArray;
+layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 c; layout(location=3) in vec2 u; layout(location=4) in float m;
+uniform mat4 vp, light, model; uniform vec3 stretch, wind, tint; uniform vec4 paint, area; uniform float stuff, pane, tie; uniform sampler2DArray plan;
+out vec3 P, N, C; out vec2 U; flat out float M; out vec4 S;
+void main(){ vec4 w = model * vec4(p, 1.);
+  if (m > 10.5 && m < 11.5) { vec2 a = (vec2(w.x, -w.z) - area.xy) * area.zw; if (textureLod(plan, vec3(a, 0.), 0.).b > .02) { gl_Position = vec4(2., 2., 2., 1.); return; } float k = u.y * (.16 + .13 * sin(wind.z * 2.1 - dot(w.xz, wind.xy) * .55) + .05 * sin(wind.z * 5. + w.x * 3.)); w.xz += wind.xy * k * 1.3; w.y -= k * .35; }
+  bool own = c.r < 0.; P = w.xyz; N = mat3(model) * (n / stretch); C = mix(own ? -c * tint : c, paint.rgb, paint.a); U = u; M = own && stuff > .5 ? stuff : m > 14.5 && m < 15.5 ? pane : m; S = light * w; gl_Position = vp * w;
+  // Where two things touch, the darker one lies in front, always: otherwise they flicker. Words and codes come before both, panes behind
+  float light_ = M > .5 && M < 1.5 ? -.6 : M > 19.5 && M < 24.5 ? 1.3 : clamp(dot(C, vec3(.5, .3, .2)), 0., 1.1); gl_Position.z += light_ * tie; }`,
+  f: `#version 300 es
+precision highp float; precision highp sampler2DShadow; precision highp sampler2DArray;
+in vec3 P, N, C; in vec2 U; flat in float M; in vec4 S;
+#ifdef DRAWN
+layout(location=0) out vec4 O; layout(location=1) out vec4 G; uniform vec3 look;
+#else
+out vec4 O;
+#endif
+uniform sampler2D sheet; uniform sampler2DShadow shade; uniform sampler2DArray plan; uniform vec3 eye, glow; uniform vec4 area; uniform float ys[10]; uniform int count;
+uniform vec3 wind; uniform float facet, mist, only, clip, cap, open, through, night, grid, gridY;
+AIR
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }
+${Weather.GLSL}
+uniform vec4 dread, her; uniform vec3 beam, beamAt; // the haunted hours: how dark, how many lamps live, the phone's torch, seconds; where she is
+vec3 torch(vec3 P, vec3 n, float rag){ vec3 q = P - beamAt; float l = length(q); q /= l; float c = dot(q, beam) + rag * .02; return vec3(1.04, 1., .88) * 2.9 * dread.z * (smoothstep(.83, .93, c) * .42 + smoothstep(.92, .975, c) * .58 + .035 * smoothstep(.1, .8, c)) * (.26 + .74 * abs(dot(n, q))) / (1. + .085 * l * l) * (.20 + .80 * smoothstep(.3, 3.6, l)); }
+float dice(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+// One lamp's own life: most are dead, the others come on slowly, sag, and go out again, each in its own time
+float lamp1(vec2 c, float s){ float a = dice(c + s * 7.1), b = dice(c * 1.7 + 3.3 + s), q = fract(dread.w / (17. + 27. * b) + a * 7.); if (a < .5) return 0.; float on = smoothstep(.10, .24, q) * (1. - smoothstep(.56, .60, q)); return on * (.5 + .5 * b) * (1. - .75 * smoothstep(.62, .85, sin(dread.w * (.9 + b) + a * 40.) * sin(dread.w * .31 + b * 20.))); }
+float loose(vec3 P){ vec2 g = vec2(P.x, -P.z) / 4.6, i = floor(g), f = fract(g); f = f * f * (3. - 2. * f); float s = floor((P.y + .4) / 3.4); return dread.y * mix(mix(lamp1(i, s), lamp1(i + vec2(1., 0.), s), f.x), mix(lamp1(i + vec2(0., 1.), s), lamp1(i + 1., s), f.x), f.y) * mix(1., smoothstep(2.5, 9., length(P - her.xyz)), her.w); }
+float joint(float x, float w){ float a = fwidth(x), f = abs(fract(x) - .5); return mix(1., smoothstep(.5 - w + a, .5 - w - a, f), clamp(1.3 - a * 2.6, 0., 1.)); }
+void main(){
+  if (P.y > clip) discard; int m = int(M + .5); bool pane = m >= 20 && m <= 24; if (pane != (through > .5)) discard;
+  vec3 away = P - eye; float far = length(away); vec3 d = away / far, n = facet > .5 ? normalize(cross(dFdx(P), dFdy(P))) : normalize(N);
+#ifdef DRAWN
+  { vec3 e = dot(n, d) > 0. ? -n : n; e /= abs(e.x) + abs(e.y) + abs(e.z); if (e.z < 0.) e.xy = (1. - abs(e.yx)) * vec2(e.x < 0. ? -1. : 1., e.y < 0. ? -1. : 1.); G = vec4(e.xy, m == 11 ? 9. : m == 1 ? 8. : dot(C, vec3(.37, .61, .23)), 1. / gl_FragCoord.w); }
+#endif
+  if (m == 33) { float e = pow(1. - abs(dot(normalize(N), d)), 1.5), k = exp(-far * .035); O = vec4(C * (.42 + .20 * dot(normalize(N), vec3(0., 1., 0.)) + .95 * e) * vec3(.70, .95, 1.06), only * smoothstep(.16, 1.0, U.y) * (.62 + .36 * e) * k); return; } // one of those who are only seen through the phone
+  if (cap > .5 && dot(n, d) > 0. && P.y > clip - 1.6) { O = vec4(.13, .25, .30, 1.); return; }
+  vec3 b = C, f = n; if (dot(n, d) > 0.) f = -n; float a = 1.; bool up = abs(n.y) > .5; vec2 g = up ? vec2(P.x, -P.z) : vec2(dot(P.xz, normalize(vec2(-n.z, n.x) + 1e-5)), P.y);
+  if (m == 1) { vec4 t = texture(sheet, U); if (t.a < .35) discard; b = t.rgb; }
+  else if (m == 2) { vec2 q = g / .6; b *= (.95 + .07 * h2(floor(q))) * mix(.86, 1., joint(q.x + .5, .012) * joint(q.y + .5, .012)); }
+  else if (m == 3) { b *= .82 + .20 * soft(g / 3.1) + .12 * soft(mat2(.8, .6, -.6, .8) * g * 1.9) + .16 * (soft(mat2(.6, .8, -.8, .6) * g * vec2(17., 11.)) - .5) * clamp(1.3 - fwidth(g.x) * 11., 0., 1.); }
+  else if (m == 12) { vec2 q = up ? g.yx : g.yx; q = vec2(q.x / .14, q.y / 1.3); q.y += h2(vec2(floor(q.x), 3.)) ; b *= (.84 + .26 * h2(floor(q))) * mix(.8, 1., joint(q.x + .5, .03)); }
+  else if (m == 13) { vec2 q = vec2(g.x / .24, g.y / .085); q.x += .5 * mod(floor(q.y), 2.); b = mix(vec3(.80, .76, .70), b * (.82 + .34 * h2(floor(q))), joint(q.x + .5, .035) * joint(q.y + .5, .09)); }
+  else if (m == 14) { vec2 q = g / .3; q.x += .22 * sin(g.y * 20.94); q.y += .18 * sin(g.x * 20.94); vec2 i = floor(q); b = mix(b, vec3(.86, .82, .72), step(.5, mod(i.x + i.y, 2.)) * .8) * (.92 + .12 * h2(i)) * mix(.8, 1., joint(q.x + .5, .04) * joint(q.y + .5, .04)); }
+  else if (m == 16) { float o = soft(g / 5.) * .6 + soft(g / 1.7 + 9.) * .4, z = clamp(1.3 - fwidth(g.x) * 26., 0., 1.); b *= .93 + .14 * (soft(mat2(.8, .6, -.6, .8) * g * 26.) - .5) * z + .10 * (soft(g * 7. + 3.) - .5); b = mix(b, b * vec3(1.10, 1.03, .94), smoothstep(.3, .8, o)); }
+  else if (m == 17) b *= .90 + .16 * h2(floor(g * 40.)) * clamp(1.3 - fwidth(g.x) * 40., 0., 1.);
+  else if (m == 18) { float w = sin(g.x * 2.3 + night) * sin(g.y * 2.9 - night * .7); b = mix(b, air(reflect(d, vec3(.05 * w, 1., .05 * w))), .45); }
+  else if (m == 19) b *= .82 + .22 * abs(sin(g.x * 26.)) * clamp(1.5 - fwidth(g.x) * 12., 0., 1.);
+  else if (m == 26) { vec2 q = g / vec2(.55, .3); q.x += .5 * mod(floor(q.y), 2.) + .2 * h2(vec2(floor(q.y), 1.)); b *= (.80 + .32 * h2(floor(q))) * mix(.72, 1., joint(q.x + .5, .03) * joint(q.y + .5, .05)); }
+  else if (m == 27) { b = mix(b * (.9 + .1 * h2(vec2(floor(g.y * 90.), 1.))), air(reflect(d, f)), .28 + .4 * pow(1. - abs(dot(f, d)), 3.)); }
+  else if (m == 28 && !up) b *= mix(.72, 1., joint(g.y / .8 + .5, .02));
+  else if (m == 29) { vec2 q = g / .6; b *= mix(.80, 1., joint(q.x + .5, .02) * joint(q.y + .5, .02)); }
+  else if (m == 30) b *= .93 + .10 * h2(floor(g / 1.4)) * .6 + .03 * h2(floor(g * 9.)) * clamp(1.4 - fwidth(g.x) * 9., 0., 1.);
+  int k = 0; for (int i = 0; i < 10; i++) if (i <= count && P.y >= ys[i] - .04) k = i;
+  vec2 uv = (vec2(P.x, -P.z) + vec2(f.x, -f.z) * .16 - area.xy) * area.zw; vec4 pl = any(lessThan(uv, vec2(0.))) || any(greaterThan(uv, vec2(1.))) ? vec4(0.) : texture(plan, vec3(uv, float(k)));
+  float in_ = m == 11 ? 0. : smoothstep(.35, .65, pl.r), pool = pl.g * 1.5, t = max(dot(f, sun), 0.), s = 0.;
+  vec3 q = S.xyz / S.w * .5 + .5; if (q.x > .002 && q.x < .998 && q.y > .002 && q.y < .998 && q.z < 1.) { q.z -= .0003 + .0008 * (1. - t); for (int i = 0; i < 4; i++) s += texture(shade, vec3(q.xy + (vec2(i & 1, i >> 1) - .5) / 2600., q.z)); s *= .25; } else s = 1. - in_;
+  if (wx.x > 0.) s *= mix(under(vec2(P.x, -P.z), vec2(wind.x, -wind.y) * wind.z * .035), 1., in_);
+  float wet = wx.w * (1. - in_), leaf = smoothstep(.02, .16, C.g - max(C.r, C.b)), pud = 0., st_ = 0.; if (wet > .01 && m != 1 && m != 5) { bool top_ = f.y > .6 && m != 11; b *= mix(1., top_ ? mix(.62, .80, leaf) : .86, wet); b = mix(vec3(dot(b, vec3(.3, .55, .15))), b, 1. + .18 * wet); st_ = soft(vec2(P.x * .8, P.z * 7.)); if (top_) pud = smoothstep(.555, .575, soft(P.xz * .42) * .64 + soft(P.xz * 1.3 + 7.) * .36 + (wet - 1.) * .22) * (1. - leaf) * smoothstep(-.5, .2, wet); }
+#ifdef DRAWN
+  G.z += .22 * pud;
+#endif
+#ifdef DRAWN
+  // Light falls in steps with a brushed edge; the colours show the strokes
+  float st = soft(mat2(.8, .6, -.6, .8) * g * vec2(1.3, 9.)), wash = soft(g * .55 + 7.), rag = ((soft(g * 5.) - .5) * .30 + (st - .5) * .22) * mix(1., .35, in_), x_ = s * smoothstep(0., .5, t), band = mix(x_, .70 * smoothstep(.30, .36, x_ + rag * step(.001, x_)) + .30 * smoothstep(.72, .78, x_ + rag), look.x);
+  pool = mix(pool, (floor(pool * 3.) + smoothstep(.25, .75, fract(pool * 3.) + rag * .5)) / 3., look.x * .6); if (m != 1 && m != 5) { float soft_ = mix(1., .42, in_), leafy = smoothstep(.02, .16, b.g - max(b.r, b.b)); b = mix(b, vec3(dot(b, vec3(.3, .55, .15))) * vec3(.80, 1.12, .84), leafy * .45); b *= 1. + look.y * soft_ * ((st - .5) * .20 + (wash - .5) * .26); b += look.y * soft_ * (st - .5) * vec3(.025, .0, -.03); } t = band; s = 1.;
+#endif
+  float spark = dread.x > 0. ? loose(P) * dread.x : 0., lamp_ = pool * spark; pool *= 1. - dread.x;
+  vec3 lit; float w = .82 + .12 * f.x * f.x + (f.y > 0. ? .18 : -.10) * f.y; float base = P.y - ys[k]; if (base < .3 && !up) w *= .84 + .53 * max(base, 0.);
+  vec3 inside = (mix(vec3(.31, .36, .42), vec3(.55, .65, .67), hour.x) + vec3(.50, .37, .23) * min(pool, 1.25) * mix(1.35, 1., hour.x) + open * vec3(.20, .16, .11)) * w + (1. - open) * SK[5] * vec3(2.19, 1.67, 1.21) * t * s;
+  float r = m == 11 ? .55 : t; vec3 out_ = mix(SK[6], SK[7], f.y * .5 + .5) + SK[5] * r * s + pow(1. - abs(dot(f, d)), 3.) * .22 * SK[5] * max(dot(d, sun), 0.) + vec3(1., .66, .34) * min(pool, 1.4) * mix(.06, .80, hour.y);
+  lit = m == 5 ? vec3(mix(mix(.86, 1.18, hour.y), 1.12, in_)) : mix(out_, inside, in_); 
+#ifdef DRAWN
+  if (m == 1) { lit = max(lit * .9, vec3(.70, .69, .66) * mix(.58, 1., max(hour.x, in_))); b *= 1. + look.y * (st - .5) * .12; } // writing lies in the same light and paint as what it's on
+#else
+  if (m == 1) lit = max(lit, vec3(.86, .84, .80));
+#endif
+#ifdef DRAWN
+  if (m != 1 && m != 5) lit *= mix(vec3(1.), mix(vec3(.91, .96, 1.02), vec3(1.07, 1.01, .92), max(band * (1. - .8 * wx.x * wx.x), in_ * (.52 + .4 * min(pool, 1.)))), look.z) * mix(.92, .93, in_);
+#endif
+  if (dread.x > 0.) {
+#ifdef DRAWN
+    float edge = rag;
+#else
+    float edge = 0.;
+#endif
+    if (m == 31) lit = vec3(1.); else { if (m == 5) lit = mix(lit, vec3(.07 + 1.1 * spark), dread.x); else lit = lit * mix(1., mix(.44, .06, in_), dread.x) + vec3(1., .78, .50) * min(lamp_, 1.25) * .8; lit += torch(P, f, edge); }
+  }
+  if (pane) {
+    // Is one looking in from outside? By day one hardly sees through then
+    int ke = 0; for (int i = 0; i < 10; i++) if (i <= count && eye.y >= ys[i] - .04) ke = i; vec2 ue = (vec2(eye.x, -eye.z) - area.xy) * area.zw; vec4 he = texture(plan, vec3(ue, float(ke))); float home = any(lessThan(ue, vec2(0.))) || any(greaterThan(ue, vec2(1.))) ? 0. : smoothstep(.35, .65, he.r) * (1. - smoothstep(.35, .65, he.a)), from = in_ * (1. - home) * (1. - open) * mix(.12, 1., hour.x);
+    float e = pow(1. - abs(dot(f, d)), 3.); vec3 sky = air(reflect(d, f)) * mix(1., .5, in_) * (1. - .8 * dread.x * in_), c;
+    if (m == 20) { c = mix(b * lit, sky, .35 + .6 * e); a = .15 + .6 * e; c = mix(c, vec3(.05, .10, .12) + sky * .10, from); a = mix(a, max(a, .58), from); }
+    else if (m == 21) { c = mix(mix(b, vec3(1.), .35) * lit, sky, .12 + .2 * e) * (.97 + .05 * h2(floor(g * 160.))); a = .97; }
+    else if (m == 22) { float x = abs(fract(g.x / .06) - .5) * 2.; c = mix(mix(b, vec3(1.), .25) * lit * (.86 + .26 * x), sky, .15 + .5 * e); a = mix(.48, .80, x * x); }
+    else if (m == 23) { vec2 z = abs(fract(g / .16 + vec2(0., .5 * mod(floor(g.x / .16), 2.))) - .5); float x = smoothstep(.30, .22, z.x + z.y); c = mix(mix(b, vec3(1.), .4) * lit, sky, .15 + .4 * e); a = mix(.82, .36, x); }
+    else { float x = joint(g.x / 1.05 + .5, .035) * joint(g.y / 1.0 + .5, .035); vec2 z = floor(g / vec2(1.05, 1.)); c = mix(mix(vec3(.10, .13, .15), vec3(.46, .50, .50), in_ - from) * lit, mix(b * (.65 + .2 * h2(z)) * lit, sky * vec3(.36, .74, .76), .30 + .45 * e), x); a = mix(1., mix(mix(.62, .95, hour.x), .20 + .3 * e, in_ - from), x); if (from > 0.) c *= mix(1., .55, from); }
+    { float k = veil(1. - exp(-far * mist), P, wind.z) * (1. - in_); c = mix(c, air(vec3(d.x, max(d.y, 0.) * .5, d.z)), k); a = mix(a, 1., k * wx.y); } O = vec4(c + glow, a * only); if (through > 1.5 && a < .6) discard; return;
+  }
+  if (grid > 0. && up && abs(P.y - gridY) < .05) { vec2 q = g / grid; float x = 1. - joint(q.x + .5, .012) * joint(q.y + .5, .012), y = 1. - joint(q.x * .2 + .5, .004) * joint(q.y * .2 + .5, .004); b = mix(b, vec3(.05, .16, .20), max(x * .35, y * .5)); }
+  vec3 c = b * lit; vec3 fog = air(vec3(d.x, max(d.y, 0.) * .5, d.z));
+  if (wet > .01 && f.y > .6 && m != 1 && m != 5 && m != 11) { float ri = wx.z > .02 && far < 16. ? rings(vec2(P.x, -P.z), wind.z) * smoothstep(16., 5., far) : 0., fr = pow(1. - abs(dot(f, d)), 3.); vec3 sky = air(normalize(reflect(d, vec3(0., 1., 0.)) + vec3(0., ri * .5, 0.))) * (.80 + .22 * st_) + vec3(1., .68, .36) * min(pool, 1.4) * .5 * hour.y; c = mix(c, sky, pud * (.30 + .58 * fr) + (1. - pud) * (1. - leaf) * wet * .20 * fr); c += SK[7] * ri * (.20 + .22 * pud) * (1. - .7 * leaf); }
+  c = mix(mix(c, fog, veil(1. - exp(-far * mist * (.55 + .9 * exp(-max(P.y, 0.) * .3))), P, wind.z)), mix(c, vec3(.40, .52, .54) * mix(.5, 1., hour.x) * (1. - .9 * dread.x), 1. - exp(-far * .012)), in_ * (1. - open));
+  O = vec4(c + glow, a * only); }`,
+};
+const TIE = 2e-5; // how far apart things that touch are drawn: under 2 mm for each 10 m one is away
+class Scene extends Renderer {
+  constructor(canvas) {
+    super(canvas, {}, LEVEL_GLSL); const gl = this.gl; this.stage3 = this.program(`#version 300 es
+layout(location=0) in vec3 p; layout(location=2) in vec3 c; layout(location=4) in float m; uniform mat4 vp; uniform float stuff; flat out float M; void main(){ M = c.r < 0. && stuff > .5 ? stuff : m; gl_Position = vp * vec4(p, 1.); }`, `#version 300 es
+precision mediump float; flat in float M; void main(){ if (M > 14.5 && M < 15.5 || M > 19.5 && M < 24.5) discard; }`);
+    this.plan = gl.createTexture(); this.words = new Map(); this.pose = new WeakMap(); this.storeys = []; this.swing = new Map(); this.lifts = new Map(); this.sunAt = [1e9, 0]; this.show = 99; this.time = 0;
+    { const m = new Mesh(); m.quad([.5, -.5, 0], [-.5, -.5, 0], [-.5, .5, 0], [.5, .5, 0], [1, 1, 1], 1, [0, 0, 1, 1]); this.quad = this.upload(m); } { const m = new Mesh(), z = .16; m.flat(-z, -z, z, z, 0, [1, 1, 1], 1, [0, 0, 1, 1]); this.code = this.upload(m); }
+    { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 148; g.fillStyle = '#fff'; g.fillRect(0, 0, 148, 148); g.fillStyle = '#111'; QR_ROWS.forEach((r, j) => { for (let i = 0; i < 37; i++) if (r >> BigInt(36 - i) & 1n) g.fillRect(i * 4, j * 4, 4, 4); }); this.qr = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.qr); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); }
+  }
+  shadows() { // once here: the picture they're kept in. They are drawn again whenever something moves.
+    const gl = this.gl, size = this.size = min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)), unit = d => { const l = hypot(...d); return d.map(q => q / l); }; this.sun = Sky.now().sun; this.shade = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.shade); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, size, size, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    this.shadeTo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeTo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.shade, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  drop(p) { if (p) { this.gl.deleteVertexArray(p.vao); this.gl.deleteBuffer(p.buf); } }
+  /** To the graphics card, keeping the numbers for pointing at things. */
+  send(a) { const gl = this.gl, vao = gl.createVertexArray(), buf = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, a instanceof Float32Array ? a : new Float32Array(a), gl.STATIC_DRAW); let at = 0; [3, 3, 3, 2, 1].forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 48, at); at += n * 4; }); return {vao, buf, n: a.length / 12}; }
+
+  /** Another campus, or this one after a change. [only]: just these storeys' walls and floors. */
+  load(L, only, light = true) {
+    this.L = L; this.ys = floorYs(L); const n = L.floors.length; while (this.storeys.length > n) { const s = this.storeys.pop(); for (const k of ['b', 'glass', 'top']) this.drop(s[k]); }
+    for (let f = 0; f < n; f++) if (!only || only.has(f) || !this.storeys[f]) { const s = buildStorey(L, f, this.ys), old = this.storeys[f]; if (old) for (const k of ['b', 'glass', 'top']) this.drop(old[k]); this.storeys[f] = {b: this.send(s.b.a), glass: this.send(s.glass.a), top: this.send(s.top.a)}; }
+    if (light) { this.land(); this.bake(); } this.sunAt = [1e9, 0];
+  }
+  touch(o) { this.pose.delete(o); this.sunAt = [1e9, 0]; }
+  /** The ground all round, and its grass. Made again only when the campus has grown a lot. */
+  land() {
+    const r = reach(this.L).map((q, i) => (i < 2 ? floor((q - 6) / 20) : Math.ceil((q + 6) / 20)) * 20), key = r.join(); if (this.landKey === key) return; this.landKey = key; this.drop(this.earth); this.drop(this.grass);
+    let seed = 7; const luck = () => (seed = seed * 16807 % 2147483647) / 2147483647, tone = (c, k) => c.map(q => q * (1 + (luck() - .5) * k)), b = new Mesh(), G = 6, X0 = r[0] - 72, V0 = r[1] - 72, nx = Math.ceil((r[2] - r[0] + 144) / G), nv = Math.ceil((r[3] - r[1] + 144) / G);
+    const at = (i, j) => { const k = (i * 73 + j * 151) % 97 / 97, q = (i * 37 + j * 89) % 83 / 83, x = X0 + (i + .6 * k) * G, v = V0 + (j + .6 * q) * G, out = max(r[0] - 8 - x, x - r[2] - 8, r[1] - 14 - v, v - r[3] - 8, 0); return [x, -.035 + min(.9, out * out * .0006) * (.4 + k), v]; };
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nv; j++) { const p = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; for (const t of [[0, 1, 2], [0, 2, 3]]) b.tri(...t.map(k => p[k]), tone([.34, .46, .22], .10), [p[0][0], -99, p[0][2]]); } this.earth = this.send(b.a);
+    const g = new Mesh(), size = (r[2] - r[0] + 8) * (r[3] - r[1] + 8), n = min(16000, size * .9); for (let i = 0; i < n; i++) { const x = mix(r[0] - 4, r[2] + 4, luck()), v = mix(r[1] - 4, r[3] + 4, luck()), thick = .5 + .5 * sin(x * .31 + 2 * sin(v * .17)) * cos(v * .27 + x * .11); if (luck() > thick * .75 + .12) continue; const c = tone([.32, .47, .19], .25), H = .14 + .3 * thick * luck(), tip = luck() < .03 ? [.95, .52, .30] : c.map((q, k) => q * 1.35 + [.10, .06, 0][k]); for (let k = 0; k < 3; k++) { const a = luck() * PI, w = .035 + .03 * luck(), ox = (luck() - .5) * .3, ov = (luck() - .5) * .3, y = H * (.7 + .5 * luck()), up = [0, 1, 0]; g.v([x + ox - w * cos(a), -.03, v + ov - w * sin(a)], up, c.map(q => q * .8), 11); g.v([x + ox + w * cos(a), -.03, v + ov + w * sin(a)], up, c.map(q => q * .8), 11); g.v([x + ox, y, v + ov], up, tip, 11, 0, y * 2.2); } } this.grass = this.send(g.a);
+  }
+  /** Where it's indoors, how the lamps light it, and where no grass grows: one small picture for each storey. */
+  bake() {
+    const L = this.L, gl = this.gl, r = reach(L, 6), n = L.floors.length + 1, cell = max(.2, max(r[2] - r[0], r[3] - r[1]) / 900), W = Math.ceil((r[2] - r[0]) / cell), H = Math.ceil((r[3] - r[1]) / cell), px = new Uint8Array(W * H * 4 * n); this.area = [r[0], r[1], 1 / (W * cell), 1 / (H * cell)];
+    const paint = (k, ch, p, val, grow = 0) => { const xs = p.map(q => q[0]), vs = p.map(q => q[1]), i0 = max(0, floor((min(...xs) - grow - r[0]) / cell)), i1 = min(W - 1, floor((max(...xs) + grow - r[0]) / cell)), j0 = max(0, floor((min(...vs) - grow - r[1]) / cell)), j1 = min(H - 1, floor((max(...vs) + grow - r[1]) / cell)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (inPiece(p, r[0] + (i + .5) * cell, r[1] + (j + .5) * cell)) px[(k * W * H + j * W + i) * 4 + ch] = val; };
+    for (const a of L.areas) { const ps = areaPieces(a); if (a.f && !a.sky) for (const p of ps) paint(a.f - 1, 0, p, 255); if (a.roof || a.shade) for (const p of ps) paint(a.f, 0, p, 255); if (!a.f && !['lawn', 'forest'].includes(a.m)) for (const p of ps) paint(0, 2, p, 255); }
+    // Under a roof but open to the outside, like the recess before a door: whoever stands there still looks in from outside. Doors count as shut
+    const far = 5 / cell; for (let f = 0; f < n - 1; f++) { const k = f * W * H, shut = new Uint8Array(W * H), steps = new Uint8Array(W * H), line = []; for (const w of L.walls) { const S = styleOf(w); if (w.f !== f || (w.h || S.h || 3) < 1.9 || w.k === 'fence') continue; const {l, ux, uv} = wallLine(w); for (let t = -.16; t <= l + .16; t += cell * .4) { const i = floor((w.a[0] + ux * t - r[0]) / cell), j = floor((w.a[1] + uv * t - r[1]) / cell); if (i >= 0 && j >= 0 && i < W && j < H) shut[j * W + i] = 1; } }
+      const go = (c, d) => { if (px[(k + c) * 4] && !shut[c] && !steps[c] && d <= far) { steps[c] = d; px[(k + c) * 4 + 3] = 255; line.push(c); } }; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const c = j * W + i; if (px[(k + c) * 4] && [c - 1, c + 1, c - W, c + W].some(q => !px[(k + q) * 4] && !shut[q])) go(c, 1); } for (let q = 0; q < line.length; q++) { const c = line[q], d = steps[c] + 1; go(c - 1, d); go(c + 1, d); go(c - W, d); go(c + W, d); } }
+    const lamps = L.objects.map(o => { const d = MODELS[o.m]; return d?.light && !o.o?.off ? [o, d.light] : null; }).filter(Boolean);
+    for (let f = 0; f < n - 1; f++) { const mine = lamps.filter(([o]) => o.f === f); if (!mine.length) continue; const wall = new Uint8Array(W * H), gaps = openingsOf(L, f);
+      for (const w of L.walls) { if (w.f !== f) continue; const S = styleOf(w); if ((w.h || S.h || 3) < 1.9 || isGlass(w.m ?? S.k) || w.k === 'fence') continue; const {l, ux, uv} = wallLine(w), g = gapsIn(L, w, gaps).filter(q => q[2] < .5); for (let t = 0; t <= l; t += cell * .5) if (!g.some(q => t > q[0] && t < q[1])) { const i = floor((w.a[0] + ux * t - r[0]) / cell), j = floor((w.a[1] + uv * t - r[1]) / cell); wall[j * W + i] = 1; } }
+      for (const [o, own] of mine) { const d_ = recipe(L, o.m), pow = own * (d_.seen === 'Post' || d_.wide ? 7 : 1); /* outside, from high up, light reaches further */ const R = 4.6 * sqrt(pow), ci = (o.x - r[0]) / cell, cj = (o.v - r[1]) / cell, q = R / cell, k = f * W * H; for (let j = max(0, floor(cj - q)); j <= min(H - 1, cj + q); j++) for (let i = max(0, floor(ci - q)); i <= min(W - 1, ci + q); i++) { const dx = i + .5 - ci, dv = j + .5 - cj, d2 = (dx * dx + dv * dv) * cell * cell; if (d2 > R * R) continue; const m = Math.ceil(hypot(dx, dv)); let free = true; for (let z = 1; z < m; z++) if (wall[floor(cj + dv * z / m) * W + floor(ci + dx * z / m)]) { free = false; break; } if (free) { const p = (k + j * W + i) * 4 + 1; px[p] = min(255, px[p] + 170 * exp(-d2 / (3.2 * pow))); } } } }
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.plan); gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, W, H, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v);
+  }
+
+  /** Under a floor or a roof. */
+  within(x, v, f) { return this.L.areas.some(a => (a.f === f + 1 && a.f > 0 && !a.sky || a.f === f && a.roof) && areaPieces(a).some(p => inPiece(p, x, v))); }
+  /** A thing's place and make, worked out once. */
+  at(o) {
+    let p = this.pose.get(o); if (p && p.ys === this.ys) return p; const L = this.L, d = recipe(L, o.m), e = d && made(L, o); if (!e) return null; const s = d.tall ? [scaleOf(o)[0], 1, scaleOf(o)[2]] : scaleOf(o), y = footOf(L, o, this.ys), r = o.r * RAD;
+    if (!e.gpu) { e.gpu = this.send(e.a); for (const k in e.parts) e.parts[k].gpu = this.send(e.parts[k].a); }
+    const m = matrixOf(o.x, y, o.v, r, (o.p || 0) * RAD, (o.q || 0) * RAD, s); p = {ys: this.ys, d, e, m, s2: s.map(q => q * q), s, y, r: e.r * max(...s), tint: colour(o.c || d.c), stuff: STUFF[o.k || '']?.[1] || 0}; p.glassy = p.stuff >= 20 && p.stuff <= 24; p.pane = p.glassy ? p.stuff : 20; p.inner = this.within(o.x, o.v, o.f); if (p.glassy && e.see) p.stuff = 0; this.pose.set(o, p); return p;
+  }
+  /** Words or a picture, as a texture. */
+  wording(t, o, d, ratio) {
+    const img = t.img ?? (d.image ? o.img : null), text = t.text ?? (t.line === undefined ? o.t ?? d.text ?? '' : (o.t ?? d.text).split('\n')[t.line] ?? ''), arrow = t.arrow ?? o.o?.arrow, ground = t.ground ?? hex(o.c || d.c), light = colour(ground).reduce((a, q, i) => a + q * [.3, .59, .11][i], 0) > .56, ink = t.ink || (o.ink ?? (!o.c && d.ink)) || (light ? '#1b2a30' : '#ffffff'), key = [text, arrow, ground, ink, t.fit ? 'fit' : ratio.toFixed(2), t.bare, t.plain, img, t.mirror, t.raised].join('|');
+    let w = this.words.get(key); if (w) return w; if (!text && !img && !t.always && !d.image && (!arrow || t.line !== undefined)) { this.words.set(key, w = {}); return w; }
+    const gl = this.gl, c = document.createElement('canvas'), g = c.getContext('2d'), lines = String(text).split('\n'), face = t.plain ? '"Arial Narrow", Arial, sans-serif' : t.raised ? 'Arial, Helvetica, sans-serif' : FONT, heavy = t.raised ? 800 : 600, caps = t.raised && text === String(text).toUpperCase(); let H = lines.length > 2 ? 320 : lines.length > 1 ? 224 : 128;
+    const size = caps ? .95 : .62; if (t.fit) { if (t.raised) g.letterSpacing = `${H * size * .09 | 0}px`; g.font = `${heavy} ${H * size / lines.length}px ${face}`; ratio = max(...lines.map(l => g.measureText(l).width)) / H + .5; } if (ratio > 12) H = min(H, 1800 / ratio); if (ratio < 1) H = 420; c.width = min(2048, max(16, H * ratio)) | 0; c.height = H | 0; const W = c.width; H = c.height; if (t.raised) g.letterSpacing = `${H * size * .09 | 0}px`;
+    if (!t.bare) { g.fillStyle = ground; g.fillRect(0, 0, W, H); } g.fillStyle = t.bare ? ground : ink; g.strokeStyle = g.fillStyle; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const put = () => { gl.bindTexture(gl.TEXTURE_2D, w.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); };
+    let x0 = 0, x1 = W; const dir = {left: PI, right: 0, up: -PI / 2, back: PI / 2}[arrow]; if (dir !== undefined) { const a = min(H * .8, W * .3), left = arrow !== 'right' !== !!t.mirror, m = left ? a * .62 : W - a * .62; g.save(); g.translate(m, H / 2); g.rotate(t.mirror && (arrow === 'left' || arrow === 'right') ? PI - dir : dir); g.lineWidth = a * .11; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-a * .3, 0); g.lineTo(a * .3, 0); g.moveTo(a * .06, -a * .24); g.lineTo(a * .3, 0); g.lineTo(a * .06, a * .24); g.stroke(); g.restore(); left ? x0 = a : x1 = W - a; }
+    if (text) { // as large as fits, over as many lines as it needs
+      const wide = (x1 - x0) * .93, wrap = px => { g.font = `${t.plain ? 700 : 600} ${px}px ${face}`; return lines.flatMap(l => { const out = []; let s = ''; for (const q of l.split(' ')) { if (s && g.measureText(`${s} ${q}`).width > wide) { out.push(s); s = q; } else s = s ? `${s} ${q}` : q; } out.push(s); return out; }); }; let px = H * .74 / (lines.length > 1 ? lines.length * 1.05 : 1), ls = t.fit ? (g.font = `${heavy} ${px * size / .74}px ${face}`, lines) : wrap(px); if (t.fit) px *= size / .74; else for (let i = 0; i < 40 && (ls.length * px * 1.12 > H * .92 || max(...ls.map(l => g.measureText(l).width)) > wide); i++) { px *= .92; ls = wrap(px); }
+      if (t.raised) { // letters of metal: an inked edge, lighter towards the sky
+        const c3 = colour(ground), tone = k => hex(c3.map(q => cl(q * k))), light_ = g.createLinearGradient(0, H * .12, 0, H * .88); light_.addColorStop(0, tone(1.16)); light_.addColorStop(.5, tone(1)); light_.addColorStop(.56, tone(.84)); light_.addColorStop(1, tone(.95)); g.fillStyle = light_; g.strokeStyle = '#1d1b24'; g.lineWidth = H * .075; g.lineJoin = 'round';
+        ls.forEach((l, i) => g.strokeText(l, (x0 + x1) / 2, H / 2 + (i - (ls.length - 1) / 2) * px * 1.12 + px * .06, wide)); }
+      ls.forEach((l, i) => g.fillText(l, (x0 + x1) / 2, H / 2 + (i - (ls.length - 1) / 2) * px * 1.12 + px * .06, wide)); }
+    w = {tex: gl.createTexture(), ratio: W / H, ground: colour(ground)}; put(); const src = img && this.L.files[img]; if (src) { const i = new Image(); i.onload = () => { const s = max(W / i.width, H / i.height); g.drawImage(i, (W - i.width * s) / 2, (H - i.height * s) / 2, i.width * s, i.height * s); put(); }; i.src = src; } else if (d.image) { g.fillStyle = '#d9cfba'; g.fillRect(0, 0, W, H); g.fillStyle = '#5d6f72'; g.font = `600 ${H * .1}px ${FONT}`; g.fillText('Your picture', W / 2, H / 2); put(); }
+    this.words.set(key, w); return w;
+  }
+  forget() { for (const w of this.words.values()) if (w.tex) this.gl.deleteTexture(w.tex); this.words.clear(); }
+
+  /** A small picture of one model, on the canvas's lower left corner. */
+  portrait(L, o, w, h, back) {
+    const keep = [this.L, this.ys, this.storeys, this.light, this.sunAt, this.area, this.sunShow]; this.L = {...L, floors: [{name: '', h: 3.2}, {name: '', h: 3.2}], walls: [], areas: [], points: [], objects: [o]}; this.ys = [0, 3.2, 6.4]; this.storeys = []; this.light = new Float32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 1]); this.area = [1e6, 1e6, 1, 1]; this.pose.delete(o);
+    const q = this.at(o), b = q.e.box, s = q.s, mid = [(b[0] + b[3]) / 2 * s[0], (b[1] + b[4]) / 2 * s[1], (b[2] + b[5]) / 2 * s[2]], size = max(.12, hypot((b[3] - b[0]) * s[0], (b[4] - b[1]) * s[1], (b[5] - b[2]) * s[2]) / 2), yaw = PI + .6, pitch = q.d.on === 'ceiling' ? -.35 : .38, d = size / Math.tan(15 * RAD) * 1.02, y = q.y + mid[1], cam = Renderer.camera(mid[0] - sin(yaw) * cos(pitch) * d, y + sin(pitch) * d, mid[2] - cos(yaw) * cos(pitch) * d, yaw, pitch, 30 * RAD, w / h, 0, 0, d * .05, d * 4);
+    cam.look = [0, 0]; this.sunAt = [0, 0]; this.sunShow = 99; this.draw(cam, w, h, {bare: back, mist: 0}); [this.L, this.ys, this.storeys, this.light, this.sunAt, this.area, this.sunShow] = keep; this.pose.delete(o);
+  }
+  /** Everything that throws a shadow, seen from the sun, around where one is. */
+  shine(x, v, S = 62) {
+    const gl = this.gl, L = this.sun, r = (d => { const l = hypot(...d); return d.map(q => q / l); })([L[2], 0, -L[0]]), u = [L[1] * r[2] - L[2] * r[1], L[2] * r[0] - L[0] * r[2], L[0] * r[1] - L[1] * r[0]], c = [x, 0, -v], D = 130, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    this.light = new Float32Array([r[0] / S, u[0] / S, -L[0] / D, 0, r[1] / S, u[1] / S, -L[1] / D, 0, r[2] / S, u[2] / S, -L[2] / D, 0, -dot(r, c) / S, -dot(u, c) / S, dot(L, c) / D, 1]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeTo); gl.viewport(0, 0, this.size, this.size); gl.disable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); const {p, u: U} = this.stage3; gl.useProgram(p);
+    const go = (m, q, stuff = 0) => { if (!q?.n) return; gl.uniformMatrix4fv(U.vp, false, m ? times(this.light, m) : this.light); gl.uniform1f(U.stuff, stuff); gl.bindVertexArray(q.vao); gl.drawArrays(gl.TRIANGLES, 0, q.n); };
+    this.storeys.forEach((s, f) => { if (f > this.show) return; go(null, s.b); if (f < this.show || this.show > 50) go(null, s.top); });
+    for (const o of this.L.objects) { if (o.f > this.show || o.hidden) continue; const q = this.at(o); if (!q || q.r < .25 || q.inner && !q.d.tall && q.d.on !== 'opening' || hypot(o.x - x, o.v - v) > S * 1.5 || q.d.walks) continue; go(q.m, q.e.gpu, q.stuff); if (q.d.door && !isGlass(o.k)) for (const k of ['leaf', 'leaf2']) { const z = q.e.parts[k]; if (z) go(times(q.m, matrixOf(...z.at, 0)), z.gpu); } }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.sunAt = [x, v];
+  }
+  /** [upTo]: the highest storey shown; [cut]: walls only so high; [open]: seen from above, without a roof. */
+  draw(cam, w, h, {people, dots, mist = .012, wind = [.8, -.3, 0], upTo = 99, cut = 99, open = false, lift = 0, sel, ghost, codes = true, skip, grid = 0, bare, hide, day} = {}) {
+    const gl = this.gl, {p: prog, u} = this.lit, L = this.L, sky = Sky.now(day || !!bare || undefined); mist = mist * sky.mist + (sky.wx ? Weather.haze(mist) : 0); if (!bare && this.moved(sky)) { this.sun = sky.sun; this.sunAt = [1e9, 0]; } this.show = upTo; { const x = cam.look?.[0] ?? cam.x, v = cam.look?.[1] ?? cam.v; if (hypot(this.sunAt[0] - x, this.sunAt[1] - v) > 18 || this.sunShow !== upTo) { this.sunShow = upTo; this.shine(round(x / 6) * 6, round(v / 6) * 6, cam.look ? 80 : 62); } }
+    if (lift) { const m = cam.vp, vp = m.slice(); for (let i = 0; i < 4; i++) vp[12 + i] = m[12 + i] - m[4 + i] * lift; cam = {...cam, vp, eye: [cam.eye[0], cam.eye[1] + lift, cam.eye[2]]}; }
+    const ink = !bare && this.ink?.ok && this.ink; if (ink) ink.begin(w, h);
+    gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    if (bare) { gl.clearColor(...bare, 1); gl.clear(gl.COLOR_BUFFER_BIT); } else { const d = this.dome; gl.useProgram(d.p); Sky.give(gl, d.u, sky, false, this.time); gl.uniform3fv(d.u.f, cam.f); gl.uniform3fv(d.u.r, cam.r); gl.uniform3fv(d.u.u, cam.u); gl.uniform4f(d.u.lens, cam.t, cam.aspect, cam.ox, cam.oy); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    ink && ink.shapes(true); gl.enable(gl.DEPTH_TEST); gl.useProgram(prog); if (LOOK) gl.uniform3f(u.look, LOOK.bands, LOOK.stroke, LOOK.cool); const ys = [...this.ys, ...Array(10).fill(1e6)].slice(0, 10), topY = upTo < L.floors.length ? this.ys[upTo] + min(cut, L.floors[upTo].h - (open ? SLAB + .02 : -.01)) : 1e6, roofY = upTo < L.floors.length && open ? this.ys[upTo + 1] - SLAB + .19 : 1e6;
+    gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniformMatrix4fv(u.light, false, this.light); gl.uniform3fv(u.eye, cam.eye); Sky.give(gl, u, sky); gl.uniform1f(u.mist, mist); gl.uniform1f(u.only, 1); gl.uniform3fv(u.wind, wind); gl.uniform4fv(u.area, this.area); gl.uniform1fv(u.ys, ys); gl.uniform1i(u.count, L.floors.length); gl.uniform1f(u.open, open ? 1 : 0); gl.uniform1f(u.night, this.time * 1.4); gl.uniform1f(u.facet, 0); gl.uniform1f(u.cap, 0); gl.uniform1f(u.through, 0); gl.uniform3f(u.glow, 0, 0, 0); gl.uniform4f(u.paint, 0, 0, 0, 0); gl.uniform1f(u.pane, 20); gl.uniform1f(u.tie, this.tie ?? TIE); gl.uniform1f(u.stuff, 0); gl.uniform3f(u.tint, .7, .7, .7);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.plan); gl.uniform1i(u.plan, 2); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shade); gl.uniform1i(u.shade, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.sheet); gl.uniform1i(u.sheet, 0);
+    const still = p => { if (!p?.n) return; gl.uniformMatrix4fv(u.model, false, ONE); gl.uniform3f(u.stretch, 1, 1, 1); gl.bindVertexArray(p.vao); gl.drawArrays(gl.TRIANGLES, 0, p.n); }, part = (q, m, s2) => { if (!q?.n) return; gl.uniformMatrix4fv(u.model, false, m); gl.uniform3fv(u.stretch, s2); gl.bindVertexArray(q.vao); gl.drawArrays(gl.TRIANGLES, 0, q.n); };
+    gl.uniform1f(u.grid, grid); gl.uniform1f(u.gridY, this.ys[min(upTo, L.floors.length - 1)] - (upTo ? 0 : .02)); gl.uniform1f(u.clip, 1e6); if (!bare) { still(this.earth); still(this.grass); }
+    for (let f = 0; f < this.storeys.length && f <= upTo; f++) { gl.uniform1f(u.clip, f === upTo ? topY : 1e6); gl.uniform1f(u.cap, f === upTo && open ? 1 : 0); still(this.storeys[f].b); if (f < upTo) still(this.storeys[f].top); } gl.uniform1f(u.cap, 0);
+    // Things: only those in the picture and large enough to be seen
+    const m = cam.vp, planes = [[1, 0], [-1, 0], [1, 1], [-1, 1]].map(([k, r]) => { const q = [0, 1, 2, 3].map(j => m[j * 4 + 3] + k * m[j * 4 + r]), l = hypot(q[0], q[1], q[2]); return q.map(z => z / l); }), seen = [];
+    let storey = 0; while (storey + 1 < this.ys.length - 1 && cam.eye[1] > this.ys[storey + 1] + .3) storey++; const inside = !open && !bare && this.within(cam.eye[0], -cam.eye[2], storey); // what stands indoors is mostly hidden from outside and from other storeys
+    const list = ghost ? [...L.objects, ...ghost] : L.objects; for (const o of list) { if (o.f > upTo || o === skip || o.hidden || hide?.(o)) continue; const q = this.at(o); if (!q || q.d.walks && people || q.d.plan && !open && !bare) continue; const x = o.x, y = q.y, z = -o.v; if (planes.some(k => k[0] * x + k[1] * y + k[2] * z + k[3] < -q.r)) continue; const far = hypot(x - cam.eye[0], y - cam.eye[1], z - cam.eye[2]); if (!open && q.r / far < (!q.inner || bare || q.d.tall || q.d.on === 'opening' ? .0035 : inside && o.f === storey ? .012 : .035)) continue; q.far = far; seen.push([o, q]); }
+    const swung = (o, q, k) => { const at = q.e.parts[k].at, name = k.split('.')[0]; let t; if (name === 'spin') { const a = o.o?.off ? .4 : this.time * (at[3] ? 14 : 7); t = at[3] ? matrixOf(at[0], at[1], at[2], 0, 0, a) : matrixOf(at[0], at[1], at[2], a); } else if (q.d.door) { const w = o.o?.way, g = sel?.has(o) && !o.o?.locked ? .85 : this.swing.get(o.id) ?? (o.o?.open ? 1 : 0), a = g * 1.45 * (w === 'back' ? -1 : w === 'front' ? 1 : this.side?.(o.id) ?? 1), over = name === 'leaf' && !q.e.parts.leaf2 && o.o?.hinge; if (w === 'slide') t = matrixOf(at[0] + (name === 'leaf' ? 1 : -1) * (over ? 1 : -1) * g * abs(at[0]) * (q.e.parts.leaf2 ? .94 : 1.9), at[1], at[2] + (g ? .15 : 0), 0); else t = over ? matrixOf(-at[0], at[1], at[2], PI + a) : matrixOf(at[0], at[1], at[2], name === 'leaf' ? -a : a); } else t = matrixOf(at[0], at[1], at[2], 0); return times(q.m, t); };
+    const own = (o, q) => { gl.uniform3fv(u.tint, q.tint); gl.uniform1f(u.stuff, q.stuff); gl.uniform1f(u.pane, q.pane); const s = sel?.has(o); gl.uniform3f(u.glow, s ? .10 : 0, s ? .05 : 0, 0); gl.uniform1f(u.clip, o.f < upTo ? 1e6 : q.d.tall || q.d.on === 'opening' ? (cut < 9 && (q.d.on === 'opening' || q.d.lift || /pillar/.test(q.d.id)) ? topY : roofY) : 1e6); };
+    const lifts = (o, q, see) => { const t = this.lifts.get(o.id), base = q.y, y = (t?.y ?? base) - base; if (!see) part(q.e.parts.cabin.gpu, times(q.m, matrixOf(0, y, 0, 0)), q.s2); if (see) return; for (let f = o.f; f <= topOf(L, o) && f <= upTo; f++) { const k = f === o.f ? 0 : this.ys[f] - base, d = t && abs(t.y - base - k) < .05 ? sm(t.open) * .46 : 0; gl.uniform1f(u.clip, f === upTo && open ? topY : 1e6); part(q.e.parts.leaf.gpu, times(q.m, matrixOf(-d, k, 0, 0)), q.s2); part(q.e.parts.leaf2.gpu, times(q.m, matrixOf(d, k, 0, 0)), q.s2); } };
+    for (const [o, q] of seen) { own(o, q); part(q.e.gpu, q.m, q.s2); if (q.d.lift) { lifts(o, q); continue; } for (const k in q.e.parts) if (!/glass/.test(k)) part(q.e.parts[k].gpu, swung(o, q, k), q.s2); }
+    gl.uniform1f(u.clip, 1e6); gl.uniform1f(u.stuff, 0); gl.uniform3f(u.glow, 0, 0, 0);
+    for (const [o, q] of seen) if (q.e.tags.length && q.far < 90) for (const t of q.e.tags) { if (q.d.lift && o.f + t.of > upTo || cut < 9 && o.f === upTo && (q.d.on === 'opening' || q.d.lift) && q.y + t.y * q.s[1] > topY) continue; const s = q.s, txt = q.d.lift ? {...t, text: String(o.f + t.of || 'G')} : t, y = q.d.lift ? {...t, y: t.y} : t, wd = this.wording(txt, o, q.d, t.w * s[0] / (t.h * s[1])); if (!wd.tex) continue; const hh = t.h, ww = t.fit ? min(t.w, hh * s[1] * wd.ratio / s[0]) : t.w, k = (t.v < 0 ? -1 : 1);
+      if (t.thick) { gl.uniform4f(u.paint, ...wd.ground.map(z => z * .7), 1); part(this.block, times(q.m, times(matrixOf(y.x, y.y - hh / 2 - .012, y.v - .012 * cos(t.r || 0), t.r || 0, t.p || 0), matrixOf(0, 0, 0, 0, 0, 0, [ww + .024, hh + .024, .02]))), q.s2); gl.uniform4f(u.paint, 0, 0, 0, 0); }
+      gl.bindTexture(gl.TEXTURE_2D, wd.tex); if (t.raised) for (let k = q.far < 40 ? 6 : 2, i = 1; i <= k; i++) part(this.quad, times(q.m, matrixOf(y.x, y.y, y.v - t.raised * i / k * cos(t.r || 0), t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]);
+      part(this.quad, times(q.m, matrixOf(y.x, y.y, y.v, t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]); }
+    gl.bindTexture(gl.TEXTURE_2D, this.sheet); if (codes && this.qr) { gl.bindTexture(gl.TEXTURE_2D, this.qr); for (const p of L.points) if (p.code && p.f <= upTo) part(this.code, matrixOf(p.code[0], this.ys[p.f] + .014 + upAt(L, p.f, ...p.code), p.code[1], 0), [1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, this.sheet); }
+    if (people) { gl.uniform1f(u.facet, LOOK ? 0 : 1); people(this); gl.uniform1f(u.facet, 0); gl.uniform4f(u.paint, 0, 0, 0, 0); }
+    // What's see-through comes last, from the back to the front
+    const panes = () => { for (let f = 0; f < this.storeys.length && f <= upTo; f++) { gl.uniform1f(u.clip, f === upTo ? topY : 1e6); still(this.storeys[f].glass); }
+      for (const [o, q] of seen.filter(([, q]) => q.e.see || q.glassy).sort((a, b) => b[1].far - a[1].far)) { own(o, q); if (q.glassy && !q.e.see) { part(q.e.gpu, q.m, q.s2); if (q.d.lift) continue; for (const k in q.e.parts) part(q.e.parts[k].gpu, swung(o, q, k), q.s2); } else for (const k in q.e.parts) if (/glass/.test(k)) part(q.e.parts[k].gpu, swung(o, q, k), q.s2); } };
+    if (ink) { gl.depthFunc(gl.LEQUAL); gl.drawBuffers([gl.NONE, gl.COLOR_ATTACHMENT1]); gl.uniform1f(u.through, 2); panes(); ink.shapes(false); } // no lines of what's behind frosted glass, the nearest pane counts
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(u.through, 1); panes(); gl.depthFunc(gl.LESS);
+    gl.uniform1f(u.through, 0); gl.uniform1f(u.clip, 1e6); gl.uniform3f(u.glow, 0, 0, 0); gl.uniform1f(u.stuff, 0); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    if (dots?.length) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(this.dots.p); gl.uniformMatrix4fv(this.dots.u.vp, false, cam.vp); gl.uniform1f(this.dots.u.scale, h * (cam.focus ?? cam.t)); gl.bindVertexArray(this.dotVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.dotBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dots), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, dots.length / 8); }
+    gl.depthMask(true); gl.disable(gl.SCISSOR_TEST); if (ink) { ink.haze = sky.wx ? mist * sky.wx[1] * Weather.out : 0; ink.end(w, h); } if (!bare && sky.wx && (!cam.look || !open)) this.rain.draw(cam, w, h, ink, sky); this.drawn = seen.length;
+  }
+  put(mesh, m, stretch, c) { if (this.rise) { m = Array.from(m); m[13] += this.rise; } super.put(mesh, m, stretch, c); }
+}
+
+/** Where the code of a place belongs: flat on the floor just beside the line people walk, clear of walls and things. */
+function besideWay(L, p, hit = () => false) {
+  const ways = L.paths.filter(e => e.a === p.id || e.b === p.id).map(e => L.points.find(q => q.id === (e.a === p.id ? e.b : e.a))).filter(q => q && q.f === p.f && hypot(q.x - p.x, q.v - p.v) > .1), hs = ways.map(q => atan2(q.x - p.x, q.v - p.v)).sort((a, b) => a - b), NEAR = .42, out = [];
+  const far = (x, v) => min(9, ...hs.map(h => { const dx = x - p.x, dv = v - p.v, t = max(0, dx * sin(h) + dv * cos(h)); return hypot(dx - t * sin(h), dv - t * cos(h)); }));
+  for (let r = NEAR; r < 1.3; r += .06) for (let i = 0; i < 48; i++) { const a = i * PI / 24, x = p.x + r * sin(a), v = p.v + r * cos(a), d = far(x, v); if (d > NEAR - .02 && !hit(x, v)) out.push([r + .4 * abs(d - NEAR) + .02 * (sin(a - (hs[0] ?? 0)) < 0 ? 0 : 1), x, v]); }
+  out.sort((a, b) => a[0] - b[0]); const [, x, v] = out[0] || [0, p.x + NEAR, p.v]; return [+x.toFixed(2), +v.toFixed(2)];
+}
+
+// ---- Keeping it: in the project's folder simulator/levels (when serve.py shows the page), in this browser, and as a file ----
+const Store = {
+  db: null, memory: {}, folder: false, edit: true, seen: new Map(), sent: new Set(), turn: Promise.resolve(),
+  /** Who opens a shared address needs the key from the link for editing to save into the folder; this browser remembers it. */
+  key: (() => { try { const q = new URL(location.href), k = q.searchParams.get('edit'); if (k) { localStorage.setItem('edit-key', k); q.searchParams.delete('edit'); history.replaceState(null, '', q); } return localStorage.getItem('edit-key') || ''; } catch { return ''; } })(),
+  head() { return this.key ? {'X-Edit-Key': this.key} : {}; },
+  async open() { if (this.db !== null) return this.db; this.db = await new Promise(done => { try { const q = indexedDB.open('smartqrnav-campus', 1); q.onupgradeneeded = () => { q.result.createObjectStore('levels', {keyPath: 'id'}); q.result.createObjectStore('notes'); }; q.onsuccess = () => done(q.result); q.onerror = () => done(false); q.onblocked = () => done(false); } catch { done(false); } }); return this.db; },
+  async run(store, mode, f) { const db = await this.open(); if (!db) return undefined; return new Promise((done, no) => { const t = db.transaction(store, mode), q = f(t.objectStore(store)); t.oncomplete = () => done(q.result); t.onerror = t.onabort = () => no(t.error || new Error('It couldn’t be saved.')); }); },
+  /** What lies in the folder: {levels: [{id, name, saved}], gone: {id: when}}, or null without the server. */
+  async list() { this.folder = false; if (!/^http/.test(location.protocol)) return null; try { const r = await fetch('levels/', {headers: this.head(), signal: AbortSignal.timeout(4000)}), q = r.ok ? await r.json() : null; this.folder = Array.isArray(q?.levels); this.edit = q?.edit !== false; return this.folder ? q : null; } catch { return null; } },
+  async read(id) { try { const r = await fetch(`levels/${id}.json`); return r.ok ? await r.json() : null; } catch { return null; } },
+  /** True, false, or 'other' if somebody else has changed it since it was opened here. */
+  async write(q) {
+    const go = async () => { const was = this.seen.get(q.id); this.sent.add(q.saved); return fetch(`levels/${q.id}.json`, {method: 'PUT', body: JSON.stringify(q), headers: {...this.head(), ...(was === undefined ? {} : {'X-Was': String(was)})}}); };
+    try { let r = await go(); if (r.status === 409) { const there = (await r.json()).saved; if (!this.sent.has(there)) return 'other'; this.seen.set(q.id, there); r = await go(); } if (r.ok) this.seen.set(q.id, q.saved); return r.ok; } catch { return false; }
+  },
+  /** The campus that comes with it needs no file as long as nobody changed it, nor does an empty one. */
+  own: q => !!(q.touched || !q.base && (q.walls.length || q.objects?.length)),
+  /** Says where it is now: 'folder', 'browser', 'same' (nothing of one's own in it yet), or false. */
+  save(L) { return this.turn = this.turn.catch(() => {}).then(() => this.keep(L)); },
+  async keep(L) {
+    this.now = L.id;     const q = JSON.parse(JSON.stringify({...L, saved: Date.now()})); let at = false, wrong = null; try { if (await this.open()) { await this.run('levels', 'readwrite', s => s.put(q)); at = 'browser'; } else this.memory[q.id] = JSON.stringify(q); } catch (e) { wrong = e; }
+    if (/^http/.test(location.protocol)) { if (!this.own(q)) { if (this.folder) at = 'same'; } else if (this.edit || !this.folder) { const done = await this.write(q); if (done === 'other') { /* both stay: this one goes on as a copy */ if (at) await this.run('levels', 'readwrite', s => s.delete(q.id)); else delete this.memory[q.id]; L.id = newLevel().id; L.name += ' (2)'; await this.keep(L); return 'copy'; } this.folder = !!done; if (done) at = 'folder'; } } if (!at && wrong) throw wrong; return at;
+  },
+  async mine(id) { if (!await this.open()) return this.memory[id] ? JSON.parse(this.memory[id]) : null; return await this.run('levels', 'readonly', s => s.get(id)) || null; },
+  async mines() { if (!await this.open()) return Object.values(this.memory).map(q => JSON.parse(q)); return await this.run('levels', 'readonly', s => s.getAll()); },
+  /** The newer one of what the browser and the folder have. */
+  async get(id) { const q = await this.mine(id).catch(() => null), there = (await this.list())?.levels.find(z => z.id === id); if (id !== this.now || !this.seen.has(id)) this.seen.set(id, there?.saved || 0); this.now = id; return there && there.saved > (q?.saved || 0) && await this.read(id) || q; },
+  async all() { const out = new Map((await this.mines().catch(() => [])).map(q => [q.id, q])), there = await this.list(); await Promise.all((there?.levels || []).map(async z => { if (z.id !== this.now) this.seen.set(z.id, z.saved); if (z.saved > (out.get(z.id)?.saved || 0)) { const q = await this.read(z.id); if (q) out.set(z.id, q); } })); return [...out.values()].filter(q => !(there?.gone[q.id] > (q.saved || 0))); },
+  /** Puts into the folder what so far only this browser has. */
+  async sync() { const there = await this.list(); if (!there || !this.edit) return; for (const q of await this.mines().catch(() => [])) if (this.own(q) && !(there.gone[q.id] > (q.saved || 0)) && !((there.levels.find(z => z.id === q.id)?.saved ?? -1) >= (q.saved || 0))) { this.seen.set(q.id, there.levels.find(z => z.id === q.id)?.saved || 0); await this.write(q); } },
+  async remove(id) { delete this.memory[id]; if (await this.open()) await this.run('levels', 'readwrite', s => s.delete(id)); if (/^http/.test(location.protocol)) await fetch(`levels/${id}.json`, {method: 'DELETE', headers: this.head()}).catch(() => {}); },
+  async note(k, v) { if (!await this.open()) return v === undefined ? this.memory['note ' + k] : (this.memory['note ' + k] = v); return v === undefined ? this.run('notes', 'readonly', s => s.get(k)) : this.run('notes', 'readwrite', s => s.put(v, k)); },
+};
+/** A file from outside may lack things, or hold nonsense: only what is understood is kept. */
+function sound(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.floors) || !raw.floors.length || !Array.isArray(raw.walls)) throw new Error('This isn’t a campus file.'); const L = {...newLevel(), ...raw}, num = q => Number.isFinite(q), n = raw.floors.length = min(raw.floors.length, 9), pt = p => Array.isArray(p) && num(p[0]) && num(p[1]), arr = q => Array.isArray(q) ? q : [], obj = q => q && typeof q === 'object' && !Array.isArray(q) ? q : {};
+  L.name = String(L.name || 'Campus').slice(0, 80); L.floors = raw.floors.slice(0, n).map((f, i) => ({name: String(f?.name || `Floor ${i}`).slice(0, 40), h: cl(+f?.h || 3.2, 2.4, 12)})); L.models = obj(L.models); L.files = obj(L.files); const on = q => num(q?.f) && q.f >= 0 && q.f < n; const seen = new Set(); let k = max(+L.next || 1, 1); const id = q => { if (typeof q.id !== 'string' || seen.has(q.id)) q.id = 'n' + (k++).toString(36) + 'x'; seen.add(q.id); return q; };
+  L.walls = arr(L.walls).filter(w => on(w) && pt(w.a) && pt(w.b)).map(id); L.areas = arr(L.areas).filter(a => on(a) && Array.isArray(a.pts) && a.pts.length >= (a.w ? 2 : 3) && a.pts.every(pt)).map(id); L.points = arr(L.points).filter(p => on(p) && num(p.x) && num(p.v)).map(id); const has = new Set(L.points.map(p => p.id)); L.paths = arr(L.paths).filter(p => p && has.has(p.a) && has.has(p.b) && p.a !== p.b);
+  L.objects = arr(L.objects).filter(o => on(o) && num(o.x) && num(o.v) && (MODELS[o.m] || L.models[o.m])).map(o => { id(o); if (!num(o.r)) o.r = 0; if (o.s && !(Array.isArray(o.s) && o.s.length === 3 && o.s.every(q => num(q) && q > 0))) delete o.s; return o; }); if (!num(L.start?.x) || !num(L.start?.v)) L.start = {x: 0, v: -4, h: 0, f: 0}; L.next = k; return L;
+}
