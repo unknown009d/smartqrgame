@@ -8,8 +8,8 @@ const Voice = {
   get silent() { return App.quietly; },
   ctx: null, on: true, vol: 1, queue: [], now: null, missing: new Set(), clips: {}, level: 0,
   key(s) { const n = s.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return n; },
-  unlock() { if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) { const c = this.ctx = new A(), g = this.all = c.createGain(); g.connect(c.destination); Object.defineProperty(c, 'destination', {get: () => g}); /* whatever plays goes through the phone's volume (inspect.js) */ let v = NaN; try { v = parseFloat(localStorage.getItem('volume')); } catch {} this.loud(isNaN(v) ? this.vol : v); } } this.ctx?.resume?.(); },
-  /** How loud everything is, 0 to 1. */
+  unlock() { if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) { const c = this.ctx = new A(), g = this.all = c.createGain(); g.connect(c.destination); /* the app's voice, its beeps and the phone's ringing go through this one and follow the phone's volume keys (inspect.js); the world around plays past it */ let v = NaN; try { v = parseFloat(localStorage.getItem('volume')); } catch {} this.loud(isNaN(v) ? this.vol : v); } } this.ctx?.resume?.(); },
+  /** How loud the phone is, 0 to 1. Steps, wind, people and everything else in the world stay as they are. */
   loud(v) { this.vol = round(cl(v) * 10) / 10; if (this.all) this.all.gain.setTargetAtTime(this.vol ** 2, this.ctx.currentTime, .02); try { localStorage.setItem('volume', this.vol); } catch {} },
   async clip(s) {
     const k = this.key(s), c = window.VOICE_CLIPS?.[k]; if (!c || !this.ctx) return null;
@@ -36,12 +36,12 @@ const Voice = {
     if (window.VOICE_CLIPS && !VOICE_CLIPS[this.key(q.s)]) this.missing.add(q.s);
     if (!this.on || !this.ctx || this.silent) return;
     const buf = await this.clip(q.s); if (this.now !== q || !this.on || this.silent) return;
-    if (buf) { this.hush(); const n = this.src = this.ctx.createBufferSource(); n.buffer = buf; n.playbackRate.value = this.rate || 1; n.connect(this.ctx.destination); n.start(); q.left = max(q.left, .1); }
+    if (buf) { this.hush(); const n = this.src = this.ctx.createBufferSource(); n.buffer = buf; n.playbackRate.value = this.rate || 1; n.connect(this.all); n.start(); q.left = max(q.left, .1); }
     else if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(q.s); u.lang = 'en-IN'; u.rate = 1.05; u.volume = this.vol; this.spoke = true; speechSynthesis.speak(u); }
   },
   beep(notes) {
     if (this.dead || !this.on || !this.ctx || this.silent) return; let t = this.ctx.currentTime + .01;
-    for (const [f, d, g = .12] of notes) { const o = this.ctx.createOscillator(), v = this.ctx.createGain(); o.frequency.value = f; o.type = 'sine'; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .012); v.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(v).connect(this.ctx.destination); o.start(t); o.stop(t + d + .02); t += d * .7; }
+    for (const [f, d, g = .12] of notes) { const o = this.ctx.createOscillator(), v = this.ctx.createGain(); o.frequency.value = f; o.type = 'sine'; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .012); v.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(v).connect(this.all); o.start(t); o.stop(t + d + .02); t += d * .7; }
   },
 };
 

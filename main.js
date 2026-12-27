@@ -335,21 +335,22 @@ const hours = () => { for (const b of document.querySelectorAll('button[data-tim
 const skies = () => { for (const b of document.querySelectorAll('button[data-weather]')) b.setAttribute('aria-pressed', b.dataset.weather === Weather.pick); }; skies(); for (const b of document.querySelectorAll('button[data-weather]')) b.onclick = () => { Weather.choose(b.dataset.weather); skies(); };
 $('dim').onclick = () => setDim(!document.body.classList.contains('dim'));
 $('sound').onclick = () => { Voice.unlock(); Voice.on = !Voice.on; if (!Voice.on) { Voice.hush(); Choir.hush(); } $('sound').setAttribute('aria-pressed', Voice.on); };
-$('open').onclick = () => { Voice.unlock(); if (tour || document.body.classList.contains('title')) roam(); Desk.leave(); App.open(); if (locked() || !kept) return; if (!Touch.on) { raise(false); grab(); } };
+$('open').onclick = () => { Voice.unlock(); if (tour || document.body.classList.contains('title')) roam(); if (Desk.on) return; /* this visit begins at their desk */ Desk.leave(); App.open(); if (locked() || !kept) return; if (!Touch.on) { raise(false); grab(); } };
 $('camera').onclick = () => { App.camera = !App.camera; }; $('detect').onclick = () => { App.detect = !App.detect; Voice.say(App.detect ? L.detOn : L.detOff); };
 function speak(text) { App.listening = false; Voice.beep([[720, .08], [960, .1]]); App.hear(text); }
 function listen(on) { $('sheet').hidden = !on; lift(); App.listening = on; if (!on) { Ear.stop(); return; } Ear.start(); Voice.stop(); Voice.beep([[720, .08], [960, .1]]); const go = App.phase === 'go', hush = App.quietly ? 'Talk to me again' : 'Be quiet', list = App.sos ? ['Cancel'] : Own.on ? (go ? ['Which way?', 'What’s in front of me?', 'Where am I?', 'Read this to me', 'I’d rather take the stairs', 'Use the lift', hush, 'Stop everything', 'I need help'] : [...[...PLACES].filter(n => n !== App.node).slice(0, 9).map(n => `Take me to ${NODES[n].name}`), 'Where am I?', 'Read this to me', hush, 'Stop everything']) : go ? ['Which way?', 'What’s in front of me?', 'Where am I?', 'Take me to the toilet', hush, 'Stop everything', 'I need help'] : ['Take me to Reception', 'Take me to the Library', 'Take me to the Startup Incubation Centre', 'Where’s the toilet?', 'Take me to the Academic Building', 'Where am I?', 'Tell me a joke', hush, 'Stop everything']; $('phrases').replaceChildren(...list.map(t => el('button', t, () => { listen(false); if (tour) roam(); if (again) grab(); speak(t.replace('’', "'")); }))); }
-function talk() { Voice.unlock(); if (away) { hint(AWAY, 6); return; } if (Glass.dead) return; if (App.phase === 'home') { roam(); App.open(); return; } const on = $('sheet').hidden; if (on) { again = caught(); free_(); } listen(on); if (on && Pad.on) $('phrases').firstElementChild?.focus(); else if (on && !Touch.on) $('type').focus(); }
+function talk() { if (Desk.on) return; Voice.unlock(); if (away) { hint(AWAY, 6); return; } if (Glass.dead) return; if (App.phase === 'home') { roam(); if (!Desk.on) App.open(); return; } const on = $('sheet').hidden; if (on) { again = caught(); free_(); } listen(on); if (on && Pad.on) $('phrases').firstElementChild?.focus(); else if (on && !Touch.on) $('type').focus(); }
 // The mouse looks around once they've clicked, as in any first-person game; Esc lets go of it.
 // Where the browser won't hand the mouse over, moving it looks around all the same, and near the edge it keeps turning.
 let again = false, given = false, soft = false, edge = 0, px_ = null, let_ = false; const CONTROLS = 'Hold right click to lift the phone, left click to talk to it. Esc pauses.';
 const locked = () => document.pointerLockElement === stage, caught = () => soft || locked(), shownCaught = () => document.body.classList.toggle('caught', caught());
 function free_() { soft = false; edge = 0; if (locked()) let_ = true, document.exitPointerLock(); shownCaught(); }
 function grab() {
-  if (Pad.on || tour || !asEyes() || caught() || !matchMedia('(pointer:fine)').matches) return; const no = () => { if (locked() || given || tour || !asEyes()) return; soft = true; px_ = null; shownCaught(); hint(CONTROLS, 7); };
+  if (Desk.on) return; // before their computer the mouse is a mouse
+  if (Pad.on || tour || !asEyes() || caught() || !matchMedia('(pointer:fine)').matches) return; const no = () => { if (locked() || given || tour || Desk.on || !asEyes()) return; soft = true; px_ = null; shownCaught(); hint(CONTROLS, 7); };
   try { const q = stage.requestPointerLock(); q?.catch ? q.catch(no) : setTimeout(() => { if (!locked()) no(); }, 300); } catch { no(); }
 }
-document.addEventListener('pointerlockchange', () => { if (locked()) { given = true; soft = false; hint(CONTROLS, 7); } else { if (!let_) Pause.open(); let_ = false; } shownCaught(); }); // Esc never arrives as a key while the browser holds the mouse
+document.addEventListener('pointerlockchange', () => { if (locked()) { given = true; soft = false; if (Desk.on) { free_(); return; } hint(CONTROLS, 7); } else { if (!let_) Pause.open(); let_ = false; } shownCaught(); }); // Esc never arrives as a key while the browser holds the mouse
 document.addEventListener('mousemove', e => {
   if (Wheel.on && !paused && !raised()) { if (locked()) { if (abs(e.movementX) < 400) Wheel.move(e.movementX * .0021, e.movementY * .0018); } else if (caught()) { if (px_) Wheel.move((e.clientX - px_[0]) * .0034, (e.clientY - px_[1]) * .0024); px_ = [e.clientX, e.clientY]; edge = 0; } else Wheel.over(e.clientX, e.clientY); return; }
   if (!caught() || paused) return; if (locked()) { if (abs(e.movementX) < 400) { mouse.x += e.movementX * .0021; mouse.y += e.movementY * .0018; } return; }
@@ -359,7 +360,7 @@ document.addEventListener('mousemove', e => {
 document.documentElement.addEventListener('mouseleave', () => { edge = 0; px_ = null; });
 Ear.init({heard(t) { listen(false); if (tour) roam(); if (again) grab(); speak(t); }});
 $('say').onsubmit = e => { e.preventDefault(); const t = $('type').value.trim(); if (!t) return; $('type').value = ''; $('type').blur(); listen(false); if (tour) roam(); if (again) grab(); speak(t); };
-let taps = 0, tapWait = 0; function tap() { if (Glass.dead && !away) return; if (App.phase === 'home') { talk(); return; } if (!$('sheet').hidden) { listen(false); return; } taps++; clearTimeout(tapWait); tapWait = setTimeout(() => { taps > 1 ? App.tapTwice() : App.tap(); taps = 0; }, 280); }
+let taps = 0, tapWait = 0; function tap() { if (Desk.on || Glass.dead && !away) return; if (App.phase === 'home') { talk(); return; } if (!$('sheet').hidden) { listen(false); return; } taps++; clearTimeout(tapWait); tapWait = setTimeout(() => { taps > 1 ? App.tapTwice() : App.tap(); taps = 0; }, 280); }
 { // The screen: tap, tap twice, hold
   let down = 0, timer = 0; glass.onpointerdown = e => { if (App.phase === 'home' || e.button) return; Voice.unlock(); down = performance.now(); glass.setPointerCapture(e.pointerId); timer = setTimeout(() => { down = 0; talk(); }, 550); };
   glass.onpointerup = () => { clearTimeout(timer); if (!down) return; down = 0; if (!raised()) { raise(true); return; } tap(); }; glass.onpointercancel = () => { clearTimeout(timer); down = 0; };
@@ -368,7 +369,7 @@ let taps = 0, tapWait = 0; function tap() { if (Glass.dead && !away) return; if 
 { // The stage: drag to look, wheel to come closer, click to go there
   let from = null, press = 0; const TURN_ = .0032;
   // Right button: the phone up in front of the eyes. With the mouse caught, the left one is a finger on its screen.
-  document.addEventListener('mousedown', e => { if (Pause.on) return; if (Inspect.on) { if (e.button === 2) Inspect.end(); else if (!e.button && caught()) Inspect.push(); return; } if (e.button === 2 && !titled()) { held2 = true; lift(); } else if (e.button === 0 && Wheel.on && caught() && !raised()) Wheel.pick(); else if (e.button === 0 && caught() && (locked() || e.target === stage)) press = setTimeout(() => { press = 0; talk(); }, 450); });
+  document.addEventListener('mousedown', e => { if (Pause.on || Desk.on) return; if (Inspect.on) { if (e.button === 2) Inspect.end(); else if (!e.button && caught()) Inspect.push(); return; } if (e.button === 2 && !titled()) { held2 = true; lift(); } else if (e.button === 0 && Wheel.on && caught() && !raised()) Wheel.pick(); else if (e.button === 0 && caught() && (locked() || e.target === stage)) press = setTimeout(() => { press = 0; talk(); }, 450); });
   document.addEventListener('mouseup', e => { if (e.button === 2) { held2 = false; lift(); } else if (e.button === 0 && press) { clearTimeout(press); press = 0; tap(); } });
   document.addEventListener('contextmenu', e => { if (!titled() && e.target.tagName !== 'INPUT') e.preventDefault(); });
   stage.onpointerdown = e => { if (Pause.on) { Pause.close(); return; } if (caught()) return; from = {x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, yaw: orbit.yaw, tilt: orbit.tilt, far: 0, id: e.pointerId, t: e.pointerType !== 'mouse'}; stage.setPointerCapture(e.pointerId); };
@@ -405,7 +406,7 @@ function tread(by, pace) {
   hit(0, 165 * v(.12), .8, .011, .100, .100 * v(.12)); hit(0, 430 * v(.15), .6, .009, .065, .030 * v(.15)); hit(roll, 330 * v(.15), .6, .016, .085, .024 * v(.2));
 }
 function foley(dt) {
-  if (!Voice.ctx || Voice.ctx.state !== 'running') return; const inn = indoors(you.x, you.v), soft = Voice.now ? .5 : 1;
+  if (!Voice.ctx || Voice.ctx.state !== 'running') return; const inn = indoors(you.x, you.v), soft = Voice.now && Voice.vol ? .5 : 1;
   if (!air) { air = noise(4, 320, 0, .5); air.s.loop = true; air.s.start(); } air.g.gain.value += ((Voice.on ? (inn ? .006 : .024 * (1 - .6 * Weather.snow[1])) : 0) * soft - air.g.gain.value) * min(1, dt * 2);
   // Rain: a soft hiss outside, a dull one under a roof
   if (!drops && Weather.v[2] > .01) { drops = [noise(4.1, 3400, 0, .35), noise(4.3, 420, 0, .6)]; for (const d of drops) { d.s.loop = true; d.s.start(); } }
