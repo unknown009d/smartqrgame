@@ -1,8 +1,8 @@
 'use strict';
 // Ponit, at the desk beside the player's: a friend, and the one who wrote what finds the way. For him that is the whole app; whoever can't use it holds it
 // wrong. The player answers with the people who have to use it, always. He knows nothing of what goes on at night and finds it silly. He is also the only one
-// who notices that this place repeats itself, but he never says what that means. When he has heard enough about people he gets up and steps on a code on the
-// floor until it can't be read; it can be wiped clean. None of this is ever said outright: not what the player does for a living, not what he thinks of it.
+// who notices that this place repeats itself, but he never says what that means. Now and then he gets up and, in passing, steps on
+// the code inside the room's door, that one and no other; it can be wiped clean. None of this is ever said outright: not what the player does for a living, not what he thinks of it.
 Talk.Ponit = {
   hi: [[['', 'Hey. You’re standing in my light.']], [['', 'Oh. The one with the crayons.']], [['', 'Say it in one line. I’m compiling.']], [['', 'Hey. Pull up a chair. Not that one, it has my notes on it.']]],
   // What he starts with by himself. The first is always the first
@@ -64,23 +64,28 @@ Object.assign(Answers, {
   'I still don’t know. Nobody invites me to anything. Which is efficient.': [['I’d invite you.', ['', 'To what?'], .6, ['', 'Is there cricket?']], ['Be glad.', ['', 'I’m always glad. It’s a constant.']]],
   'I’ll log that. As a warning, not as an error.': [['You love me.', ['', 'I tolerate your input.']], ['Sorry.', ['', 'Exception handled.']]],
   // The code on the floor
-  'Now see. You can’t even read it. What kind of system did you make?': [
-    ['One that people step on. So it has to survive that.', ['', 'I stepped on it on purpose.'], ['Me', 'So will somebody else.']],
+  'Oh. I stepped on it. Now see, you can’t even read it. What kind of system did you make?': [
+    ['One that people step on. So it has to survive that.', ['', 'Then make it survive. I’m people, too.']],
     ['Best test of the whole week. Thank you.', ['', 'That wasn’t a test.'], .6, ['', 'Stop writing it down!']],
     ['Then the phone has to say where the next one is.', ['', 'My A* never asked anybody to lie on the floor.']],
     ['Somebody needs that to find the door.', ['', 'The door is there. I can see it from here.'], 1, ['', 'Fine. I’ll bring a cloth. Tomorrow.']]],
-  'There. One shoe. And your whole system is gone.': [
-    ['Your part didn’t help them either just now.', ['', 'My part is fine. It knows exactly where nobody is.']],
-    ['So I’ll put a second one on the wall.', ['', 'I can reach the wall.']],
-    ['Do you feel better?', ['', 'A little.'], .6, ['', 'Cricket?'], ['Me', 'No.']]],
+  'Oh. Is that still lying here?': [
+    ['It lives there, Ponit.', ['', 'Then it should pay rent.']],
+    ['You step on it every time.', ['', 'It’s on the shortest path. I don’t choose the path. Well. I did write it.']],
+    ['Lift your feet.', ['', 'I lift them exactly as much as needed.']]],
+  'Hm. Something’s stuck to my shoe. Was that important?': [
+    ['Only for whoever can’t see the door.', ['', 'Ah.'], .8, ['', 'So not for me, then.']],
+    ['Yes.', ['', 'You should write that on it.'], ['Me', 'It says so. In the code.'], ['', 'I don’t read frontend.']],
+    ['So I’ll put a second one on the wall.', ['', 'Good. I hardly ever walk on walls.']]],
 });
 const Ponit = {
-  sore: 0, wait: 6, n: 0, act: '', t: 0, hits: 0, code: null, dirt: new Map(), kick: 0, HIT: [.55, 1.25, 1.95],
+  wait: 6, n: 0, act: '', t: 0, hits: 0, dirt: new Map(), kick: 0, HIT: .7, next: rnd(100, 260), DOOR: [-12.4, 5.5],
+  SAYS: ['Oh. I stepped on it. Now see, you can’t even read it. What kind of system did you make?', 'Oh. Is that still lying here?', 'Hm. Something’s stuck to my shoe. Was that important?'],
   get p() { return Folk.by.Ponit; },
-  /** Trodden on so much that no camera reads it (main.js, phone.js). */
+  /** The only one he ever steps on: inside the door of their room. */
+  get code() { return CODES.find(c => c.f === 0 && hypot(c.x - this.DOOR[0], c.v - this.DOOR[1]) < 1.2); },
+  /** With his shoe on it no camera reads it (main.js, phone.js). */
   dirty(c) { return (this.dirt.get(c.node) || 0) > .5; },
-  /** Whatever the player answered him; about people he hears it only so often. */
-  heard(q) { if (!/^No\b/.test(q[0])) this.sore++; },
   /** [f]: at once he says something of his own. Everything once, then it begins again: it's a loop. */
   own() {
     const T = Talk.Ponit, odd = this.n > 2 && random() < (Folk.awake ? .45 : .25), all = odd ? T.odd : T.own, key = odd ? 'Ponitodd' : 'Ponitown', left = all.map((q, i) => i).filter(i => !Folk.told.has(key + i)); if (!left.length) { for (const [i, q] of all.entries()) { Folk.told.delete(key + i); const s = q.at(-1)[1]; (Answers[s] || []).forEach((_, k) => Folk.told.delete(s + k)); } return null; }
@@ -88,26 +93,26 @@ const Ponit = {
   },
   tick(dt, w) {
     const p = this.p, F = Folk; if (!p) return; if (p.off) { this.act = ''; return; } const d = hypot(p.x - w.x, p.v - w.v), level = w.f === p.f && abs(w.y - p.y) < 1, quiet = !F.now && !F.with && !F.lines.length && !Desk.on; this.kick = 0;
-    if (this.act) { this.stamp(dt, w, p, d, level, quiet); return; }
+    if (this.act) { this.step(dt, w, p, d, level, quiet); return; }
+    // Some time or other he gets up, whether anybody is looking or not
+    if (p.at === 'ne' && !p.path && !p.legs?.length && quiet && (this.next -= dt) <= 0) { const c = this.code; this.next = rnd(150, 420); if (c && !this.dirt.has(c.node) && hypot(c.x - w.x, c.v - w.v) > .8) { const a = atan2(p.x - c.x, p.v - c.v); this.act = 'goes'; this.t = 0; F.AT.stamp = [c.x + sin(a) * .2, c.v + cos(a) * .2, (a + PI) / RAD, c.f]; p.sent = 'stamp'; return; } }
     const inn = q => q.x > -16.4 && q.x < -7.2 && q.v > 2 && q.v < 6.9; if (!quiet || !level || p.path || p.legs?.length || !(d < 3.4 || d < 8 && inn(w) && inn(p))) { this.wait = max(this.wait, 1.6); return; } if ((this.wait -= dt) > 0) return;
-    if (this.sore >= 4 && this.near(p)) { this.sore = 0; this.wait = 60; this.act = 'goes'; this.t = 0; F.say(['Ponit', this.hits ? 'People, people. Come. I’ll show you people.' : 'Enough about people. Come here. I’ll show you your system.']); const c = this.code, a = atan2(p.x - c.x, p.v - c.v); F.AT.stamp = [c.x + sin(a) * .27, c.v + cos(a) * .27, (a + PI) / RAD, c.f]; p.sent = 'stamp'; return; }
     this.wait = 26 + 30 * random(); const l = this.own(); if (l) F.faces(p, w, 9, ...l); else this.wait = 2;
   },
-  /** The nearest code he can get at that is still clean. */
-  near(p) { this.code = CODES.filter(c => c.f === p.f && !this.dirt.has(c.node) && hypot(c.x - p.x, c.v - p.v) < 13).sort((a, b) => hypot(a.x - p.x, a.v - p.v) - hypot(b.x - p.x, b.v - p.v))[0]; return !!this.code; },
-  stamp(dt, w, p, d, level, quiet) {
-    const F = Folk, c = this.code; this.t += dt; if (this.act === 'goes') { if (p.at === 'stamp' && !p.path && !p.job && !p.legs?.length) { /* he wants them to see it, and doesn't wait for ever */ this.here = (this.here || 0) + dt; if (d < 3.4 && level && F.free(w, p) || d < 2.2 && level || this.here > 16) { this.here = 0; this.act = 'stamps'; this.t = 0; } } else if (this.t > 60 || !p.sent) this.done(p); return; }
-    if (this.act === 'stamps') { p.h = ang(p.h + cl(ang(atan2(c.x - p.x, c.v - p.v) - p.h), -4 * dt, 4 * dt)); for (const h of this.HIT) { const k = (this.t - h) / .16; if (this.t - dt < h && this.t >= h) { this.dirt.set(c.node, min(1, (this.dirt.get(c.node) || 0) + .34)); delete App.seen[c.node]; if (level) { Night.step(c.x, c.v); Night.step(c.x, c.v, .03); } } if (k > -2.6 && k <= 0) this.kick = max(this.kick, Haunt.calm ? .4 * sin(-k / 2.6 * PI) : sin(-k / 2.6 * PI)); }
-      if (this.t > 2.7) { this.act = 'says'; this.t = 0; this.hits++; if (level && d < 9) { F.hush(); F.faces(p, w, 9, ['Ponit', this.hits % 2 ? 'Now see. You can’t even read it. What kind of system did you make?' : 'There. One shoe. And your whole system is gone.']); } } return; }
-    if (quiet && this.t > 3) this.done(p);
+  /** One step in passing, no more; then he sees what he stands on, and goes back to his desk. */
+  step(dt, w, p, d, level, quiet) {
+    const F = Folk, c = this.code; this.t += dt; if (!c) { this.done(p); return; } if (this.act === 'goes') { if (p.at === 'stamp' && !p.path && !p.job && !p.legs?.length) { this.act = 'steps'; this.t = 0; } else if (this.t > 60 || !p.sent) this.done(p); return; }
+    if (this.act === 'steps') { const k = (this.t - this.HIT) / .3; if (k > -2 && k <= 0) this.kick = .32 * sin(-k / 2 * PI); if (this.t - dt < this.HIT && this.t >= this.HIT) { this.dirt.set(c.node, .6); delete App.seen[c.node]; if (level) Night.step(c.x, c.v); }
+      if (this.t > 1.7) { this.act = 'says'; this.t = 0; if (quiet && level && d < 7 && F.free(w, p)) F.faces(p, w, 9, ['Ponit', this.SAYS[this.hits++ % 3]]); } return; }
+    if (quiet && this.t > 2) this.done(p);
   },
-  done(p) { this.act = ''; this.t = 0; this.sore = 0; this.wait = 45; if (p.sent === 'stamp') p.sent = ''; },
+  done(p) { this.act = ''; this.t = 0; this.wait = max(this.wait, 30); if (p.sent === 'stamp') p.sent = ''; },
   /** By night nothing is left of it: somebody sweeps. */
   swept() { if (this.dirt.size) this.dirt.clear(); this.act = ''; if (this.p?.sent === 'stamp') this.p.sent = ''; },
-  offers(w, try_) { for (const [n, k] of this.dirt) { const c = CODES.find(c => c.node === n); if (c && c.f === w.f && !this.act) try_(c.x, c.v, w.y, 1.6, {p: [c.x, w.y + .1, c.v], text: k > .7 ? 'Wipe it clean' : 'Once more', do: () => { if (Night.c) { const o = Night.from(c.x, c.v, .1); for (const at of [0, .19, .37]) Night.rush(o, 1500, 900, .16, .05, {q: .7, at, soft: .05}); } if (k > .7) this.dirt.set(n, .6); else { this.dirt.delete(n); delete App.seen[n]; Folk.say(['', ['Good as new. It has to stand more than that.', 'It should be harder than a shoe.', 'Next time under glass.'][this.wiped = ((this.wiped ?? -1) + 1) % 3]]); } }}); } },
+  offers(w, try_) { for (const n of this.dirt.keys()) { const c = CODES.find(c => c.node === n); if (c && c.f === w.f && !this.act) try_(c.x, c.v, w.y, 1.6, {p: [c.x, w.y + .1, c.v], text: 'Wipe it clean', do: () => { if (Night.c) { const o = Night.from(c.x, c.v, .1); for (const at of [0, .19, .37]) Night.rush(o, 1500, 900, .16, .05, {q: .7, at, soft: .05}); } this.dirt.delete(n); delete App.seen[n]; Folk.say(['', ['Good as new. It has to stand more than that.', 'It should be harder than a shoe.', 'Next time under glass.'][this.wiped = ((this.wiped ?? -1) + 1) % 3]]); }}); } },
   /** At the pitch he holds his bat; at a code he lifts his foot. */
   how(p, t) { if (this.kick) return {stamp: this.kick}; if (p.at !== 'pitch' || p.path || p.legs?.length) return null; const k = Haunt.calm ? 0 : max(0, sin(t * .9)) ** 6; return {arms: s => [[.10 + .02 * s, .98 + .22 * k, .24 + .10 * k], [.27 * s, 1.14, .08]]}; },
-  /** What his shoes leave: soles across the code, darker with every step. */
+  /** What his shoes leave on it. */
   draw(r, w) {
     { const p = this.p; if (p && !p.off && p.at === 'pitch' && !p.path && !p.legs?.length && w.f === 0) { const k = Haunt.calm ? 0 : max(0, sin(Folk.t * .9)) ** 6, s = sin(p.h), c = cos(p.h), at = (a, b, f) => [p.x + a * c + f * s, p.y + b, p.v - a * s + f * c]; r.rise = 0; r.bar(at(.10, 1.04 + .22 * k, .23 + .1 * k), at(.13, .80 + .30 * k, .30 + .22 * k), .017, [.16, .13, .12]); r.bar(at(.13, .80 + .30 * k, .30 + .22 * k), at(.20, .14 + .62 * k, .42 + .58 * k), .052, [.80, .62, .38]); } }
     for (const [n, k] of this.dirt) { const c = CODES.find(c => c.node === n); if (!c || c.f !== w.f || hypot(c.x - w.x, c.v - w.v) > 14) continue; const y = Own.place.ground(c.x, c.v, Own.place.ys[c.f] + .3) + .017, mud = [[.24, .18, .13], [.30, .23, .17], [.20, .15, .11]]; r.rise = 0;
