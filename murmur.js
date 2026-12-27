@@ -1,24 +1,33 @@
 'use strict';
-// How people talk here: a soft mumble, as if somebody spoke quietly behind their hand, for as long as their line stands there. It is made of the
-// syllables of a real voice (choir.js), short, quick and muffled, going up and down as in talking. What they say is only ever in the subtitle.
-// The whispering stays with the blind walk at night. Thoughts and the player's own lines make no sound, and with Q nothing does.
+// How people talk here: a soft mumble, as if somebody spoke quietly in the next room, for as long as their line stands there. It is real flowing
+// talk in no language at all (mumble.js), muffled until only its melody is left; everybody keeps their own voice. What they say is only ever in the
+// subtitle. The whispering stays with the blind walk at night. Thoughts and the player's own lines make no sound. (Q only silences the app on the phone.)
 const Murmur = {
-  OF: ['la', 'ma', 'vi', 'ra', 've', 'ga', 'la', 'gu', 'dim'], last: null, SOFT: 780, GAIN: .30,
+  last: null, SOFT: 1500, GAIN: .36, bufs: [], used: [], asked: false,
+  /** Fetched once somebody is about, and unpacked small: nothing above the muffling is needed. */
+  near() {
+    if (this.asked) return; this.asked = true; const s = document.createElement('script'); s.src = 'mumble.js?v=1'; s.onload = async () => { const all = window.MUMBLE || []; delete window.MUMBLE; const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; for (let i = 0; i < all.length; i++) try { const c = new O(1, 1, 16000), b = Uint8Array.from(atob(all[i][1]), q => q.charCodeAt(0)).buffer, a = await new Promise((yes, no) => { const p = c.decodeAudioData(b, yes, no); p?.catch?.(no); }); this.bufs[i] = {a, takes: all[i][0]}; } catch { /* that voice stays quiet */ } }; document.head.append(s);
+  },
   hash: s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h / 9973; },
+  /** Which of the four: the people one meets most often differ, everybody else as it falls. */
+  voice(id) { const k = {Ponit: 0, 'Mr. Saha': 1, Director: 3, Bikram: 2, Joy: 1, Dipu: 2, Rana: 0, Guard: 3, Mampi: 1, Rupa: 0, Tuli: 3, Assistant: 2}[id]; return k ?? floor(this.hash(id) * 9973 / 7) % 4; },
   /** Who says it, and where they are. */
   who(name, w) {
     const T = Folk; return T.with?.g.find(q => q.name === name || q.id === name) || (name === 'Teacher' || /voice$/.test(name) ? T.classes?.find(k => k.in)?.t : null) || (name === 'Hostel guard' && Hostel.scene ? {x: Hostel.scene.at[0], v: Hostel.scene.at[1]} : name === 'Man on the road' ? {x: Loop.near(w)[1], v: Loop.near(w)[2]} : name === 'Driver' && Bus.s ? Bus.where(Bus.s.at) : T.all?.find(q => (q.id === name || q.name === name) && !q.off && q.f === w.f && hypot(q.x - w.x, q.v - w.v) < 25)) || {};
   },
   stop() { const g = this.last, c = Night.c; this.last = null; if (!g || !c) return; g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0, c.currentTime, .05); const q = Choir.live.find(q => q.g === g); for (const s of q?.all || []) try { s.stop(c.currentTime + .3); } catch { /* it had ended */ } },
-  /** When which syllable comes, how high and how loud, after what the words look like: [at, long, which, pitch, loud]. */
-  beats(text, own, long) {
-    const parts = text.toLowerCase().match(/[aeiouy]+|[.,!?…:]+|\s+/g) || [], ask = /\?\s*$/.test(text), out = []; let t = 0, was = ''; for (const s of parts) if (/[a-z]/.test(s)) { const l = rnd(.135, .19) * (s.length > 1 ? 1.15 : 1); let n = was; while (n === was) n = this.OF[floor(random() * this.OF.length)]; was = n; out.push([t, l, n, 0, rnd(.6, 1)]); t += l; } else t += /\s/.test(s) ? .035 : .22;
-    const fit = min(1, (long - .3) / (t || 1)), N = out.length; out.forEach((b, i) => { const k = i / max(1, N - 1); b[0] *= fit; b[1] *= fit; b[3] = own * (1.09 - .15 * k + .05 * sin(i * 1.7) + rnd(-.03, .03) + (ask && i > N - 3 ? .20 : 0)); }); return out;
+  /** Which sentences of [takes] stand for these words: as many, about as long, asking where they ask. [[at, take], …], all within [long] seconds. */
+  pick(takes, text, long) {
+    const parts = (text.match(/[^.!?…]+[.!?…]*/g) || []).filter(q => /[a-z]/i.test(q)), room = long - .35, all = parts.reduce((n, q) => n + q.length, 0) || 1, out = []; let t = .06;
+    for (const q of parts) { const left = room - t, want = min(left, q.length * .064, room * q.length / all - .15), ask = /\?/.test(q), fits = takes.filter(k => k[1] <= left && (k[2] === 0) === ask); if (!fits.length) break;
+      fits.sort((a, b) => abs(a[1] - want) + (this.used.includes(a) ? .6 : 0) - abs(b[1] - want) - (this.used.includes(b) ? .6 : 0)); const k = fits[random() < .3 && fits[1] && abs(fits[1][1] - want) < .5 ? 1 : 0]; out.push([t, k]); this.used.push(k); if (this.used.length > 9) this.used.shift(); t += k[1] + rnd(.18, .34); }
+    return out;
   },
   /** [long]: for how many seconds the line stands there. */
   say(name, text, long, w) {
-    this.stop(); if (!name || name === 'Me' || !Night.c || !Choir.buf || !w || !/[a-z]/i.test(text)) return; const c = Night.c, p = this.who(name, w), n = this.hash(name), beats = this.beats(text, (p.look?.she ? 1.36 : .98) + .13 * n - (p.look?.grey ? .06 : 0), long); if (!beats.length) return;
-    const g = this.last = Choir.way(p.x, p.v, .05, this.GAIN, long + 1), low = c.createBiquadFilter(), low2 = c.createBiquadFilter(); for (const f of [low, low2]) { f.type = 'lowpass'; f.frequency.value = this.SOFT * (p.look?.she ? 1.2 : 1); f.Q.value = .5; } low.connect(low2).connect(g); const live = Choir.live.find(q => q.g === g);
-    for (const [at, l, k, rate, loud] of beats) { const s = c.createBufferSource(), e = c.createGain(), T = c.currentTime + .03 + at, L = l + .05; s.buffer = Choir.buf; s.playbackRate.setValueAtTime(rate * 1.02, T); s.playbackRate.linearRampToValueAtTime(rate * .97, T + L); e.gain.setValueAtTime(0, T); e.gain.linearRampToValueAtTime(loud, T + .045); e.gain.linearRampToValueAtTime(loud * .8, T + L - .07); e.gain.linearRampToValueAtTime(0, T + L); s.connect(e).connect(low); s.start(T, Choir.AT[k][0] + Choir.off + .03); s.stop(T + L + .01); live?.all.push(s); }
+    this.stop(); if (!name || name === 'Me' || !Night.c || !w || !/[a-z]/i.test(text)) return; const c = Night.c, p = this.who(name, w), n = this.hash(p.id || name), v = this.bufs[(p.look?.she ? 0 : 4) + this.voice(p.id || name)]; if (!v) return;
+    const rate = .96 + .09 * n - (p.look?.grey ? .05 : 0), all = this.pick(v.takes, text, long * rate); if (!all.length) return;
+    const g = this.last = Choir.way(p.x, p.v, .05, this.GAIN, long + 1), low = c.createBiquadFilter(), low2 = c.createBiquadFilter(); for (const f of [low, low2]) { f.type = 'lowpass'; f.frequency.value = this.SOFT; f.Q.value = .5; } low.connect(low2).connect(g); const live = Choir.live.find(q => q.g === g);
+    for (const [at, k] of all) { const s = c.createBufferSource(); s.buffer = v.a; s.playbackRate.value = rate; s.connect(low); s.start(c.currentTime + at / rate, max(0, k[0] - .06), k[1] + .14); live?.all.push(s); }
   },
 };
