@@ -59,7 +59,7 @@ The night starts at 2:50 (never 12 or 1), lasts about 14 minutes, 3:03 is the be
 - The word "sacrifice" at most once. "The gathering", "the meeting" or silence frighten more.
 
 **How it speaks**
-- **Everybody speaks in subtitles only. No voices, ever.** That is the style of this world. (The app on the phone does have its voice.)
+- **Words are only ever in the subtitles.** Whoever speaks mumbles along without words (`murmur.js`); no recorded or synthetic speech. (The app on the phone does have its voice.)
 - Silent mode (Q) means no sound at all, without exceptions.
 - No breathing sounds for her. English in short, plain sentences. No emojis; icons are Lucide icons.
 
@@ -128,7 +128,8 @@ Plain JavaScript and WebGL2, no framework, no build step, no downloads. Files ar
 - **The fortune teller.** First meeting: "If you give me some money, I can tell you your fortune." She mumbles, stops in the middle of a word, looks at the player, looks at the campus, runs, says nothing. On every later visit, even after a reload, she only looks and walks on. Followed: "Please don't follow me. Just do whatever you are doing." / "It's intended for your life. I'm sorry." Then she gives the money back. (`localStorage.fortune`: 1 she has it, 2 returned.)
 
 **Tried in a browser on 2026-12-27:** the start at the gate, talking and taunting, a class, papers, the Director, the computer with search, news, videos and Xocial, the phone's group and calls, the fire at 19:30, the fortune teller's two visits, the first minute after 2:50, the editor.
-**Not tried again after the big change:** a whole night to its end, a controller, a real phone, being followed to the end, the coffee errand, the leaving at 18:00, the photos in the empty Director's room during a meeting. Try these first.
+**Also tried since:** the hostel by day and by night, up to the blind walk; five rounds of the road; the bus in the morning and at six; going home until 2:50; the coffee errand; a copy of an older edited campus.
+**Not tried yet:** a whole night played by hand to its end, a controller, a real phone, being followed to the end, the photos in the empty Director's room during a meeting, how the mumbling voices sound to a real ear. Try these first.
 **Open question to the owner:** the arch over the gate still spells out the institute's real long name (`models.js`, search for "National Institute"), against the XIELIT rule.
 
 ## 7. Checklist: done and still to do
@@ -138,11 +139,16 @@ Plain JavaScript and WebGL2, no framework, no build step, no downloads. Files ar
   - [x] Faces in the doors, "He's here.", doors that shut, knocking, the last door without a number, the board with the player's own face, thrown out.
   - [x] From 22:45 the guard sleeps on his chair; running near him wakes him. First time: the torch and the police. Second time: held, phone taken, cloth, black, and `Dawn.begin(w, 'hostel')`.
 - [x] The card as an errand: "Give the hostel card back" to Dipu.
-- [ ] **Faces one knows at the ritual.** Some of the people round the platform are those one met by day. Whoever sent the player away then does not look at them now.
-- [ ] **The bus** really drives in at a random minute between 9:45 and 10:00, stops outside the gate, people get out; at 18:00 it takes them away.
-- [ ] **From day to night in one go:** home in the evening, a cut, "My charger", 2:50.
+- [x] **Faces one knows at the ritual** (`Dawn.KNOWN`): up to six of those spoken to that day (`Folk.spoken`) stand there in their own clothes. Whoever sent the player away (`Folk.cross`) looks at the floor. Never the Director, the fortune teller or the sweeper.
+- [x] **The bus** (`bus.js`): comes between 9:45 and 10:00, stops before the gate, seven people get out; at 18:01 it takes them home. It brakes for whoever stands on the road.
+- [x] **From day to night in one go** (`Home` in `bus.js`): after 18:00, outside the gate, "Go home" or "Take the bus home". Black, three lines, then 2:50 before the gate.
+- [x] **The road without an end** (`Road` in `campus.js`, `loop.js`). At both sides of the gate's stretch lies the same double bend through the forest, tree for tree (walls of kind `jungle` with the same `seed`). Halfway round, `Loop.move` shifts the walker to the same place in the other bend, so they come back to the gate from the other side. It only works because the two bends are moved, not turned, against each other: the sun and the shadows stay right. Change one bend and the other must change in the same way, so change only `Road`.
+  - Somebody stands there: first he stops them, then he knows them, then he is blind, then only his cane lies there, then somebody in the player's own jacket, then nobody. His face is one of those on the hostel's board; nobody says so.
+- [x] **The player's own lines** (`Talk.mine`): what they say comes first, with the name "Me". Thoughts have no name.
+- [x] **Small voices** (`murmur.js`): wordless mumbling, a sound for every syllable, pitch and pace by person. Replaces the earlier rule "no voices at all" (owner, 2026-12-27). Thoughts have none, and Q silences everything.
+- [x] The talk box closes when one turns away, and other things can be used while nobody speaks. A coffee can always be taken.
 - [ ] More words: every person should have enough lines that two visits hardly repeat. Keep them short, and never explain.
-- [ ] Try what section 6 lists as not tried.
+- [ ] Try what section 6 still lists as not tried.
 
 Ideas in the spirit of it, not agreed: the emulator on the computer shows where the player really stands; one of the 45 papers is in the player's own handwriting; the last call in the phone's list was made today, from the platform.
 

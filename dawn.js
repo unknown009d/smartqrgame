@@ -19,11 +19,15 @@ const Dawn = {
     {a: .36, r: 3.05, c: '#6e1420', c2: '#b98a2e', wear: 'saree', she: true, hair: 'bun', skin: '#b87a4c', tall: .3}, {a: .55, r: 2.72, c: '#1f7a4a', wear: 'kurta', hair: 'short', skin: '#c98d5e', tall: .5, size: .70, legs: '#e8e0cc', boy: true}, {a: .73, r: 2.95, c: '#1d2c4e', wear: 'kurta', hair: 'short', skin: '#a8693e', tall: .85, wide: 1.46, legs: '#1b2438'}, {a: .98, r: 3.0, c: '#c23a72', c2: '#e0a6bd', wear: 'saree', she: true, hair: 'long', skin: '#c98d5e', tall: .4},
     {a: -.44, r: 3.60, c: '#d9a3a8', c2: '#e3bcbc', wear: 'kurta', she: true, hair: 'scarf', skin: '#d6a072', tall: .3}, {a: -.13, r: 3.55, c: '#a8286e', c2: '#d8a51e', wear: 'saree', she: true, hair: 'plait', skin: '#b87a4c', tall: .55},
   ],
+  /** In whose place somebody stands whom they know, and who never comes. */
+  KNOWN: [2, 6, 1, 8, 5, 7], NEVER: ['Director', 'Woman', 'Sweeper'],
   /** Where [r] metres from the platform and [a] to the side is. */
   at(r, a) { const {x, v, h} = this.s; return [x + sin(h + a) * r, v + cos(h + a) * r]; },
   people() {
     const all = this.CAST.map((p, i) => ({n: i, ...p})), more = Photos.all().filter(p => p.to >= Photos.FROM + Photos.N - 1 && !p.taken); let n = 0;
     for (const [r, list] of [[3.58, [.33, .56, .80, 1.04]], [4.12, [-.56, -.37, -.18, .02, .30, .48, .67, .86, 1.05]]]) for (const a of list) { const p = more[n++ % more.length]; all.push({...p, n: 20 + n, a: a + .05 * (Photos.luck(n * 7) - .5), r: r + .16 * Photos.luck(n * 5)}); }
+    // Some of them one knows: whoever was spoken to that day stands there in the same clothes, and whoever sent them away then looks at the floor
+    const known = [...new Set([...(Hostel.caught ? ['Hostel guard'] : []), ...Folk.cross, ...Folk.spoken])].map(id => Folk.by?.[id]).filter(p => p && !this.NEVER.includes(p.id)).slice(0, this.KNOWN.length); known.forEach((q, i) => { const p = all[this.KNOWN[i]], {n, a, r} = p; all[this.KNOWN[i]] = {n, a, r, ...q.look, id: q.id, away: Folk.cross.has(q.id)}; });
     return all.filter(p => !Own.place.hit(...this.at(p.r, p.a), .16, this.s.floor)).map(p => ({...p, hold: Photos.luck(p.n * 3.3) < .72, slow: .5 + .5 * Photos.luck(p.n * 1.9), n: p.n * 1.7}));
   },
 
@@ -102,7 +106,7 @@ const Dawn = {
   person(r, p) {
     const s = this.s, t = s.t, sing = this.mouth(t, p.lead), last = t > this.lines[4].maa - this.LULL + .7, up = s.step, boy = p.boy && s.boy, R = boy ? 1.16 : p.r - .165 * up - .04 * up * (p.r > 3.3), a = boy ? -.05 : p.a, [x, v] = this.at(R, a), y = s.floor, h = s.h + a + PI, in_ = t > this.FIRST - 1.6, still = Haunt.calm ? 0 : 1, lean = still * (.004 * sin(t * p.slow + p.n) + (in_ && !boy ? .030 * sin(this.beat(t, p.lead) * PI) : 0));
     const arms = boy ? q => [[q * .085, 1.50, .36], [q * .25, 1.24, .16]] : p.lead ? q => { const k = sm((t - this.FIRST + 1.6) / 2.2), j = .05 * sin(t * 1.3 + q) * still; return [[q * mix(.10, .40, k), mix(1.02, 1.86, k) + j, mix(.24, .30, k)], [q * mix(.28, .40, k), mix(1.10, 1.44, k), .10]]; } : p.hold ? q => [[q * .026, 1.13, .205], [q * .29 * (p.wide || 1), 1.10, .05]] : null;
-    const g = p.size ? this.small(r, x, y, v, p.size) : r; Photos.figure(g, x, y, v, p, {h, lean, arms, bare: true, shut: in_ && !last && !boy, mouth: boy ? 0 : sing}); if (boy) { const S = p.size, F = [sin(h), cos(h)], A = [cos(h), -sin(h)], q = (a, b, f) => [x + (A[0] * a + F[0] * f) * S, y + b * S, v + (A[1] * a + F[1] * f) * S]; this.glasses(r, q, 1.555, .40); }
+    const g = p.size ? this.small(r, x, y, v, p.size) : r; Photos.figure(g, x, y, v, p, {h, lean: lean + (p.away ? .10 : 0), face: p.away ? .75 * (p.a > .1 ? -1 : 1) : 0, arms, bare: true, shut: (in_ && !last || p.away) && !boy, mouth: boy ? 0 : sing}); if (boy) { const S = p.size, F = [sin(h), cos(h)], A = [cos(h), -sin(h)], q = (a, b, f) => [x + (A[0] * a + F[0] * f) * S, y + b * S, v + (A[1] * a + F[1] * f) * S]; this.glasses(r, q, 1.555, .40); }
   },
   glasses(r, q, y, f) { const ink = [.012, .012, .016]; for (const s of [-1, 1]) { r.orb(...q(s * .052, y, f), .040, .036, ink, .016, this.s.h); r.bar(q(s * .092, y + .012, f - .01), q(s * .088, y, f - .15), .0045, ink); } r.bar(q(-.016, y + .008, f), q(.016, y + .008, f), .0045, ink); },
   draw(r) {
