@@ -87,12 +87,12 @@ body.low #status rect:nth-of-type(2){width:2.2px;fill:#ff6a55}
 #sos.on{background:#c1272d;color:#fff}
 #words{left:22px;right:22px;bottom:30px;text-align:center;pointer-events:none;text-shadow:0 1px 6px #000}
 #left-to{color:#9fb3c8;font-size:15px}
-#home{position:absolute;inset:0;background:linear-gradient(165deg,#2b2466,#5b3f9b 45%,#c76a86 85%,#e9a27c);display:flex;flex-direction:column;align-items:center;padding-top:21%;transition:opacity .35s,scale .35s;color:#fff}
+#home{position:absolute;inset:0;container-type:inline-size;background:linear-gradient(165deg,#2b2466,#5b3f9b 45%,#c76a86 85%,#e9a27c);display:flex;flex-direction:column;align-items:center;padding-top:21%;transition:opacity .35s,scale .35s;color:#fff}
 #home.gone{opacity:0;scale:1.25;pointer-events:none}
 #clock{font-size:64px;line-height:1;font-weight:500}
 #open{margin-top:auto;margin-bottom:21%;background:none;border:0;color:#fff;display:grid;justify-items:center;gap:8px;font-weight:500}
-#open span{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#060814;box-shadow:0 8px 24px #0006}
-#open svg{width:54px;height:54px}
+#open span{display:grid;place-items:center;width:min(74px,22cqw);height:min(74px,22cqw);border-radius:50%;background:#060814;box-shadow:0 8px 24px #0006}
+#open svg{width:min(54px,16cqw);height:min(54px,16cqw)}
 @media(min-width:901px){body:not(.raised) #caption{font-size:24px;line-height:1.25}body:not(.raised) #left-to{font-size:20px}body:not(.raised) #toggles button{font-size:19px;min-height:46px}body:not(.raised) #status{font-size:19px}body:not(.raised) #words{left:12px;right:12px;bottom:36px}}
 #sheet{position:fixed;z-index:6;right:max(16px,calc(42vw - 540px));bottom:32px;width:310px;padding:12px;display:grid;gap:8px}
 #sheet[hidden]{display:none}
@@ -110,7 +110,8 @@ body.title h1{display:block;font-size:clamp(46px,5.4vw,80px);line-height:1;lette
 body.title #lead{display:block;font-size:20px;line-height:1.4}
 body.title #tours button:not(#free){margin-inline:-12px;width:340px;max-width:100%}
 body.title #controls{margin:0;padding:14px 0 0;font-size:15px}body.title dl{gap:4px 24px}
-@media(min-width:901px) and (max-height:760px){body.title #menu{gap:12px}body.title #tours button:not(#free){min-height:36px;padding-block:2px}body.title h1{font-size:52px}body.title #lead{font-size:17px}}
+/* On a computer the start screen always fits: its sizes follow the window's height, and a window too low even for that scrolls. */
+@media(min-width:901px){body.title #mood{background:linear-gradient(90deg,color-mix(in srgb,var(--veil) 94%,transparent),color-mix(in srgb,var(--veil) 84%,transparent) max(34%,500px),color-mix(in srgb,var(--veil) 0%,transparent) max(68%,880px))}body.title #menu{gap:clamp(6px,1.9dvh,18px);width:min(660px,100vw - 420px);left:calc(clamp(16px,5vw,80px) - 12px);padding:clamp(8px,2dvh,24px) 12px;box-sizing:border-box;justify-content:safe center;overflow:hidden auto;scrollbar-width:thin}body.title #menu>*{flex:none}body.title h1{font-size:clamp(36px,min(5.4vw,8.4dvh),80px)}body.title #lead{font-size:clamp(16px,2.2dvh,20px);max-width:470px;text-wrap:balance}body.title #tours button:not(#free),body.title #tours a{min-height:clamp(28px,4.6dvh,44px);padding-block:0}body.title #tours #free{min-height:clamp(40px,5.4dvh,50px);padding-block:0;margin-bottom:clamp(4px,1.2dvh,12px)}body.title #controls{padding-top:clamp(6px,1.5dvh,14px);font-size:clamp(13px,1.65dvh,15px)}body.title #controls dl{display:block;columns:2;column-gap:24px;margin-bottom:0}body.title #controls dt{flex-basis:7.2em}body.title #controls dl div{break-inside:avoid;padding-bottom:clamp(1px,.4dvh,4px)}body.title.pad #controls dl:not(.pads),body.title:not(.pad) #controls dl.pads{display:none}}
 #free{background:var(--brand);color:#fff}body.title #free{justify-self:start;padding:8px 26px;min-height:50px;margin-bottom:12px;font-size:18px}
 body:not(.title) #free{background:none;color:inherit}
 #wasted{position:fixed;inset:0;z-index:12;display:none;place-items:center;pointer-events:none}#wasted::before{content:"";position:absolute;inset:54% 0 16%;background:#000000b8}#wasted b{position:relative;top:15vh;font:400 clamp(70px,11vw,170px)/1 Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;letter-spacing:.01em;color:#b3201c;-webkit-text-stroke:.03em #12060a;paint-order:stroke}#wasted b{max-width:96vw;text-align:center}#wasted b i{font:900 .84em/1 "Nirmala UI","Noto Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Tamil","Kohinoor Devanagari",sans-serif;letter-spacing:0}
