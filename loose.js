@@ -37,8 +37,15 @@ const Loose = {
   along(m) { const p = this.path.p; let i = 1; while (i < p.length - 1 && p[i][2] < m) i++; const a = p[i - 1], b = p[i], k = cl((m - a[2]) / (b[2] - a[2])); return [mix(a[0], b[0], k), mix(a[1], b[1], k), atan2(b[0] - a[0], b[1] - a[1])]; },
   begin() {
     const s = Dawn.s; if (!Trap.house) return; this.on = true; this.t = 0; this.m = 0; this.side = 0; this.gait = 0; this.v = 0; this.jolt = 0; this.c = null; this.path = this.way(); this.late = s.cues.filter(q => q[0] >= Dawn.late + Gouge.RED - .001); s.cues = []; s.boy_ = s.boy; Choir.hush(); Haunt.her = null; Trap.lines = []; Trap.line = 0; document.body.classList.add('running');
-    { const q = Trap.house.main; Own.place.swing.set(q.o.id, 1); q.open = true; } Night.rope(1.6); Night.thud(s.x, s.v); Trap.say(.5, 'It’s off.', .2, 'Go. Go!'); this.h = s.h; this.y = Offering.at.top; this.look = {x: s.turn, y: 0};
+    { const q = Trap.house.main; Own.place.swing.set(q.o.id, 1); q.open = true; } Night.rope(1.6); Night.thud(s.x, s.v); Trap.say(.5, 'It’s off.', .2, 'Go. Go!');
+    this.x = s.x; this.v_ = s.v; this.vx = 0; this.vv = 0; this.h = s.h; this.pitch = 0; this.y = Offering.at.top; this.look = {x: 0, y: 0}; this.tight = 0; this.outSaid = false; this.doorPos = [Trap.house.main.o.x, Trap.house.main.o.v]; this.outDir = Trap.house.in.map(q => -q);
     this.folk = s.crowd.map(p => ({p, ...this.beside(...Dawn.at(p.r - .165 * s.step - .04 * s.step * (p.r > 3.3), p.a))})); this.boy = this.beside(...Dawn.at(1.16, -.05)); this.lead = this.beside(...Dawn.at(2.22 + .02, -.035)); this.bumped = new Set();
+  },
+  /** Free 360-degree look while running after untying. */
+  turn(m) {
+    if (!this.on || this.c) return;
+    this.h = ang(this.h + m.x);
+    this.pitch = cl(this.pitch + m.y, -.65, .75);
   },
   /** Somebody's place beside the way: how far along, and how far off it, right of it positive. */
   beside(x, v) { let best = null; for (let m = 0; m < 7; m += .06) { const [a, b, h] = this.along(m), d = hypot(x - a, v - b); if (!best || d < best.d) best = {d, m, h, l: (x - a) * cos(h) - (v - b) * sin(h)}; } return {x, v, ...best}; },
@@ -46,15 +53,72 @@ const Loose = {
   key(k, down) { if (down) this.held.add(k); else this.held.delete(k); },
   tick(dt) {
     const s = Dawn.s, t = this.t += dt, calm = Haunt.calm, P = Own.place, has = (...k) => +k.some(q => this.held.has(q)); s.t0 = (s.t0 || 0) + dt; if (this.c) { this.taken(dt); return; }
-    const go = cl(max(has('w', 'arrowup'), Touch.y, Pad.y, min(1, this.e / 3))), side = cl(has('d', 'arrowright') - has('a', 'arrowleft') + Touch.x + Pad.x, -1, 1); this.e *= exp(-dt / .6);
-    // Whoever is in the way slows them down, and every shoulder is a blow
-    let tight = 0; for (const q of [...this.folk, this.lead, this.boy]) { const f = q.m - this.m, l = abs(q.l) + .001; if (l > 1.0) continue; tight = max(tight, sm(1 - abs(f) / .75) * sm((1.0 - l) / .45)); if (!this.bumped.has(q) && f < .12) { this.bumped.add(q); this.jolt = (q.l > 0 ? 1 : -1) * mix(.55, 1, sm((.8 - l) / .5)); Night.bump(q.x, q.v); if (this.bumped.size === 3) Trap.say('Let me through.'); } } this.tight = tight;
-    const want = mix(2.1, 3.1, go) * (1 - .60 * tight) * sm((t - .25) / .9) * mix(.72, 1, sm(this.m / 5)); this.v += (want - this.v) * min(1, dt * 4.5); const was = this.m; this.m = min(this.m + this.v * dt, this.path.stop + .01); this.side += ((calm ? 0 : side * .26) - this.side) * min(1, dt * 3); this.gait += this.v * dt; this.jolt *= exp(-dt * 4.2);
-    if (floor(this.gait / .62) !== this.foot) { this.foot = floor(this.gait / .62); Night.tread(this.m > this.path.door); } if ((s.beat = (s.beat ?? 0) - dt) <= 0) { s.beat = .44; Night.heart(.75); } if (was < this.path.door + .8 && this.m >= this.path.door + .8) { Trap.lines = []; Trap.line = 0; Trap.say('I’m out. I’m out.'); } if (this.m >= this.path.stop) this.grip();
-    const [x, v, h] = this.along(this.m), w = Haunt.w; this.h = ang(this.h + ang(h - this.h) * min(1, dt * 5)); this.at_(w, x + cos(h) * this.side, v - sin(h) * this.side, this.m < .75 ? Offering.at.top : null, dt);
-    const g = this.gait * PI / .62, k = calm ? 0 : sm(this.v / 1.6), near = min(1, dt * 7); this.look.x += (cl(s.look.x, -.8, .8) - this.look.x) * near; this.look.y += (cl(s.look.y, -.3, .5) - this.look.y) * near; s.look.x *= 1 - dt * .8; s.look.y *= 1 - dt * .8; this.worn = max(.5, this.worn - dt * .03);
-    Den.ride = {y: 1.52 + k * (.055 * abs(cos(g)) - .03) - .06 * tight - .30 * (1 - sm(t / .8)) * sm(t / .25), pitch: .06 + this.look.y + k * .035 * sin(g * 2 + .4) + .10 * tight + .22 * (1 - sm(t / 1.0)) * sm(t / .2), roll: k * (3.4 * sin(g) + 1.3 * sin(t * 2.3)) + (calm ? 0 : 9 * this.jolt), turn: this.look.x + k * .035 * sin(g) + (calm ? 0 : .16 * this.jolt), fov: 74 + 6 * k};
-    this.veil(calm ? .3 : 1.4 + 1.6 * abs(this.jolt) + 1.0 * (.5 + .5 * sin(t * 6)) , 1 - .16 * (.5 + .5 * sin(t * 6)) * +!calm); Den.dark(0); Night.drone(.45, 0);
+    const f = cl(has('w', 'arrowup') - has('s', 'arrowdown') + Touch.y + Pad.y, -1, 1);
+    const r = cl(has('d', 'arrowright') - has('a', 'arrowleft') + Touch.x + Pad.x, -1, 1);
+    this.e *= exp(-dt / .6);
+
+    // Crowd resistance: people physically crowd the player and refuse to give an easy path
+    let tight = 0, pushX = 0, pushV = 0;
+    const all = [...this.folk, this.lead, this.boy];
+    all.forEach((q, i) => {
+      const z = this.where(q, i);
+      const dx = this.x - z.x, dv = this.v_ - z.v, d = hypot(dx, dv) || .001;
+      if (d < 1.15) {
+        tight = max(tight, sm((1.15 - d) / .7));
+        if (d < .62) {
+          const push = (.62 - d) * 3.8;
+          pushX += dx / d * push; pushV += dv / d * push;
+          if (!this.bumped.has(q)) {
+            this.bumped.add(q);
+            const lat = dx * cos(this.h) - dv * sin(this.h);
+            this.jolt = (lat > 0 ? -1 : 1) * .8;
+            Night.bump(q.x, q.v);
+            if (this.bumped.size === 3) Trap.say('Let me through.');
+          }
+        }
+      }
+    });
+    this.tight = tight;
+
+    // Free running with wall-sliding collision
+    const len = max(1, hypot(f, r)), speed = (f || r ? 2.85 : 0) * (1 - .62 * tight) * sm((t - .2) / .5);
+    const wx = (sin(this.h) * f + cos(this.h) * r) / len * speed;
+    const wv = (cos(this.h) * f - sin(this.h) * r) / len * speed;
+    const qk = 1 - exp(-dt * 9);
+    this.vx += (wx - this.vx) * qk; this.vv += (wv - this.vv) * qk;
+    const dx = (this.vx + pushX) * dt, dv = (this.vv + pushV) * dt;
+    const tryMove = (mx, mv) => !P.hit(this.x + mx, this.v_ + mv, .24, this.y);
+    if (tryMove(dx, dv)) { this.x += dx; this.v_ += dv; }
+    else if (tryMove(dx, 0)) this.x += dx;
+    else if (tryMove(0, dv)) this.v_ += dv;
+
+    this.v = hypot(this.vx, this.vv);
+    this.gait += this.v * dt;
+    this.jolt *= exp(-dt * 4.2);
+    // Keep approximate spline progress for light & door-exit cues
+    const outDist = (this.x - this.doorPos[0]) * this.outDir[0] + (this.v_ - this.doorPos[1]) * this.outDir[1];
+    this.m = cl(this.path.door + outDist, 0, this.path.stop + .5);
+    const awayPlat = hypot(this.x - s.x, this.v_ - s.v);
+
+    if (floor(this.gait / .62) !== this.foot && this.v > .35) { this.foot = floor(this.gait / .62); Night.tread(outDist > 0); }
+    if ((s.beat = (s.beat ?? 0) - dt) <= 0) { s.beat = .44; Night.heart(.75); }
+    if (!this.outSaid && outDist > .8) { this.outSaid = true; Trap.lines = []; Trap.line = 0; Trap.say('I’m out. I’m out.'); }
+    if (outDist > 4.2 || awayPlat > 13.5) { this.grip(); return; }
+
+    const w = Haunt.w;
+    const onPlat = hypot(this.x - s.x, this.v_ - s.v) < .82;
+    this.at_(w, this.x, this.v_, onPlat ? Offering.at.top : null, dt);
+    const g = this.gait * PI / .62, k = calm ? 0 : sm(this.v / 1.4);
+    this.worn = max(.5, this.worn - dt * .03);
+    Den.ride = {
+      y: 1.54 + k * (.048 * abs(cos(g)) - .025) - .05 * tight - .28 * (1 - sm(t / .7)) * sm(t / .2),
+      pitch: this.pitch + .04 + k * .028 * sin(g * 2 + .4) + .06 * tight + .18 * (1 - sm(t / .9)) * sm(t / .18),
+      roll: k * (2.6 * sin(g) + .9 * sin(t * 2.3)) + (calm ? 0 : 7 * this.jolt),
+      turn: calm ? 0 : .12 * this.jolt,
+      fov: 72 + 6 * k,
+    };
+    this.veil(calm ? .3 : 1.0 + 1.4 * abs(this.jolt) + .7 * (.5 + .5 * sin(t * 5.5)), 1 - .12 * (.5 + .5 * sin(t * 5.5)) * +!calm);
+    Den.dark(0); Night.drone(.45, 0);
   },
   at_(w, x, v, y, dt) { const g = y ?? Own.place.ground(x, v, this.y + .3); this.y += (g - this.y) * min(1, dt * 9); Den.put(w, x, v, this.y, 0); w.h = this.h; },
   /** How it looks to them. The first sun lies red on everything outside. */
@@ -63,7 +127,14 @@ const Loose = {
   // ---- Taken ----
   // From here: he turns them; his hands; out; how long it flies; and nothing but red
   TURNED: 1.15, OUT: 2.75, FLY: 3.7,
-  grip() { const [x, v, h] = this.along(this.m); this.c = {t: 0, x, v, h, y: Own.place.ground(x, v, this.y + .3), side: this.side, v0: max(1.6, this.v), run: 0, was: 0, turn: this.look.x}; Trap.lines = []; Trap.line = 0; Night.grasp(); const d = this.path.door; this.door = this.along(d + 2.5); this.door[2] = ang(atan2(x - this.door[0], v - this.door[1])); this.doorY = Own.place.ground(this.door[0], this.door[1], this.y + .6); },
+  grip() {
+    const x = this.x, v = this.v_, h = this.h;
+    this.c = {t: 0, x, v, h, y: Own.place.ground(x, v, this.y + .3), side: 0, v0: max(1.6, this.v), run: 0, was: 0, turn: 0};
+    Trap.lines = []; Trap.line = 0; Night.grasp();
+    const dx = x - sin(h) * 2.8, dv = v - cos(h) * 2.8;
+    this.door = [dx, dv, atan2(x - dx, v - dv)];
+    this.doorY = Own.place.ground(dx, dv, this.y + .6);
+  },
   taken(dt) {
     const c = this.c, calm = Haunt.calm, w = Haunt.w, s = Dawn.s, was = c.t, t = c.t += dt, at = q => was < q && t >= q, u = t - this.OUT, P = Own.place; Night.drone(u < 0 ? .7 : .3, 0);
     if (at(.55)) Trap.say('My legs. I’m not doing this.'); if (at(this.TURNED + .35)) Night.whisper(this.door[0], this.door[1]); if (at(this.OUT - .55)) { Trap.lines = []; Trap.line = 0; Night.squelch(.6); } if (at(this.OUT)) { Night.torn(); Night.agony(1); } if (at(this.OUT + 1.25)) Night.thud(...this.body()); if (at(this.OUT + 2.1)) { Night.thud(...this.body()); Night.squelch(.3); } if ((s.beat -= dt) <= 0) { s.beat = u < 0 ? .40 : .9; Night.heart(u < 0 ? 1 : .5); }
@@ -88,12 +159,15 @@ const Loose = {
   // ---- What is there ----
   /** How light it is by now: outside the sky is red already. */
   get out() { return this.on ? .35 * sm((this.m - 3.5) / 2.5) + .65 * sm((this.m - this.path.door + 2) / 4) : 0; },
-  /** Where one of them stands now, which way they face, and how they lean: they make room late, sideways and not far, and get in each other's way. */
+  /** Where one of them stands now: they watch the player and shuffle aside reluctantly instead of opening a clean corridor. */
   where(q, n) {
-    const t = this.t, f = q.m - this.m, calm = Haunt.calm, k = sm(1 - (f - .10) / 1.25), late = f < 0 ? 1 - .35 * sm((-f - .5) / 1.6) : 1, dir = q.l || (n % 2 ? .01 : -.01), need = max(0, .60 - abs(q.l)) + .07 * sm((1.3 - abs(q.l)) / .7), trip = calm ? 0 : k * (1 - .8 * sm((-f - .3) / 1.2)), l = sign(dir) * (need * k * late + .035 * trip * sin(t * 9 + n * 2.3)), b = -.10 * k * (abs(q.l) < .7) + .04 * trip * sin(t * 6.5 + n), [mx, mv] = this.here(), x = q.x + cos(q.h) * l + sin(q.h) * b, v = q.v - sin(q.h) * l + cos(q.h) * b, to = atan2(mx - x, mv - v), was = Dawn.s.h + q.a_ + PI;
-    return {x, v, h: was + ang(to - was) * sm((t - .3) / 1.1), lean: -.10 * trip * sin(t * 7 + n) - .05 * k, k};
+    const t = this.t, calm = Haunt.calm, [mx, mv] = this.here(), dx = q.x - mx, dv = q.v - mv, d = hypot(dx, dv) || .01;
+    const k = sm((1.35 - d) / .95), dir = q.l || (n % 2 ? .01 : -.01), push = k * .32, trip = calm ? 0 : k;
+    const l = sign(dir) * push + .02 * trip * sin(t * 7 + n * 2.3);
+    const x = q.x + cos(q.h) * l, v = q.v - sin(q.h) * l, to = atan2(mx - x, mv - v), was = Dawn.s.h + (q.a_ || 0) + PI;
+    return {x, v, h: was + ang(to - was) * sm((t - .25) / .8), lean: -.07 * trip * sin(t * 6 + n) - .04 * k, k};
   },
-  here() { return this.c ? this.body() : this.along(this.m); },
+  here() { return this.c ? this.body() : [this.x, this.v_]; },
   draw(r) {
     const s = Dawn.s, t = this.t, inside = !this.c; { // The pole, and the rope where it fell
       const y = Offering.at.top, h = s.h, at = (a, b, f) => [s.x + a * cos(h) + (f - .075) * sin(h), y + b, s.v - a * sin(h) + (f - .075) * cos(h)], rope = [.56, .43, .26]; r.bar(at(0, 0, -.19), at(0, 2.15, -.19), .036, [.52, .47, .24]); let was = null; for (let i = 0; i <= 70; i++) { const a = i * .42, l = .15 + .05 * sin(i * .37), q = at(sin(a) * l + .05, .016 + .012 * (i % 5), cos(a) * l + .05); if (was) r.bar(was, q, .0135, i % 2 ? rope : rope.map(z => z * .72)); was = q; } }
@@ -105,10 +179,27 @@ const Loose = {
     if (inside) this.arms(r); else if (c.t > this.OUT) this.fallen(r, c.t - this.OUT);
   },
   one(r, p, z) { const s = Dawn.s, y = this.c && z.k === 0 && hypot(z.x - this.door[0], z.v - this.door[1]) < 4 ? this.doorY : s.floor, g = p.size ? Dawn.small(r, z.x, y, z.v, p.size) : r, up = z.k, S = (q, n = p.n || 0) => .05 * sin(this.t * 5 + q + n); Photos.figure(g, z.x, y, z.v, p, {h: z.h, lean: z.lean, bare: true, shut: false, mouth: 0, arms: up > .05 ? q => [[q * mix(.27, .20, up), mix(.86, 1.24 + S(q), up), mix(.05, .30, up)], [q * .30 * (p.wide || 1), mix(1.12, 1.08, up), mix(0, .02, up)]] : p.hold ? q => [[q * .026, 1.13, .205], [q * .29 * (p.wide || 1), 1.10, .05]] : null}); },
-  /** Their own arms, held out before them: what isn't in the way is pushed aside. */
+  /** Their own arms: natural lower-corner swing while running, raised palms only when shoving through the crowd. */
   arms(r) {
-    const w = Haunt.w, q = Den.ride, h = w.h + (q.turn || 0) * .6, sn = sin(h), cs = cos(h), y = w.y + q.y, k = sm((this.t - .45) / .6), g = this.gait * PI / .62, t = this.tight || 0, coat = colour(Photos.YOU), skin = colour('#b87a4c'), at = (a, b, f) => [w.x + a * cs + f * sn, y + b - .5 * (1 - k), w.v - a * sn + f * cs];
-    for (const s of [-1, 1]) { const m = Haunt.calm ? 0 : sin(g + (s > 0 ? PI : 0)), open = t * .13, el = at(s * (.27 + open * .5), -.34 + .02 * m, .20 + .04 * m), ha = at(s * (.13 + open), -.17 + .035 * m + .03 * t, .47 + .055 * m), mid = el.map((z, i) => mix(z, ha[i], .72)), tip = (a, b, f) => at(s * (.13 + open + a), -.17 + .035 * m + .03 * t + b, .47 + .055 * m + f); r.bar(at(s * .21, -.30, -.05), el, .050, coat); r.bar(el, mid, .043, coat, .037); r.bar(mid, ha, .026, skin, .030); r.orb(...tip(0, .035, .012), .034, .042, skin, .019, h); for (let i = 0; i < 4; i++) { const a = (i - 1.5) * .017; r.bar(tip(a, .062, .012), tip(a * 1.5, .118 - .010 * abs(i - 1.4), .030), .0088, skin, .0068); } r.bar(tip(-s * .026, .022, .012), tip(-s * .062, .058, .026), .0100, skin, .0076); }
+    const w = Haunt.w, q = Den.ride, show = max(sm(this.v / .9), this.tight || 0);
+    if (show < .05) return;
+    const h = w.h + (q.turn || 0) * .4, p = (q.pitch || 0) * .45, cp = cos(p), sp = sin(p), sn = sin(h), cs = cos(h), y = w.y + q.y, g = this.gait * PI / .62, t = this.tight || 0, coat = colour(Photos.YOU), skin = colour('#b87a4c');
+    const at = (a, b, f) => {
+      const bf = b * cp + f * sp, ff = f * cp - b * sp;
+      return [w.x + a * cs + ff * sn, y + bf - .16 * (1 - show), w.v - a * sn + ff * cs];
+    };
+    for (const s of [-1, 1]) {
+      const m = Haunt.calm ? 0 : sin(g + (s > 0 ? PI : 0));
+      const shove = t;
+      const sh = at(s * .26, -.36, -.02);
+      const el = at(s * mix(.30, .24, shove), mix(-.40, -.26, shove) + .02 * m, mix(.14, .26, shove) + .04 * m);
+      const ha = at(s * mix(.22, .14, shove), mix(-.32, -.12, shove) + .035 * m + .02 * shove, mix(.34, .50, shove) + .05 * m);
+      const mid = el.map((z, i) => mix(z, ha[i], .68));
+      r.bar(sh, el, .046, coat);
+      r.bar(el, mid, .039, coat, .034);
+      r.bar(mid, ha, .025, skin, .028);
+      r.orb(...ha, .032, .038, skin, .019, h);
+    }
   },
   /** Their body without them, [u] seconds after: it runs on with its hands before its face, goes down on its knees and falls over. */
   fallen(r, u) {

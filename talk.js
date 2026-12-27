@@ -23,6 +23,11 @@ const Talk = {
   },
   /** Whoever stands in their way hears one of these. */
   PAST: ['Excuse me.', 'Sorry. Can I get past?', 'You’re standing in my way.', 'Hey.', 'I have to work.'],
+  /** At the biometric attendance machine. */
+  bioFail: ['Come on… read it.', 'It never works on the first try.', 'My thumb is right there.', 'Says “try again”. I am trying.', 'Every single morning with this thing.', 'Why does it hate my finger?', 'Not reading. Again.', 'Hold still… hold still… nope.'],
+  bioWait: ['Try wiping your finger.', 'Press it harder.', 'The other one isn’t reading either.', 'We’re going to be marked late.', 'Blow on it. That never works, either.', 'Put it slightly to the left.'],
+  bioPlayer: ['“Try again.”', '“Finger not found.”', '“Please wait.” Nothing happens.', 'A little green light blinks, then goes red.'],
+  bioPlayerDark: ['“Not recognised.”', '“Time: 03:03.”', 'The screen flickers. “Try again.”'],
   friends: {
     hi: [[['Joy', 'Oh, hi! Free already?']], [['Mampi', 'Hey. You look like you slept here.']], [['Bikram', 'Morning.'], ['Joy', 'He says that all day.']], [['Joy', 'Hi hi.'], ['Mampi', 'One hi is enough, Joy.']]],
     ask: [[['Joy', 'What are we doing? Working.'], ['Mampi', 'He’s on his second tea.']], [['Bikram', 'Your screen has been blinking since I came. Go and sit down for a moment.']], [['Mampi', 'The orb in your app looks nice. It looked at me first, though.']], [['Joy', 'Lunch is at one. If you’re late, there’s only rice.']], [['Bikram', 'The printer works again. Nobody knows why.'], ['Joy', 'Don’t ask it.']]],

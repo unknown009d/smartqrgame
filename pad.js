@@ -23,7 +23,7 @@ const Pad = {
   key(k) { const i = this.B[k]; return this.sony && i < 4 ? `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${this.n(k)}">${this.SHAPE[i]}</svg>` : this.n(k); },
   /** The same hint, for a controller. */
   say(t) {
-    if (!this.on) return t; const n = k => this.n(k); if (/^(Click|Drag|Turn your phone) to look around|^(Drag|Turn).*look around/.test(t)) return `Left stick to walk, ${n('hurry')} to hurry, right stick to look. ${n('talk')} talks to the app.`; if (/^Hold right click to lift/.test(t)) return `${n('lift')} lifts the phone, ${n('talk')} talks to the app. ${n('pause')} pauses.`;
+    if (!this.on) return t; const n = k => this.n(k); if (/^(Click|Drag|Turn your phone) to look around|^(Drag|Turn).*look around/.test(t)) return `Left stick to walk, ${n('hurry')} to hurry, right stick to look. ${n('talk')} talks to the app.`; if (/^Hold right click to lift|^Press E or hold right click/.test(t)) return `${n('lift')} lifts the phone, D-pad + ${n('use')} uses it. ${n('pause')} pauses.`;
     if (/^The phone is off/.test(t)) return `The phone is off. ${n('down')} opens it.`; if (/tell it where to take you/.test(t)) return `Press ${n('talk')} and tell it where to take you.`; return t.replace('Hold R ', `Hold ${n('behind')} `).replace('Q lets it', `${n('left')} lets it`);
   },
   /** Every place on the screen where a key stands. */
@@ -52,6 +52,7 @@ const Pad = {
     const was = this.was; this.was = now; const down = k => now[B[k]] && !was[B[k]], up = k => !now[B[k]] && was[B[k]]; if (!this.on) return;
     // One step in a menu, and more of them while it's held
     const way = now[B.up] || ly < -.55 ? 'up' : now[B.down] || ly > .55 ? 'down' : now[B.left] || lx < -.55 ? 'left' : now[B.right] || lx > .55 ? 'right' : ''; let go = ''; if (way !== this.way) { this.way = way; this.next = .38; go = way; } else if (way && (this.next -= dt) <= 0) { this.next = .11; go = way; }
+    const dway = now[B.up] ? 'up' : now[B.down] ? 'down' : now[B.left] ? 'left' : now[B.right] ? 'right' : ''; this.dgo = ''; if (dway !== this.dway) { this.dway = dway; this.dnext = .38; this.dgo = dway; } else if (dway && (this.dnext -= dt) <= 0) { this.dnext = .11; this.dgo = dway; }
     if (Pause.on) { this.drop(); this.paused(go, down); return; } if (this.w.titled()) { this.pick('#tours button,#tours a', go, down); return; } if (!this.el('sheet').hidden) { this.drop(); if (down('close') || down('talk')) this.w.talk(); else if (down('pause')) Pause.open(); else this.pick('#phrases button', go, down); return; }
     if (down('pause')) { this.drop(); Pause.open(); return; } if (this.w.touring()) { if (lk > .5 && !way.match(/left|right/)) { this.w.roam(); return; } if (down('hurry')) this.w.tour(1); else if (down('behind')) this.w.tour(-1); else this.pick('#steps button', now[B.left] || now[B.right] ? go : '', down); return; }
     this.play(dt, now, down, up, [lx, ly, lk], [rx, ry, rk]);
@@ -75,8 +76,11 @@ const Pad = {
     // A finger on the phone's screen, as with the left mouse button: a tap, or held for talking
     if (down('tap')) this.finger = 1e-3; if (this.finger) { this.finger += dt; if (up('tap')) { this.finger = 0; if (!Haunt.frozen) w.tap(); } else if (this.finger > .45) { this.finger = 0; if (!Haunt.frozen) w.talk(); return; } }
     const bar = this.el('walkbar'), lifts = !bar.hidden && !!bar.firstChild; if (lifts && !this.told) { this.told = true; w.hint(`D-pad left and right to choose a floor, ${this.n('use')} to go there.`, 6); }
-    if (up('use')) { this.hand = false; Trap.let(); } if (down('use')) { if (Haunt.frozen) { if (Dawn.on) Dawn.pull(); } else if (lifts && bar.contains(document.activeElement)) this.pick('#walkbar button', '', down); else if (Den.locked) Den.hit(); else if (!Haunt.on && Folk.offer()) Folk.offer().do(); else if (Trap.on) { this.hand = true; Trap.act(); } else if (lifts) this.pick('#walkbar button', '', down); }
-    if (Haunt.frozen) return; if (lifts && (down('left') || down('right'))) { this.pick('#walkbar button', down('left') ? 'left' : 'right', down); return; }
+    const phoneUI = w.raised() && !Inspect.on && !Wheel.on && !Haunt.frozen;
+    if (up('use')) { this.hand = false; Trap.let(); } if (down('use')) { if (Haunt.frozen) { if (Dawn.on) Dawn.pull(); } else if (typeof Sprint !== 'undefined' && Sprint.down > 0) Sprint.push(); else if (typeof Sprint !== 'undefined' && Sprint.offer?.(App.you)) Sprint.offer(App.you).do(); else if (phoneUI && w.phonePress?.()) {} else if (lifts && bar.contains(document.activeElement)) this.pick('#walkbar button', '', down); else if (Den.locked) Den.hit(); else if (!Haunt.on && Folk.offer()) Folk.offer().do(); else if (Trap.on) { this.hand = true; Trap.act(); } else if (lifts) this.pick('#walkbar button', '', down); }
+    if (Haunt.frozen) return;
+    if (phoneUI) { if (this.dgo) { w.phoneNav?.(this.dgo); return; } if (down('close')) { w.phoneBack?.(); return; } if (down('talk')) { w.talk(); return; } if (down('torch') && Haunt.on) Trap.light(); if (down('map')) w.map(); if (down('keep')) w.keep(); return; }
+    if (lifts && (down('left') || down('right'))) { this.pick('#walkbar button', down('left') ? 'left' : 'right', down); return; }
     if (down('talk')) { w.talk(); return; } if (down('close')) w.close(); if (down('torch') && Haunt.on) Trap.light(); if (down('map')) w.map(); if (down('keep')) w.keep(); if (down('up')) w.camera(); if (down('down')) w.pocket(); if (down('left')) w.hush(); if (down('right')) { this.to = 1; w.turn(); }
   },
 };

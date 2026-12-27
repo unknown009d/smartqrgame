@@ -6,6 +6,7 @@ const RAD = PI / 180;
 const cl = (n, a = 0, b = 1) => min(b, max(a, n)), sm = n => { n = cl(n); return n * n * (3 - 2 * n); };
 const mix = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + random() * (b - a);
 const ang = d => atan2(sin(d), cos(d));
+const colour = c => typeof c === 'string' ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255) : c, hex = c => typeof c === 'string' ? c : '#' + c.map(q => round(cl(q) * 255).toString(16).padStart(2, '0')).join('');
 
 const NODES = {
   32: [6.2, -59.1, 'Main Gate', 'GATE'], 33: [6.8, -50.3, 'Inner Gate Junction', 'JUNCTION'], 34: [7.4, -38.5, 'Admin Academic Road Fork', 'JUNCTION'],

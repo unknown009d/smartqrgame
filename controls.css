@@ -1,0 +1,294 @@
+/* Illustrated Controls sheet (controls.js): ink-and-paint comic style over day/dusk paper. */
+#pause .controls{
+  --ctl-ink:light-dark(#14323a,#eef3ee);
+  --ctl-soft:light-dark(#42585c,#a9bdbd);
+  --ctl-shadow:light-dark(#14323a2c,#040d1070);
+  --ctl-shell:light-dark(#e6dac2,#223e46);
+  --ctl-shell-hi:light-dark(#f6eedd,#32545d);
+  --ctl-shell-sh:light-dark(#b9aa8d,#13272d);
+  --ctl-shell-shade:light-dark(#cfc1a6,#193239);
+  --ctl-well:light-dark(#cfc1a5,#14282e);
+
+  --ctl-key:light-dark(#f4ecdc,#294851);
+  --ctl-key-hi:light-dark(#fffdf7,#3e636e);
+  --ctl-key-sh:light-dark(#beb096,#162a31);
+
+  --ctl-move:light-dark(#dfaa4a,#c99438);
+  --ctl-move-hi:light-dark(#f4d28b,#e6be72);
+  --ctl-move-sh:light-dark(#a47420,#835d18);
+
+  --ctl-phone:light-dark(#c85a32,#cf653e);
+  --ctl-phone-hi:light-dark(#ea9472,#ea9a7c);
+  --ctl-phone-sh:light-dark(#893416,#87371b);
+
+  --ctl-world:light-dark(#3b7880,#4a8f98);
+  --ctl-world-hi:light-dark(#7db5bc,#8cc8d0);
+  --ctl-world-sh:light-dark(#224b51,#27565d);
+
+  --ctl-abxy-y:light-dark(#e2b13c,#d4a432);
+  --ctl-abxy-y-sh:light-dark(#9f7719,#8d6813);
+  --ctl-abxy-x:light-dark(#3d6fa2,#4981b8);
+  --ctl-abxy-x-sh:light-dark(#23466a,#254c73);
+  --ctl-abxy-b:light-dark(#bf462a,#c95134);
+  --ctl-abxy-b-sh:light-dark(#7d2712,#822b16);
+  --ctl-abxy-a:light-dark(#4e8750,#5b9c5e);
+  --ctl-abxy-a-sh:light-dark(#2e5730,#315c33);
+}
+
+#pause .controls:not(.gyro){
+  width:min(1120px,calc(100vw - 2 * clamp(16px,5vw,80px)));
+  justify-self:center;
+  grid-template-columns:44px 1fr auto;
+  gap:10px 14px;
+  padding:26px 34px 28px;
+}
+#pause .controls.gyro{
+  width:min(560px,100%);
+  justify-self:start;
+}
+
+#pause .ctl-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 18px;
+  justify-self:end;
+}
+#pause .ctl-tabs button{
+  font-weight:600;
+  font-size:17px;
+  min-height:40px;
+  padding:4px 12px;
+}
+
+#pause .ctl-body{
+  grid-column:1/-1;
+  display:grid;
+  gap:16px;
+}
+
+#pause .ctl-stage{
+  width:100%;
+  display:grid;
+  place-items:center;
+}
+#pause .ctl-svg{
+  display:block;
+  width:100%;
+  height:auto;
+  overflow:visible;
+  user-select:none;
+}
+#pause .ctl-keys-svg{max-height:min(36dvh,320px)}
+#pause .ctl-pad-svg{max-height:min(56dvh,450px)}
+
+/* Inked geometry layer */
+#pause .ctl-shadow{fill:var(--ctl-shadow);stroke:none}
+#pause .ctl-shell{fill:var(--ctl-shell);stroke:var(--ctl-ink);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+#pause .ctl-shell-sh{fill:var(--ctl-shell-sh);stroke:var(--ctl-ink);stroke-width:2.4;stroke-linejoin:round}
+#pause .ctl-shell-hi{fill:var(--ctl-shell-hi);stroke:none;opacity:.88}
+#pause .ctl-shell-shade{fill:var(--ctl-shell-shade);stroke:none;opacity:.75}
+#pause .ctl-well{fill:var(--ctl-well);stroke:var(--ctl-ink);stroke-width:2;stroke-linejoin:round}
+#pause .ctl-cord{fill:none;stroke:var(--ctl-ink);stroke-width:3.2;stroke-linecap:round}
+
+#pause .pad-seam{fill:none;stroke:var(--ctl-ink);stroke-width:1.4;opacity:.28;stroke-linecap:round}
+#pause .pad-well{fill:var(--ctl-well);stroke:var(--ctl-ink);stroke-width:2}
+#pause .pad-cap{fill:var(--ctl-move-sh);stroke:var(--ctl-ink);stroke-width:1.4;opacity:.45}
+#pause .pad-dpad-dip{fill:var(--ctl-phone-sh);stroke:var(--ctl-ink);stroke-width:1.3;opacity:.55}
+#pause .pad-guide{fill:var(--ctl-key);stroke:var(--ctl-ink);stroke-width:2.2}
+#pause .pad-guide-in{fill:none;stroke:var(--ctl-ink);stroke-width:1.6;opacity:.6}
+
+/* Keycaps & buttons (default idle) */
+#pause .ctl-key .k-sh{fill:var(--ctl-key-sh);stroke:var(--ctl-ink);stroke-width:1.8;stroke-linejoin:round}
+#pause .ctl-key .k-top{fill:var(--ctl-key);stroke:var(--ctl-ink);stroke-width:1.8;stroke-linejoin:round}
+#pause .ctl-key .k-hi{fill:none;stroke:var(--ctl-key-hi);stroke-width:1.6;stroke-linecap:round;opacity:.85}
+
+/* Category fills */
+#pause .ctl-key.ctl-cat-move .k-sh{fill:var(--ctl-move-sh)}
+#pause .ctl-key.ctl-cat-move .k-top{fill:var(--ctl-move)}
+#pause .ctl-key.ctl-cat-move .k-hi{stroke:var(--ctl-move-hi)}
+
+#pause .ctl-key.ctl-cat-phone .k-sh{fill:var(--ctl-phone-sh)}
+#pause .ctl-key.ctl-cat-phone .k-top{fill:var(--ctl-phone)}
+#pause .ctl-key.ctl-cat-phone .k-hi{stroke:var(--ctl-phone-hi)}
+
+#pause .ctl-key.ctl-cat-world .k-sh{fill:var(--ctl-world-sh)}
+#pause .ctl-key.ctl-cat-world .k-top{fill:var(--ctl-world)}
+#pause .ctl-key.ctl-cat-world .k-hi{stroke:var(--ctl-world-hi)}
+
+/* ABXY painted button colors */
+#pause .ctl-abxy-y .k-sh{fill:var(--ctl-abxy-y-sh)}
+#pause .ctl-abxy-y .k-top{fill:var(--ctl-abxy-y)}
+#pause .ctl-abxy-y .k-hi{stroke:#fae29e}
+#pause .ctl-abxy-x .k-sh{fill:var(--ctl-abxy-x-sh)}
+#pause .ctl-abxy-x .k-top{fill:var(--ctl-abxy-x)}
+#pause .ctl-abxy-x .k-hi{stroke:#99c2eb}
+#pause .ctl-abxy-b .k-sh{fill:var(--ctl-abxy-b-sh)}
+#pause .ctl-abxy-b .k-top{fill:var(--ctl-abxy-b)}
+#pause .ctl-abxy-b .k-hi{stroke:#f2a692}
+#pause .ctl-abxy-a .k-sh{fill:var(--ctl-abxy-a-sh)}
+#pause .ctl-abxy-a .k-top{fill:var(--ctl-abxy-a)}
+#pause .ctl-abxy-a .k-hi{stroke:#a8dea9}
+#pause .ctl-abxy-idle .k-sh{fill:var(--ctl-key-sh)}
+#pause .ctl-abxy-idle .k-top{fill:var(--ctl-key);opacity:.72}
+#pause .ctl-abxy-idle .k-hi{stroke:var(--ctl-key-hi);opacity:.55}
+
+/* Mouse zones */
+#pause .m-body{fill:var(--ctl-shell);stroke:var(--ctl-ink);stroke-width:2.5;stroke-linejoin:round}
+#pause .m-shade{fill:var(--ctl-move);stroke:none;opacity:.55}
+#pause .m-hi{fill:var(--ctl-shell-hi);stroke:none;opacity:.7}
+#pause .m-btn{stroke-width:2}
+#pause .m-seam{fill:none;stroke:var(--ctl-ink);stroke-width:2.3;stroke-linecap:round;pointer-events:none}
+#pause .m-wheel{fill:var(--ctl-ink);stroke:var(--ctl-ink);stroke-width:1.4;pointer-events:none}
+#pause .m-wheel-rib{fill:none;stroke:var(--ctl-shell-hi);stroke-width:1.3;stroke-linecap:round;pointer-events:none}
+#pause .m-arrows{fill:none;stroke:var(--ctl-move-sh);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}
+
+/* Crisp unfiltered SVG labels */
+#pause .ctl-labels{pointer-events:none;font-family:Hind,"Segoe UI",system-ui,sans-serif}
+#pause .ctl-lbl{text-anchor:middle;font-weight:700;letter-spacing:.01em}
+#pause .ctl-lbl-idle{fill:light-dark(#566b70,#7b979c);font-weight:600}
+#pause .ctl-lbl-move{fill:#14252b}
+#pause .ctl-lbl-phone{fill:#fffaf2}
+#pause .ctl-lbl-world{fill:#f4fafb;color:#f4fafb}
+#pause .ctl-lbl-abxy-lt{fill:#fffaf2}
+#pause .ctl-lbl-abxy-dk{fill:#14252b}
+#pause .pad-dpad-arrows{fill:#fffaf2;opacity:.92}
+
+/* Leaders & callout annotations */
+#pause .ctl-leaders path{fill:none;stroke:var(--ctl-ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
+#pause .ctl-leaders circle{fill:var(--ctl-ink);stroke:var(--ctl-shell-hi);stroke-width:1.1}
+#pause .ctl-call{pointer-events:auto;cursor:pointer}
+#pause .ctl-call .c-k{fill:var(--ctl-ink);font-size:15.5px;font-weight:700}
+#pause .ctl-call .c-d{fill:var(--ctl-ink);font-size:14px;font-weight:500}
+#pause .ctl-call .c-sub{fill:var(--ctl-soft);font-size:12.5px;font-weight:500}
+
+/* Interactive active states + bi-directional highlight */
+#pause .ctl-active{cursor:pointer}
+#pause .ctl-key.lit .k-top,
+#pause .ctl-key.lit .m-body{
+  transform:translateY(1.6px);
+  stroke:light-dark(#14323a,#ffe08a);
+  stroke-width:3;
+}
+#pause .ctl-key.lit .k-hi{transform:translateY(1.6px)}
+#pause .ctl-key.lit .m-shade{opacity:.85}
+#pause .ctl-lbl.lit,
+#pause .pad-glyph.lit,
+#pause .pad-dpad-arrows.lit{transform:translateY(1.6px)}
+#pause .m-arrows.lit{stroke:var(--ctl-phone);stroke-width:3.2}
+#pause .ctl-lead-g.lit path{stroke:var(--brand);stroke-width:2.8;opacity:1}
+#pause .ctl-lead-g.lit circle{fill:var(--brand);stroke:var(--ctl-ink);stroke-width:1.5}
+#pause .ctl-call.lit .c-k{fill:var(--brand)}
+
+/* 3-column grouped painted legend */
+#pause .ctl-legend{
+  display:grid;
+  grid-template-columns:1fr 1.35fr .95fr;
+  gap:14px 26px;
+  padding-top:12px;
+  border-top:2px solid color-mix(in srgb,var(--ctl-ink) 18%,transparent);
+}
+#pause .ctl-col h3{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:14px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--ctl-ink);
+  margin:0 0 6px;
+}
+#pause .ctl-swatch{
+  display:inline-block;
+  width:13px;
+  height:13px;
+  border-radius:3px;
+  border:1.8px solid var(--ctl-ink);
+  flex:none;
+}
+#pause .ctl-swatch.ctl-cat-move{background:var(--ctl-move)}
+#pause .ctl-swatch.ctl-cat-phone{background:var(--ctl-phone)}
+#pause .ctl-swatch.ctl-cat-world{background:var(--ctl-world)}
+
+#pause .ctl-items{display:grid;gap:3px}
+#pause .ctl-item{
+  display:grid;
+  grid-template-columns:120px 1fr;
+  gap:10px;
+  align-items:baseline;
+  padding:3px 7px;
+  margin-inline:-7px;
+  border-radius:3px;
+  font-size:14.5px;
+  line-height:1.3;
+  cursor:pointer;
+}
+#pause .ctl-item-k{font-weight:700;color:var(--ctl-ink)}
+#pause .ctl-item-d{color:var(--ctl-soft)}
+#pause .ctl-item.lit{background:color-mix(in srgb,var(--brand) 18%,transparent)}
+#pause .ctl-item.lit .ctl-item-k{color:var(--brand)}
+#pause .ctl-item.lit .ctl-item-d{color:var(--ctl-ink)}
+
+/* Quiet controller footer note */
+#pause .ctl-note{
+  margin:0;
+  text-align:center;
+  font-size:14.5px;
+  color:var(--ctl-soft);
+}
+
+/* Touch guide */
+#pause .ctl-touch{
+  display:grid;
+  gap:10px;
+  padding:6px 0 4px;
+}
+#pause .ctl-touch-row{
+  display:grid;
+  grid-template-columns:140px 1fr;
+  gap:12px;
+  font-size:17px;
+  line-height:1.4;
+}
+
+/* Responsive layout */
+@media(max-width:900px){
+  #pause .controls:not(.gyro){
+    width:calc(100vw - 24px);
+    grid-template-columns:44px 1fr;
+    padding:22px 20px;
+  }
+  #pause .ctl-tabs{
+    grid-column:1/-1;
+    justify-self:start;
+  }
+  #pause .ctl-legend{
+    grid-template-columns:1fr 1fr;
+  }
+  #pause .ctl-item{
+    grid-template-columns:108px 1fr;
+    font-size:14px;
+  }
+}
+@media(max-width:640px){
+  #pause .ctl-legend{grid-template-columns:1fr}
+  #pause .ctl-stage{overflow-x:auto}
+  #pause .ctl-pad-svg{min-width:620px}
+  #pause .ctl-touch-row{grid-template-columns:1fr;gap:2px}
+}
+@media(max-height:560px){
+  #pause .controls:not(.gyro){padding:14px 22px 16px;gap:6px 12px}
+  #pause .ctl-body{gap:8px}
+  #pause .ctl-keys-svg{max-height:42dvh}
+  #pause .ctl-pad-svg{max-height:66dvh}
+  #pause .ctl-legend{padding-top:8px;gap:8px 18px}
+  #pause .ctl-item{font-size:13px;padding:1px 6px}
+}
+@media(prefers-reduced-motion:reduce){
+  #pause .ctl-key.lit .k-top,
+  #pause .ctl-key.lit .m-body,
+  #pause .ctl-key.lit .k-hi,
+  #pause .ctl-lbl.lit,
+  #pause .pad-glyph.lit,
+  #pause .pad-dpad-arrows.lit{transform:none}
+}

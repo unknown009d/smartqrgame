@@ -243,13 +243,15 @@ const Trap = {
     if (!g.bar) {
       if (!this.held.length) return false; let p = [g.x, g.v], left = 1.05; const way = g.state === 'follow' ? Haunt.sees(w, g) ? [[w.x, w.v]] : Haunt.trail.slice(g.at, g.at + 9) : g.state === 'seek' ? g.way : g.to || [[w.x, w.v]]; let d = null;
       for (const z of way) { const l = hypot(z[0] - p[0], z[1] - p[1]); if (l < .01) continue; const k = min(1, left / l), to = [mix(p[0], z[0], k), mix(p[1], z[1], k)]; d = this.held.find(d => { if (abs(d.y - g.y) > 1) return false; const [a, b] = this.at_(d, ...p), [c, e] = this.at_(d, ...to); return b * e <= 0 && abs(mix(a, c, b === e ? 0 : b / (b - e))) < d.wide + .15; }); left -= l; p = z; if (d || left <= 0) break; } if (!d) return false;
-      g.bar = {d, t: 0, n: 0, next: 1.1 + .5 * random(), max: 5 + floor(3 * random()), mild: g.state === 'seek' && !g.knows, give: /crawl|dash/.test(g.state) && random() < .6}; if (g.bar.mild) Night.lock(d.o.x, d.o.v); else Night.scrape(d.o.x, d.o.v);
+      const late = Sky.shown() >= Haunt.CHASE;
+      g.bar = {d, t: 0, n: 0, next: (late ? .7 : 1.1) + .4 * random(), max: late ? 3 + floor(2 * random()) : 5 + floor(3 * random()), mild: g.state === 'seek' && !g.knows, give: /crawl|dash/.test(g.state) && random() < (late ? .15 : .6)}; if (g.bar.mild) Night.lock(d.o.x, d.o.v); else Night.scrape(d.o.x, d.o.v);
     }
     const b = g.bar, d = b.d, o = d.o; if (!d.held) { g.bar = null; g.age = min(g.age, g.state === 'follow' ? g.age : 1); return false; } b.t += dt; g.how.go = max(0, (g.how.go || 0) - dt * 3); if (g.state === 'follow') Haunt.over(dt, g, 1); Haunt.show(dt); if ((Haunt.beat -= dt) <= 0) { Haunt.beat = .6; const l = hypot(g.x - w.x, g.v - w.v); if (l < 9) Night.heart(cl(1.2 - l / 10, .3, 1)); }
+    const late = Sky.shown() >= Haunt.CHASE;
     if (b.mild) { if (b.t > 1.5 && !b.n) { b.n = 1; Night.lock(o.x, o.v); } if (b.t > 3.1) { this.let_(d); for (const q of d.pair) q.side = this.push(q, g); Night.creak(o.x, o.v, 1.4); g.bar = null; } return true; }
-    if (b.n >= b.max) { if (b.t < b.end) return true; Haunt.her = null; if (Haunt.chase) { Haunt.chase = false; Haunt.grace = 22 + 10 * random(); } Haunt.next = 40 + 30 * random(); this.had_ = null; this.hush(30 + 15 * random()); this.say(5, '…Is she gone?'); return true; } // not a sound any more
-    if ((b.next -= dt) > 0) return true; const lean = this.lean && d.pair.includes(this.lean.d); if (lean) { this.kick = 1; this.pant = max(this.pant, .85); } if (!lean || random() < .5) b.n++; b.next = max(.5, 1.1 - .11 * b.n) * rnd(.85, 1.2); Night.bash(o.x, o.v, b.n / b.max); for (const q of d.pair) { q.side = this.push(q, g); Own.place.swing.set(q.o.id, .05 + .09 * b.n / b.max); } if (hypot(o.x - w.x, o.v - w.v) < 5) Haunt.dim = max(Haunt.dim, .12);
-    if (b.n < b.max) return true; if (b.give || lean && random() < .6) { b.give = true; b.max = b.n; b.end = b.t + 1.6; return true; } Wreck.torn(d, g); this.let_(d, true); this.lean = null; for (const q of d.pair) { q.side = this.push(q, g); Own.place.swing.set(q.o.id, .8); } Night.crash(o.x, o.v); g.bar = null; if (/crawl|dash/.test(g.state)) { g.age = .3; g.to = null; } return true;
+    if (b.n >= b.max) { if (b.t < b.end) return true; Haunt.her = null; if (Haunt.chase) { Haunt.chase = false; Haunt.grace = late ? 7 + 5 * random() : 22 + 10 * random(); } Haunt.next = late ? 16 + 10 * random() : 40 + 30 * random(); this.had_ = null; this.hush(late ? 10 + 6 * random() : 30 + 15 * random()); this.say(5, '…Is she gone?'); return true; } // not a sound any more
+    if ((b.next -= dt) > 0) return true; const lean = this.lean && d.pair.includes(this.lean.d); if (lean) { this.kick = 1; this.pant = max(this.pant, .85); } if (!lean || random() < (late ? .72 : .5)) b.n++; b.next = max(late ? .38 : .5, (late ? .82 : 1.1) - .11 * b.n) * rnd(.85, 1.2); Night.bash(o.x, o.v, b.n / b.max); for (const q of d.pair) { q.side = this.push(q, g); Own.place.swing.set(q.o.id, .05 + .09 * b.n / b.max); } if (hypot(o.x - w.x, o.v - w.v) < 5) Haunt.dim = max(Haunt.dim, .12);
+    if (b.n < b.max) return true; if (b.give || lean && random() < (late ? .15 : .6)) { b.give = true; b.max = b.n; b.end = b.t + 1.6; return true; } Wreck.torn(d, g); this.let_(d, true); this.lean = null; for (const q of d.pair) { q.side = this.push(q, g); Own.place.swing.set(q.o.id, .8); } Night.crash(o.x, o.v); g.bar = null; if (/crawl|dash/.test(g.state)) { g.age = .3; g.to = null; } return true;
   },
   /** Away from her. */
   push(d, g) { return this.at_(d, g.x, g.v)[1] > 0 ? -1 : 1; },
@@ -348,7 +350,7 @@ const Trap = {
   // ---- Hands: one key does whatever is in front of them ----
   /** What there is to do here: where the word goes, and what it says. */
   offer() {
-    if (Dawn.on) return Dawn.offer(); const w = Haunt.w; if (!this.on || Haunt.frozen || Den.locked || !w) return null; if (this.hide && Haunt.her?.pry > .5) return null; if (this.hide) return {fixed: true, text: 'Come out', do: () => this.come()}; if (this.book) return {fixed: true, text: 'Close', do: () => this.shut()}; if (Stray.on) return Stray.offer(w); if (Wash.on) return null;
+    if (Dawn.on) return Dawn.offer(); const w = Haunt.w; if (!this.on || Haunt.frozen || Den.locked || !w) return null; if (this.hide && Haunt.her?.pry > .5) return null; if (this.hide) return {fixed: true, text: 'Come out', do: () => this.come()}; if (this.book) return {fixed: true, text: 'Close', do: () => this.shut()}; if (Lore.reading) return {fixed: true, text: 'Close', do: () => Lore.stepNote()}; if (Stray.on) return Stray.offer(w); if (Wash.on) return null;
     const at = (x, v, r, a) => { const d = hypot(x - w.x, v - w.v); return d < r && (d < .35 || abs(ang(atan2(x - w.x, v - w.v) - w.h)) < a); }, k = this.key, y = q => q.f === w.f, G = this.gate, c = this.plug; if (this.grip) return this.grip.key && this.grip.past ? {fixed: true, text: 'Let go to shut it', do: () => {}} : null;
     const near = this.leaves().filter(d => !d.broken && !Wreck.doors.get(d.o.id)?.n && abs(d.y - w.y) < 1 && at(d.o.x, d.o.v, w.go > .35 ? 2.1 : 1.9, .6)).map(d => [abs(ang(atan2(d.o.x - w.x, d.o.v - w.v) - w.h)), d]).sort((a, b) => a[0] - b[0])[0]?.[1]; const run = hypot(...(Haunt.run || [0, 0])) > 1.9 && this.hunted(w) && !this.lean && near && !near.held && abs(this.at_(near, w.x, w.v)[1]) > .2, past = q => this.leaves().some(d => abs(d.y - w.y) < 1 && (Own.place.swing.get(d.o.id) || 0) < .5 && hypot(d.o.x - w.x, d.o.v - w.v) < 2 && this.at_(d, w.x, w.v)[1] * this.at_(d, q.x, q.v)[1] < 0); // whatever lies behind a shut door can wait
     if (run) return {p: [near.o.x, near.y + 1.1, near.o.v], text: 'Shut it behind you', grip: true, do: () => this.hold(near, w)};
@@ -356,6 +358,7 @@ const Trap = {
     if (k && !this.has && y(k) && at(k.x, k.v, 1.25, .55) && !past(k)) return {p: [k.x, k.y + .05, k.v], text: 'Take the key', do: () => this.take()};
     { const q = this.fakes.find(q => y(q) && at(q.x, q.v, 1.25, .55) && !past(q)); if (q) return {p: [q.x, q.y + .05, q.v], text: 'Take the key', do: () => this.wrong(q)}; }
     const b = w.f === 0 && this.desk(); if (b && at(b.x, b.v, 1.5, .6) && !this.nears(w)) return {p: [b.x, b.y + .06, b.v], text: 'Read', do: () => this.read()};
+    { const n = Lore.nightOffer?.(w, at); if (n) return n; }
     if (w.f === 0 && !this.opening && this.chained === 1 && at(...G.along, 2.1, .8)) return {p: [G.along[0], 1.12, G.along[1]], text: !this.has ? 'Try the gate' : this.dare && !this.plugged ? 'Just leave' : 'Unlock', do: () => this.has && (this.plugged || this.dare || Glass.dead) ? Wash.slips() ? Wash.slip() : this.unlock() : this.shake()};
     const wash = Wash.offer(w, at); if (wash) return wash;
     if (this.lean) return this.lean.t > 1.6 ? {fixed: true, text: 'Open', grip: true, do: () => { const d = this.lean.d; this.lean = null; this.unshut(d, w); }} : null; if (near && abs(this.at_(near, w.x, w.v)[1]) > .32) return {p: [near.o.x, near.y + 1.1, near.o.v], text: this.closed(near) ? 'Open' : 'Close', grip: true, do: () => this.press(near, w)};
@@ -411,6 +414,7 @@ const Trap = {
   seek(dt, w) {
     const g = Haunt.her, q = this.hide, d = hypot(g.x - w.x, g.v - w.v); g.age += dt; g.b0 = max(0, g.b0 - dt / 1.2); g.how.b = g.b0; g.fear = cl(1.3 - d / 9, .25, 1); if ((Haunt.beat -= dt) <= 0) { Haunt.beat = cl(d / 6, .5, 1.3); if (d < 8) Night.heart(cl(1.1 - d / 9, .2, .9)); }
     if (q && d < 5.5 && this.lamp && Haunt.torch > .4) { g.lit = (g.lit || 0) + dt; if (g.lit > .9 && !g.knows) { Night.sting(); this.found(g, w); } }
+    if (g.knows && !q && Haunt.phaseStep(dt, w, g, d)) return;
     if (this.barred(dt, w)) return; const dark = this.unseen(w);
     if (!q && !g.gone && !dark && d < (this.lamp ? 10 : 4.5) && abs(ang(atan2(w.x - g.x, w.v - g.v) - g.h - PI)) < 1.25 && Haunt.sees(w, g)) { g.saw = (g.saw || 0) + dt * (d < 4 ? 2 : 1); if (g.saw > .9) { Night.sting(); Snap.begin(g, w); return; } } else g.saw = max(0, (g.saw || 0) - dt);
     const t = g.way[0], quick = g.knows ? 2.3 : 1.05;
@@ -429,7 +433,7 @@ const Trap = {
   /** Their eyes in there: from the door's slits, or from under the top. */
   eyes(tilt) { const q = this.hide; if (!q) return null; q.tilt ??= tilt; return {x: q.x, y: q.y, v: q.v, pitch: cl(.02 + tilt - q.tilt, -.42, .42) + (Haunt.calm ? 0 : .022 * (this.jar || 0) * sin(this.t * 58))}; },
   draw(r) {
-    if (Haunt.view === 'eyes') Stare.draw(r); if (!this.on) return; const w = Haunt.w; if (Haunt.view === 'eyes') { Offering.draw(r); Dawn.draw(r); Photos.draw(r); Wash.draw(r); r.rise = 0; if (w.f === 0 && this.near(w, this.gate.x, this.gate.v, 40)) this.chain(r); const c = this.plug; if (c && !this.plugged && c.f === w.f && this.near(w, c.x, c.v, 14)) this.white(r, c); }
+    if (Haunt.view === 'eyes') Stare.draw(r); if (!this.on) return; const w = Haunt.w; if (Haunt.view === 'eyes') { Offering.draw(r); Dawn.draw(r); Photos.draw(r); Wash.draw(r); if (w.f === 0) Lore.drawNote?.(r, w, true); r.rise = 0; if (w.f === 0 && this.near(w, this.gate.x, this.gate.v, 40)) this.chain(r); const c = this.plug; if (c && !this.plugged && c.f === w.f && this.near(w, c.x, c.v, 14)) this.white(r, c); }
     this.jolt = max(0, (this.jolt || 0) - 1 / 40); const k = this.key; if (k && !this.has && Haunt.view === 'eyes' && k.f === w.f) this.gold(r, k); if (Haunt.view === 'eyes') for (const q of this.fakes) if (q.f === w.f && this.near(w, q.x, q.v, 14)) this.gold(r, q); if (Haunt.view === 'eyes') Blood.prints(r, this.prints.filter(q => q.f === w.f && hypot(q.x - w.x, q.v - w.v) < 22)); r.rise = w.y;
   },
   /** Around the last bar of the small gate and the pillar beside it, with a lock on it. While it's being pulled off it slides down. */

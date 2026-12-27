@@ -58,9 +58,12 @@ const Snap = {
   free(g, a, far) { for (let l = .25; l <= far + .2; l += .25) { const x = g.x + sin(a) * l, v = g.v + cos(a) * l; if (!roomFor(x, v, .3) || abs(Haunt.floorY(x, v, {y: g.y}) - g.y) > .35) return false; } return true; },
   /** At them, on her feet, with all of that. */
   run(dt, w) {
-    const H = Haunt; if (Trap.barred(dt, w)) return; const g = H.her; if (Trap.on && !g.to && g.age < 7 && !H.sees(w, g)) { g.to = Trap.through(() => Own.walk(g.x, g.v, w.x, w.v, {f: w.f, y: w.y})) || []; g.age = min(g.age, 1); }
-    const d = hypot(g.x - w.x, g.v - w.v), to = g.to?.[0], want = to ? atan2(to[0] - g.x, to[1] - g.v) : atan2(w.x - g.x, w.v - g.v); g.age += dt; g.fear = 1; if (H.reach_(w, d)) return; if (g.to && !to || g.age > 7) { if (d < 9) { H.leave(d < 2 ? 1.5 : .8); if (!g.to) Night.pass(w); } else { H.her = null; H.next = 30 + 35 * random(); } return; }
-    const face = want + (g.back ? 0 : PI); g.h += cl(ang(face - g.h), -4.2 * dt, 4.2 * dt); const limp = 1 + .22 * sin(g.gait * 2 * PI + 1), v = (g.to ? 3.0 : 4.0) * sm(g.age / .55) * limp * max(.2, cos(ang(face - g.h))) * dt, was = g.gait; g.x += sin(want) * v; g.v += cos(want) * v; g.gait += (g.back ? 1 : -1) * -v / 1.55; { const y = H.floorY(g.x, g.v, {y: g.y}); g.y += (y - g.y) * min(1, dt * 12); }
+    const H = Haunt, g = H.her, d = hypot(g.x - w.x, g.v - w.v);
+    if (H.phaseStep(dt, w, g, d)) return;
+    if (Trap.barred(dt, w)) return; if (Trap.on && !g.to && g.age < 7 && !H.sees(w, g)) { g.to = Trap.through(() => Own.walk(g.x, g.v, w.x, w.v, {f: w.f, y: w.y})) || []; g.age = min(g.age, 1); }
+    const to = g.to?.[0], want = to ? atan2(to[0] - g.x, to[1] - g.v) : atan2(w.x - g.x, w.v - g.v); g.age += dt; g.fear = 1; if (H.reach_(w, d)) return; if (g.to && !to || g.age > 7) { if (d < 9) { H.leave(d < 2 ? 1.5 : .8); if (!g.to) Night.pass(w); } else { H.her = null; H.next = 30 + 35 * random(); } return; }
+    const mul = H.surge(dt, g, d);
+    const face = want + (g.back ? 0 : PI); g.h += cl(ang(face - g.h), -4.2 * dt, 4.2 * dt); const limp = 1 + .22 * sin(g.gait * 2 * PI + 1), v = min(5.4, (g.to ? 3.0 : 4.0) * mul) * sm(g.age / .55) * limp * max(.2, cos(ang(face - g.h))) * dt, was = g.gait; g.x += sin(want) * v; g.v += cos(want) * v; g.gait += (g.back ? 1 : -1) * -v / 1.55; { const y = H.floorY(g.x, g.v, {y: g.y}); g.y += (y - g.y) * min(1, dt * 12); }
     if (to && hypot(to[0] - g.x, to[1] - g.v) < .28) g.to.shift(); const p = 2 * PI * g.gait, k = sm(g.age / .5), W = g.wrong; if (floor(was * 2) !== floor(g.gait * 2)) { Night.patter(g.x, g.v, 0, 1.5); if (random() < .30) Night.gristle(g.x, g.v); }
     Object.assign(g.how, {b: 0, gait: g.gait, go: 1.45 * k, sway: H.calm ? 0 : .9 * k * sin(p), reach: g.back ? 0 : .72 * k * sm((6 - d) / 3)}); W.lean = (g.back ? 1 : -1) * .26 * k; W.flop = H.calm ? 0 : k * sin(p + .8); W.bob = H.calm ? 0 : k * .030 * abs(sin(p)); H.show(dt);
     for (const z of Own.place?.doors || []) if (!z.shut && !z.open && abs(z.y - g.y) < 1 && hypot(z.o.x - g.x, z.o.v - g.v) < 1.6) { const n = Own.place.swing.get(z.o.id) || 0; z.side ??= 1; Own.place.swing.set(z.o.id, min(1, n + dt * 5)); }

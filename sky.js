@@ -11,7 +11,7 @@ const Sky = {
   /** Date and time on the campus now, to be read like any local date. */
   today() { const d = new Date(this.ms() + this.ZONE * 36e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()); },
   /** Every answer of a server says what time it is there. Without one, this device's clock has to do. */
-  async set() { try { const from = Date.now(), q = await fetch(location.pathname, {method: 'HEAD', cache: 'no-store'}), t = Date.parse(q.headers.get('date')), to = Date.now(); if (t && to - from < 4000) { const off = t + 500 - (from + to) / 2; this.off = abs(off) > 2000 ? off : 0; } } catch {} },
+  async set() { try { const from = Date.now(), q = await fetch(location.pathname, {method: 'HEAD', cache: 'no-store'}), t = Date.parse(q.headers.get('date')), to = Date.now(); if (t && to - from < 4000) { const off = t + 500 - (from + to) / 2, next = abs(off) > 2000 ? off : 0; if (next !== this.off) { this.off = next; this.keptAt = -1e9; } } } catch {} },
   minutes() { const d = this.today(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; },
   /** Which minute of the day a choice stands for. Morning and evening move with the seasons. */
   goal(p) {
@@ -23,7 +23,7 @@ const Sky = {
   /** Minute of the day shown now. After another choice the time runs there in a few seconds. */
   shown() { const k = min(1, (performance.now() - this.since) / this.SWEEP), to = this.goal(this.pick); return k < 1 ? (this.from + ((to - this.from + 1440) % 1440) * sm(k)) % 1440 : to; },
   date() { const d = this.today(); if (this.pick === 'now' && performance.now() - this.since > this.SWEEP) return d; const m = this.shown(); d.setHours(0, floor(m), floor(m % 1 * 60), 0); return d; },
-  choose(p, quick) { const at = this.shown(); this.pick = p; this.from = at; this.since = quick || matchMedia('(prefers-reduced-motion:reduce)').matches ? -1e9 : performance.now(); this.keptAt = -1e9; this.began = performance.now(); try { localStorage.setItem('time-of-day', p === 'midnight' ? 'now' : p); } catch {} },
+  choose(p, quick, save = true) { const at = this.shown(); this.pick = p; this.from = at; this.since = quick || matchMedia('(prefers-reduced-motion:reduce)').matches ? -1e9 : performance.now(); this.keptAt = -1e9; this.began = performance.now(); if (save && /^(now|morning|noon|evening|night|midnight)$/.test(p)) try { localStorage.setItem('time-of-day', p === 'midnight' ? 'now' : p); } catch {} },
   /** Height of the sun and where it stands (from north, clockwise), in degrees, at a minute of today by the campus's clock. */
   sun(m) {
     const t = this.today(), d = (Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2000, 0, 1, 12)) / 864e5 + (m / 60 - this.ZONE) / 24, g = (357.529 + .98560028 * d) * RAD, l = (280.459 + .98564736 * d + 1.915 * sin(g) + .02 * sin(2 * g)) * RAD, e = 23.439 * RAD;
@@ -59,5 +59,5 @@ const Sky = {
   /** Hands it to a program on the graphics card. */
   give(gl, u, q, soft, time = 0) { gl.uniform3fv(u.sun, q.sun); gl.uniform3fv(u.orb, q.orb); gl.uniform3fv(u.SK, soft ? q.S : q.K); if (u.hour) gl.uniform4fv(u.hour, q.f); if (u.drift) gl.uniform2f(u.drift, time, q.cover); if (u.wx) gl.uniform4fv(u.wx, q.wx ?? [0, 0, 0, 0]); if (u.snow) gl.uniform2fv(u.snow, q.wx ? Weather.snow : [0, 0]); if (typeof Haunt !== 'undefined') Haunt.give(gl, u); },
 };
-{ let p = null; try { p = localStorage.getItem('time-of-day'); } catch {} const q = new URLSearchParams(location.search).get('time'); if (/^(now|morning|noon|evening|night|midnight|\d{1,2}:\d\d)$/.test(q || p || '')) Sky.pick = q || p; }
+{ let p = null; try { p = localStorage.getItem('time-of-day'); if (p && !/^(now|morning|noon|evening|night)$/.test(p)) { localStorage.removeItem('time-of-day'); p = null; } } catch {} const q = new URLSearchParams(location.search).get('time'); if (q && /^(now|morning|noon|evening|night|midnight|\d{1,2}:\d\d)$/.test(q)) Sky.pick = q; else if (p) Sky.pick = p; }
 if (location.protocol !== 'file:') { Sky.set(); document.addEventListener('visibilitychange', () => { if (!document.hidden) Sky.set(); }); }

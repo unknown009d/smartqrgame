@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NPC Style Preview · Live Simulator Engine</title>
+<style>
+:root{
+  --ink:#14323a;--soft:#4c6266;--line:#14323a26;--card:#f8f1e4eb;--brand:#b0421f;
+  --on:#14323a;--onInk:#f8f1e4;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#6b8a8e;font:13px/1.35 Hind,"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.tag{
+  position:absolute;transform:translate(-50%,0);background:#f8f1e4e6;color:#14323a;
+  border:1px solid #14323a33;border-radius:7px;padding:2px 6px;text-align:center;
+  box-shadow:0 3px 10px #0b1f2629;white-space:nowrap;backdrop-filter:blur(4px);
+  pointer-events:auto;cursor:pointer;transition:border-color .15s,background .15s;
+}
+.tag:hover{background:#fff}
+.tag.focused{border-color:var(--brand);box-shadow:0 0 0 2px #b0421f44,0 3px 10px #0b1f2629}
+.tag b{display:block;font-size:11px;font-weight:700;letter-spacing:-.01em}
+.tag span{display:block;font-size:10px;color:#486064;font-variant-numeric:tabular-nums}
+.panel{
+  position:fixed;z-index:5;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 6px 24px #0b1f2630;backdrop-filter:blur(6px);
+}
+#top{
+  left:12px;top:12px;right:12px;padding:8px 10px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;
+}
+#top h1{font-size:14px;font-weight:700;margin:0 4px 0 2px;white-space:nowrap}
+.badge{
+  margin-left:auto;display:flex;gap:10px;align-items:center;
+  font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);
+  background:#14323a12;border-radius:8px;padding:4px 9px;white-space:nowrap;
+}
+#dock{
+  left:12px;bottom:12px;right:12px;padding:6px 10px;
+  display:flex;flex-direction:column;gap:4px;max-height:36vh;overflow:auto;
+}
+#dock.collapsed{display:none}
+.rows{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.row label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin-right:4px;min-width:54px}
+button{
+  font:inherit;font-size:12px;font-weight:600;color:var(--ink);
+  border:1px solid var(--line);background:#ffffffa8;border-radius:7px;
+  padding:3px 8px;min-height:26px;cursor:pointer;white-space:nowrap;
+}
+button:hover{background:#fff}
+button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+button.alt[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onInk)}
+#toggleDock{padding:4px 8px;min-height:26px}
+.hint{font-size:11px;color:var(--soft);margin-left:6px}
+@media(max-width:720px){
+  .row label{min-width:100%;margin-bottom:1px}
+  .badge{margin-left:0}
+  .tag b{font-size:11px}
+  .tag span{font-size:10px}
+}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="labels"></div>
+
+<div id="top" class="panel">
+  <h1>NPC Style Preview</h1>
+  <span class="hint">Drag to orbit · Scroll/pinch to zoom · Live WebGL2 engine</span>
+  <div class="badge"><span id="fps">-- FPS</span><span id="meta">Loading campus…</span></div>
+  <button id="toggleDock" aria-expanded="true">Hide Controls</button>
+</div>
+
+<div id="dock" class="panel">
+  <div class="rows">
+    <div class="row" id="r-mode"><label>View</label></div>
+    <div class="row" id="r-char"><label>Cast</label></div>
+    <div class="row" id="r-style" style="display:none"><label>Style</label></div>
+    <div class="row" id="r-cam"><label>Camera</label></div>
+    <div class="row" id="r-pose"><label>Pose</label></div>
+    <div class="row" id="r-loc"><label>Place</label></div>
+    <div class="row" id="r-time"><label>Light</label></div>
+    <div class="row" id="r-look"><label>Engine</label></div>
+  </div>
+</div>
+
+<script src="world.js?v=1757"></script>
+<script src="sky.js?v=1761"></script>
+<script src="weather.js?v=1757"></script>
+<script src="look.js?v=1757"></script>
+<script src="render.js?v=1757"></script>
+<script src="pictures.js?v=1757"></script>
+<script src="leaf.js?v=1757"></script>
+<script src="models.js?v=1757"></script>
+<script src="level.js?v=1757"></script>
+<script src="campus.js?v=1757"></script>
+<script src="photos.js?v=1757"></script>
+<script src="npc-styles.js?v=8"></script>
+<script>
+'use strict';
+// Lightweight stub so Sky.give(), Ink.end(), and LEVEL_GLSL uniforms run identically to index.html.
+const Haunt = {
+  on: false, calm: false, torch: 0, beam: [0, 0, -1], beamAt: [0, 1.5, 0],
+  get k() { return this.on ? 1 : 0; },
+  daze: () => null,
+  give(gl, u) {
+    if (u.dread) gl.uniform4f(u.dread, this.on ? 1 : 0, this.on ? .45 : 0, this.torch, performance.now() / 1000);
+    if (u.beam) gl.uniform3fv(u.beam, this.beam);
+    if (u.beamAt) gl.uniform3fv(u.beamAt, this.beamAt);
+    for (const k of ['fire', 'blue', 'red', 'her', 'guide']) if (u[k]) gl.uniform4f(u[k], 0, 0, 0, 0);
+  },
+};
+const Glass = {dead: false};
+const Trap = {house: null, known: false, cracks: 0, on: false, line: 0, twist: s => s};
+const Own = {on: true};
+
+// Real simulator cast definitions (exact looks from folk.js!)
+const CAST = [
+  {id: 'Ponit', label: 'Ponit', pass: true, prop: 'notebook', look: {hair: 'short', skin: '#b87a4c', c: '#4b5f86', wear: 'shirt', beard: true, legs: '#3a3a3e', tall: .6}},
+  {id: 'Rupa', label: 'Rupa (Saree)', pass: true, prop: 'backpack', look: {she: true, hair: 'bun', skin: '#c8935f', c: '#8c2f52', c2: '#e2b04a', wear: 'saree', tall: .35}},
+  {id: 'Director', label: 'Director', pass: false, prop: 'fullsleeve', look: {hair: 'spiky', skin: '#d0a071', c: '#8b8f95', wear: 'coat', shirt: '#f3f4f2', tie: '#2b5fa8', legs: '#4a4d53', glasses: true, tall: .55}},
+  {id: 'Woman', label: 'Fortune Teller', pass: false, prop: 'pouch', look: {she: true, hair: 'bun', skin: '#9c6238', c: '#c2257a', c2: '#e28ab4', wear: 'saree', grey: true, tall: .1}},
+  {id: 'Saha', label: 'Mr. Saha', pass: false, prop: '', look: {hair: 'bald', grey: true, skin: '#a8693e', c: '#8a7a55', wear: 'kurta', tall: .3, wide: 1.42, belly: true}},
+];
+
+const LOCS = [
+  {id: 'porch', label: 'Admin Porch', x: 0, v: -10.5, f: 0, space: 1.15, yaw: 0, face: PI},
+  {id: 'lobby', label: 'Indoors (Lobby)', x: 0, v: 5.5, f: 0, space: .82, yaw: 0, face: PI},
+  {id: 'road', label: 'Jungle Road', x: -24, v: -73.0, f: 0, space: 1.15, yaw: PI, face: 0},
+];
+
+const TIMES = [
+  {id: '10:30', label: '10:30 Morning', night: false},
+  {id: '13:15', label: '13:15 Noon', night: false},
+  {id: '17:30', label: '17:30 Golden', night: false},
+  {id: '03:03', label: '03:03 Night (Torch)', night: true},
+];
+
+const CAMS = [
+  {id: 'full', label: 'Full Body', dist: 5.2, yaw: 0, pitch: .10, ty: 1.00},
+  {id: 'face', label: 'Face Close-up', dist: 1.45, yaw: .18, pitch: .02, ty: 1.56},
+  {id: 'q3', label: '3/4 View', dist: 4.8, yaw: .58, pitch: .12, ty: 1.02},
+  {id: 'side', label: 'Side', dist: 4.6, yaw: PI / 2, pitch: .08, ty: 1.02},
+  {id: 'far', label: '12m Distance', dist: 12.0, yaw: .14, pitch: .08, ty: 1.05},
+];
+
+// State (persisted lightly in URL query string so ?look= and ?light= reloads keep view!)
+const qs = new URLSearchParams(location.search);
+const state = {
+  mode: qs.get('mode') || 'compare', // 'compare' | 'lineup'
+  char: qs.get('char') || 'Ponit',
+  style: qs.get('style') || 'soft',
+  pose: qs.get('pose') || 'idle', // 'idle' | 'walk' | 'talk' | 'sit'
+  dark: qs.get('dark') === '1',
+  props: qs.get('props') === '1',
+  loc: qs.get('loc') || 'porch',
+  time: qs.get('time') || '10:30',
+  look: qs.get('look') || (LOOK ? (qs.get('look') || 'both') : 'off'),
+  light: qs.get('light') === '1' || LIGHT,
+  camYaw: parseFloat(qs.get('yaw') || '0') || 0,
+  camPitch: parseFloat(qs.get('pitch') || '0.10') || 0.10,
+  camDist: parseFloat(qs.get('dist') || '5.8') || 5.8,
+  camTY: parseFloat(qs.get('ty') || '0.85') || 0.85,
+  focusIdx: null,
+};
+
+function syncUrl() {
+  const q = new URLSearchParams();
+  for (const k of ['mode', 'char', 'style', 'pose', 'loc', 'time']) q.set(k, state[k]);
+  if (state.dark) q.set('dark', '1');
+  if (!state.props) q.set('props', '0');
+  if (state.look) q.set('look', state.look);
+  if (state.light) q.set('light', '1');
+  history.replaceState(null, '', '?' + q.toString());
+}
+
+function reloadWith(patch) {
+  Object.assign(state, patch);
+  syncUrl();
+  location.reload();
+}
+
+// Build exact simulator scene
+const canvas = document.getElementById('stage');
+const L = sound(nielitCampus());
+const place = new Place(L);
+const scene = new Scene(canvas);
+scene.load(L);
+Own.L = L; Own.place = place; Own.scene = scene; Own.ys = place.ys;
+
+function applyTime() {
+  const t = TIMES.find(q => q.id === state.time) || TIMES[0];
+  Sky.choose(t.id, true, false);
+  Haunt.on = t.night;
+  Haunt.torch = t.night ? 1 : 0;
+}
+applyTime();
+
+// Orbit camera state
+const camCtl = {
+  target: [0, 1.0, -5.8],
+  drag: false, px: 0, py: 0,
+};
+
+function applyCamPreset(p) {
+  const loc = LOCS.find(q => q.id === state.loc) || LOCS[0];
+  state.camYaw = loc.yaw + p.yaw;
+  state.camPitch = p.pitch;
+  if (p.id === 'full' || p.id === 'q3' || p.id === 'far') state.focusIdx = null;
+  if (p.id === 'face' && state.focusIdx === null) state.focusIdx = 1;
+  if (p.id === 'full') {
+    const aspect = max(.65, innerWidth / innerHeight);
+    const needW = 4 * loc.space + 1.3;
+    const fitDist = needW / (2 * Math.tan(23 * RAD) * min(aspect, 1.5)) * 1.08;
+    state.camDist = cl(fitDist, 4.6, 13.5);
+    state.camTY = .85;
+  } else if (p.id === 'q3') {
+    const aspect = max(.65, innerWidth / innerHeight);
+    const needW = 4 * loc.space + 1.0;
+    const fitDist = needW / (2 * Math.tan(23 * RAD) * min(aspect, 1.5)) * 0.98;
+    state.camDist = cl(fitDist, 4.4, 12.5);
+    state.camTY = .90;
+  } else {
+    state.camDist = p.dist;
+    state.camTY = p.ty;
+  }
+}
+
+if (!qs.has('yaw')) applyCamPreset(CAMS[0]);
+
+// UI generation
+const makeBtn = (row, text, active, onClick, cls = '') => {
+  const b = document.createElement('button');
+  b.textContent = text;
+  if (cls) b.className = cls;
+  b.setAttribute('aria-pressed', active ? 'true' : 'false');
+  b.onclick = onClick;
+  row.appendChild(b);
+  return b;
+};
+
+function renderUI() {
+  const rm = document.getElementById('r-mode'); rm.innerHTML = '<label>View</label>';
+  makeBtn(rm, 'Compare All 5', state.mode === 'compare', () => { state.mode = 'compare'; syncUrl(); renderUI(); }, 'alt');
+  makeBtn(rm, 'Cast Lineup (1 Style)', state.mode === 'lineup', () => { state.mode = 'lineup'; syncUrl(); renderUI(); }, 'alt');
+
+  const rc = document.getElementById('r-char'); rc.innerHTML = '<label>Cast</label>';
+  rc.style.display = state.mode === 'compare' ? 'flex' : 'none';
+  for (const ch of CAST) makeBtn(rc, ch.label, state.char === ch.id, () => { state.char = ch.id; syncUrl(); renderUI(); });
+
+  const rs = document.getElementById('r-style'); rs.innerHTML = '<label>Style</label>';
+  rs.style.display = state.mode === 'lineup' ? 'flex' : 'none';
+  for (const st of NpcStyles.LIST) makeBtn(rs, st.name, state.style === st.id, () => { state.style = st.id; syncUrl(); renderUI(); });
+
+  const rcam = document.getElementById('r-cam'); rcam.innerHTML = '<label>Camera</label>';
+  for (const p of CAMS) makeBtn(rcam, p.label, false, () => { applyCamPreset(p); });
+
+  const rp = document.getElementById('r-pose'); rp.innerHTML = '<label>Pose</label>';
+  for (const [id, lbl] of [['idle', 'Idle'], ['walk', 'Walk'], ['talk', 'Talk'], ['sit', 'Sit']]) {
+    makeBtn(rp, lbl, state.pose === id, () => { state.pose = id; syncUrl(); renderUI(); });
+  }
+  makeBtn(rp, 'Dark Glasses', state.dark, () => { state.dark = !state.dark; syncUrl(); renderUI(); }, 'alt');
+  makeBtn(rp, 'Props', state.props, () => { state.props = !state.props; syncUrl(); renderUI(); }, 'alt');
+
+  const rl = document.getElementById('r-loc'); rl.innerHTML = '<label>Place</label>';
+  for (const loc of LOCS) {
+    makeBtn(rl, loc.label, state.loc === loc.id, () => {
+      state.loc = loc.id;
+      applyCamPreset(CAMS[0]);
+      syncUrl();
+      renderUI();
+    });
+  }
+
+  const rt = document.getElementById('r-time'); rt.innerHTML = '<label>Light</label>';
+  for (const t of TIMES) makeBtn(rt, t.label, state.time === t.id, () => { state.time = t.id; applyTime(); syncUrl(); renderUI(); });
+
+  const rk = document.getElementById('r-look'); rk.innerHTML = '<label>Engine</label>';
+  const curLook = new URLSearchParams(location.search).get('look') || (LOOK ? 'both' : 'off');
+  for (const [id, lbl] of [['both', 'Both'], ['ink', 'Ink'], ['paint', 'Paint'], ['off', 'Plain (off)']]) {
+    makeBtn(rk, lbl, curLook === id, () => reloadWith({look: id}));
+  }
+  makeBtn(rk, 'Mobile LIGHT', LIGHT, () => reloadWith({light: !LIGHT}), 'alt');
+}
+renderUI();
+
+document.getElementById('toggleDock').onclick = e => {
+  const dock = document.getElementById('dock');
+  const closed = dock.classList.toggle('collapsed');
+  e.target.textContent = closed ? 'Show Controls' : 'Hide Controls';
+  e.target.setAttribute('aria-expanded', closed ? 'false' : 'true');
+};
+
+// Pointer / wheel orbit controls
+const ptrs = new Map();
+let pinchD = 0;
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prev = ptrs.get(e.pointerId);
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2) {
+    const [[x1, y1], [x2, y2]] = [...ptrs.values()];
+    const d = hypot(x2 - x1, y2 - y1);
+    if (pinchD) state.camDist = cl(state.camDist * (pinchD / d), 1.0, 18.0);
+    pinchD = d;
+    return;
+  }
+  pinchD = 0;
+  state.camYaw -= (e.clientX - prev[0]) * .007;
+  state.camPitch = cl(state.camPitch + (e.clientY - prev[1]) * .005, -.15, .95);
+});
+const endPtr = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinchD = 0; };
+canvas.addEventListener('pointerup', endPtr);
+canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  state.camDist = cl(state.camDist * (1 + sign(e.deltaY) * .12), 1.0, 18.0);
+}, {passive: false});
+
+// Measure real WebGL draw calls and triangles per NPC
+function measureDraw(gl, fn) {
+  let calls = 0, tris = 0;
+  const orig = gl.drawArrays.bind(gl);
+  gl.drawArrays = (mode, first, count) => {
+    calls++;
+    tris += (count / 3) | 0;
+    return orig(mode, first, count);
+  };
+  try { fn(); } finally { gl.drawArrays = orig; }
+  return {calls, tris};
+}
+
+// Persistent label nodes
+const labelsEl = document.getElementById('labels');
+const labelNodes = [];
+function ensureLabels(n) {
+  while (labelNodes.length < n) {
+    const idx = labelNodes.length;
+    const d = document.createElement('div');
+    d.className = 'tag';
+    d.title = 'Click to focus this character';
+    d.innerHTML = '<b></b><span></span>';
+    d.onclick = () => {
+      state.focusIdx = state.focusIdx === idx ? null : idx;
+    };
+    labelsEl.appendChild(d);
+    labelNodes.push(d);
+  }
+  labelNodes.forEach((d, i) => d.style.display = i < n ? 'block' : 'none');
+}
+
+const hidePeople = o => o.m === 'person' || o.m === 'sitting';
+let lastT = performance.now(), frames = 0, fpsT = lastT, simT = 0;
+const fpsEl = document.getElementById('fps');
+const metaEl = document.getElementById('meta');
+
+function frame(now) {
+  const dt = min(.05, (now - lastT) / 1000);
+  lastT = now;
+  simT += dt;
+  scene.time = simT;
+
+  const dpr = min(devicePixelRatio || 1, LIGHT ? 1.5 : 2);
+  const w = max(1, round(innerWidth * dpr)), h = max(1, round(innerHeight * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+
+  const loc = LOCS.find(q => q.id === state.loc) || LOCS[0];
+  const baseY = place.ground(loc.x, loc.v, .35);
+  const focusOff = state.focusIdx !== null ? (state.focusIdx - 2) * loc.space : 0;
+  const cx = loc.x, cv = loc.v;
+  const tx = cx + cos(loc.yaw) * focusOff, ty = baseY + state.camTY, tv = cv - sin(loc.yaw) * focusOff;
+  const camX = tx - sin(state.camYaw) * cos(state.camPitch) * state.camDist;
+  const camY = max(baseY + .25, ty + sin(state.camPitch) * state.camDist);
+  const camV = tv - cos(state.camYaw) * cos(state.camPitch) * state.camDist;
+
+  // Point the camera straight at the lineup center (x, y, v -> yaw, pitch)
+  const dx = tx - camX, dy = ty - camY, dv = tv - camV;
+  const yaw = atan2(dx, dv), pitch = -atan2(dy, hypot(dx, dv));
+  const fov = 46 * RAD;
+  const cam = Renderer.camera(camX, camY, camV, yaw, pitch, fov, w / h, 0, 0, .1, 240);
+  cam.look = [cx, cv];
+
+  // Update night torch to shine from camera straight onto the NPCs
+  if (Haunt.on) {
+    Haunt.beamAt = [camX, camY - .15, -camV];
+    Haunt.beam = cam.f.slice();
+  }
+
+  // Build lineup entries
+  const items = [];
+  if (state.mode === 'compare') {
+    const ch = CAST.find(q => q.id === state.char) || CAST[0];
+    NpcStyles.LIST.forEach((st, i) => {
+      const off = (i - 2) * loc.space;
+      items.push({
+        styleId: st.id,
+        title: st.name,
+        x: cx + cos(loc.yaw) * off,
+        v: cv - sin(loc.yaw) * off,
+        ch,
+      });
+    });
+  } else {
+    CAST.forEach((ch, i) => {
+      const off = (i - 2) * loc.space;
+      items.push({
+        styleId: state.style,
+        title: ch.label,
+        x: cx + cos(loc.yaw) * off,
+        v: cv - sin(loc.yaw) * off,
+        ch,
+      });
+    });
+  }
+
+  // Natural blinking cycle
+  const blinkWave = (simT % 3.8);
+  const blink = blinkWave > 3.62 ? 1 : 0;
+  const stats = [];
+
+  scene.draw(cam, w, h, {
+    hide: hidePeople,
+    codes: true,
+    mist: .006,
+    people: r => {
+      r.rise = 0;
+      for (const it of items) {
+        const y = place.ground(it.x, it.v, baseY + .35);
+        it.y = y;
+        const p = {...it.ch.look, prop: it.ch.prop};
+        const how = {
+          h: loc.face,
+          sit: state.pose === 'sit',
+          go: state.pose === 'walk' ? .9 : 0,
+          gait: simT * 1.15,
+          mouth: state.pose === 'talk' ? .45 + .45 * sin(simT * 9.5) : 0,
+          pass: it.ch.pass,
+          dark: state.dark,
+          props: state.props,
+          blink: it.ch.id === 'Woman' ? 0 : blink,
+          t: simT,
+        };
+        if (how.sit) Photos.chair(r, it.x, y, it.v);
+        const st = measureDraw(r.gl, () => NpcStyles.draw(it.styleId, r, it.x, y, it.v, p, how));
+        stats.push(st);
+      }
+    },
+  });
+
+  // Update floating labels below each NPC's feet
+  ensureLabels(items.length);
+  items.forEach((it, i) => {
+    const proj = Renderer.project(cam, it.x, (it.y ?? baseY) - .06, it.v);
+    const el = labelNodes[i];
+    if (proj[2] <= .1) { el.style.display = 'none'; return; }
+    const sx = (proj[0] * .5 + .5) * innerWidth;
+    const sy = (1 - (proj[1] * .5 + .5)) * innerHeight;
+    const shortTitle = it.title.replace('1. Refined Current', '1. Refined').replace('2. Warm & Expressive', '2. Expressive').replace('3. Graphic Novel', '3. Graphic').replace('4. Clean Storybook', '4. Storybook');
+    el.style.left = sx + 'px';
+    el.style.top = (sy + (innerWidth < 920 && i % 2 ? 36 : 0)) + 'px';
+    el.classList.toggle('focused', state.focusIdx === i);
+    el.querySelector('b').textContent = shortTitle;
+    el.querySelector('span').textContent = `${stats[i].calls}c · ${stats[i].tris}t`;
+  });
+
+  frames++;
+  if (now - fpsT >= 400) {
+    fpsEl.textContent = `${round(frames * 1000 / (now - fpsT))} FPS`;
+    frames = 0; fpsT = now;
+    const totalCalls = stats.reduce((a, b) => a + b.calls, 0);
+    const totalTris = stats.reduce((a, b) => a + b.tris, 0);
+    metaEl.textContent = `${state.mode === 'compare' ? '5 styles' : '5 cast'} · ${totalCalls} calls · ${totalTris} tris`;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

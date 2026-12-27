@@ -18,7 +18,7 @@ const Own = {
   },
   /** The floor under somebody, as high as it ought to be on this storey. */
   level(p) { return this.ys[p.f] + upAt(this.L, p.f, p.x, p.v); },
-  dress(scene) { this.scene = scene; scene.load(this.L); scene.swing = this.place.swing; scene.lifts = new Map(this.place.lifts.map(t => [t.o.id, t])); scene.side = id => this.place.doors.find(d => d.o.id === id)?.side ?? 1; },
+  dress(scene) { this.scene = scene; scene.load(this.L); scene.swing = this.place.swing; scene.bigSwing = this.place.bigSwing; scene.lifts = new Map(this.place.lifts.map(t => [t.o.id, t])); scene.side = id => this.place.doors.find(d => d.o.id === id)?.side ?? 1; },
   tick(dt, you) { this.place.tick(dt, you); you.f = this.place.floorAt(you.y); if (this.scene) { this.scene.time += dt; const off = Haunt.on || Sky.shown() < Haunt.END; this.fan = cl((this.fan ?? (off ? 0 : 1)) + (off ? -dt / 9 : dt / 5)); this.scene.fans = (this.scene.fans || 0) + dt * this.fan ** 1.5; } }, // at midnight the fans run down
   /** Which way to walk to a place on the same floor: over squares of 40 cm. */
   walk(...a) { const job = this.route(...a); let q; do q = job.next(); while (!q.done); return q.value; },

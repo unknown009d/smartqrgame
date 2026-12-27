@@ -229,4 +229,5 @@ PAPERS.push(
   {who: 'Lift, notice', t: 'The lift is all right.\n\nIt likes to go up by itself. Please don’t wait for it at night. It isn’t coming for you.\n\n(It isn’t bringing anybody, either.)', k: 'walk'},
   {who: 'Somebody’s sum', t: 'Went up: 11\nCame down: 10\n\nChecked twice. P. says it’s an off by one.', k: 'four'},
   {who: 'Folded very small', t: 'S. was here.\n\nThe phone has to stay ON. That’s all I know. Pass it on.', k: 'charger'},
+  {who: 'In your own handwriting', t: 'Why did the office give me a white cane?\n\nNobody else in the lab carries one. Even the Director’s assistant only smiled when I asked.\n\n(Check the drawer at my desk. There’s another one in there already.)', k: 'glasses', c: '#dfe9f2'},
 );
