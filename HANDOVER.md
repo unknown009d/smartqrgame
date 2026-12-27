@@ -131,20 +131,18 @@ Plain JavaScript and WebGL2, no framework, no build step, no downloads. Files ar
 **Not tried again after the big change:** a whole night to its end, a controller, a real phone, being followed to the end, the coffee errand, the leaving at 18:00, the photos in the empty Director's room during a meeting. Try these first.
 **Open question to the owner:** the arch over the gate still spells out the institute's real long name (`models.js`, search for "National Institute"), against the XIELIT rule.
 
-## 7. What is still to do, in this order
+## 7. Checklist: done and still to do
 
-1. **The hostel inside.** The front, the way and the guard exist; inside there is nothing.
-   - By day the guard asks: "Hostel ID card?" Without one it is a dead end, always.
-   - A student's lost card lies in one of several places. With it he hardly looks and lets one in.
-   - One corridor, doors on both sides. Somebody peeps out: "He's here." Doors shut one after the other. Knocking: "Leave. You don't belong here."
-   - At the end a door without a number and light under it. Behind it people round a table and a board: a plan of the campus, the blue platform circled, 4:00, the faces of past years with glasses, and in the middle **the player's own**. Visible for about six seconds. Then a hand on the shoulder: "This isn't your face. Out."
-   - From 22:45 the guard sleeps. Sneak in; the room is empty, the board still there. A torch: "Leave, or else we call the police."
-   - Whoever resists or comes a second time: held, phone taken, a cloth, black. They wake up at the pole: the existing ritual (`Dawn.begin`). Some lines there speak of the charger and need a second version. The phone is back in the pocket for the blind walk; nobody says why.
-2. **Faces one knows at the ritual.** Some of the people round the platform are those one met by day. Whoever sent the player away then does not look at them now.
-3. **The bus** really drives in at a random minute between 9:45 and 10:00, stops outside the gate, people get out; at 18:00 it takes them away. Today it only stands there at its hours.
-4. **From day to night in one go:** home in the evening, a cut, "My charger", 2:50.
-5. More words: every person should have enough lines that two visits hardly repeat. Keep them short, and never explain.
-6. The lost student card as an errand for Dipu (give it back, or keep it for the hostel).
+- [x] **The hostel inside** (`hostel.js`; the walls are in `campus.js`, `hostel()`, in the hollow east wing of the model `quarters`). Going in and out is a short black, there is no real opening in the front.
+  - [x] By day: "Hostel ID card?", without one always a dead end. Dipu's card lies in one of five places (`Hostel.LOST`), but only once the player has sat down at the desk.
+  - [x] Faces in the doors, "He's here.", doors that shut, knocking, the last door without a number, the board with the player's own face, thrown out.
+  - [x] From 22:45 the guard sleeps on his chair; running near him wakes him. First time: the torch and the police. Second time: held, phone taken, cloth, black, and `Dawn.begin(w, 'hostel')`.
+- [x] The card as an errand: "Give the hostel card back" to Dipu.
+- [ ] **Faces one knows at the ritual.** Some of the people round the platform are those one met by day. Whoever sent the player away then does not look at them now.
+- [ ] **The bus** really drives in at a random minute between 9:45 and 10:00, stops outside the gate, people get out; at 18:00 it takes them away.
+- [ ] **From day to night in one go:** home in the evening, a cut, "My charger", 2:50.
+- [ ] More words: every person should have enough lines that two visits hardly repeat. Keep them short, and never explain.
+- [ ] Try what section 6 lists as not tried.
 
 Ideas in the spirit of it, not agreed: the emulator on the computer shows where the player really stands; one of the 45 papers is in the player's own handwriting; the last call in the phone's list was made today, from the platform.
 

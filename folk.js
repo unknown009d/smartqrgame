@@ -87,7 +87,7 @@ const Folk = {
     for (const p of this.all) { const k = this.wants(p, m); if (due) { p.sent = ''; this.set(p, this.wants(p, m)); p.was = p.at; } else if (k !== p.at && !this.with?.g.includes(p)) this.send(p, k); if (!p.off || p.legs?.length) this.move(p, dt, w); }
     { const t = performance.now(); while (this.jobs.length && performance.now() - t < 2.5) { const p = this.jobs[0]; if (!p.job) { this.jobs.shift(); continue; } const q = p.job.next(); if (q.done) { this.jobs.shift(); p.job = null; const [x, v] = p.legs[0]; if (q.value) { p.path = q.value; if (!p.path.length) p.path = [[x, v]]; } else { p.legs = []; this.set(p, p.at); } } } }
     for (const d of Own.place.doors) { d.by = false; if (!d.shut) for (const p of this.all) if (p.path && abs(d.y - p.y) < 1 && hypot(d.o.x - p.x, d.o.v - p.v) < 1.3) { d.by = true; break; } }
-    this.speak(dt); this.follow(dt, w); this.listen(dt, w); this.boss(dt, w); this.school(dt, w, m); Lore.tick(dt, w); if (w.f === 2) { Haunt.w = w; Photos.prepare(w); }
+    this.speak(dt); this.follow(dt, w); this.listen(dt, w); this.boss(dt, w); this.school(dt, w, m); Lore.tick(dt, w); Hostel.tick(dt, w); if (Haunt.frozen) return; if (w.f === 2) { Haunt.w = w; Photos.prepare(w); }
     const g = this.with; if (g) { const p = g.p, d = hypot(p.x - w.x, p.v - w.v); if (d > 3.4 || abs(p.y - w.y) > 1.2 || p.off) this.close(); }
   },
   near_(w) { return Own.L.objects.some(o => Haunt.person(o) && o.f === w.f && hypot(o.x - w.x, o.v - w.v) < .8); },
@@ -109,7 +109,7 @@ const Folk = {
   },
   /** What they can say. */
   ask() {
-    const b = this.el('walkbar'), g = this.with; if (!g) return; const all = g.key === 'Woman' ? Fortune.asks() : [['1', 'Hi', () => this.choose('hi')], ['2', 'Ask', () => this.choose('ask')], ['3', 'Taunt', () => this.choose('taunt')], ...(this.awake && this.know.size >= 4 ? [['4', 'Why does it feel like it’s about me?', () => this.choose('me')]] : [])];
+    const b = this.el('walkbar'), g = this.with; if (!g) return; const all = g.key === 'Woman' ? Fortune.asks() : [['1', 'Hi', () => this.choose('hi')], ['2', 'Ask', () => this.choose('ask')], ['3', 'Taunt', () => this.choose('taunt')], ...(Hostel.card === 'have' && g.g.some(p => p.id === 'Dipu') ? [['5', 'Give the hostel card back', () => { Hostel.card = 'given'; this.lines = []; this.line = 0; this.know.add('ritual'); this.say(...Talk.hostel.given); }]] : []), ...(this.awake && this.know.size >= 4 ? [['4', 'Why does it feel like it’s about me?', () => this.choose('me')]] : [])];
     b.replaceChildren(...all.map(([k, t, f]) => { const q = document.createElement('button'); q.textContent = Touch.on || Pad.on ? t : `${k}  ${t}`; q.onclick = () => { q.blur(); f(); }; return q; })); b.classList.add('talks'); b.hidden = false; this.can = all;
   },
   key(k) { if (!this.with) return false; const q = this.can?.find(q => q[0] === k); if (q) { q[2](); return true; } if (k === 'escape') { this.close(); return true; } return false; },
@@ -149,16 +149,16 @@ const Folk = {
   shoved(dt) { const s = this.shove; if (!s) return null; if ((s.t -= dt) <= 0) this.shove = null; return s; },
   offer(w = this.w) {
     if (!this.here || !this.ready || !w || Desk.on) return null; if (Lore.reading) return {fixed: true, text: 'Close', do: () => Lore.shut()}; if (this.with) return this.now ? {fixed: true, mid: true, text: 'Next', do: () => this.skip()} : null; let best = null, least = .75; const try_ = (x, v, y, far, q) => { const d = hypot(x - w.x, v - w.v); if (d > far || abs(y - w.y) > 1.3) return; const a = d < .35 ? 0 : abs(ang(atan2(x - w.x, v - w.v) - w.h)), k = a + d * .1; if (k < least) { least = k; best = q; } };
-    const m = Sky.shown(), folk = [...this.all, ...(this.works(m) ? this.extras : []), ...this.classes.filter(k => k.f === w.f && k.t && this.inClass(k, m)).map(k => k.t)]; for (const p of folk) if (p.id === 'Woman') { const q = !p.off && Fortune.offer(p); if (q && this.free(w, p)) try_(p.x, p.v, p.y, 2.6, q); } else if (!p.off && !(p.path && p.runs) && this.free(w, p)) try_(p.x, p.v, p.y, 2.5, {p: [p.x, p.y + (p.sit ? 1.05 : 1.35), p.v], text: 'Talk', do: () => this.open(p, w)}); Lore.offers(w, try_); return best;
+    const m = Sky.shown(), folk = [...this.all, ...(this.works(m) ? this.extras : []), ...this.classes.filter(k => k.f === w.f && k.t && this.inClass(k, m)).map(k => k.t)]; for (const p of folk) if (p.id === 'Woman') { const q = !p.off && Fortune.offer(p); if (q && this.free(w, p)) try_(p.x, p.v, p.y, 2.6, q); } else if (!p.off && !(p.path && p.runs) && this.free(w, p)) try_(p.x, p.v, p.y, 2.5, {p: [p.x, p.y + (p.sit ? 1.05 : 1.35), p.v], text: 'Talk', do: () => this.open(p, w)}); Lore.offers(w, try_); Hostel.offers(w, try_); return best;
   },
   /** No wall between them; a desk doesn't count. */
   free(w, p) { const d = hypot(p.x - w.x, p.v - w.v); if (d > 2.6) return false; for (let k = .3; k < d - .3; k += .12) if (Own.place.hit(mix(w.x, p.x, k / d), mix(w.v, p.v, k / d), .02, w.y + 1.35, .2)) return false; return true; },
   draw(r) {
     if (!this.here || !this.ready || !this.w) return; const w = this.w, m = Sky.shown(), t = this.t, eye = w, see = (p, far) => { const dx = p.x - eye.x, dv = p.v - eye.v, d = hypot(dx, dv); return d < far && (d < 3 || dx * sin(eye.h) + dv * cos(eye.h) > d * .15); }, fig = (p, how) => Photos.figure(r, p.x, p.y, p.v, p.look, how); r.rise = 0; const talks = p => this.now?.who && (this.now.who === p.id || this.now.who === p.name && (!this.with || this.with.g.includes(p))) ? .5 + .5 * sin(t * 13 + sin(t * 7)) : 0;
-    for (const p of this.all) if (!p.off && see(p, w.f || p.f ? 34 : 95)) fig(p, {h: p.h + (p.sit && this.with?.g.includes(p) ? cl(ang(atan2(w.x - p.x, w.v - p.v) - p.h), -.7, .7) : 0), sit: p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)}); { const p = this.all.find(q => q.id === 'Woman'); if (p && !p.off) Fortune.draw(r, p); }
+    for (const p of this.all) if (!p.off && see(p, w.f || p.f ? 34 : 95)) fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : 0, shut: p.id === 'Hostel guard' && p.sit, h: p.h + (p.sit && this.with?.g.includes(p) ? cl(ang(atan2(w.x - p.x, w.v - p.v) - p.h), -.7, .7) : 0), sit: p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)}); { const p = this.all.find(q => q.id === 'Woman'); if (p && !p.off) Fortune.draw(r, p); }
     if (this.works(m)) for (const p of this.extras) if (p.f === w.f && see(p, LIGHT ? 8 : 15)) fig(p, {h: p.h + (this.with?.p === p ? cl(ang(atan2(w.x - p.x, w.v - p.v) - p.h), -.8, .8) : 0), sit: true, pass: true, mouth: this.with?.p === p ? talks(p) : 0});
     if (w.f && w.x > 30) for (const k of this.classes) if (k.f === w.f && this.inClass(k, m)) { for (const p of k.pupils) if (see(p, LIGHT ? 7 : 14)) fig(p, {h: p.h + (k.look || 0) * cl(ang(atan2(w.x - p.x, w.v - p.v) - p.h), -.75, .75), sit: true}); if (k.t && see(k.t, 18)) fig(k.t, {h: mix(0, 1, 1) && k.look > .3 ? atan2(w.x - k.t.x, w.v - k.t.v) : k.t.h, pass: true, mouth: talks(k.t)}); }
-    if (m > 1112 && m < 1392) this.burn(r, w, t); if (w.f === 2) Photos.draw(r); Lore.draw(r, w);
+    if (m > 1112 && m < 1392) this.burn(r, w, t); if (w.f === 2) Photos.draw(r); Lore.draw(r, w); Hostel.draw(r, w);
   },
   /** The fire on the grass before the hostel, and what they sit on. */
   burn(r, w, t) {
@@ -171,5 +171,5 @@ const Folk = {
     }
   },
   /** For the light on everything round it (Rite.fire asks). */
-  light() { if (!this.here || !this.ready || !this.w) return null; const m = Sky.shown(); if (m < 1112 || m > 1392 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
+  light() { if (!this.here || !this.ready || !this.w) return null; const own = Hostel.light(); if (own) return own; const m = Sky.shown(); if (m < 1112 || m > 1392 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
 };

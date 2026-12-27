@@ -2,6 +2,14 @@
 // What the people of the campus say (folk.js). Only ever read, never heard. [ask]: before they have sat down at their desk;
 // [dark]: after it. A piece with a k is one of the things to know. '' stands for whoever is being asked.
 const Talk = {
+  /** At the hostel's door and behind it (hostel.js). */
+  hostel: {
+    no: [[['Hostel guard', 'Hostel ID card?'], .5, ['', 'I don’t have one.'], ['Hostel guard', 'Then that was it.']], [['Hostel guard', 'Hostel ID card.'], .8, ['Hostel guard', 'No card, no door.']], [['Hostel guard', 'You again. Card?'], .5, ['Hostel guard', 'I thought so.']]],
+    card: [[['Hostel guard', 'Hostel ID card?'], .9, ['Hostel guard', 'Hm. Dipu. Go on.'], .3]],
+    knock: [[['Behind the door', 'Leave. You don’t belong here.']], [['Behind the door', 'Go away. Please. They’ll think I talked to you.']], [['Behind the door', 'Wrong room.'], .5, ['', 'I haven’t said which one I want.']], [['Behind the door', 'Is he still standing there?'], .6, ['Behind the door', 'Don’t answer.']], [['Behind the door', 'We’re studying.'], .7, ['', 'There’s no light on in there.']], [['Behind the door', 'You should be at home on the 27th.']]],
+    knockLate: [[['Behind the door', 'It’s not four yet.']], [['Behind the door', 'Go to sleep.'], .5, ['Behind the door', 'You’ll need it.']], [1.2, ['', 'Somebody holds their breath in there.']], [['Behind the door', 'Leave. You don’t belong here.']]],
+    given: [['Dipu', 'My card! Where was it?'], ['Dipu', 'You didn’t go in with it, did you?'], .5, ['Dipu', 'There’s a door without a number at the end. Don’t count the doors.'], .4, ['Dipu', 'They meet there. Before the 28th. Every year.']],
+  },
   /** Whoever stands in their way hears one of these. */
   PAST: ['Excuse me.', 'Sorry. Can I get past?', 'You’re standing in my way.', 'Hey.', 'I have to work.'],
   friends: {

@@ -28,20 +28,21 @@ const Dawn = {
   },
 
   // ---- From beginning to end ----
-  begin(w) {
+  /** [from] 'hostel': they were taken there, not on the campus after midnight, and their phone was taken too. */
+  begin(w, from) {
     const p = Offering.place(), h = PI + .45; this.on = true; Trap.lines = []; Trap.line = 0; Haunt.her = null; Haunt.fear = .5; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
     this.s = {t: 0, x: p.x + .02, v: p.v - .06, h, floor: p.y, step: 0, lid: 0, look: {x: 0, y: -.35}, turn: 0, tilt: .62, pull: 0, pulls: 0, cues: [], jolt: 0, breath: 0}; Loose.clear(); this.s.crowd = this.people(); Den.act('dawn'); Gouge.clear(); Den.put(w, this.s.x, this.s.v, p.top, 0); w.h = h;
     Trap.clock = 337; Den.el('stage').style.filter = ''; Den.lids(1); Den.dark(1); document.body.classList.remove('dragged'); document.body.classList.add('given'); Night.drone(0);
     const s = this.s, on = (t, f) => s.cues.push([t, f]), say = (t, ...l) => on(t, () => Trap.say(...l)), all = f => { for (const a of [-.45, .1, .75]) f(...this.at(3, a)); };
     // In the dark: they are being tied, and people come in, without hurry
     on(.3, () => Night.rope(1)); on(1.3, () => Night.rope(.8)); on(2.0, () => { for (let i = 0; i < 9; i++) Night.patter(...this.at(2.6 + 1.8 * random(), rnd(-.5, 1)), i * .27 + rnd(0, .1), 1.5); }); on(2.7, () => Night.rope(1.1)); on(4.4, () => all((x, v) => Night.whisper(x, v)));
-    say(7.6, 'I can’t move my arms.'); say(11.6, 'Sir?', .7, 'Sir… it’s me.'); on(14.6, () => Night.shield(true)); say(17.8, 'It’s still trying.');
+    say(7.6, 'I can’t move my arms.'); say(11.6, 'Sir?', .7, 'Sir… it’s me.'); if (from) say(16.2, 'My phone. They’ve got my phone.'); else { on(14.6, () => Night.shield(true)); say(17.8, 'It’s still trying.'); } this.from = from;
     const lead = () => this.at(2.22, -.035), crowd = [[2.1, .3], [2.9, -.35], [2.9, .75], [3.6, .1]], L = this.lines, D = this.late + 4; for (const [t, f] of Gouge.cues()) on(t + this.late, f);
     L.forEach((l, i) => {
       const words = this.VERSES[i], text = words.join('').replace(/ /g, '…  ') + '…', loud = .75 + .07 * i, there = () => crowd.map(q => this.at(...q)); if (i) on(l.t - .55, () => this.nearer(i));
       on(l.t, () => { Night.verse(words, l.syl, [lead()], .30 + .05 * i, i); Trap.sung(text, l.all - l.t - .15); }); on(l.all, () => { Night.verse(words, l.syl, there(), loud, i); Trap.sung(text, 6 * l.syl + .12); }); on(l.maa, () => { Night.maaao(l.long, there(), i === 4 ? 1.25 : loud, i); Trap.sung(i === 4 ? 'maaaaaaaaao' : 'maaao…', l.long - .2); });
     });
-    say(L[2].end + .35, 'Please. I only came back for my charger.');
+    say(L[2].end + .35, from ? 'Please. I won’t tell anybody about the board.' : 'Please. I only came back for my charger.');
     say(L[4].maa - this.LULL + 1.3, 'They’ve stopped.', .3, 'Now. Pull!');
     on(this.CLOSE - .3, () => { all((x, v) => Night.puff(x, v)); Night.heart(1); }); say(62.6 + D, 'It’s warm.', 1.4, 'The sun must be up.'); on(60.2 + D, () => { for (let i = 0; i < 22; i++) { const a = rnd(-.5, 1); Night.patter(...this.at(2.6 + i * .28, a), i * .36 + rnd(0, .16), 1.5); } }); on(65.5 + D, () => Night.birds()); on(70.5 + D, () => Night.birds()); say(71.2 + D, 'I can’t see it.'); on(76.4 + D, () => Night.wake());
     s.cues.sort((a, b) => a[0] - b[0]);
@@ -88,7 +89,7 @@ const Dawn = {
 
   // ---- Its light ----
   /** The candles around the phone, and for a moment the phone itself. */
-  lit() { const t = this.s.t - 14.6; return !this.on || Haunt.calm && t > 0 && t < 2 ? t > 0 && t < 1.6 ? .5 : 0 : t > 0 && t < .16 || t > .42 && t < .50 ? 1 : t > .9 && t < 2.2 ? .8 * (1 - (t - .9) / 1.3) : 0; },
+  lit() { if (this.from) return 0; const t = this.s.t - 14.6; return !this.on || Haunt.calm && t > 0 && t < 2 ? t > 0 && t < 1.6 ? .5 : 0 : t > 0 && t < .16 || t > .42 && t < .50 ? 1 : t > .9 && t < 2.2 ? .8 * (1 - (t - .9) / 1.3) : 0; },
   fire() { const s = this.s; if (!this.on || !s) return null; const t = s.t, [x, v] = this.at(1.62, .02), k = this.lit(), f = Haunt.calm ? 1 : .93 + .07 * sin(t * 11) * sin(t * 6.1); if (k > 0) return [x, s.floor + .45, -v, -3.6 * k]; return [x, s.floor + .62, -v, t > this.CLOSE - .3 ? 0 : .95 * f * (1 + .45 * this.mouth(t) * sm((t - 20) / 44))]; },
   /** The two lamps beside the platform: turned down when the candles go out. */
   dusk() { const t = this.s?.t ?? 0; return mix(.55, 1, sm((t - 20) / 38)) * (1 + .5 * this.mouth(t)) * (1 - sm((t - this.CLOSE + .3) / .2)); },
