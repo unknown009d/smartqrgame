@@ -29,12 +29,12 @@ const Pad = {
   /** Every place on the screen where a key stands. */
   words() {
     const b = document.body; b.classList.toggle('pad', this.on); for (const [id, key, k] of [['smash', 'Space', 'use'], ['lamp', 'F', 'torch']]) this.el(id).firstElementChild.innerHTML = this.on ? this.key(k) : key;
-    const n = k => this.n(k); this.list.innerHTML = [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('hurry'), 'Hurry'], [`Hold ${n('lift')}`, 'Lift the phone'], [n('talk'), 'Talk to the app'], [n('pause'), 'Pause'], [`Hold ${n('behind')}`, 'Look back while you walk on', 'more'], ['Press the right stick', 'Keep the phone up', 'more'], [n('tap'), 'Tap the phone', 'more'], [n('down'), 'Phone away, or open', 'more'], [n('right'), 'Turn the phone in your hand: volume, power button', 'more'], [n('left'), 'App silent, or talking', 'more'], [n('up'), 'Phone’s camera', 'more'], [n('use'), 'Doors, and whatever a word stands beside', 'late'], [n('torch'), 'Torch on or off', 'late'], [n('map'), 'Large map', 'more']].map(([k, t, c]) => `<div${c ? ` class="${c}"` : ''}><dt>${k}</dt><dd>${t}</dd></div>`).join(''); this.w.again();
+    const n = k => this.n(k); this.list.innerHTML = [['Left stick', 'Walk'], ['Right stick', 'Look around'], [n('hurry'), 'Hurry'], [`Hold ${n('lift')}`, 'Lift the phone'], [n('talk'), 'Talk to the app'], [n('pause'), 'Pause'], [`Hold ${n('behind')}`, 'Look back while you walk on', 'more'], ['Press the right stick', 'Keep the phone up', 'more'], [n('tap'), 'Tap the phone', 'more'], [n('down'), 'Phone away, or open', 'more'], [`Hold ${n('down')}`, 'Phone home screen', 'more'], [n('right'), 'Turn the phone in your hand: volume, power button', 'more'], [n('left'), 'App silent, or talking', 'more'], [n('up'), 'Phone’s camera', 'more'], [n('use'), 'Doors, and whatever a word stands beside', 'late'], [n('torch'), 'Bag (day) / Torch (night)'], [n('map'), 'Large map', 'more']].map(([k, t, c]) => `<div${c ? ` class="${c}"` : ''}><dt>${k}</dt><dd>${t}</dd></div>`).join(''); this.w.again();
   },
   /** A controller is what they hold now, or it isn't any more. */
   use(on) { if (on) this.usedAt = performance.now(); if (this.on === on) return; this.on = on; this.moved = 0; if (!on) this.drop(); else this.w.still(); this.words(); if (Pause.on && Pause.page === 'controls') Pause.show('controls'); },
   /** Everything let go. */
-  drop() { this.x = this.y = this.look.x = this.look.y = 0; this.fast = this.back = this.run = false; this.finger = 0; if (this.lifted) { this.lifted = false; this.w.lift(false); } if (this.hand) { this.hand = false; Trap.let(); } },
+  drop() { this.x = this.y = this.look.x = this.look.y = 0; this.fast = this.back = this.run = false; this.finger = 0; this.downHeld = 0; this.downHome = false; if (this.lifted) { this.lifted = false; this.w.lift(false); } if (this.hand) { this.hand = false; Trap.let(); } },
 
   // ---- What it says ----
   /** The one in use: whichever was touched last. */
@@ -53,13 +53,134 @@ const Pad = {
     // One step in a menu, and more of them while it's held
     const way = now[B.up] || ly < -.55 ? 'up' : now[B.down] || ly > .55 ? 'down' : now[B.left] || lx < -.55 ? 'left' : now[B.right] || lx > .55 ? 'right' : ''; let go = ''; if (way !== this.way) { this.way = way; this.next = .38; go = way; } else if (way && (this.next -= dt) <= 0) { this.next = .11; go = way; }
     const dway = now[B.up] ? 'up' : now[B.down] ? 'down' : now[B.left] ? 'left' : now[B.right] ? 'right' : ''; this.dgo = ''; if (dway !== this.dway) { this.dway = dway; this.dnext = .38; this.dgo = dway; } else if (dway && (this.dnext -= dt) <= 0) { this.dnext = .11; this.dgo = dway; }
-    if (Pause.on) { this.drop(); this.paused(go, down); return; } if (this.w.titled()) { this.pick('#tours button,#tours a', go, down); return; } if (!this.el('sheet').hidden) { this.drop(); if (down('close') || down('talk')) this.w.talk(); else if (down('pause')) Pause.open(); else this.pick('#phrases button', go, down); return; }
-    if (down('pause')) { this.drop(); Pause.open(); return; } if (this.w.touring()) { if (lk > .5 && !way.match(/left|right/)) { this.w.roam(); return; } if (down('hurry')) this.w.tour(1); else if (down('behind')) this.w.tour(-1); else this.pick('#steps button', now[B.left] || now[B.right] ? go : '', down); return; }
-    this.play(dt, now, down, up, [lx, ly, lk], [rx, ry, rk]);
+    if (Pause.on) { this.drop(); if (Pause.dev) { if (down('close') || down('pause')) Pause.key({key: 'Escape', code: 'Escape', preventDefault() {}}); else this.pick('#menu button', go, down); } else this.paused(go, down); return; } if (typeof Bag !== 'undefined' && Bag.on) { this.drop(); if (down('close') || down('pause') || down('torch')) Bag.close(); else this.pick('#bag button', go, down); return; } if (this.w.titled()) { this.pick('#tours button,#tours a', go, down); return; } if (!this.el('sheet').hidden) { this.drop(); if (down('close') || down('talk')) this.w.talk(); else if (down('pause')) Pause.open(); else this.pick('#phrases button', go, down); return; }
+    if (down('pause')) { this.drop(); Pause.open(); return; } if (typeof Desk !== 'undefined' && Desk.on) { this.drop(); this.desk(dt, go, down, ly, ry); return; } if (typeof Lore !== 'undefined' && Lore.reading || typeof Trap !== 'undefined' && Trap.book) { this.drop(); this.book(dt, ly, ry, now[B.up], now[B.down], down); return; } if (this.w.touring()) { if (lk > .5 && !way.match(/left|right/)) { this.w.roam(); return; } if (down('hurry')) this.w.tour(1); else if (down('behind')) this.w.tour(-1); else this.pick('#steps button', now[B.left] || now[B.right] ? go : '', down); return; }
+    this.play(dt, now, down, up, [lx, ly, lk], [rx, ry, rk], go);
   },
   // ---- Menus ----
+  /** Whether an element can actually be seen and focused. */
+  seen(el) { if (!el || el.disabled || el.hidden || el.closest('[hidden]')) return false; const r = el.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) return false; const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden'; },
+  /** Interactive elements inside [root], including clickable non-buttons. */
+  focusables(root) {
+    if (!root) return [];
+    const q = 'button,a,input,textarea,select,[role="button"],[data-go],.player,.handset,#ping,[tabindex]';
+    return [...root.querySelectorAll(q)].filter(el => {
+      if (el.tabIndex < 0 && !el.matches('button,a,input,textarea,select,[role="button"],[data-go],.player,.handset,#ping')) return false;
+      return this.seen(el);
+    }).map(el => { if (!el.matches('button,input,textarea,select,a[href]') && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0'); return el; });
+  },
+  /** Move focus spatially in [all] towards [dir] ('up'|'down'|'left'|'right'). */
+  step2d(all, dir, cur, wrap = true) {
+    if (!all.length) return null;
+    const idx = all.indexOf(cur);
+    if (idx < 0) { const t = all[0]; t.focus({preventScroll: true}); t.scrollIntoView?.({block: 'nearest', inline: 'nearest'}); return t; }
+    const cr = cur.getBoundingClientRect(), cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+    let best = null, bestS = Infinity;
+    for (let i = 0; i < all.length; i++) {
+      if (i === idx) continue;
+      const r = all[i].getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, dx = x - cx, dy = y - cy;
+      let prim = 0, perp = 0, overlap = 0;
+      if (dir === 'up' && dy < -3) { prim = -dy; perp = abs(dx); overlap = r.right > cr.left && r.left < cr.right; }
+      else if (dir === 'down' && dy > 3) { prim = dy; perp = abs(dx); overlap = r.right > cr.left && r.left < cr.right; }
+      else if (dir === 'left' && dx < -3) { prim = -dx; perp = abs(dy); overlap = r.bottom > cr.top && r.top < cr.bottom; }
+      else if (dir === 'right' && dx > 3) { prim = dx; perp = abs(dy); overlap = r.bottom > cr.top && r.top < cr.bottom; }
+      else continue;
+      const s = prim + (overlap ? 0.6 : 2.1) * perp;
+      if (s < bestS) { bestS = s; best = all[i]; }
+    }
+    const target = best || (wrap && (dir === 'up' || dir === 'down') ? all[(idx + (dir === 'up' ? -1 : 1) + all.length) % all.length] : cur);
+    target.focus({preventScroll: true});
+    target.scrollIntoView?.({block: 'nearest', inline: 'nearest'});
+    return target;
+  },
+  /** Nearest vertically scrollable container for [el], or [fallback]. */
+  scroller(el, root) {
+    let q = el;
+    while (q && q !== document.body) {
+      if (q.scrollHeight > q.clientHeight + 2) { const ov = getComputedStyle(q).overflowY; if (ov === 'auto' || ov === 'scroll') return q; }
+      if (q === root) break;
+      q = q.parentElement;
+    }
+    if (root) {
+      const cands = [...root.querySelectorAll('.xo-big .side, .xo-big .reel, .xo-notes, .page, .xo, .log, .list, pre, .view, .term')];
+      const hit = cands.find(c => this.seen(c) && c.scrollHeight > c.clientHeight + 2);
+      if (hit) return hit;
+      if (root.scrollHeight > root.clientHeight + 2) return root;
+    }
+    return null;
+  },
+  scrollPane(el, root, ry, dt) { if (abs(ry) <= .15) return; const s = this.scroller(el, root); if (s) s.scrollTop += ry * 640 * dt; },
+  /** The computer at the desk (Desk.on): focus stays in the topmost open layer. */
+  desk(dt, go, down, ly, ry) {
+    const root = Desk.el; if (!root) return;
+    const win = Desk.top && !Desk.top.away && Desk.top.el?.isConnected ? Desk.top.el : null;
+    const find = sel => (win && [...win.querySelectorAll(sel)].find(el => this.seen(el))) || [...root.querySelectorAll(sel)].find(el => !el.closest('.away') && this.seen(el)) || null;
+    const big = find('.xo-big'), notes = find('.xo-notes'), drop = find('.drop'), fly = find('.fly');
+    if (big || notes || drop || fly || !win) this.deskBar = false;
+    const scope = big || notes || drop || fly || (this.deskBar ? root.querySelector('.task') : null) || win || root;
+    const scrollFb = scope.querySelector('.page, .xo, .log, pre, .view, .term, .list') || scope;
+    if (down('close')) {
+      if (big) (big.querySelector('.shut') ? big.querySelector('.shut').click() : typeof Xocial !== 'undefined' && Xocial.shut());
+      else if (notes) notes.remove();
+      else if (drop) { const openBtn = drop.parentElement?.querySelector('button[aria-expanded="true"]'); if (openBtn) openBtn.click(); else drop.remove(); }
+      else if (fly) Desk.shut();
+      else if (this.deskBar) { this.deskBar = false; }
+      else if (win) Desk.end(Desk.top);
+      else Desk.close();
+      setTimeout(() => Desk.on && this.deskEnsure(), 30);
+      return;
+    }
+    if (down('torch') && !big) { this.deskBar = false; root.querySelector('.task .begin')?.click(); setTimeout(() => Desk.on && this.deskEnsure(), 30); return; }
+    if (down('behind') || down('hurry')) {
+      const d = down('hurry') ? 1 : -1;
+      if (big) { big.querySelector(d > 0 ? '.go.r' : '.go.l')?.click(); return; }
+      const wins = [...Desk.wins.values()].filter(w => !w.away);
+      if (wins.length > 1) { this.deskBar = false; const i = wins.indexOf(Desk.top); Desk.front(wins[(i + d + wins.length) % wins.length]); setTimeout(() => Desk.on && this.deskEnsure(), 30); return; }
+    }
+    if (down('map') && !big && !notes && !drop && !fly) {
+      this.deskBar = !this.deskBar && !!win;
+      const targetScope = this.deskBar ? root.querySelector('.task') : win || root;
+      const t = this.focusables(targetScope)[0];
+      if (t) { t.focus({preventScroll: true}); t.scrollIntoView?.({block: 'nearest'}); }
+      return;
+    }
+    const all = this.focusables(scope);
+    const cur = all.includes(document.activeElement) ? document.activeElement : null;
+    if (!cur && all.length && (go || down('use'))) { all[0].focus({preventScroll: true}); all[0].scrollIntoView?.({block: 'nearest'}); return; }
+    if (go) {
+      if (cur && cur.tagName === 'INPUT' && cur.type === 'range' && (go === 'left' || go === 'right')) {
+        const step = Number(cur.step) || 10, lo = Number(cur.min || 0), hi = Number(cur.max || 100);
+        cur.value = cl(Number(cur.value) + (go === 'right' ? step : -step), lo, hi);
+        cur.dispatchEvent(new Event('input', {bubbles: true}));
+      } else this.step2d(all, go, cur, true);
+    } else if (down('use') && cur) {
+      if (cur.matches('.icons button, .explorer .item') && cur.ondblclick) cur.ondblclick();
+      else if (cur.tagName === 'INPUT' && !/^(range|button|submit|checkbox)$/.test(cur.type) || cur.tagName === 'TEXTAREA') cur.focus();
+      else cur.click();
+      setTimeout(() => Desk.on && this.deskEnsure(), 30);
+    }
+    this.scrollPane(cur || scrollFb, scrollFb, ry, dt);
+  },
+  deskEnsure() {
+    if (!Desk.on || !Desk.el) return;
+    const root = Desk.el, find = sel => [...root.querySelectorAll(sel)].find(el => !el.closest('.away') && this.seen(el)) || null;
+    const scope = find('.xo-big') || find('.xo-notes') || find('.drop') || find('.fly') || (Desk.top && !Desk.top.away && Desk.top.el?.isConnected ? Desk.top.el : null) || root;
+    const all = this.focusables(scope);
+    if (all.length && !all.includes(document.activeElement)) { all[0].focus({preventScroll: true}); all[0].scrollIntoView?.({block: 'nearest'}); }
+  },
+  /** Papers and the notebook (#book): scroll with stick/D-pad, close with A or B. */
+  book(dt, ly, ry, upBtn, downBtn, down) {
+    if (down('close') || down('use')) {
+      if (typeof Trap !== 'undefined' && Trap.book) Trap.shut();
+      else if (typeof Lore !== 'undefined' && Lore.reading) Lore.stepNote();
+      return;
+    }
+    const e = this.el('book'); if (!e) return;
+    const s = abs(ry) > .15 ? ry : abs(ly) > .35 ? ly : downBtn ? 1 : upBtn ? -1 : 0;
+    if (s) e.scrollTop += s * 460 * dt;
+  },
   /** From one to the next, and in. */
-  pick(which, go, down) { const all = [...document.querySelectorAll(which)].filter(b => !b.disabled && b.offsetParent), i = all.indexOf(document.activeElement); if (!all.length) return; if (go) all[i < 0 ? 0 : (i + (/up|left/.test(go) ? -1 : 1) + all.length) % all.length].focus(); else if (down('use')) { if (i < 0) all[0].focus(); else { all[i].blur(); all[i].click(); } } },
+  pick(which, go, down) { const all = [...document.querySelectorAll(which)].filter(b => this.seen(b)), i = all.indexOf(document.activeElement); if (!all.length) return; if (go) { const t = all[i < 0 ? 0 : (i + (/up|left/.test(go) ? -1 : 1) + all.length) % all.length]; t.focus({preventScroll: true}); t.scrollIntoView?.({block: 'nearest'}); } else if (down('use')) { if (i < 0) all[0].focus({preventScroll: true}); else { all[i].blur(); all[i].click(); } } },
   paused(go, down) {
     const key = k => Pause.key({key: k, code: k, preventDefault() {}}), a = document.activeElement; if (down('pause')) { Pause.close(); return; } if (down('close')) { key('Escape'); return; }
     if (down('behind')) key('ArrowLeft'); else if (down('hurry')) key('ArrowRight'); else if (go) key(`Arrow${go[0].toUpperCase()}${go.slice(1)}`); else if (down('use') && Pause.sheet.contains(a) && a !== Pause.sheet) a.click();
@@ -67,8 +188,23 @@ const Pad = {
   // ---- The walk ----
   /** A browser plays nothing before a key or the mouse was pressed once; a controller's button doesn't count. */
   mute: () => Voice.on && Voice.ctx?.state !== 'running',
-  play(dt, now, down, up, [lx, ly, lk], [rx, ry, rk]) {
-    const w = this.w, B = this.B, near = 1 - exp(-dt * 24); if (!this.asked && (this.waits = (this.waits || 0) + dt) > 1.5) { this.asked = true; if (this.mute()) w.hint('Press any key once for the sound.', 9); } this.x = lx; this.y = -ly; if (down('sprint')) this.run = !this.run; if (lk < .1) this.run = false; this.fast = lk > .1 && (now[B.hurry] || !!this.run); this.back = !!now[B.behind];
+  play(dt, now, down, up, [lx, ly, lk], [rx, ry, rk], go = '') {
+    const w = this.w, B = this.B, near = 1 - exp(-dt * 24); if (!this.asked && (this.waits = (this.waits || 0) + dt) > 1.5) { this.asked = true; if (this.mute()) w.hint('Press any key once for the sound.', 9); }
+    const appsOpen = !this.el('apps').hidden;
+    const phoneUI = w.raised() && !Inspect.on && !Wheel.on && !Haunt.frozen && !(typeof Desk !== 'undefined' && Desk.on) && this.el('sheet').hidden;
+    if (phoneUI && appsOpen) {
+      this.x = this.y = this.look.x = this.look.y = 0; this.fast = this.back = this.run = false;
+      if (abs(ry) > .15) this.scrollPane(document.activeElement, this.el('apps'), ry, dt);
+      if (down('use')) { w.phonePress?.(); return; }
+      if (go) { w.phoneNav?.(go); return; }
+      if (down('close')) { w.phoneBack?.(); return; }
+      if (down('talk')) { w.talk(); return; }
+      if (down('torch')) { if (Haunt.on) Trap.light(); else if (typeof Bag !== 'undefined') Bag.toggle(); }
+      if (down('map')) w.map();
+      if (down('keep')) w.keep();
+      return;
+    }
+    this.x = lx; this.y = -ly; if (down('sprint')) this.run = !this.run; if (lk < .1) this.run = false; this.fast = lk > .1 && (now[B.hurry] || !!this.run); this.back = !!now[B.behind];
     if (Wheel.on) { if (rk > .4) Wheel.aim(rx, ry); if (down('left') || down('up')) Wheel.step(-1); else if (down('right') || down('down')) Wheel.step(1); else if (down('use') && Wheel.sel >= 0) Wheel.pick(); else if (down('close')) Folk.close(); return; }
     { const k = rk ** .8 * (w.raised() ? .7 : 1), q = this.look; for (const [a, v] of [['x', rx * k * this.ROUND], ['y', ry * k * this.NOD]]) { q[a] += (v - q[a]) * near; if (!rk && abs(q[a]) < .01) q[a] = 0; } if (q.x || q.y) w.look(q.x * dt, q.y * dt); }
     if (Inspect.on) { this.x = this.y = this.look.x = this.look.y = 0; const to = now[B.left] || lx < -.55 || rx < -.55 ? -1 : now[B.right] || lx > .55 || rx > .55 ? 1 : 0; if (to && to !== this.to) Inspect.turn(to); this.to = to; if (now[B.up] || ly < -.55 || ry < -.55) Inspect.sel = 'up'; if (now[B.down] || ly > .55 || ry > .55) Inspect.sel = 'down'; if (now[B.use]) Inspect.push(!down('use')); if (down('close') || down('lift')) Inspect.end(); return; }
@@ -76,11 +212,14 @@ const Pad = {
     // A finger on the phone's screen, as with the left mouse button: a tap, or held for talking
     if (down('tap')) this.finger = 1e-3; if (this.finger) { this.finger += dt; if (up('tap')) { this.finger = 0; if (!Haunt.frozen) w.tap(); } else if (this.finger > .45) { this.finger = 0; if (!Haunt.frozen) w.talk(); return; } }
     const bar = this.el('walkbar'), lifts = !bar.hidden && !!bar.firstChild; if (lifts && !this.told) { this.told = true; w.hint(`D-pad left and right to choose a floor, ${this.n('use')} to go there.`, 6); }
-    const phoneUI = w.raised() && !Inspect.on && !Wheel.on && !Haunt.frozen;
     if (up('use')) { this.hand = false; Trap.let(); } if (down('use')) { if (Haunt.frozen) { if (Dawn.on) Dawn.pull(); } else if (typeof Sprint !== 'undefined' && Sprint.down > 0) Sprint.push(); else if (typeof Sprint !== 'undefined' && Sprint.offer?.(App.you)) Sprint.offer(App.you).do(); else if (phoneUI && w.phonePress?.()) {} else if (lifts && bar.contains(document.activeElement)) this.pick('#walkbar button', '', down); else if (Den.locked) Den.hit(); else if (!Haunt.on && Folk.offer()) Folk.offer().do(); else if (Trap.on) { this.hand = true; Trap.act(); } else if (lifts) this.pick('#walkbar button', '', down); }
     if (Haunt.frozen) return;
-    if (phoneUI) { if (this.dgo) { w.phoneNav?.(this.dgo); return; } if (down('close')) { w.phoneBack?.(); return; } if (down('talk')) { w.talk(); return; } if (down('torch') && Haunt.on) Trap.light(); if (down('map')) w.map(); if (down('keep')) w.keep(); return; }
+    if (phoneUI) { if (this.dgo) { w.phoneNav?.(this.dgo); return; } if (down('close')) { w.phoneBack?.(); return; } if (down('talk')) { w.talk(); return; } if (down('torch')) { if (Haunt.on) Trap.light(); else if (typeof Bag !== 'undefined') Bag.toggle(); } if (down('map')) w.map(); if (down('keep')) w.keep(); return; }
     if (lifts && (down('left') || down('right'))) { this.pick('#walkbar button', down('left') ? 'left' : 'right', down); return; }
-    if (down('talk')) { w.talk(); return; } if (down('close')) w.close(); if (down('torch') && Haunt.on) Trap.light(); if (down('map')) w.map(); if (down('keep')) w.keep(); if (down('up')) w.camera(); if (down('down')) w.pocket(); if (down('left')) w.hush(); if (down('right')) { this.to = 1; w.turn(); }
+    // Tap D-pad down: phone away/open; hold D-pad down: phone home screen (H).
+    if (down('down')) { this.downHeld = 1e-4; this.downHome = false; }
+    if (this.downHeld > 0 && now[B.down]) { this.downHeld += dt; if (this.downHeld > .38 && !this.downHome) { this.downHome = true; w.home?.(); } }
+    if (up('down') && this.downHeld > 0) { const was = this.downHome; this.downHeld = 0; this.downHome = false; if (!was) w.pocket(); }
+    if (down('talk')) { w.talk(); return; } if (down('close')) w.close(); if (down('torch')) { if (Haunt.on) Trap.light(); else if (typeof Bag !== 'undefined') Bag.toggle(); } if (down('map')) w.map(); if (down('keep')) w.keep(); if (down('up')) w.camera(); if (down('left')) w.hush(); if (down('right')) { this.to = 1; w.turn(); }
   },
 };

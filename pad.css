@@ -1,7 +1,8 @@
 /* A game controller in use (pad.js): its buttons in place of the keys, and no mouse in the picture. */
 dl.pads{display:none}.pad #controls dl{display:none}.pad #controls dl.pads{display:grid}#controls .pads dt{flex-basis:96px}#controls .pads .more{display:none!important}
 .pad :is(#stage,#phone){cursor:none!important}.pad #pause{pointer-events:none}
-.pad :is(#tours,#phrases,#walkbar,#steps) :focus{outline:3px solid var(--brand);outline-offset:2px}
+.pad :is(#tours,#phrases,#walkbar,#steps,#pc,#book) :focus{outline:3px solid var(--brand);outline-offset:2px}
+.pad #pc :is(button,a,input,textarea,[role="button"],[data-go],.player,.handset):focus{outline:3px solid #f2c66d;outline-offset:2px;box-shadow:0 0 0 4px #11181baa}
 #smash kbd svg{display:block;margin:0 0 2px}.pad :is(#smash,#lamp) kbd{display:inline-block!important}
 .touch dl.pads::before{content:none!important}.touch dl.pads div:not(.late){display:flex!important}.touch.trapped dl.pads div{display:flex!important}
 #pause dl.pads dt{flex-basis:250px}.pad :is(#stick,#deck){display:none!important}

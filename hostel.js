@@ -23,13 +23,13 @@ const Hostel = {
   lines(w) {
     if (this.asleep) { this.enter(w); return; }
     if (this.card !== 'have') { const g = this.guard, q = 'Hostel ID card?'; if (g && !g.off && Folk.answers(q).length) Folk.faces(g, w, 6, [g.name, q]); else Folk.say(...Folk.one('gate', Talk.hostel.no)); return; }
-    this.found++; Folk.say(...Folk.one('card', Talk.hostel.card), () => this.enter(w));
+    this.card = 'taken'; Bag.drop('card'); this.found++; Folk.say(...Folk.one('card', Talk.hostel.card), () => this.enter(w));
   },
   offers(w, try_) {
     if (!this.built || this.fade || this.scene) return; const y = w.y;
     if (!this.inside) {
       const [x, v] = this.DOOR; if (!w.f) try_(x, v, y, 2.1, {p: [x, y + 1.2, v], text: 'Go in', do: () => this.lines(w)});
-      if (this.card === 'lies' && !w.f) { const [a, b] = this.spot; try_(a, b, y, 1.7, {p: [a, y + .25, b], text: 'Pick it up', do: () => { this.card = 'have'; Folk.say(['', 'A hostel ID card. “Dipu. Room 7.”'], .5, ['', 'There are only six rooms, somebody has written on the back.']); }}); }
+      if (this.card === 'lies' && !w.f) { const [a, b] = this.spot; try_(a, b, y, 1.7, {p: [a, y + .25, b], text: 'Pick it up', do: () => { this.card = 'have'; Bag.take('card'); Folk.say(['', 'A hostel ID card. “Dipu. Room 7.”'], .5, ['', 'There are only six rooms, somebody has written on the back.']); }}); }
       return;
     }
     const [x, v] = this.HALL; try_(x - 1.2, v, y, 1.7, {p: [x - 1.2, y + 1.15, v], text: 'Go out', do: () => this.leave(w)});

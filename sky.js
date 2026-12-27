@@ -3,7 +3,7 @@
 // It follows the campus's clock, whatever the device it's opened on says; the menu, or ?time=17:30 in the address, picks another time.
 const Sky = {
   LAT: 23.8755, LON: 91.3554, ZONE: 5.5, AHEAD: -36, // [AHEAD]: where 'ahead' on the drawing points, in degrees from north
-  pick: 'now', began: 0, from: 0, // [began]: 'midnight' starts at ten to three and runs on, twenty seconds to the minute
+  pick: 'now', began: 0, pickAt: 0, from: 0, // [began]: 'midnight' starts at ten to three and runs on, twenty seconds to the minute; [pickAt]: when a fixed HH:MM started running
   since: -1e9, SWEEP: 3200, still: false, kept: null, keptAt: -1e9,
 
   off: 0, // [off]: how far this device's clock is behind the server's, in milliseconds
@@ -15,15 +15,16 @@ const Sky = {
   minutes() { const d = this.today(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; },
   /** Which minute of the day a choice stands for. Morning and evening move with the seasons. */
   goal(p) {
-    if (/^\d{1,2}:\d\d$/.test(p)) { const [h, m] = p.split(':').map(Number); return (h * 60 + m) % 1440; }
-    if (p === 'story') return Trap.clock; if (p === 'midnight') return min(212, 170 + max(0, performance.now() - this.began - this.SWEEP) / 2e4); if (p === 'night') return 21 * 60; if (p === 'noon') return 12 * 60 + 15;
+    const tick = () => max(0, performance.now() - this.pickAt) / 6e4;
+    if (/^\d{1,2}:\d\d$/.test(p)) { const [h, m] = p.split(':').map(Number); return (h * 60 + m + tick()) % 1440; }
+    if (p === 'story') return Trap.clock; if (p === 'midnight') return min(212, 170 + max(0, performance.now() - this.began - this.SWEEP) / 2e4); if (p === 'night') return (21 * 60 + tick()) % 1440; if (p === 'noon') return (12 * 60 + 15 + tick()) % 1440;
     const morning = p === 'morning', up = morning ? 11 : 5; if (!morning && p !== 'evening') return this.minutes();
-    for (let i = 0; i < 720; i += 2) { const m = morning ? 240 + i : 1200 - i; if (this.sun(m).up > up) return m; } return morning ? 450 : 990;
+    for (let i = 0; i < 720; i += 2) { const m = morning ? 240 + i : 1200 - i; if (this.sun(m).up > up) return (m + tick()) % 1440; } return ((morning ? 450 : 990) + tick()) % 1440;
   },
   /** Minute of the day shown now. After another choice the time runs there in a few seconds. */
   shown() { const k = min(1, (performance.now() - this.since) / this.SWEEP), to = this.goal(this.pick); return k < 1 ? (this.from + ((to - this.from + 1440) % 1440) * sm(k)) % 1440 : to; },
   date() { const d = this.today(); if (this.pick === 'now' && performance.now() - this.since > this.SWEEP) return d; const m = this.shown(); d.setHours(0, floor(m), floor(m % 1 * 60), 0); return d; },
-  choose(p, quick, save = true) { const at = this.shown(); this.pick = p; this.from = at; this.since = quick || matchMedia('(prefers-reduced-motion:reduce)').matches ? -1e9 : performance.now(); this.keptAt = -1e9; this.began = performance.now(); if (save && /^(now|morning|noon|evening|night|midnight)$/.test(p)) try { localStorage.setItem('time-of-day', p === 'midnight' ? 'now' : p); } catch {} },
+  choose(p, quick, save = true) { const at = this.shown(); this.pick = p; this.from = at; this.since = quick || matchMedia('(prefers-reduced-motion:reduce)').matches ? -1e9 : performance.now(); this.keptAt = -1e9; this.began = this.pickAt = performance.now(); if (save && /^(now|morning|noon|evening|night|midnight)$/.test(p)) try { localStorage.setItem('time-of-day', p === 'midnight' ? 'now' : p); } catch {} },
   /** Height of the sun and where it stands (from north, clockwise), in degrees, at a minute of today by the campus's clock. */
   sun(m) {
     const t = this.today(), d = (Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(2000, 0, 1, 12)) / 864e5 + (m / 60 - this.ZONE) / 24, g = (357.529 + .98560028 * d) * RAD, l = (280.459 + .98564736 * d + 1.915 * sin(g) + .02 * sin(2 * g)) * RAD, e = 23.439 * RAD;
@@ -59,5 +60,5 @@ const Sky = {
   /** Hands it to a program on the graphics card. */
   give(gl, u, q, soft, time = 0) { gl.uniform3fv(u.sun, q.sun); gl.uniform3fv(u.orb, q.orb); gl.uniform3fv(u.SK, soft ? q.S : q.K); if (u.hour) gl.uniform4fv(u.hour, q.f); if (u.drift) gl.uniform2f(u.drift, time, q.cover); if (u.wx) gl.uniform4fv(u.wx, q.wx ?? [0, 0, 0, 0]); if (u.snow) gl.uniform2fv(u.snow, q.wx ? Weather.snow : [0, 0]); if (typeof Haunt !== 'undefined') Haunt.give(gl, u); },
 };
-{ let p = null; try { p = localStorage.getItem('time-of-day'); if (p && !/^(now|morning|noon|evening|night)$/.test(p)) { localStorage.removeItem('time-of-day'); p = null; } } catch {} const q = new URLSearchParams(location.search).get('time'); if (q && /^(now|morning|noon|evening|night|midnight|\d{1,2}:\d\d)$/.test(q)) Sky.pick = q; else if (p) Sky.pick = p; }
+{ let p = null; try { p = localStorage.getItem('time-of-day'); if (p && !/^(now|morning|noon|evening|night)$/.test(p)) { localStorage.removeItem('time-of-day'); p = null; } } catch {} const q = new URLSearchParams(location.search).get('time'); if (q && /^(now|morning|noon|evening|night|midnight|\d{1,2}:\d\d)$/.test(q)) { Sky.pick = q; Sky.pickAt = Sky.began = performance.now(); } else if (p) { Sky.pick = p; Sky.pickAt = Sky.began = performance.now(); } }
 if (location.protocol !== 'file:') { Sky.set(); document.addEventListener('visibilitychange', () => { if (!document.hidden) Sky.set(); }); }

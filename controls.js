@@ -122,7 +122,7 @@ const Controls = {
         ['-', 1, '', ''], ['Bksp', 2.5, '', '', 11.5],
       ],
       [
-        ['Tab', 1.5, '', '', 11.5],
+        ['Tab', 1.5, 'bag', 'world', 11.5],
         ['Q', 1, 'quiet', 'phone'], ['W', 1, 'walk', 'move'], ['E', 1, 'lift', 'phone'],
         ['R', 1, 'behind', 'move'], ['T', 1, '', ''], ['Y', 1, '', ''],
         ['U', 1, '', ''], ['I', 1, 'inspect', 'phone'], ['O', 1, '', ''],
@@ -138,7 +138,7 @@ const Controls = {
       [
         ['Shift', 2.25, 'hurry', 'move', 12],
         ['Z', 1, '', ''], ['X', 1, '', ''], ['C', 1, 'camera', 'phone'],
-        ['V', 1, '', ''], ['B', 1, '', ''], ['N', 1, '', ''],
+        ['V', 1, '', ''], ['B', 1, 'stow', 'world'], ['N', 1, '', ''],
         ['M', 1, 'map', 'world'], [',', 1, '', ''], ['.', 1, '', ''],
         ['/', 1, '', ''], ['Shift', 1.75, '', '', 11], ['↑', 1, 'walk', 'move', 16],
       ],
@@ -302,6 +302,8 @@ const Controls = {
         cat: 'world',
         items: [
           ['act', 'Space', 'Talk to somebody, read, sit down'],
+          ['bag', 'Tab', 'Bag (inventory)'],
+          ['stow', 'B', 'Hold item / put in bag'],
           ...(trapped ? [['torch', 'F', 'Torch on or off']] : []),
           ['map', 'M', 'Large map'],
           ['pause', 'Esc', 'Pause, and the map'],
@@ -338,8 +340,8 @@ const Controls = {
     const p = (x, y) => this.padPt(x, y).map(n => n.toFixed(1));
     const P = (x, y) => { const q = p(x, y); return `${q[0]} ${q[1]}`; };
 
-    const yCls = trapped ? 'ctl-key ctl-abxy-y ctl-active' : 'ctl-key ctl-abxy-idle';
-    const yData = trapped ? ' data-act="torch"' : '';
+    const yCls = trapped ? 'ctl-key ctl-abxy-y ctl-active' : 'ctl-key ctl-abxy-y ctl-active';
+    const yData = trapped ? ' data-act="torch"' : ' data-act="bag"';
 
     const wrap = document.createElement('div');
     wrap.className = 'ctl-stage';
@@ -487,7 +489,10 @@ const Controls = {
           ${trapped ? `<g class="ctl-lead-g" data-act="torch">
             <path d="M744 174 L680 174 L656 149 L${P(633, 149)}"/>
             <circle cx="${p(633, 149)[0]}" cy="${p(633, 149)[1]}" r="3.5"/>
-          </g>` : ''}
+          </g>` : `<g class="ctl-lead-g" data-act="bag">
+            <path d="M744 174 L680 174 L656 149 L${P(633, 149)}"/>
+            <circle cx="${p(633, 149)[0]}" cy="${p(633, 149)[1]}" r="3.5"/>
+          </g>`}
           <g class="ctl-lead-g" data-act="close">
             <path d="M744 216 L690 216 L${P(658, 184)}"/>
             <circle cx="${p(658, 184)[0]}" cy="${p(658, 184)[1]}" r="3.5"/>
@@ -540,7 +545,7 @@ const Controls = {
           </g>
 
           <!-- ABXY letters -->
-          <text class="${trapped ? 'ctl-lbl ctl-lbl-abxy-dk' : 'ctl-lbl ctl-lbl-idle'}"${yData} x="618" y="154" font-size="14">Y</text>
+          <text class="ctl-lbl ctl-lbl-abxy-dk"${yData} x="618" y="154" font-size="14">Y</text>
           <text class="ctl-lbl ctl-lbl-abxy-lt" data-act="talk" x="591" y="181" font-size="14">X</text>
           <text class="ctl-lbl ctl-lbl-abxy-lt" data-act="close" x="645" y="181" font-size="14">B</text>
           <text class="ctl-lbl ctl-lbl-abxy-lt" data-act="use" x="618" y="208" font-size="14">A</text>
@@ -577,7 +582,7 @@ const Controls = {
           <g class="ctl-call" data-act="dpad">
             <text class="c-k" x="248" y="274" text-anchor="end">D-Pad</text>
             <text class="c-d" x="248" y="292" text-anchor="end">▲ Phone’s camera</text>
-            <text class="c-d" x="248" y="309" text-anchor="end">▼ Phone away, or open</text>
+            <text class="c-d" x="248" y="309" text-anchor="end">▼ Phone away (hold: Home)</text>
             <text class="c-d" x="248" y="326" text-anchor="end">◀ App silent, or talking</text>
             <text class="c-d" x="248" y="343" text-anchor="end">▶ Turn phone in hand</text>
           </g>
@@ -595,7 +600,10 @@ const Controls = {
           ${trapped ? `<g class="ctl-call" data-act="torch">
             <text class="c-k" x="752" y="170" text-anchor="start">Y</text>
             <text class="c-d" x="752" y="186" text-anchor="start">Torch on or off</text>
-          </g>` : ''}
+          </g>` : `<g class="ctl-call" data-act="bag">
+            <text class="c-k" x="752" y="170" text-anchor="start">Y</text>
+            <text class="c-d" x="752" y="186" text-anchor="start">Bag (inventory)</text>
+          </g>`}
           <g class="ctl-call" data-act="close">
             <text class="c-k" x="752" y="212" text-anchor="start">B</text>
             <text class="c-d" x="752" y="228" text-anchor="start">Back, close map or note</text>

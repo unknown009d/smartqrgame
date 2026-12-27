@@ -78,7 +78,7 @@ body.low #status rect:nth-of-type(2){width:2.2px;fill:#ff6a55}
 #cam-hole{position:absolute;left:50%;top:11px;width:12px;height:12px;border-radius:50%;background:#000;translate:-50% 0}
 body.nophone #right{translate:0 90vh;opacity:0;pointer-events:none}body.nophone :is(#pocket,#quiet){opacity:.35;pointer-events:none}
 body.raised #nav-pill{pointer-events:auto;cursor:pointer;height:5px}
-#phone :is(button,a,input,#nav-pill):focus{outline:2.5px solid #f2c66d;outline-offset:2px;box-shadow:0 0 0 4px #11181baa}
+#phone :is(button,a,input,textarea,[role="button"],[data-go],.player,#ping,#nav-pill):focus{outline:2.5px solid #f2c66d;outline-offset:2px;box-shadow:0 0 0 4px #11181baa}
 #nav-pill{position:absolute;bottom:7px;left:50%;width:34%;height:4px;border-radius:2px;background:#fff;opacity:.85;translate:-50% 0;pointer-events:none}
 #app>*{position:absolute}
 #toggles{right:10px;top:42px;display:grid;justify-items:end}
@@ -143,7 +143,7 @@ body[data-hide=under] #peep{background:radial-gradient(ellipse 78% 74% at 50% 58
 body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.hiding,.unseeing) :is(#stamina,#goal,#spot),body.bigmap #goal{opacity:0!important;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#phone.buzz{animation:none}#spot i{animation:none}#last,#screen[data-hurt] :is(#glass,#app){animation:none!important}*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="pause.css?v=1762"><link rel="stylesheet" href="controls.css?v=1763"><link rel="stylesheet" href="touch.css?v=1757"><link rel="stylesheet" href="pad.css?v=1757"><link rel="stylesheet" href="inspect.css?v=1757"><link rel="stylesheet" href="pc.css?v=1761"><link rel="stylesheet" href="desktop.css?v=1757"><link rel="stylesheet" href="wheel.css?v=1757">
+<link rel="stylesheet" href="pause.css?v=1762"><link rel="stylesheet" href="controls.css?v=1763"><link rel="stylesheet" href="touch.css?v=1757"><link rel="stylesheet" href="pad.css?v=1764"><link rel="stylesheet" href="inspect.css?v=1757"><link rel="stylesheet" href="pc.css?v=1768"><link rel="stylesheet" href="desktop.css?v=1757"><link rel="stylesheet" href="wheel.css?v=1757"><link rel="stylesheet" href="bag.css?v=1765">
 </head>
 <body class="title" data-view="eyes">
 <canvas id="stage" role="img" aria-label="The campus from above, with a person walking through it holding a phone and a white cane"></canvas>
@@ -194,13 +194,13 @@ body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.hiding,.unseeing)
 <div id="pc" hidden></div>
 <div id="fail" hidden></div>
 <script src="world.js?v=1758"></script>
-<script src="sky.js?v=1761"></script><script src="weather.js?v=1757"></script><script src="look.js?v=1757"></script><script src="render.js?v=1757"></script>
-<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=1758"><\/script>`);</script>
-<script src="own.js?v=1757"></script>
+<script src="sky.js?v=1777"></script><script src="weather.js?v=1757"></script><script src="look.js?v=1771"></script><script src="render.js?v=1757"></script>
+<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=1773"><\/script>`);</script>
+<script src="own.js?v=1773"></script>
 <script src="phone.js?v=1757"></script>
 <script src="her.js?v=1757"></script>
 <script src="shades.js?v=1757"></script><script src="kid.js?v=1757"></script><script src="blood.js?v=1757"></script><script src="rite.js?v=1757"></script><script src="den.js?v=1757"></script><script src="haunt.js?v=1760"></script><script src="choir.js?v=1757"></script>
-<script src="trap.js?v=1759"></script><script src="snap.js?v=1757"></script><script src="stare.js?v=1757"></script><script src="stray.js?v=1757"></script><script src="waves.js?v=1757"></script><script src="splinter.js?v=1757"></script><script src="wreck.js?v=1757"></script><script src="gust.js?v=1757"></script>
+<script src="trap.js?v=1765"></script><script src="snap.js?v=1757"></script><script src="stare.js?v=1757"></script><script src="stray.js?v=1757"></script><script src="waves.js?v=1757"></script><script src="splinter.js?v=1757"></script><script src="wreck.js?v=1757"></script><script src="gust.js?v=1757"></script>
 <script src="offer.js?v=1757"></script>
 <script src="photos.js?v=1757"></script>
 <script src="wash.js?v=1757"></script>
@@ -209,9 +209,9 @@ body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.hiding,.unseeing)
 <script src="flesh.js?v=1757"></script>
 <script src="gouge.js?v=1757"></script>
 <script src="loose.js?v=1759"></script><script src="blind.js?v=1757"></script>
-<script src="pause.js?v=1762"></script><script src="controls.js?v=1763"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1757"></script><script src="touch.js?v=1757"></script><script src="pad.js?v=1759"></script>
-<script src="talk.js?v=1757"></script><script src="answers.js?v=1757"></script><script src="wheel.js?v=1757"></script><script src="ponit.js?v=1757"></script><script src="more.js?v=1759"></script><script src="folk.js?v=1760"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1761"></script><script src="hostel.js?v=1757"></script><script src="bus.js?v=1757"></script><script src="rides.js?v=1757"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1757"></script><script src="web.js?v=1760"></script><script src="pc.js?v=1760"></script><script src="desktop.js?v=1757"></script><script src="xocial.js?v=1760"></script><script src="backend.js?v=1757"></script>
-<script src="main.js?v=1761"></script>
+<script src="pause.js?v=1765"></script><script src="controls.js?v=1765"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1757"></script><script src="touch.js?v=1757"></script><script src="pad.js?v=1768"></script>
+<script src="talk.js?v=1757"></script><script src="answers.js?v=1757"></script><script src="wheel.js?v=1757"></script><script src="ponit.js?v=1757"></script><script src="more.js?v=1759"></script><script src="folk.js?v=1773"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1767"></script><script src="hostel.js?v=1765"></script><script src="bus.js?v=1757"></script><script src="rides.js?v=1757"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1757"></script><script src="web.js?v=1760"></script><script src="pc.js?v=1760"></script><script src="desktop.js?v=1757"></script><script src="xocial.js?v=1760"></script><script src="backend.js?v=1757"></script><script src="bag.js?v=1776"></script>
+<script src="main.js?v=1778"></script>
 <script src="voice.js?v=1757" async></script>
 </body>
 </html>

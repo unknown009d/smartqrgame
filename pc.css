@@ -31,4 +31,4 @@
 #ping{position:absolute;inset:34px 8px auto;z-index:4;padding:10px 14px;border-radius:14px;background:#fffffff2;color:#1d2529;font-size:16px;line-height:1.35;cursor:pointer}#ping b,#ping span{display:block}
 #nav-pill{cursor:pointer}#screen #nav-pill::after{content:"";position:absolute;inset:-14px -40px}
 body.atpc :is(#right,#cane,#mapCard,#keys,#smash,#lines,#pocket,#quiet,#pause-button,#walkbar,#deck,#stick){visibility:hidden!important}
-#status{z-index:3}#apps :is(.log,.list),#apps .web .page{scrollbar-width:none}
+#status{z-index:3}#apps :is(.log,.list,.xo,.xo-notes),#apps .web .page{scrollbar-width:thin;scrollbar-color:#5a6b7399 transparent}#apps :is(.log,.list,.xo,.xo-notes)::-webkit-scrollbar,#apps .web .page::-webkit-scrollbar{width:6px}#apps :is(.log,.list,.xo,.xo-notes)::-webkit-scrollbar-thumb,#apps .web .page::-webkit-scrollbar-thumb{background:#5a6b7388;border-radius:3px}#apps :is(.log,.list,.xo,.xo-notes)::-webkit-scrollbar-track,#apps .web .page::-webkit-scrollbar-track{background:transparent}

@@ -90,7 +90,7 @@ const Lore = {
   offers(w, try_) {
     const [x, v] = this.mine, y = w.y; if (!w.f) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
     if (!w.f) { const d = this.deskSpot(); if (d) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: this.noteWritten ? 'Read your note' : 'Write a note', do: () => this.noteWritten ? this.readNote(false) : this.writeNote()}); }
-    if (w.f === 1 && Folk.errand !== 'carry') try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot. Now down to Tuli, before it isn’t.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});
+    if (w.f === 1 && !Bag.has('coffee')) try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { Bag.take('coffee'); if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot. Now down to Tuli, before it isn’t.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});
     if (Folk.awake) for (const p of this.papers || []) if (p.f === w.f) try_(p.x, p.v, p.hang ? w.y : p.y - .7, 1.5, {p: [p.x, p.y + .06, p.v], text: 'Read', do: () => this.open(p)});
   },
   nightOffer(w, at) {
