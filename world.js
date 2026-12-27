@@ -180,7 +180,7 @@ function buildWorld() {
   fence(-45, -60.4, 3.2, -60); fence(9.6, -60.4, 82, -60); fence(-45, -60, -44.6, 24); fence(81.6, -60, 82, 24); fence(-45, 23.6, 82, 24);
   for (const x of [2.7, 9.2]) { base.box(x, -60.7, x + 1, -59.7, 0, 3.4, BRICK, 0, [.9, .85, .76]); fill(x, -60.7, x + 1, -59.7); }
   gate.box(2.7, -60.5, 10.2, -59.9, 3.4, 4.3, [.66, .27, .17]);
-  const sign = words('NIELIT Agartala', 54, '#fff1d6', '#a8452c'); gate.quad([3.2, 3.5, -60.52], [9.7, 3.5, -60.52], [9.7, 4.2, -60.52], [3.2, 4.2, -60.52], [1, 1, 1], 1, sign.r);
+  const sign = words('XIELIT Agartala', 54, '#fff1d6', '#a8452c'); gate.quad([3.2, 3.5, -60.52], [9.7, 3.5, -60.52], [9.7, 4.2, -60.52], [3.2, 4.2, -60.52], [1, 1, 1], 1, sign.r);
 
   // The walls: the lower part everywhere, the rest only for those who stand in it
   base.flat(-14.4, 0, 16, 18.5, 0, TILE, 2); base.flat(-18.4, 10.8, -14.4, 13.2, 0, TILE, 2);

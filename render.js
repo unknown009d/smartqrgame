@@ -2,7 +2,7 @@
 // Draws the campus with WebGL: once for the stage, and once more for the phone's camera.
 class Renderer {
   constructor(canvas, world, glsl) {
-    const gl = this.gl = canvas.getContext('webgl2', {antialias: true, alpha: false, preserveDrawingBuffer: false});
+    const gl = this.gl = canvas.getContext('webgl2', {antialias: true, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance'});
     if (!gl) throw new Error('This browser has no WebGL 2.');
     this.canvas = canvas;
     // First light: cool shade, one low warm sun, mist that takes on the colour of the sky behind it.
@@ -12,8 +12,8 @@ class Renderer {
   if (wx.x > .01 && d.y > .015) { vec2 p = d.xz / (d.y + .16) * 1.5 + vec2(.006, .003) * drift.x, o = p + normalize(orb.xz) * .16; float a = cloud(p), z = smoothstep(.50 - drift.y, .66 - drift.y, a) * smoothstep(.015, .16, d.y) * smoothstep(0., .3, wx.x); float body = max(a - .50 + drift.y, 0.), li = clamp(.55 + (a - cloud(o)) * 3.5 - body * wx.x * .9 + (puff(p * .55 + 3.) - .5) * wx.x * .9, 0., 1.), br = (puff(vec2(dot(p, vec2(.8, .6)) * 3., dot(p, vec2(-.6, .8)) * 16.)) - .5) * .5; li = mix(li, (floor(li * 4. + br) + smoothstep(.2, .8, fract(li * 4. + br))) / 4., .6 * min(wx.x * 2., 1.)); c = mix(c, mix(SK[8], SK[9], clamp(li, 0., 1.)), z * mix(.82, .97, min(wx.x * 1.6, 1.))); }
   float az = atan(d.x, -d.z) / 6.2831853 + .5, h = d.y;   // hills: straight ridges, one behind the other
   for (int i = 0; i < 3; i++) { float n = 26. + float(i) * 11., x = az * n, k = floor(x), a = h1(mod(k, n) + float(i) * 57.), b = h1(mod(k + 1., n) + float(i) * 57.), top = (.115 - .034 * float(i)) * (.45 + mix(a, b, fract(x))) , w = fwidth(h) + 1e-5;
-    vec3 col = mix(vec3(.16, .33, .38) * SK[7] / vec3(.54, .70, .74), air(vec3(d.x, .03, d.z)), .80 - .17 * float(i)) * (b > a ? 1.04 : .95); c = mix(c, col, 1. - smoothstep(top - w, top + w, h)); }
-  c = mix(c, air(vec3(d.x, max(d.y, 0.) * .3, d.z)), clamp(wx.y * 1.06 * exp(-max(d.y, 0.) * 3.2) + wx.z * .35 * exp(-max(d.y, 0.) * 9.), 0., .985));`;
+    vec3 col = mix(vec3(.16, .33, .38) * SK[7] / vec3(.54, .70, .74), air(vec3(d.x, .03, d.z)), mix(.80 - .17 * float(i), .94 - .04 * float(i), min(deep.x * 1.6, 1.))) * (b > a ? 1.04 : .95) + SK[7] * vec3(.16, .19, .24) * snow.y * (1. - .9 * min(deep.x * 1.6, 1.)); c = mix(c, col, 1. - smoothstep(top - w, top + w, h)); }
+  c = mix(c, air(vec3(d.x, max(d.y, 0.) * .3, d.z)), clamp(wx.y * 1.06 * exp(-max(d.y, 0.) * 3.2) + wx.z * .35 * exp(-max(d.y, 0.) * 9.) + snow.x * .55 * exp(-max(d.y, 0.) * 7.), 0., .985));`;
     const AIR = glsl ? glsl.air : `
 uniform vec3 sun, orb, SK[10]; uniform vec4 hour;
 float h1(float n){ return fract(sin(n * 91.7) * 4358.545); }
@@ -26,13 +26,15 @@ layout(location=0) out vec4 O; layout(location=1) out vec4 G; uniform vec3 look;
 #else
 out vec4 O;
 #endif
-uniform sampler2D sheet; uniform sampler2DShadow shade; uniform vec3 eye; uniform vec3 wind; uniform float inside, mist, only, facet; uniform vec2 lamps[19]; uniform vec4 win[8], rooms[8];
+uniform sampler2D sheet; uniform sampler2DShadow shade; uniform vec3 eye; uniform vec3 wind; uniform vec2 deep; uniform float inside, mist, only, facet; uniform vec2 lamps[19]; uniform vec4 win[8], rooms[8];
 ${AIR}
 float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }
 ${Weather.GLSL}
-uniform vec4 dread, her; uniform vec3 beam, beamAt; uniform vec4 fire; // the haunted hours: how dark, how many lamps live, the phone's torch, seconds; where she is
-vec3 blaze(vec3 P, vec3 n){ vec3 q = fire.xyz - P; float l = length(q); return vec3(1., .47, .16) * fire.w * (.22 + .78 * max(dot(n, q / l), 0.)) / (.30 + l * l); } // candles
+uniform vec4 dread, her; uniform vec3 beam, beamAt; uniform vec4 fire, blue, red; // the haunted hours: how dark, how many lamps live, the phone's torch, seconds; where she is
+vec3 glow_(vec3 P, vec3 n, vec4 o, vec3 c){ if (o.w == 0.) return vec3(0.); vec3 q = o.xyz - P; float l = length(q); return c * abs(o.w) * (.22 + .78 * max(dot(n, q / l), 0.)) / (.30 + l * l); }
+vec3 blaze(vec3 P, vec3 n){ return glow_(P, n, fire, fire.w < 0. ? vec3(.16, .42, 1.) : vec3(1., .47, .16)) + glow_(P, n, blue, vec3(.14, .36, 1.)) + glow_(P, n, red, vec3(1., .09, .05)); } // candles, and two lamps
+float afar(float m){ m = max(m - 25., 0.) / 60.; return deep.x * m * sqrt(m) / (1. + .35 * m); } // the air between: nothing close by, much far off
 vec3 torch(vec3 P, vec3 n, float rag){ vec3 q = P - beamAt; float l = length(q); q /= l; float c = dot(q, beam) + rag * .02; return vec3(1.04, 1., .88) * 2.9 * dread.z * (smoothstep(.83, .93, c) * .42 + smoothstep(.92, .975, c) * .58 + .035 * smoothstep(.1, .8, c)) * (.26 + .74 * abs(dot(n, q))) / (1. + .085 * l * l) * (.20 + .80 * smoothstep(.3, 3.6, l)); }
 float dice(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 // One lamp's own life: most are dead, the others come on slowly, sag, and go out again, each in its own time
@@ -52,7 +54,7 @@ void main(){
   bool up = abs(n.y) > .5; vec2 g3 = up ? g : vec2(dot(P.xz, normalize(vec2(-n.z, n.x) + 1e-5)), P.y); float st = soft(mat2(.8, .6, -.6, .8) * g3 * vec2(1.3, 9.)), rag = (soft(g3 * 5.) - .5) * .30 + (st - .5) * .22, band = 0.;
   if (m != 1 && m != 10 && m != 5) { float leafy = smoothstep(.02, .16, b.g - max(b.r, b.b)), k = inside > .5 ? .5 : 1.; b = mix(b, vec3(dot(b, vec3(.3, .55, .15))) * vec3(.80, 1.12, .84), leafy * .45); b *= 1. + look.y * k * ((st - .5) * .20 + (soft(g3 * .55 + 7.) - .5) * .26); }
 #endif
-  float wet = 0., leaf = smoothstep(.02, .16, C.g - max(C.r, C.b)), pud = 0., st_ = 0.;
+  float wet = 0., leaf = smoothstep(.02, .16, C.g - max(C.r, C.b)), pud = 0., st_ = 0., cov = 0., below = 0.;
   float pool = 0.; bool house = P.x > (P.z < -10.6 && P.z > -13.4 ? -18.6 : -14.6) && P.x < 16.2 && P.z < .12 && P.z > -18.7 && P.y < 2.72;
   if (house) for (int i = 0; i < 19; i++) { vec2 q = g - lamps[i]; pool += exp(-dot(q, q) / 2.6); }
   bool in_ = inside > .5 && house; float spark = dread.x > 0. ? loose(P) * dread.x : 0., lamp_ = pool * spark; pool *= 1. - dread.x;
@@ -79,6 +81,10 @@ void main(){
 #ifdef DRAWN
     { float x_ = s * smoothstep(0., .5, t); band = mix(x_, .70 * smoothstep(.30, .36, x_ + rag * step(.001, x_)) + .30 * smoothstep(.72, .78, x_ + rag), look.x); t = band; s = 1.; }
 #endif
+    if (snow.y > .004 && !house && m != 1 && m != 5 && m != 10 && m < 31) { below = P.y < .3 ? 1. - smoothstep(-.02, .04, C.g - max(C.r, C.b)) : 0.; cov = lies(P, n.y, below) * (P.y < 2.9 && (P.z > 0. && P.z < 2.4 && abs(P.x) < 2.6 || abs(P.z - 18.45) < .95 && abs(P.x - 68.5) < 2.3) ? 0. : 1.) * (1. - .6 * below * smoothstep(.04, .07, P.y)); if (m == 11) cov = snow.y * (.30 + .62 * smoothstep(.0, .5, U.y)); b = mix(b, white(P, below), cov); }
+#ifdef DRAWN
+    if (m != 11 && cov > 0.) G.z = mix(G.z, .92 - .12 * below, cov);
+#endif
     if (m == 11) t = .55; if (m == 7) t *= .9;
     lit = mix(SK[6], SK[7], n.y * .5 + .5) * mix(1.3, 1., hour.x) + SK[5] * t * s;
     lit += pow(1. - abs(dot(n, d)), 3.) * .22 * SK[5] * max(dot(d, sun), 0.);
@@ -96,17 +102,17 @@ void main(){
 #endif
     if (m == 31) lit = vec3(1.); else { if (m == 5) lit = mix(lit, vec3(.07 + 1.1 * spark), dread.x); else lit = lit * mix(1., in_ ? .07 : .44, dread.x) + vec3(1., .78, .50) * min(lamp_, 1.25) * .8; lit += torch(P, n, edge) + blaze(P, n); }
   }
-  vec3 c = b * lit;
-  if (wet > .01 && n.y > .6 && m != 1 && m != 5 && m != 10 && m != 11) { float ri = wx.z > .02 && far < 16. ? rings(g, wind.z) * smoothstep(16., 5., far) : 0., fr = pow(1. - abs(dot(n, d)), 3.); vec3 sky = air(normalize(reflect(d, vec3(0., 1., 0.)) + vec3(0., ri * .5, 0.))) * (.80 + .22 * st_); c = mix(c, sky, pud * (.30 + .58 * fr) + (1. - pud) * (1. - leaf) * wet * .20 * fr); c += SK[7] * ri * (.20 + .22 * pud) * (1. - .7 * leaf); }
-  if (!in_) c = mix(c, air(vec3(d.x, max(d.y, 0.) * .5, d.z)), veil(1. - exp(-far * mist * (.55 + .9 * exp(-max(P.y, 0.) * .3))), P, wind.z));
+  if (cov > 0.) lit = paler(lit, cov); vec3 c = b * lit;
+  if (wet > .01 && n.y > .6 && m != 1 && m != 5 && m != 10 && m != 11) { float ri = wx.z > .02 && far < 16. ? rings(g, wind.z) * smoothstep(16., 5., far) : 0., fr = pow(1. - abs(dot(n, d)), 3.); vec3 sky = air(normalize(reflect(d, vec3(0., 1., 0.)) + vec3(0., ri * .5, 0.))) * (.80 + .22 * st_); c = mix(c, sky, (pud * (.30 + .58 * fr) + (1. - pud) * (1. - leaf) * wet * .20 * fr) * (1. - cov)); c += SK[7] * ri * (.20 + .22 * pud) * (1. - .7 * leaf); }
+  if (!in_ || deep.y > .5) c = mix(c, air(vec3(d.x, max(d.y, 0.) * .5, d.z)), veil(1. - exp(-far * mist * (.55 + .9 * exp(-max(P.y, 0.) * .3)) - afar(far)), P, wind.z));
   else c = mix(c, vec3(.40, .52, .54) * mix(.5, 1., hour.x) * (1. - .9 * dread.x), 1. - exp(-far * .012));
   O = vec4(c, a * only);
 }`;
     const VERT = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 c; layout(location=3) in vec2 u; layout(location=4) in float m;
-uniform mat4 vp, light, model; uniform vec3 stretch, wind; uniform vec4 paint; out vec3 P, N, C; out vec2 U; flat out float M; out vec4 S;
-void main(){ vec4 w = model * vec4(p, 1.); if (m > 10.5) { float k = u.y * (.16 + .13 * sin(wind.z * 2.1 - dot(w.xz, wind.xy) * .55) + .05 * sin(wind.z * 5. + w.x * 3.)); w.xz += wind.xy * k * 1.3; w.y -= k * .35; } P = w.xyz; N = mat3(model) * (n / stretch); C = mix(c, paint.rgb, paint.a); U = u; M = m; S = light * w; gl_Position = vp * w; }`;
-    this.lit = glsl ? this.program(glsl.v, glsl.f.replace('AIR', AIR).replace('precision highp float;', LOOK ? '#define DRAWN\nprecision highp float;' : 'precision highp float;')) : this.program(VERT, LOOK ? LIT.replace('precision highp float;', '#define DRAWN\nprecision highp float;') : LIT); if (LOOK) this.ink = new Ink(this);
+uniform mat4 vp, light, model; uniform vec3 stretch, wind; uniform vec4 paint; uniform vec2 snow; out vec3 P, N, C; out vec2 U; flat out float M; out vec4 S;
+void main(){ vec4 w = model * vec4(p, 1.); if (m > 10.5) { float k = u.y * (.16 + .13 * sin(wind.z * 2.1 - dot(w.xz, wind.xy) * .55) + .05 * sin(wind.z * 5. + w.x * 3.)); w.xz += wind.xy * k * 1.3; w.y -= k * .35 + u.y * .16 * snow.y; } P = w.xyz; N = mat3(model) * (n / stretch); C = mix(c, paint.rgb, paint.a); U = u; M = m; S = light * w; gl_Position = vp * w; }`;
+    this.lit = glsl ? this.program(glsl.v, glsl.f.replace('AIR', AIR).replace('precision highp float;', `${LOOK ? '#define DRAWN\n' : ''}${typeof LIGHT !== 'undefined' && LIGHT ? '#define LIGHT\n' : ''}precision highp float;`)) : this.program(VERT, LOOK ? LIT.replace('precision highp float;', '#define DRAWN\nprecision highp float;') : LIT); if (LOOK) this.ink = new Ink(this);
     this.dark = this.program(`#version 300 es
 layout(location=0) in vec3 p; uniform mat4 vp; void main(){ gl_Position = vp * vec4(p, 1.); }`, `#version 300 es
 precision mediump float; void main(){}`);
@@ -120,7 +126,7 @@ precision highp float; in vec4 C; in float near; out vec4 O; void main(){ vec2 q
   vec3 c = C.rgb * (q.y > 0. ? 1.12 : .84); c = mix(c, C.rgb * .32, smoothstep(w - .16, w, abs(q.y)) * .75); O = vec4(c * a, a); }`);
     this.dome = this.program(`#version 300 es
 out vec2 q; void main(){ q = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(q, 1., 1.); }`, `#version 300 es
-precision highp float; in vec2 q; out vec4 O; uniform vec3 f, r, u; uniform vec4 lens, wx; uniform vec2 drift;
+precision highp float; in vec2 q; out vec4 O; uniform vec3 f, r, u; uniform vec4 lens, wx; uniform vec2 drift, snow, deep;
 ${AIR}
 float h3(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float puff(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h3(i), h3(i + vec2(1., 0.)), f.x), mix(h3(i + vec2(0., 1.)), h3(i + 1.), f.x), f.y); }
@@ -200,16 +206,16 @@ void main(){
   static project(c, x, y, v) { const m = c.vp, z = -v, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, w]; }
 
   draw(cam, w, h, {inside, full, names, people, dots, roof = 0, mist = .012, wind = [.8, -.3, 0]}) {
-    this.cam = cam; const gl = this.gl, {u} = this.lit, ink = this.ink?.ok && this.ink, sky = Sky.now(); mist = mist * sky.mist + (sky.wx ? Weather.haze(mist) : 0); if (this.moved(sky)) this.shadows(); if (ink) ink.begin(w, h);
+    this.cam = cam; const gl = this.gl, {u} = this.lit, ink = this.ink?.ok && this.ink, sky = Sky.now(), deep = Weather.deep(mist, sky.mist); mist = mist * sky.mist + (sky.wx ? Weather.haze(mist) : 0); if (this.moved(sky)) this.shadows(); if (ink) ink.begin(w, h);
     gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-    { const d = this.dome; gl.useProgram(d.p); Sky.give(gl, d.u, sky, true, wind[2]); gl.uniform3fv(d.u.f, cam.f); gl.uniform3fv(d.u.r, cam.r); gl.uniform3fv(d.u.u, cam.u); gl.uniform4f(d.u.lens, cam.t, cam.aspect, cam.ox, cam.oy); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    { const d = this.dome; gl.useProgram(d.p); Sky.give(gl, d.u, sky, true, wind[2]); gl.uniform2fv(d.u.deep, deep); gl.uniform3fv(d.u.f, cam.f); gl.uniform3fv(d.u.r, cam.r); gl.uniform3fv(d.u.u, cam.u); gl.uniform4f(d.u.lens, cam.t, cam.aspect, cam.ox, cam.oy); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     ink && ink.shapes(true); gl.enable(gl.DEPTH_TEST);
-    gl.useProgram(this.lit.p); if (LOOK) gl.uniform3f(u.look, LOOK.bands, LOOK.stroke, LOOK.cool); gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniformMatrix4fv(u.light, false, this.light); gl.uniform3fv(u.eye, cam.eye); Sky.give(gl, u, sky, true); gl.uniform1f(u.inside, inside ? 1 : 0); gl.uniform1f(u.mist, mist); gl.uniform1f(u.only, 1); gl.uniform3fv(u.wind, wind);
+    gl.useProgram(this.lit.p); if (LOOK) gl.uniform3f(u.look, LOOK.bands, LOOK.stroke, LOOK.cool); gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniformMatrix4fv(u.light, false, this.light); gl.uniform3fv(u.eye, cam.eye); Sky.give(gl, u, sky, true); gl.uniform1f(u.inside, inside ? 1 : 0); gl.uniform1f(u.mist, mist); gl.uniform2fv(u.deep, deep); gl.uniform1f(u.only, 1); gl.uniform3fv(u.wind, wind);
     gl.uniform2fv(u.lamps, LAMPS.flat()); gl.uniform4fv(u.win, PANES.flatMap(p => p.slice(0, 4))); gl.uniform4fv(u.rooms, PANES.flatMap(p => p.slice(4)));
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.sheet); gl.uniform1i(u.sheet, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shade); gl.uniform1i(u.shade, 1); gl.activeTexture(gl.TEXTURE0);
     const still = p => { gl.uniform1f(u.facet, 0); gl.uniformMatrix4fv(u.model, false, ONE); gl.uniform3f(u.stretch, 1, 1, 1); gl.uniform4f(u.paint, 0, 0, 0, 0); gl.bindVertexArray(p.vao); gl.drawArrays(gl.TRIANGLES, 0, p.n); };
     still(this.parts.base); still(this.parts.grass); if (full || cam.v > -60 && cam.pitch < 1) still(this.parts.gate); if (full || roof > .99) still(this.parts.upper);
-    gl.uniform1f(u.facet, LOOK ? 0 : 1); people(this);
+    gl.uniform1f(u.facet, LOOK ? 0 : 1); gl.uniform2f(u.snow, 0, 0); people(this); if (sky.wx) gl.uniform2fv(u.snow, Weather.snow);
     ink && ink.shapes(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     if (!full && roof > .01 && roof <= .99) { gl.depthMask(true); gl.colorMask(false, false, false, false); still(this.parts.upper); gl.colorMask(true, true, true, true); gl.depthMask(false); gl.depthFunc(gl.LEQUAL); gl.uniform1f(u.only, roof); still(this.parts.upper); gl.uniform1f(u.only, 1); gl.depthFunc(gl.LESS); }
     if (names) still(this.parts.names);
@@ -218,7 +224,7 @@ void main(){
     if (dots && dots.length) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(this.dots.p); gl.uniformMatrix4fv(this.dots.u.vp, false, cam.vp); gl.uniform1f(this.dots.u.scale, h * (cam.focus ?? cam.t)); gl.bindVertexArray(this.dotVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.dotBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dots), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, dots.length / 8);
     }
-    gl.depthMask(true); gl.disable(gl.SCISSOR_TEST); if (ink) { ink.haze = sky.wx ? mist * sky.wx[1] * Weather.out : 0; ink.end(w, h); } if (sky.wx && full) this.rain.draw(cam, w, h, ink, sky);
+    gl.depthMask(true); gl.disable(gl.SCISSOR_TEST); if (ink) { ink.haze = sky.wx ? mist * sky.wx[1] * Weather.out : 0; ink.deep = deep[0]; ink.end(w, h); } if (sky.wx && full) this.rain.draw(cam, w, h, ink, sky);
   }
   put(mesh, m, stretch, c) { const gl = this.gl, {u} = this.lit; gl.uniformMatrix4fv(u.model, false, m); gl.uniform3f(u.stretch, ...stretch); gl.uniform4f(u.paint, c[0], c[1], c[2], 1); gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.n); }
   /** From a to b (x, y, v), as thick as r. */
@@ -251,8 +257,9 @@ void main(){
     else arm(1, at(.27, .82 + bob, k * .5 * sin(w)), at(.27, 1.1 + bob, -.03));
   }
   /** The cane as the one who holds it sees it, from the handle on; hand and handle are a picture of their own (hand-cane.webp), laid over it in main.js. */
-  static caneAt(p) { const {x, v, h, gait} = p, s = sin(h), c = cos(h), at = (r, y, f) => [x + r * c + f * s, y, v - r * s + f * c]; return [at(-.33, .97 + .012 * abs(cos(gait * PI / .72)) * p.go, .32), at(.46 * sin(gait * PI / 1.44) - .30, .03, 1.5)]; }
-  ownCane(p) { const [hand, tip] = Renderer.caneAt(p), m = k => tip.map((q, i) => mix(q, hand[i], k)); this.bar(m(.80), tip, .0085, [.96, .97, .95]); this.bar(m(.16), tip, .0105, [.86, .24, .16]); }
+  static caneAt(p) { const [a, b, d] = this.caneHeld(p), q = p.palm; if (!q) return [a, b]; const k = sm(q.k), up = q.hand.map((z, i) => z + q.dir[i] * .25); return [a.map((z, i) => mix(z, q.hand[i], k)), b.map((z, i) => mix(z, i === 1 ? .03 : q.hand[i], k)), a.map((z, i) => mix(mix(z, b[i], .25), up[i], k))]; }
+  static caneHeld(p) { const {x, v, h, gait} = p, s = sin(h), c = cos(h), at = (r, y, f) => [x + r * c + f * s, y, v - r * s + f * c]; return [at(-.33, .97 + .012 * abs(cos(gait * PI / .72)) * p.go, .32), at(.46 * sin(gait * PI / 1.44) - .30, .03, 1.5)]; }
+  ownCane(p) { const [hand, tip] = Renderer.caneAt(p), m = k => tip.map((q, i) => mix(q, hand[i], k)); if (p.palm?.k > .5) { this.bar(m(.84), m(1.06), .0150, [.07, .07, .09], .0125); this.bar(m(.80), m(.85), .0110, [.45, .47, .50]); } this.bar(m(.80), tip, .0085, [.96, .97, .95]); this.bar(m(.16), tip, .0105, [.86, .24, .16]); }
   sign(p) { const {x, v, h} = p, c = cos(h), s = sin(h); for (const f of [-1, 1]) this.bar([x + f * .2 * s, 0, v + f * .2 * c], [x, .72, v], .19, [.95, .66, .24], .02); }
   bag(p) { this.cube(p.x, .02, p.v, .42, .34, .24, p.h, [.28, .35, .55]); this.cube(p.x, .1, p.v, .3, .18, .3, p.h, [.22, .28, .46]); }
   barricade(p) { const {x, v, h} = p, a = h, at = (l, y) => [x + l * cos(a), y, v - l * sin(a)]; for (const l of [-1.1, 1.1]) this.bar(at(l, 0), at(l, 1.1), .045, [.35, .33, .33]); for (const y of [.5, .9]) for (let i = 0; i < 6; i++) this.cube(...at(-1.1 + (i + .5) * 2.2 / 6, y), 2.2 / 6, .17, .05, h, i % 2 ? [.97, .95, .92] : [.84, .18, .14]); }

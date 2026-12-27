@@ -8,6 +8,9 @@ const LOOK = {
   both:  {bands: .85, stroke: .9, cool: 1, rich: 1.08, line: [1.3, .80, 1.3], glow: .62, paper: .45, dab: 2, dusk: .34, tone: [.055, .075, .09]},
 }[(() => { const q = new URLSearchParams(location.search).get('look'); try { if (q) sessionStorage.setItem('look', q); return q || sessionStorage.getItem('look') || 'both'; } catch { return q || 'both'; } })()] ?? null;
 
+/** Phones and tablets get a lighter picture: the same drawing with fewer looks at every point of it. ?light=1 or 0 in the address decides it. */
+const LIGHT = (() => { const q = new URLSearchParams(location.search).get('light'); return q ? q !== '0' : matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches; })();
+
 if (LOOK) {
   /** A ball without edges; a rough one is a cloud of smaller ones, as a brush would dab a crown of leaves. */
   Mesh.prototype.ball = function (x, y, v, rx, ry, col, rough = 0, seed = 1) {
@@ -24,50 +27,91 @@ if (LOOK) {
 /** Takes the picture first, with the way each surface faces and how far it is, and then draws it onto the canvas. */
 class Ink {
   constructor(R) {
-    const gl = this.gl = R.gl; this.ok = !!gl.getExtension('EXT_color_buffer_float'); this.w = this.h = 0; if (!this.ok) return;
+    this.R = R; const gl = this.gl = R.gl; this.ok = !!gl.getExtension('EXT_color_buffer_float'); this.w = this.h = 0; if (!this.ok) return;
     this.pass = R.program(`#version 300 es
 void main(){ gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }`, `#version 300 es
-precision highp float; uniform sampler2D col, geo; uniform vec2 px, size; uniform vec3 line, tone; uniform vec4 fx; uniform float rich, now, haze; uniform vec4 daze; out vec4 O; // daze: the way it smears when turning, towards the middle, and how far gone
+${LIGHT ? '#define LIGHT\n#define SHOTS 12\n' : '#define SHOTS 22\n'}precision highp float; uniform sampler2D col, geo; uniform vec2 px, size; uniform vec3 line, tone; uniform vec4 fx; uniform float rich, now, haze, deep; uniform vec4 daze; uniform float numb; uniform vec3 face; uniform vec4 shock, jolt; out vec4 O; // daze: the way it smears when turning, towards the middle, and how far gone
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + 1.), f.x), f.y); }
 vec4 G(vec2 p){ return texture(geo, clamp(p, vec2(.5), size - .5) * px); }
 vec3 K(vec2 p){ return textureLod(col, clamp(p, vec2(.5), size - .5) * px, 0.).rgb; }
 vec3 way(vec2 e){ vec3 n = vec3(e, 1. - abs(e.x) - abs(e.y)); if (n.z < 0.) n.xy = (1. - abs(n.yx)) * vec2(n.x < 0. ? -1. : 1., n.y < 0. ? -1. : 1.); return normalize(n); }
 void main(){
-  vec2 f = gl_FragCoord.xy, uv = f * px; float k = max(size.y / 900., .5); vec4 g0 = G(f); vec3 c = K(f);
-  if (fx.z > .5 && g0.z < 7.) { // dabs: each point takes the calmest of the four patches around it
+  vec2 f = gl_FragCoord.xy, uv = f * px; float k = max(size.y / 900., .5); vec4 g0 = G(f);
+  // Her scream (waves.js): the picture is thrown about, and the air out from her face wobbles in soft patches that move away from her. No rings
+  float hit = 0.; vec2 off_ = f - face.xy; float U = min(size.y, size.x * 1.35); if (numb > 0.) { vec2 m = f - size * .5; float a = shock.z; m = mat2(cos(a), sin(a), -sin(a), cos(a)) * m * (1. - .045 * numb - .025 * shock.x); f = size * .5 + m + jolt.xy * U; off_ = f - face.xy; float l = length(off_), out_ = smoothstep(face.z * .9, face.z * 2.6, l); vec2 ray = off_ / (l + 1.), q = off_ / U * 5.5 - ray * shock.y * 7.;
+    hit = numb * shock.x * mix(.14, 1., out_); f += (vec2(soft(q + 40.), soft(q * vec2(1.3, .7) + 90.)) - .5) * U * out_ * numb * (.010 + .034 * shock.x);
+    f = clamp(f, vec2(.5), size - .5); uv = f * px; g0 = G(f); }
+  vec3 c = K(f);
+  if (fx.z > .5 && g0.z < 7.) { // dabs: each point takes the calmest of the four patches around it; far off the brush is broader and says less
+    float dab = fx.z * .5 * k * (1. + 1.1 * min(deep, 1.) * smoothstep(30., 120., g0.w));
+#ifdef LIGHT
+    dab *= 1.5; float best = 1e9; vec3 pick = c; for (int q = 0; q < 4; q++) { vec2 s = (vec2(q & 1, q >> 1) * 2. - 1.) * dab; vec3 x = K(f + s), y = K(f + s * vec2(1., .15)), z = K(f + s * vec2(.15, 1.)), m = (x + y + z + c) * .25, v = abs(x - m) + abs(y - m) + abs(z - m); float e = v.r + v.g + v.b; if (e < best) { best = e; pick = m; } } c = pick; }
+#else
     float best = 1e9; vec3 pick = c; for (int q = 0; q < 4; q++) { vec2 s = vec2(q & 1, q >> 1) * 2. - 1.; vec3 m = vec3(0.), v = vec3(0.); float n = 0.;
-      for (int i = 0; i <= 2; i++) for (int j = 0; j <= 2; j++) { vec3 z = K(f + s * vec2(i, j) * fx.z * .5 * k); m += z; v += z * z; n++; } m /= n; v = abs(v / n - m * m); float e = v.r + v.g + v.b; if (e < best) { best = e; pick = m; } } c = pick; }
+      for (int i = 0; i <= 2; i++) for (int j = 0; j <= 2; j++) { vec3 z = K(f + s * vec2(i, j) * dab); m += z; v += z * z; n++; } m /= n; v = abs(v / n - m * m); float e = v.r + v.g + v.b; if (e < best) { best = e; pick = m; } } c = pick; }
+#endif
   vec2 run = daze.xy * size.y + (f - size * .5) * daze.z; float smear = length(run); if (smear > 1.) { vec3 sum = vec3(0.); float jit = h(f + now) - .5; for (int i = 0; i < 12; i++) sum += K(f + run * ((float(i) + .5 + jit) / 12. - .5)); c = sum / 12.; }
+  if (numb > 0.) { // two pictures beside each other for a moment, a little out of focus, and the colours come apart, most towards the sides, as in a lens that is being shaken
+    vec2 m = (f - size * .5) / U, apart = (m * (.45 + 1.3 * dot(m, m)) + vec2(.10, .03)) * U * .098 * hit, drag = jolt.zw * U * numb * mix(.25, 1., smoothstep(face.z * .9, face.z * 2.6, length(off_))), twin = vec2(cos(shock.w), sin(shock.w)) * U * .017 * hit; float wide = U * .0065 * hit, lod = log2(max(1., wide * .5 + length(apart) * .14 + length(drag) * .10)), jit = h(f + now) * .7; vec3 sum = vec3(0.), all = vec3(0.);
+    for (int i = 0; i < SHOTS; i++) { float n = float(i) + jit, e = fract(n * .618), g = n * 2.4; vec3 x = textureLod(col, clamp(f + vec2(cos(g), sin(g)) * sqrt(n / float(SHOTS)) * wide + apart * (e - .5) + drag * (fract(n * .381) - .5) + ((i & 1) == 0 ? twin : -twin), vec2(.5), size - .5) * px, lod).rgb, w = clamp(1.35 - abs(4. * e - vec3(.7, 2., 3.3)), 0., 1.); w *= ((i & 1) == 0 ? 1.25 : .75) * (1. + 2.2 * dot(x, x) * hit); w += .004; sum += w * x; all += w; }
+    sum /= all; sum = max(mix(vec3(dot(sum, vec3(.3, .55, .15))), sum, 1. + .5 * hit), 0.); c = mix(c, sum, smoothstep(.6, 3., wide + length(apart) + length(drag))); }
+#ifdef LIGHT
+  vec3 blur = textureLod(col, uv, 5.).rgb * .5; for (int j = 0; j < 2; j++) blur += textureLod(col, clamp(f + (float(j) - .5) * vec2(24., 14.), vec2(1.), size - 1.) * px, 4.).rgb * .25;
+#else
   vec3 blur = vec3(0.); for (int i = 3; i < 7; i++) for (int j = 0; j < 4; j++) { float r = exp2(float(i)) * .5; blur += textureLod(col, clamp(f + (vec2(j & 1, j >> 1) - .5) * 2. * r, vec2(1.), size - 1.) * px, float(i)).rgb; } blur /= 16.;
+#endif
   c = mix(c, 1. - (1. - c) * (1. - blur * .55), fx.x * .55) + max(blur - .62, 0.) * fx.x * .8;
-  float y = dot(c, vec3(.3, .55, .15)); c = max(mix(vec3(y), c, rich), 0.);
+  float y = dot(c, vec3(.3, .55, .15)); c = max(mix(vec3(y), c, rich), 0.); c *= 1. + .07 * hit;
   // The lines: where something ends, where a surface turns, and, finer, where the colour changes
   vec2 q = f + (vec2(soft(f / (24. * k)), soft(f / (24. * k) + 50.)) - .5) * line.z * 2.6 * k; vec4 g = G(q); float swell = .5 + 1.0 * soft(f / (70. * k) + 9.), wd = line.x * k * swell * mix(1.15, .5, smoothstep(3., 34., g.w)), L = 0., near = g.w; vec3 n = way(g.xy);
-  for (int i = 0; i < 4; i++) { vec2 o = i == 0 ? vec2(1., 0.) : i == 1 ? vec2(0., 1.) : i == 2 ? vec2(.7, .7) : vec2(.7, -.7); vec4 a = G(q + o * wd), b = G(q - o * wd); if (max(max(a.z, b.z), g.z) > 7.) continue;
+  
+#ifdef LIGHT
+  for (int i = 0; i < 2; i++) {
+#else
+  for (int i = 0; i < 4; i++) {
+#endif
+    vec2 o = i == 0 ? vec2(1., 0.) : i == 1 ? vec2(0., 1.) : i == 2 ? vec2(.7, .7) : vec2(.7, -.7); vec4 a = G(q + o * wd), b = G(q - o * wd); float top = max(max(a.z, b.z), g.z); if (top > 9.5 && top < 20.) { float e = min(g.w, min(a.w, b.w)), least = min(min(a.z, b.z), g.z); L = max(L, (least > 9.5 ? .68 : least > 7. ? 0. : .85) * step(.5, top - least) * smoothstep(60., 10., e)); near = min(near, e); continue; } if (top > 7.) continue; // foliage: round each plant, not round each leaf
+#ifdef LIGHT
+    if (g.w > max(a.w, b.w) * 1.02 && abs(1. / a.w - 1. / b.w) * min(a.w, b.w) < .03) continue; // a pinhole between two walls, not an edge
+#endif
     near = min(near, min(a.w, b.w)); float m = min(g.w, min(a.w, b.w));
     L = max(L, smoothstep(.03, .09, abs(1. / a.w + 1. / b.w - 2. / g.w) * m)); L = max(L, .85 * smoothstep(.22, .5, 1. - dot(way(a.xy), way(b.xy)))); L = max(L, .45 * smoothstep(.06, .12, abs(a.z - b.z)) * smoothstep(24., 6., m)); }
-  L /= 1. + smear * .14; L *= mix(1., .28, smoothstep(7., 80., near)) * smoothstep(.02, .30, soft(f / (2.6 * k)) + .5 * swell - .1) * exp(-near * haze * 1.1);
-  c = mix(c, tone + c * .10, L * line.y);
-  float grain = soft(f / (1.4 * k)) * .5 + soft(vec2(f.x / (9. * k), f.y / (1.6 * k)) + 31.) * .3 + soft(f / (90. * k) + 3.) * .4; c *= 1. + (grain - .6) * .16 * fx.y;
+  L /= 1. + smear * .14; L *= mix(1., .28, smoothstep(7., 80., near)) * smoothstep(.02, .30, soft(f / (2.6 * k)) + .5 * swell - .1) * exp(-near * haze * 1.1) ; float off = min(deep * 1.4, 1.) * smoothstep(18., 95., near); L *= 1. - .45 * off; // and far off a line is only a darker shade of what it's drawn on
+  L *= 1. - .92 * smoothstep(.05, .5, hit); c = mix(c, mix(tone + c * .10, c * .52, off), L * line.y);
+  
+#ifdef LIGHT
+  float grain = h(floor(f)) * .3 + swell * .4 + .05;
+#else
+  float grain = soft(f / (1.4 * k)) * .5 + soft(vec2(f.x / (9. * k), f.y / (1.6 * k)) + 31.) * .3 + soft(f / (90. * k) + 3.) * .4;
+#endif
+  c *= 1. + (grain - .6) * .16 * fx.y;
   vec2 z = f / size - .5; float rim = smoothstep(.36, .86, length(z * vec2(1., .92)) + (soft(f / (80. * k) + 17.) - .5) * .10); c = mix(c, c * mix(vec3(.30, .42, .50), vec3(1.), .25), rim * fx.w);
   if (daze.w > 0.) { float y2 = dot(c, vec3(.3, .55, .15)); c = mix(c, vec3(y2) * vec3(.90, 1., .97), .45 * daze.w); c *= 1. - daze.w * .55 * smoothstep(.30, .80, length(z)); c += (h(f + fract(now) * 311.) - .5) * .045 * daze.w * (1. - y2); }
   O = vec4(c, 1.); }`);
     this.all = gl.createFramebuffer(); this.flat = gl.createFramebuffer();
   }
   size(w, h) {
-    if (w <= this.w && h <= this.h) return; const gl = this.gl; w = this.w = Math.max(w, this.w); h = this.h = Math.max(h, this.h); const many = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), kinds = [gl.RGBA8, gl.RGBA16F, gl.DEPTH_COMPONENT24];
+    if (LIGHT) { this.sizeLight(w, h); return; } if (w <= this.w && h <= this.h) return; const gl = this.gl; w = this.w = Math.max(w, this.w); h = this.h = Math.max(h, this.h); const many = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), kinds = [gl.RGBA8, gl.RGBA16F, gl.DEPTH_COMPONENT24];
     for (const q of this.bufs ?? []) gl.deleteRenderbuffer(q); for (const q of this.pics ?? []) gl.deleteTexture(q); this.bufs = kinds.map(() => gl.createRenderbuffer()); this.pics = [gl.createTexture(), gl.createTexture()];
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.all); kinds.forEach((k, i) => { gl.bindRenderbuffer(gl.RENDERBUFFER, this.bufs[i]); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, many, k, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, i === 2 ? gl.DEPTH_ATTACHMENT : gl.COLOR_ATTACHMENT0 + i, gl.RENDERBUFFER, this.bufs[i]); });
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.flat); gl.activeTexture(gl.TEXTURE0); this.pics.forEach((t, i) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, i ? 1 : 7, kinds[i], w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, i ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, i ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); });
+  }
+  /** Drawn straight into the pictures the lines are found in, without smoothing the edges first: the brush does that. */
+  sizeLight(w, h) {
+    if (w <= this.w && h <= this.h) return; const gl = this.gl; w = this.w = Math.max(w, this.w); h = this.h = Math.max(h, this.h);
+    for (const t of this.pics ?? []) gl.deleteTexture(t); if (this.bufs) gl.deleteRenderbuffer(this.bufs[0]); this.pics = [gl.createTexture(), gl.createTexture()]; this.bufs = [gl.createRenderbuffer()]; gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, this.all);
+    this.pics.forEach((t, i) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, i ? 1 : 6, i ? gl.RGBA16F : gl.RGBA8, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, i ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, i ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); });
+    gl.bindRenderbuffer(gl.RENDERBUFFER, this.bufs[0]); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.bufs[0]);
   }
   begin(w, h) { const gl = this.gl; this.size(w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, this.all); gl.disable(gl.SCISSOR_TEST); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 1e4]); this.shapes(false); }
   /** Do the next things have a shape of their own? The sky, glass and sparks don't. */
   shapes(on) { const gl = this.gl; gl.drawBuffers([gl.COLOR_ATTACHMENT0, on ? gl.COLOR_ATTACHMENT1 : gl.NONE]); }
   end(w, h) {
-    const gl = this.gl, A = gl.COLOR_ATTACHMENT0, B = gl.COLOR_ATTACHMENT1, {p, u} = this.pass; gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.all); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.flat);
-    for (const [from, to] of [[A, [A, gl.NONE]], [B, [gl.NONE, B]]]) { gl.readBuffer(from); gl.drawBuffers(to); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
+    const gl = this.gl, A = gl.COLOR_ATTACHMENT0, B = gl.COLOR_ATTACHMENT1, {p, u} = this.pass; gl.disable(gl.SCISSOR_TEST);
+    if (LIGHT) gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]); else { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.all); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.flat); }
+    if (!LIGHT) for (const [from, to] of [[A, [A, gl.NONE]], [B, [gl.NONE, B]]]) { gl.readBuffer(from); gl.drawBuffers(to); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.pics[1]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.pics[0]); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.uniform1i(u.col, 0); gl.uniform1i(u.geo, 1); gl.uniform2f(u.px, 1 / this.w, 1 / this.h); gl.uniform2f(u.size, w, h); gl.uniform3fv(u.line, LOOK.line); gl.uniform3fv(u.tone, LOOK.tone); gl.uniform4f(u.fx, LOOK.glow, LOOK.paper, LOOK.dab, LOOK.dusk); gl.uniform1f(u.rich, LOOK.rich); gl.uniform4fv(u.daze, (typeof Haunt !== 'undefined' && Haunt.daze()) || [0, 0, 0, 0]); gl.uniform1f(u.haze, this.haze || 0); gl.uniform1f(u.now, performance.now() / 1000 % 60); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
+    gl.uniform1i(u.col, 0); gl.uniform1i(u.geo, 1); gl.uniform2f(u.px, 1 / this.w, 1 / this.h); gl.uniform2f(u.size, w, h); gl.uniform3fv(u.line, LOOK.line); gl.uniform3fv(u.tone, LOOK.tone); gl.uniform4f(u.fx, LOOK.glow, LOOK.paper, LOOK.dab, LOOK.dusk); gl.uniform1f(u.rich, LOOK.rich); gl.uniform4fv(u.daze, (typeof Haunt !== 'undefined' && Haunt.daze()) || [0, 0, 0, 0]); gl.uniform1f(u.haze, this.haze || 0); gl.uniform1f(u.deep, this.deep || 0); gl.uniform1f(u.now, performance.now() / 1000 % 60); if (typeof Waves !== 'undefined') Waves.give(gl, u, this.R.cam, w, h); else gl.uniform1f(u.numb, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
   }
 }

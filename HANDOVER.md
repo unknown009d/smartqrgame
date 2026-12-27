@@ -1,0 +1,152 @@
+# The simulator and its story: walkthrough for whoever continues
+
+Written 2026-12-27 for another AI agent (or person) who takes over. It says what this is, how the story goes, how it has to look and play, what is built, what is not, and which rules the owner has set. Where this file and the owner's newest words disagree, the owner is right.
+
+Read this whole file before changing anything. It is about `simulator/` only. The Android app, the backend and the admin site have their own rules in [`../CLAUDE.md`](../CLAUDE.md).
+
+---
+
+## 1. What this is
+
+A first-person 3D campus in the browser. One walks about with a phone in the hand, and on the phone runs SmartQrNav, the voice guide for blind people. It is used to present the app.
+
+Behind it hides a game nobody announces: a campus where people hint at something by day, and a horror story after midnight that ends with the player blind and needing the very app they made. **The end is the point of the whole thing: it makes a stranger feel why the app exists.**
+
+Two layers that must never disturb each other:
+- **For a presentation** it is a friendly campus. Nothing dark may show until somebody sits down at their own desk. (One exception the owner asked for: the fortune teller on the road.)
+- **For a player** it is a mystery that gets darker the more they look.
+
+## 2. The story
+
+**Who the player is.** One of the two people who made SmartQrNav, at a desk in the Startup and Incubation Centre (NGIN). Nobody says so. They forget their charger every day.
+
+**What is really going on.** Every year before sunrise on 28 December somebody of this campus is given away at the blue platform beside the Library, so that everything can stay as it is. Each year has a group photo. In each photo one person wears round dark glasses, and is in no later photo. In this year's photo one chair is still empty. It is the player's.
+
+**Iron rule: WHY it is them is never said and never written, only felt.** People may stammer, go quiet, look too long. Nobody explains.
+
+**The ghost** is the girl with the long black hair, the one with the glasses in the oldest photo. She is a victim, not the cause.
+
+### By day: what one can find out
+No piece is needed, and every playthrough finds other ones. Any four of them open the question "Why does it feel like it's about me?".
+
+| Piece | Where it is told |
+|---|---|
+| Something walks here at night; others say "it's a drunk man" or "a thief" | groups, news, Xocial, comments |
+| Dares: be there at 3:03 | Dipu and Rana, scribbles, the corridor video |
+| Never forget your charger | desk neighbour, papers, Xikipedia |
+| One chair in the photo is empty | Tuli (after the coffee errand), the Director's room, the chat group |
+| Dark glasses, and gone the next year | the photos themselves |
+| "Meeting at 4", "thank God I wasn't the chosen one" | papers, diary, a message deleted at once |
+| The phone keeps her off as long as it is ON (the SOS detector) | a comment in the code on the player's own computer |
+| "It's about me" | the new question; people whisper "leave the campus" |
+
+### After midnight
+The night starts at 2:50 (never 12 or 1), lasts about 14 minutes, 3:03 is the bell, 3:13 the chase.
+1. "Just my charger." They go in; the gate is locked behind them, unseen. They need the golden key and the charger.
+2. She hunts. Hide in cupboards or under tables, light off and still. Doors can be held shut. Four catches with the charger, two without it.
+3. Every catch: dragged to the store room, a word with one foreign letter, candles. The phone lights up and throws her back. Each time the platform by the Library is further prepared.
+4. **There is only one canon ending.** Caught too often, phone dead, or out through the gate: always back to the platform. Tied to a pole, people chanting nonsense that ends in "maaao", two hands from behind close over the eyes, the view hangs and swings, red, sight gone.
+5. Then they stand in front of the gate in the morning, blind (blurred light only), and the app leads them in by voice. "I walked here. By myself."
+
+## 3. Rules the owner has set (do not break them)
+
+**Safety and taste**
+- No real person's face, name or likeness. The people in this story are made up. The three framed portraits in the Director's room show real office holders: **they never become part of any line or scene**, and `make_public.py` takes them out of the online copy.
+- The person in charge is called **"Director"**, nothing else: grey blazer, short small spiky hair, rectangular frameless glasses, always at a silver laptop, never without his assistant. He is invented; never model him on the real director.
+- The institute is always **XIELIT** here, never its real name. Other names get an X too: Xoogle, Xikipedia, Xoutube, Xocial, Xhatsapp. Never use the real road's or neighbours' names.
+- No real prayer, god, holy symbol or religious figure. Gibberish must be real nonsense.
+- No realistic gore, no torn eye seen from outside, nothing sexual. When the player is made to faint: a cloth, a fade to black, no substance named.
+- The word "sacrifice" at most once. "The gathering", "the meeting" or silence frighten more.
+
+**How it speaks**
+- **Everybody speaks in subtitles only. No voices, ever.** That is the style of this world. (The app on the phone does have its voice.)
+- Silent mode (Q) means no sound at all, without exceptions.
+- No breathing sounds for her. English in short, plain sentences. No emojis; icons are Lucide icons.
+
+**How it plays**
+- Every visit starts from nothing, **in front of the gate**. After some visits it sometimes starts at the player's desk with a Xoutube video. The only things kept: number of visits, whether the fortune teller has been met, settings.
+- Everything follows the campus clock (`Sky.shown()`); whoever visits at any hour finds what belongs to it.
+- Only ONE danger at a time. By day people, after 2:50 only her.
+- Keys and hints must stay difficult, and help grows with every failure. Hints are never explained.
+- Keyboard, mouse and a wide screen come first; touch and controller must work too.
+- Keep the screen minimal. No quest log, no markers, no score.
+- Everything that shakes or flickers needs a calm version (`Haunt.calm`, reduced motion).
+- Variety: many different small texts, so that even the owner thinks "oh, I added that?".
+
+## 4. The art style
+
+**Ink and paint, low poly, slightly crooked.** Think of a painted comic one can walk through.
+- Light falls in two or three brushed steps, never as smooth gradients. Warm sun, cool blue-green shade.
+- Dark ink lines round shapes, swelling and thinning, fainter with distance (`look.js`).
+- Shapes are simple (boxes, rods, balls, turned forms) but have real volume. **Flat sprites are rejected**; so is anything that looks as if it came "from a different universe". Every picture in the world (photos, camera pictures, videos, thumbnails) is rendered by the game itself with its own people.
+- Nothing symmetrical, nothing in neat rows. Things people leave lie about in heaps.
+- **Plants** (`leaf.js`): leaves painted once onto a sheet, put on folded cards round trunks and branches. Each plant takes light and shade as one round body and has its own number, so the ink runs round the plant and not round each leaf. Fronds are bent strips with folded halves. The owner's reference is Google Street View of the road outside: a closed wall of undergrowth, creepers, hanging fronds, tall thin trees with sky between the crowns. One cannot walk in.
+- **People** (`Photos.figure` in `photos.js`): one function draws them all, standing, sitting, walking, with hair, clothes, glasses, a turned head (`face`) and free arms (`arms`).
+- **Horror** is slowness, stillness and something in the wrong place, not blood. A few large things, not many small ones. She has to be frightening, never funny; her body breaks to turn to you (`snap.js`).
+- On-screen text: large, plain, high contrast. Papers look like paper, the computer like a computer.
+
+## 5. How it is made
+
+Plain JavaScript and WebGL2, no framework, no build step, no downloads. Files are loaded in order by `index.html`. The comment at the top of each file says what it is for.
+
+| Files | What |
+|---|---|
+| `world.js`, `render.js`, `look.js`, `sky.js`, `weather.js` | geometry, drawing, ink, time of day, weather |
+| `level.js`, `models.js`, `leaf.js`, `pictures.js`, `campus.js`, `own.js` | a campus from data: walls, floors, things, plants; `campus.js` is the default campus, `own.js` walks in it |
+| `editor.js`, `editor.html`, `import.js`, `serve.py` | the campus editor and its small server |
+| `main.js` | the walk, keys, camera, hand and phone |
+| `phone.js`, `voice.js`, `inspect.*`, `ear.js` | the app on the phone |
+| `touch.*`, `pad.*`, `gyro.js`, `pause.*` | other ways to play, pause menu |
+| `folk.js`, `talk.js`, `lore.js`, `fortune.js` | **the day**: people and timetables, everything they say, papers and errands, the fortune teller |
+| `web.js`, `pc.js`, `pc.css` | **the internet**, the player's computer, the phone's other apps |
+| `haunt.js`, `her.js`, `trap.js`, `den.js`, `rite.js`, `offer.js`, `dawn.js`, `gouge.js`, `flesh.js`, `loose.js`, `stray.js`, `blind.js` | **the night**, from the first flicker to the blind walk |
+| `photos.js`, `cctv.js`, `stare.js`, `shades.js`, `kid.js`, `wash.js`, `gust.js`, `wreck.js`, `splinter.js`, `snap.js`, `waves.js`, `blood.js`, `choir.js`, `chant.js` | single parts of the night |
+
+**Things that cost an hour if one doesn't know them**
+- x is right, v is ahead (z = -v), y is up. Headings `h`: x = sin h, v = cos h. `place()` in `main.js` takes degrees, `Folk.put()` radians. Heights of the floors: `Own.ys`.
+- **Raise the version** (`?v=…`) in `index.html`, `editor.html` and the strings in `haunt.js` together whenever a script changes, or browsers keep the old one.
+- `campus.js`: every change to the default campus goes behind `if (!OLD)` and raises `made`, so that the owner's own edited campus is carried over. **Never write into `levels/`**, and never print, copy or commit `levels/.edit-key`.
+- Things get other ids when something is added. Find them by model and place, never by id.
+- All scripts share one global space. Two files with the same `const` name break the page (that is why the computer is called `Desk`).
+- Surface numbers in the shader of `level.js`: 31 to 33 are ghosts, 34 a wall panel, 36 leaves. Take a new one above that and check `her.js` and `blood.js`.
+- `Haunt.on` = the haunted hours. `Trap.on` = the night game is running. `Folk.here` = by day. New things for the day must check `Folk.here`.
+- People: `Folk.CAST` says who, how they look, and from which minute of the day they are where (`Folk.AT`). Their words are in `Talk`. Saying something: `Folk.say(['Name', 'words'], 0.6, () => …)`: a line, a pause in seconds, something to do.
+- The seat of the player: `Lore.MINE = 'arrow'` (beside "Technical Officer"); `'poster'` is the other reading of the owner's picture.
+- For looking around: `window.sim`, `Folk.put(x, v, h)`, `?campus=original&time=10:30`, `Sky.pick`.
+
+**Testing.** The owner's own server runs on port 8123: do not stop it, do not test on it. Use another port and another folder for levels:
+`python serve.py --port 8137 --levels <a folder outside the project>` and open `http://localhost:8137/?campus=original&time=10:30`. Check 10:30, 13:15, 19:30 and a night. `node --check file.js` finds typing errors.
+
+## 6. What is built
+
+- The whole night, all endings joined into one, the blind walk.
+- The road before the gate after Street View: curve, white lines, leaning poles with wires, solid jungle on the far side; and the way behind the Academic Building to the hostel.
+- People with timetables (arrival, work, lunch, two meetings, 18:00 leaving, fire at the hostel way, sleep); greeting, asking, taunting (a taunted group walks to its desks and then only works); being followed; classes that look up; the Director with his assistant.
+- 45 papers that lie elsewhere on every visit; the coffee errand; the player's desk.
+- The computer: code editor with the comment about the SOS detector, emulator, hidden documents, browser with search, news, Xikipedia, Xoutube (videos drawn by the game), Xocial.
+- The phone's apps (key H): the browser, Xocial, Xhatsapp with the group "XIELIT Official Group" that deletes messages and throws the player out, calls that nobody ever takes.
+- **The fortune teller.** First meeting: "If you give me some money, I can tell you your fortune." She mumbles, stops in the middle of a word, looks at the player, looks at the campus, runs, says nothing. On every later visit, even after a reload, she only looks and walks on. Followed: "Please don't follow me. Just do whatever you are doing." / "It's intended for your life. I'm sorry." Then she gives the money back. (`localStorage.fortune`: 1 she has it, 2 returned.)
+
+## 7. What is still to do, in this order
+
+1. **The hostel inside.** The front, the way and the guard exist; inside there is nothing.
+   - By day the guard asks: "Hostel ID card?" Without one it is a dead end, always.
+   - A student's lost card lies in one of several places. With it he hardly looks and lets one in.
+   - One corridor, doors on both sides. Somebody peeps out: "He's here." Doors shut one after the other. Knocking: "Leave. You don't belong here."
+   - At the end a door without a number and light under it. Behind it people round a table and a board: a plan of the campus, the blue platform circled, 4:00, the faces of past years with glasses, and in the middle **the player's own**. Visible for about six seconds. Then a hand on the shoulder: "This isn't your face. Out."
+   - From 22:45 the guard sleeps. Sneak in; the room is empty, the board still there. A torch: "Leave, or else we call the police."
+   - Whoever resists or comes a second time: held, phone taken, a cloth, black. They wake up at the pole: the existing ritual (`Dawn.begin`). Some lines there speak of the charger and need a second version. The phone is back in the pocket for the blind walk; nobody says why.
+2. **Faces one knows at the ritual.** Some of the people round the platform are those one met by day. Whoever sent the player away then does not look at them now.
+3. **The bus** really drives in at a random minute between 9:45 and 10:00, stops outside the gate, people get out; at 18:00 it takes them away. Today it only stands there at its hours.
+4. **From day to night in one go:** home in the evening, a cut, "My charger", 2:50.
+5. More words: every person should have enough lines that two visits hardly repeat. Keep them short, and never explain.
+6. The lost student card as an errand for Dipu (give it back, or keep it for the hostel).
+
+Ideas in the spirit of it, not agreed: the emulator on the computer shows where the player really stands; one of the 45 papers is in the player's own handwriting; the last call in the phone's list was made today, from the platform.
+
+## 8. How to work with the owner
+
+- They play every step at once and send screenshots; what they say about looks counts more than any plan. Show behaviour, not only text.
+- Small steps that each work alone, tested before the next. Say plainly what was not tested.
+- Plain, short words. Commit only when asked, on `main`, no other branches. Never publish anything online without a clear yes.
+- For an online copy: `make_public.py`, which leaves out the editor, the chanting recording and the portraits.

@@ -59,17 +59,17 @@ const Kid = {
   /** Behind them, in short runs: small bare feet, a little too late to be an echo. */
   trail(dt, w) {
     const p = this.at, T = Haunt.trail; if (this.bare(w)) { this.hideNow(w); return; } let gap = 0; for (let k = T.length - 1; k > this.i && gap < 30; k--) gap += .3; if (gap > 26 || this.i > T.length || abs(p.y - w.y) > 1.5) { this.act = 'lost'; this.t = 0; return; }
-    if (gap > 6.6) this.run = true; else if (gap < 3.9) this.run = false; if (!this.run) return; let go = 3.6 * dt; while (go > 1e-4 && this.i < T.length) { const q = T[this.i], l = hypot(q[0] - p.x, q[1] - p.v); if (l < .03) { this.i++; continue; } const s = min(go, l); p.x += (q[0] - p.x) / l * s; p.v += (q[1] - p.v) / l * s; p.y += (q[2] - p.y) * s / l; go -= s; if ((this.foot += s) > .46) { this.foot = 0; Night.patter(p.x, p.v); } }
+    if (gap > 6.6) this.run = true; else if (gap < 3.9) this.run = false; if (!this.run) return; let go = 3.6 * dt; while (go > 1e-4 && this.i < T.length) { const q = T[this.i], l = hypot(q[0] - p.x, q[1] - p.v); if (l < .03) { this.i++; continue; } const s = min(go, l); p.x += (q[0] - p.x) / l * s; p.v += (q[1] - p.v) / l * s; p.y += (q[2] - p.y) * s / l; go -= s; if ((this.foot += s) > (this.pace ||= .74)) { this.foot = 0; this.pace = rnd(.66, .82); Night.patter(p.x, p.v); } }
   },
   /** Behind the next thing there is, before they have turned round. */
   hideNow(w, span = 1.6, to) {
-    this.let_(); const p = this.at, c = to ?? atan2(p.x - w.x, p.v - w.v), all = Lurk.hides(w, c, span, 2.4, 8.5).filter(q => !this.last || hypot(q.x - this.last.x, q.v - this.last.v) > .9).map(q => [hypot(q.x - p.x, q.v - p.v) * .05 + abs(q.d - 4.5) * .16 + abs(ang(q.h - c)) * .8 + random() * .5 + (abs(q.y - p.y) > .4 ? 3 : 0), q]).sort((a, b) => a[0] - b[0]), q = all[0]?.[1];
+    this.let_(); const p = this.at, c = to ?? atan2(p.x - w.x, p.v - w.v), all = Lurk.hides(w, c, span, 2.4, 8.5).filter(q => !this.last || hypot(q.x - this.last.x, q.v - this.last.v) > .9).map(q => [hypot(q.x - p.x, q.v - p.v) * .05 + abs(q.d - 4.5) * .16 + abs(ang(q.h - c)) * .8 + random() * .5 + (abs(q.y - p.y) > .4 ? 3 : 0) - Trap.lure(q) * .30, q]).sort((a, b) => a[0] - b[0]), q = all[0]?.[1];
     if (!q) { this.act = 'lost'; this.t = 0; return false; } this.go(q, w); return true;
   },
   /** There, without having been seen on the way. */
   slip(q) { this.let_(); this.last = q; Object.assign(this, {from: {...q}, to: q, T: .1, act: 'dash', t: 0}); Object.assign(this.at, {x: q.x, v: q.v, y: q.y}); },
   go(q, w) {
-    const p = this.at; this.last = q; this.from = {...p}; this.to = q; this.T = cl(hypot(q.x - p.x, q.v - p.v) / 22, .10, .36); this.act = 'dash'; this.t = 0; for (let k = 0; k < 4; k++) Night.patter(mix(p.x, q.x, k / 3), mix(p.v, q.v, k / 3), k * .075);
+    const p = this.at; this.last = q; this.from = {...p}; this.to = q; this.T = cl(hypot(q.x - p.x, q.v - p.v) / 22, .10, .36); this.act = 'dash'; this.t = 0; for (let k = 0; k < 3; k++) Night.patter(mix(p.x, q.x, k / 2), mix(p.v, q.v, k / 2), k * .15 + rnd(0, .03), .8 - .2 * k);
   },
   dash(dt, w) {
     const k = cl(this.t / this.T); Object.assign(this.at, {x: mix(this.from.x, this.to.x, k), v: mix(this.from.v, this.to.v, k), y: this.to.y}); if (k < 1) return;
@@ -82,7 +82,7 @@ const Kid = {
     if (this.off !== null) this.side = this.peep ? mix(this.side ?? this.off, this.off, min(1, dt * 9)) : this.off;
     if (this.open || d < 2.2) { this.peep = 0; if (Lurk.framed(w, p.x, p.v, .1) && this.open) { if (!this.hideNow(w, .9)) Haunt.gone(.4); } else { this.let_(); this.act = 'lost'; this.t = 0; } return; } // they have come round to its side
     if (!in_) { this.away += dt; this.peep = max(0, this.peep - dt * 9); this.up = false;
-      if (this.away > .5 && this.times > 0 && !this.peep && w.go < .3 && abs(this.turn) < .4 && !this.tried) { this.tried = true; const all = Lurk.hides(w, w.h, Lurk.half() * .8, 2.4, 10).sort((a, b) => a.d - b.d), q = all[floor(random() ** 1.6 * all.length)]; if (q) { this.slip(q); return; } } // they stand and look somewhere else: then there
+      if (this.away > .5 && this.times > 0 && !this.peep && w.go < .3 && abs(this.turn) < .4 && !this.tried) { this.tried = true; const all = Lurk.hides(w, w.h, Lurk.half() * .8, 2.4, 10).sort((a, b) => a.d - 2.5 * Trap.lure(a) - b.d + 2.5 * Trap.lure(b)), q = all[floor(random() ** 1.6 * all.length)]; if (q) { this.slip(q); return; } } // they stand and look somewhere else: then there
       if (this.away > .9 && !this.peep) { this.let_(); this.times = 0; this.act = 'lost'; this.t = 1.4; } return; } this.away = 0; this.tried = false; this.look += dt;
     if (!this.up) { this.peep = max(0, this.peep - dt * 8); if (!this.peep && this.times > 0 && this.off !== null && d < 13 && this.look > this.wait) { this.up = true; this.stare = 0; this.stay = .9 + 1.1 * random(); if (!this.told) { this.told = true; Haunt.hold = 10; } } return; }
     this.peep = min(1, this.peep + dt / .55); this.stare += dt * (abs(b) < .15 ? 1.7 : 1); if (this.stare < this.stay + .55) return; this.up = false; this.look = 0; this.wait = 1.1 + 2 * random(); this.times--;
@@ -90,7 +90,7 @@ const Kid = {
   },
   /** Out of sight it can be anywhere. Now and then one sees it cross over. */
   other(w) {
-    const p = this.at; { const all = Lurk.hides(w, w.h, Lurk.half() * .8, 2.6, 9).filter(q => hypot(q.x - p.x, q.v - p.v) > 1.2).sort((a, b) => a.d - b.d); const q = all[floor(random() ** 1.8 * all.length)]; if (q) { this.let_(); this.peep = 0; if (Haunt.calm || random() < .4) this.slip(q); else this.go(q, w); } }
+    const p = this.at; { const all = Lurk.hides(w, w.h, Lurk.half() * .8, 2.6, 9).filter(q => hypot(q.x - p.x, q.v - p.v) > 1.2).sort((a, b) => a.d - 2.5 * Trap.lure(a) - b.d + 2.5 * Trap.lure(b)); const q = all[floor(random() ** 1.8 * all.length)]; if (q) { this.let_(); this.peep = 0; if (Haunt.calm || random() < .4) this.slip(q); else this.go(q, w); } }
   },
   /** Behind a door: it opens, slowly, a hand's breadth, and somebody stands there. Then it shuts. */
   ajar(dt, w) {

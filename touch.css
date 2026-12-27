@@ -1,0 +1,51 @@
+/* Phones and tablets (touch.js). The campus fills the screen; the app's phone waits at the side and comes up when tapped. */
+#stick,#deck{display:none}html{-webkit-tap-highlight-color:transparent}
+@media(max-width:900px){
+ body.title #mood{display:none}body.title #controls dl::before,body.touch dl::before{color:var(--soft)}
+ html:has(body.title){height:auto}body.title{height:auto;overflow:auto;display:flex;flex-direction:column;gap:12px;background:light-dark(#efe6d6,#0a1c22)}body.title #stage{position:sticky;top:0;height:46dvh;z-index:2;flex:none}
+ body.title #menu{position:static;width:auto;margin:0 16px;padding:12px 0 24px;order:1;z-index:1}body.title #right{display:none}
+}
+.touch dl::before{content:"Joystick: walk; pull it far out to hurry. Drag anywhere else to look around. The hand opens, takes and hides. Tap the app’s phone to bring it up, tap beside it to put it back. With it up you can turn it round: its volume keys and power button work."}.touch.tilts dl::before{content:"Joystick: walk; pull it far out to hurry. Turn your phone to look around, or drag anywhere on the picture. The hand opens, takes and hides. Tap the app’s phone to bring it up, tap beside it to put it back. With it up you can turn it round: its volume keys and power button work."}.touch dl div{display:none!important}
+.touch :is(kbd){display:none}
+.touch:not(.title){position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.touch:not(.title) #pause-button{display:grid}.touch button{touch-action:manipulation}
+/* The app's phone: always drawn at one size, then made larger or smaller, words and all */
+.touch #phone{width:340px;height:729px}
+.touch #right,.touch:not([data-view=eyes]) #right{left:calc(100vw - var(--sw)*.5 - 14px);bottom:14px;transform:translateX(-50%) perspective(1500px) rotateX(8deg) rotate(3deg) scale(var(--side))}
+.touch.raised #right,.touch.raised:not([data-view=eyes]) #right{left:50vw;bottom:132px;transform:translateX(-50%) scale(var(--up))}.touch.wide.raised #right{bottom:10px}
+.touch.away #right,.touch.away:not([data-view=eyes]) #right{left:calc(100vw - var(--sw)*.4);bottom:calc(0px - var(--sh)*1.2 - 60px)}
+.touch.touring:not(.raised) #right{transform:translateX(-50%) scale(calc(var(--side)*1.25));left:calc(100vw - var(--sw)*.66 - 12px)}
+.touch:not(.raised) :is(#caption){font-size:36px;line-height:1.2}.touch:not(.raised) #left-to{font-size:28px}.touch:not(.raised) #toggles{display:none}.touch:not(.raised) #status{font-size:22px}.touch:not(.raised) #words{left:14px;right:14px;bottom:40px}
+.touch.wide.raised #caption{font-size:27px;line-height:1.2}.touch.wide.raised #left-to{font-size:22px}.touch.wide.raised #toggles button{font-size:21px;min-height:58px}.touch.wide.raised #status{font-size:20px}
+/* The joystick and the buttons: paper and ink, a little out of true */
+.touch:not(.title,.touring) #stick{display:block;position:fixed;left:0;bottom:0;width:calc(178px + env(safe-area-inset-left));height:calc(178px + env(safe-area-inset-bottom));z-index:4;touch-action:none;--l:calc(86px + env(safe-area-inset-left));--t:calc(100% - 86px - env(safe-area-inset-bottom));--x:0px;--y:0px}
+.touch.raised:not(.wide) #stick{height:132px!important;--t:calc(100% - 66px)!important}
+#stick i{position:absolute;left:var(--l);top:var(--t);width:120px;height:120px;translate:-50% -50%;border-radius:49% 51% 52% 48%/51% 48% 52% 49%;background:#f8f1e42e;border:2.5px solid #f8f1e4d9;box-shadow:0 0 0 1.5px #14323ab3,inset 0 0 0 1.5px #14323a80;opacity:.72;transition:opacity .2s}
+#stick b{position:absolute;left:50%;top:50%;width:50px;height:50px;translate:calc(-50% + var(--x)) calc(-50% + var(--y));border-radius:52% 48% 49% 51%/48% 52% 50% 50%;background:#f8f1e4;border:2px solid #14323a;box-shadow:0 3px 8px #0b1f2655}#stick.held i{opacity:1}#stick.fast b{background:#c24f26}
+.touch:not(.title,.touring) #deck{position:fixed;z-index:5;right:calc(16px + env(safe-area-inset-right));bottom:calc(var(--sh) + 30px);display:grid;grid-template:"torch behind" auto "use mic" auto/auto auto;gap:10px 14px;place-items:center;pointer-events:none}
+.touch.wide #deck{right:calc(var(--sw) + 34px + env(safe-area-inset-right))!important;bottom:18px!important}.touch.away #deck{bottom:36px}.touch.wide.away #deck{right:calc(24px + env(safe-area-inset-right))!important}
+#deck button{pointer-events:auto;width:54px;height:54px;padding:0;display:grid;place-items:center;background:#f8f1e4;color:#14323a;border:2.5px solid #14323a;border-radius:50% 48% 52% 49%/48% 52% 49% 51%;box-shadow:0 3px 10px #0b1f2655}#deck svg{width:25px;height:25px}#deck button:active,#deck .down{scale:.93}#mic{grid-area:mic}#torch{grid-area:torch}#behind{grid-area:behind}
+#deck #use{grid-area:use;width:78px;height:78px;background:#c24f26;color:#fff;visibility:hidden}#deck #use svg{width:36px;height:36px}.offers #deck #use{visibility:visible}#what{display:none}.offers #what{display:block;position:absolute;right:calc(100% + 12px);bottom:39px;translate:0 50%;color:#fff;font:700 17px/1.1 Hind,"Segoe UI",sans-serif;letter-spacing:.03em;text-transform:uppercase;text-align:right;width:max-content;max-width:min(210px,calc(100vw - var(--sw) - 420px));text-shadow:0 1px 2px #000,0 0 6px #000a}.touch:not(.wide) #what{max-width:calc(100vw - 210px)}
+#deck #torch[aria-pressed=true]{background:#ffd976;color:#14323a}#torch[aria-pressed=true] .out,#torch[aria-pressed=false] .lit,#deck #torch[hidden]{display:none}.touch :is(#smash,#lamp){display:none!important}
+/* With the phone up: one row below it, or a column beside it */
+.touch.raised #deck{right:12px!important;bottom:36px!important;display:flex!important;flex-direction:row;gap:8px}.touch.raised #deck button:is(button){width:min(50px,calc((100vw - 200px)/4));height:min(50px,calc((100vw - 200px)/4))}.touch.raised #deck #behind{display:none!important}.touch.raised #deck #use{width:56px;height:56px}.touch.raised #deck #use svg{width:27px;height:27px}.touch.raised:not(.offers) #deck #use{display:none}.touch.raised.offers #what{right:0;bottom:calc(100% + 26px)}.touch.raised:not(.wide).offers #mic{display:none}
+.touch.wide.raised #deck{right:calc(20px + env(safe-area-inset-right))!important;flex-direction:column;bottom:14px!important;gap:10px}.touch.wide.raised #deck button:is(button){width:52px;height:52px}.touch.wide.raised.offers #what{right:calc(100% + 12px);bottom:auto;top:26px;translate:0 -50%}
+body:not(.raised) :is(#lower,#turn),.touch:is(.away,.phonedead) #mic,.hiding :is(#stick,#mic,#lower,#turn),.inspecting :is(#mic,#turn,#stick){display:none!important}
+.touch.phonedead #deck #use{grid-area:mic}.touch.phonedead:not(.trapped) #deck{display:none!important}
+.touch.inspecting #right{bottom:calc((100dvh - 729px*var(--up)*.86)/2)!important;transform:translateX(-50%) scale(calc(var(--up)*.86))!important}.touch.wide.inspecting #right{bottom:10px!important}
+.touch:is(.bigmap,.dragged,.wasted,.waking,.paused):is(body) :is(#stick,#deck){display:none!important}.touch:has(#sheet:not([hidden])) :is(#stick,#deck){display:none!important}
+/* Tied to the pole there is only one thing to do; once they are loose, only to run (loose.js) */
+.touch.given:not(.running) #deck{display:grid!important;right:calc(28px + env(safe-area-inset-right))!important;bottom:34px!important;z-index:14}.touch.given #deck button:not(#use){display:none!important}.touch.given #deck #use{width:104px;height:104px;grid-area:mic}.touch.given #deck #use svg{width:44px;height:44px}.touch.given #what{bottom:52px}.touch.given.running #stick{display:block!important;z-index:14}
+/* The rest makes room */
+.touch:not(.title) #mapCard{left:16px;top:70px;bottom:auto;width:112px}.touch #map{height:88px}.touch.wide #mapCard{left:70px;top:16px}.touch.raised:not(.bigmap) #mapCard,.touch.touring #mapCard{display:none}
+.touch:not(.bigmap) #mapSize{inset:0;width:100%;height:100%;opacity:0}
+.touch.bigmap #mapCard{left:12px!important;top:12px!important;width:calc(100vw - 24px)!important}.touch.bigmap #map{height:calc(100dvh - 110px)}
+.touch #sheet{left:12px;right:12px;bottom:12px;width:auto;max-height:min(56dvh,460px);overflow:auto}.touch.raised #keys{display:none}.touch.wide #sheet{left:auto;right:74px;width:300px;max-height:calc(100dvh - 24px)}
+.touch #story{left:16px!important;right:16px;top:70px;width:auto}.touch.wide #story{right:auto;width:300px}
+.touch #keys{display:block;left:50%;top:22px;max-width:calc(100vw - 150px);font-size:15px;line-height:1.3}.touch #walkbar{top:70px;width:max-content}
+.touch #lines{bottom:auto;top:20vh;width:max-content;max-width:86vw}.touch.hiding{background:#050404}
+.touch:has(#book:not([hidden])) :is(#lamp,#stick,#deck){display:none!important}
+.touch.touring.raised:not(.wide) #right{bottom:12px!important}
+/* On the whole screen: clear of the camera's hole and the round corners */
+.touch:not(.title) :is(#pause-button,#quiet,#pocket,#mapCard,#story,#keys,#walkbar){margin-top:env(safe-area-inset-top)}.touch.wide:not(.title) :is(#pause-button,#mapCard){margin-left:env(safe-area-inset-left)}.touch.wide:not(.title) :is(#quiet,#pocket){margin-right:env(safe-area-inset-right)}
+body:not(.trapped) #behind,.hiding #behind{display:none!important}
