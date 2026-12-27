@@ -85,7 +85,7 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
   right(e) { const r = this.desk.getBoundingClientRect(), el = this.fly('right', e, h_('button', {on: () => { this.shut(); this.desk.classList.remove('new'); void this.desk.offsetWidth; this.desk.classList.add('new'); }}, 'Refresh'), h_('button', {on: () => { this.shut(); this.wall = (this.wall + 1) % this.WALLS.length; this.paint(); }}, 'Next desktop background'), h_('button', {on: () => this.run('term')}, 'Open in Terminal')); if (el) el.style.cssText = `left:${min(e.clientX - r.left, r.width - 250)}px;top:${min(e.clientY - r.top, r.height - 200)}px`; },
   toast(k, who, t) { const el = h_('button', {class: 'toast', on: () => { el.remove(); this.run(k); }}, this.tile(k, 30), h_('div', {}, h_('b', {}, who), h_('small', {}, t))); this.desk.append(el); setTimeout(() => el.remove(), 7000); },
   /** Called with every picture while they sit there. */
-  sits(dt) { if (this.starts && (this.lit || innerWidth <= 760) && (this.starts[1] -= dt) <= 0) { this.starts[0].remove(); this.starts = null; } if (this.told_ > 0 && (this.told_ -= dt) <= 0) this.toast('chats', 'Ponit', 'update? I can see you from here'); },
+  sits(dt) { if (this.starts && (this.lit || innerWidth <= 760) && (this.starts[1] -= dt) <= 0) { this.starts[0].remove(); this.starts = null; } if (this.told_ > 0 && (this.told_ -= dt) <= 0) this.toast('chats', 'Ponit', 'hiii! update? I can see you from here!'); },
 
   // ---- The apps ----
   studio(box) {
@@ -93,7 +93,7 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     box.append(h_('div', {class: 'studio'}, list, code, h_('div', {class: 'emu'}, h_('div', {class: 'handset', on: () => { const all = ['Where would you like to go?', 'You’re at the Startup Incubation Centre.', 'The way is clear.', 'Somebody is in front of you.', 'Somebody is behind you.', 'Just kidding. Probably.', 'You haven’t moved for a while. Are you okay?', 'It’s early. You could still go home.']; this.said_ = (this.said_ || 0) + 1; this.says.textContent = all[this.said_ % all.length]; }}, this.orb, this.says), h_('small', {}, 'Emulator: Pixie 9')))); open('SosDetector.kt');
   },
   GONE: [
-    ['resignation.txt', 'Dear Director,\n\nI would like to leave on the 28th.\n\n\nDeleted by: you\nRestored by: you\nDeleted by:'], ['cricket.ics', 'Every day, 17:00\nInvited by: Ponit\n\nYour answer: no\nYour answer: no\nYour answer: no\nYour answer: no'], ['no_more_pauses.patch', '- say("Turn left."); pause(0.8); say("Then the stairs.")\n+ say("turn left then the stairs")\n\nThree seconds saved. You’re welcome.\nP.'],
+    ['resignation.txt', 'Dear Director,\n\nI would like to leave on the 28th.\n\n\nDeleted by: you\nRestored by: you\nDeleted by:'], ['cricket.ics', 'Every day, 17:00\nInvited by: Ponit\n\nYour answer: no\nYour answer: no\nYour answer: no\nYour answer: no'], ['no_more_pauses.patch', '- say("Turn left."); pause(0.8); say("Then the stairs.")\n+ say("turn left then the stairs")\n\nThree seconds saved, a thousand times a day! That’s an hour!\n\n(you took it back. you said people need the pause. okay! you know people! P.)'],
     ['from_sujit.txt', 'If you read this: don’t write it into the app. They read the app.\n\nWrite it where nobody looks.'], ['measurements.txt', 'shoulders ... 44\nsleeve ...... 61\nneck ........ 38\n\nfor: jacket\nfor: rope'],
   ],
   /** A folder, or the whole computer. */
