@@ -2,7 +2,7 @@
 // What lies about to be found by day: papers in other places on every visit, a coffee to be fetched, the empty chair in the
 // photograph, and their own desk. Sitting down there wakes the darker talk (Folk.awake). It is all forgotten on the next visit.
 const Lore = {
-  /** Their own desk in the Startup Incubation Centre. 'arrow': beside the door of the Technical Officer; 'poster': under the SmartQrNav poster. Whoever sits in the other one is Bikram. */
+  /** Their own desk in the Startup Incubation Centre. 'arrow': beside the door of the Technical Officer; 'poster': under the SmartQrNav poster. Whoever sits in the other one is Ponit (ponit.js). */
   MINE: 'arrow', SEATS: {arrow: [-8.08, 3.18], poster: [-8.08, 5.8]}, get SEAT() { return Object.values(this.SEATS); }, get mine() { return this.SEATS[this.MINE]; },
   papers: null, reading: null, read: new Set(), tex: new Map(), visits: 0, VISITS: 4, note: 0,
   /** The first step in: always before the gate. Who has been here a few times sometimes finds themselves at their desk, a video running. */

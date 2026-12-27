@@ -20,7 +20,7 @@ const Dawn = {
     {a: -.44, r: 3.60, c: '#d9a3a8', c2: '#e3bcbc', wear: 'kurta', she: true, hair: 'scarf', skin: '#d6a072', tall: .3}, {a: -.13, r: 3.55, c: '#a8286e', c2: '#d8a51e', wear: 'saree', she: true, hair: 'plait', skin: '#b87a4c', tall: .55},
   ],
   /** In whose place somebody stands whom they know, and who never comes. */
-  KNOWN: [2, 6, 1, 8, 5, 7], NEVER: ['Director', 'Woman', 'Sweeper'],
+  KNOWN: [2, 6, 1, 8, 5, 7], NEVER: ['Director', 'Woman', 'Sweeper', 'Ponit'],
   /** Where [r] metres from the platform and [a] to the side is. */
   at(r, a) { const {x, v, h} = this.s; return [x + sin(h + a) * r, v + cos(h + a) * r]; },
   people() {

@@ -19,6 +19,14 @@ const Answers = {
   'Please leave now. I’m working.': [['Sorry.', ['', 'Yes. So am I.'], {end: 1}], ['Why does one of them always wear dark glasses?', ['', 'The flash. It was a strong flash.'], ['Assistant', 'Every year, sir?'], .5, ['Director', 'Every year.'], {k: 'glasses'}], ['You’re sweating.', ['', 'It’s warm in here.'], ['Assistant', 'It’s nineteen degrees, sir.']]],
   'Sir.': [['What kind of ritual?', ['', 'A small one. With flowers.'], .8, ['', 'You like flowers?'], {k: 'ritual', r: [['I do.', ['', 'Good. That’s good. There’ll be many.']], ['Not really.', ['', 'You won’t have to look at them.']]]}], ['At four in the morning?', ['', 'It’s quieter then.']], ['Can I come?', ['', '…'], 1.4, ['Assistant', 'That was a question, sir. If one can come.'], {end: 1}]],
   'Please go. Now.': [['What did I do?', ['', 'Nothing. That’s what’s so hard about it.'], {end: 1}], ['I’m going.', ['', 'By daylight. Promise me that.'], {end: 1}]],
+  // ---- Students outside and in the Library ----
+  'Oh, hi. Are you the one with the app?': [['That’s me.', ['', 'It told me good morning. At four in the afternoon.']], ['Did it help you?', ['', 'It found the toilet. That’s more than the teachers do.']]],
+  'My phone says turn right. It has said that since the gate.': [['Then you’ve been round four times.', ['', 'Five. I thought it knew something.']], ['Scan a code on the floor.', ['', 'Oh. I thought those were tiles.']]],
+  'If you see the bus, tell it that I’m here.': [['Which bus?', ['', 'The one that leaves when I arrive.']], ['I’ll tell it.', ['', 'Thanks. It never listens to me.']]],
+  'Exam on Tuesday. I don’t know which one.': [['Read everything, then.', ['', 'That’s what I’m afraid of.']], ['It’s Sunday.', ['', 'It can’t be. I have classes on Sunday?']]],
+  'I’ve read this page four times. It gets shorter.': [['What’s it about?', ['', 'Memory. I think.']], ['Try the next one.', ['', 'It says the same, but in a table.']]],
+  'It’s a name I’ve heard today.': [['Whose?', ['', 'I’d have to look again.'], .8, ['', 'I’d rather not look again.']], ['Show me the card.', ['', 'I put it back. It was warm.']]],
+  'We’re one fewer in class since last winter. The teacher still counts to the old number.': [['Who’s missing?', ['', 'That’s the thing. We went through the list. Nobody is.']], ['Did you ask?', ['', 'He said, “everybody’s here”. And looked at the empty bench.']]],
   // ---- Joy, Mampi and Bikram together ----
   'Oh, hi! Free already?': [['Just stretching my legs.', ['Joy', 'Take the stairs. The lift is in a mood.']], ['I’m never free.', ['Mampi', 'None of us are. Joy hasn’t noticed yet.']], ['Are you?', ['Joy', 'I’m always free. I’m just at work.']]],
   'Hey. You look like you slept here.': [['Maybe I did.', ['Mampi', 'Don’t joke about that.'], .5, ['Joy', 'She’s serious.']], ['Thanks. You too.', ['Mampi', 'I have an excuse. I sit beside Joy.']], ['I left at six. I think.', ['Bikram', 'You think?']]],
