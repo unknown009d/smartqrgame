@@ -348,7 +348,7 @@ void main(){
     float edge = 0.;
 #endif
     if (m == 31) lit = vec3(1.); else { if (m == 5) lit = mix(lit, vec3(.07 + 1.1 * spark), dread.x); else lit = lit * mix(1., mix(.44, .06, in_), dread.x) + vec3(1., .78, .50) * min(lamp_, 1.25) * .8; lit += torch(P, f, edge) + blaze(P, f); }
-  }
+  } else if (m == 31) lit = vec3(1.); else lit += blaze(P, f); // the fire in the evening
   if (pane) {
     // Is one looking in from outside? By day one hardly sees through then
     int ke = 0; for (int i = 0; i < 10; i++) if (i <= count && eye.y >= ys[i] - .04) ke = i; vec2 ue = (vec2(eye.x, -eye.z) - area.xy) * area.zw; vec4 he = texture(plan, vec3(ue, float(ke))); float home = any(lessThan(ue, vec2(0.))) || any(greaterThan(ue, vec2(1.))) ? 0. : smoothstep(.35, .65, he.r) * (1. - smoothstep(.35, .65, he.a)), from = in_ * (1. - home) * (1. - open) * mix(.12, 1., hour.x);

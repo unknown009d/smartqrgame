@@ -127,6 +127,10 @@ Plain JavaScript and WebGL2, no framework, no build step, no downloads. Files ar
 - The phone's apps (key H): the browser, Xocial, Xhatsapp with the group "XIELIT Official Group" that deletes messages and throws the player out, calls that nobody ever takes.
 - **The fortune teller.** First meeting: "If you give me some money, I can tell you your fortune." She mumbles, stops in the middle of a word, looks at the player, looks at the campus, runs, says nothing. On every later visit, even after a reload, she only looks and walks on. Followed: "Please don't follow me. Just do whatever you are doing." / "It's intended for your life. I'm sorry." Then she gives the money back. (`localStorage.fortune`: 1 she has it, 2 returned.)
 
+**Tried in a browser on 2026-12-27:** the start at the gate, talking and taunting, a class, papers, the Director, the computer with search, news, videos and Xocial, the phone's group and calls, the fire at 19:30, the fortune teller's two visits, the first minute after 2:50, the editor.
+**Not tried again after the big change:** a whole night to its end, a controller, a real phone, being followed to the end, the coffee errand, the leaving at 18:00, the photos in the empty Director's room during a meeting. Try these first.
+**Open question to the owner:** the arch over the gate still spells out the institute's real long name (`models.js`, search for "National Institute"), against the XIELIT rule.
+
 ## 7. What is still to do, in this order
 
 1. **The hostel inside.** The front, the way and the guard exist; inside there is nothing.

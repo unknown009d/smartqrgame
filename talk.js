@@ -2,6 +2,8 @@
 // What the people of the campus say (folk.js). Only ever read, never heard. [ask]: before they have sat down at their desk;
 // [dark]: after it. A piece with a k is one of the things to know. '' stands for whoever is being asked.
 const Talk = {
+  /** Whoever stands in their way hears one of these. */
+  PAST: ['Excuse me.', 'Sorry. Can I get past?', 'You’re standing in my way.', 'Hey.', 'I have to work.'],
   friends: {
     hi: [[['Joy', 'Oh, hi! Free already?']], [['Mampi', 'Hey. You look like you slept here.']], [['Bikram', 'Morning.'], ['Joy', 'He says that all day.']], [['Joy', 'Hi hi.'], ['Mampi', 'One hi is enough, Joy.']]],
     ask: [[['Joy', 'What are we doing? Working.'], ['Mampi', 'He’s on his second tea.']], [['Bikram', 'Your screen has been blinking since I came. Go and sit down for a moment.']], [['Mampi', 'The orb in your app looks nice. It looked at me first, though.']], [['Joy', 'Lunch is at one. If you’re late, there’s only rice.']], [['Bikram', 'The printer works again. Nobody knows why.'], ['Joy', 'Don’t ask it.']]],

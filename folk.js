@@ -68,7 +68,10 @@ const Folk = {
     if (p.id === 'Woman' && !p.off && !p.legs?.length) { Fortune.move(p, dt, w); return; }
     if (!p.path && !p.job && p.legs?.length) { const [x, v, f, lift] = p.legs[0]; if (lift) { p.x = this.AT.up[0]; p.v = this.AT.up[1]; p.f = f; p.y = Own.place.ground(p.x, p.v, Own.ys[f] + .1); } p.job = Own.route(p.x, p.v, x, v, {f}); this.jobs.push(p); return; }
     if (p.path) {
-      const [tx, tv] = p.path[0], dx = tx - p.x, dv = tv - p.v, d = hypot(dx, dv), near = abs(w.y - p.y) < 1.2 ? hypot(w.x - p.x, w.v - p.v) : 99, ahead = near < 1.1 && (w.x - p.x) * sin(p.h) + (w.v - p.v) * cos(p.h) > .1; if (d < .22) { p.path.shift(); if (!p.path.length) { p.path = null; p.legs.shift(); if (!p.legs.length) { const e = p.end; Object.assign(p, {x: e.x, v: e.v, y: e.y, f: e.f, sit: e.sit, off: e.off, to: e.h}); if (e.sit) p.h = e.h; } } return; }
+      const [tx, tv] = p.path[0], dx = tx - p.x, dv = tv - p.v, d = hypot(dx, dv), near = abs(w.y - p.y) < 1.2 ? hypot(w.x - p.x, w.v - p.v) : 99, before = near < 1.1 && (w.x - p.x) * sin(p.h) + (w.v - p.v) * cos(p.h) > .1, ahead = before && !(p.push > 0);
+      // Somebody stands in their way and doesn't move: they wait a moment, then they go past with the shoulder
+      if (p.push > 0) { p.push -= dt; if (near < .52) { const c = cos(p.h), z = sin(p.h), q = (w.x - p.x) * c - (w.v - p.v) * z < 0 ? -1 : 1, X = w.x + c * q * dt * 1.1, V = w.v - z * q * dt * 1.1; if (!Own.place.hit(X, V, .25, w.y)) { w.x = X; w.v = V; } } } else if (before && near < .75 && !this.busy(p)) { if ((p.stood = (p.stood || 0) + dt) > 1.3) { p.stood = 0; p.push = 2.2; if (!this.now && !this.lines.length) this.say([p.name, Talk.PAST[floor(random() * Talk.PAST.length)]]); } } else p.stood = 0;
+      if (d < .22) { p.path.shift(); if (!p.path.length) { p.path = null; p.legs.shift(); if (!p.legs.length) { const e = p.end; Object.assign(p, {x: e.x, v: e.v, y: e.y, f: e.f, sit: e.sit, off: e.off, to: e.h}); if (e.sit) p.h = e.h; } } return; }
       const by = ahead ? (p.dodge ||= random() < .5 ? -1 : 1) * 1.15 : (p.dodge = 0), pace = p.runs ? 4.2 : p.look.grey ? .95 : 1.3, turn = ang(atan2(dx, dv) + by - p.h); p.h = ang(p.h + cl(turn, -4 * dt, 4 * dt)); const go = this.busy(p) ? 0 : pace * (ahead && near < .62 ? 0 : 1) * cl(1.4 - abs(turn), .1, 1), x = p.x + sin(p.h) * go * dt, v = p.v + cos(p.h) * go * dt;
       if (!ahead || !Own.place.hit(x, v, .2, p.y)) { p.x = x; p.v = v; } p.gait += go * dt; p.go += (min(1, go / 1.2) - p.go) * min(1, dt * 7); p.y += (Own.place.ground(p.x, p.v, p.y + .05) - p.y) * min(1, dt * 10);
     } else {
@@ -138,7 +141,7 @@ const Folk = {
     if (said(.9)) { this.say(['Director', this.met ? 'You again. Do you need anything?' : 'Do you need anything?']); this.met = true; w.turnTo = atan2(d.x - w.x, d.v - w.v); } if (said(12)) this.say(['Director', 'Please leave now. I’m working.']); if (said(24)) this.say(['Assistant', 'He has a meeting. Later, please.']); if (said(36)) this.say(['Director', 'Leave. Right now.']); if (n > 48) this.in_ = 11;
   },
   school(dt, w, m) {
-    this.class_ = null; if (w.x < 30 || !w.f) return; for (const k of this.classes) if (k.f === w.f && abs(k.x - w.x) + abs(k.v - w.v) < 26 && this.inClass(k, m)) { const r = Own.roomAt(w), inn = r?.set?.has(floor(k.key[0] / .25) + ',' + floor(k.key[1] / .25)); k.look += ((inn ? 1 : 0) - (k.look ||= 0)) * min(1, dt * 3); if (inn && !k.in && this.t - k.seen > 8 && !this.now) this.say(...this.one('class', this.awake ? [...Talk.class, ...Talk.classDark] : Talk.class)); if (inn) k.seen = this.t; k.in = inn; } else k.in = false;
+    this.class_ = null; if (w.x < 30 || !w.f) return; for (const k of this.classes) if (k.f === w.f && abs(k.x - w.x) + abs(k.v - w.v) < 26 && this.inClass(k, m)) { const r = Own.roomAt(w), inn = r?.set?.has(floor(k.key[0] / .25) + ',' + floor(k.key[1] / .25)); k.look = (k.look || 0) + ((inn ? 1 : 0) - (k.look || 0)) * min(1, dt * 3); if (inn && !k.in && this.t - k.seen > 8 && !this.now) this.say(...this.one('class', this.awake ? [...Talk.class, ...Talk.classDark] : Talk.class)); if (inn) k.seen = this.t; k.in = inn; } else k.in = false;
   },
   // ---- In the way, in the picture ----
   things() { return this.here && this.ready ? this.all.filter(p => !p.off) : []; },
@@ -159,8 +162,13 @@ const Folk = {
   },
   /** The fire on the grass before the hostel, and what they sit on. */
   burn(r, w, t) {
-    const [x, v] = this.FIRE; if (hypot(x - w.x, v - w.v) > 130) return; const gl = r.gl, u = r.lit.u, calm = Haunt.calm; for (let i = 0; i < 5; i++) { const a = i * 1.257; r.bar([x + sin(a) * .42, .05, v + cos(a) * .42], [x - sin(a) * .06, .30, v - cos(a) * .06], .055, [.17, .11, .08]); } for (let i = 0; i < 9; i++) r.cube(x + sin(i * .698) * .62, 0, v + cos(i * .698) * .62, .2, .13, .16, i, [.36, .35, .33]); for (const k of ['fire1', 'fire2', 'fire3', 'fire4']) { const q = this.AT[k]; r.cube(q[0], 0, q[1], .5, .42, .34, q[2] * RAD, [.30, .20, .13]); }
-    gl.uniform3f(u.glow, -1, 0, 0); for (let i = 0; i < 7; i++) { const k = calm ? .5 : (t * (1.0 + i * .13) + i * .37) % 1, a = i * 2.4, q = (1 - k) * .2; r.orb(x + sin(a + t) * .13 * (1 - k), .22 + k * .85, v + cos(a * 1.3) * .13 * (1 - k), q * .8, q * 1.5, k < .4 ? [1, .86, .42] : [1, .50, .15]); } gl.uniform3f(u.glow, 0, 0, 0);
+    const [x, v] = this.FIRE; if (hypot(x - w.x, v - w.v) > 130) return; const gl = r.gl, calm = Haunt.calm; for (let i = 0; i < 5; i++) { const a = i * 1.257; r.bar([x + sin(a) * .42, .05, v + cos(a) * .42], [x - sin(a) * .06, .30, v - cos(a) * .06], .055, [.17, .11, .08]); } for (let i = 0; i < 9; i++) r.cube(x + sin(i * .698) * .62, 0, v + cos(i * .698) * .62, .2, .13, .16, i, [.36, .35, .33]); for (const k of ['fire1', 'fire2', 'fire3', 'fire4']) { const q = this.AT[k]; r.cube(q[0], 0, q[1], .5, .42, .34, q[2] * RAD, [.30, .20, .13]); }
+    // Tongues of fire, none like the other: orange outside, yellow within
+    const fire = Offering.glow(gl, 'flame'), low = [1.45, .44, .09], hot = [1.75, 1.20, .42], T = calm ? 0 : t;
+    for (const [dx, dv, h, w_, n] of [[.02, -.03, .92, .17, 0], [-.17, .06, .62, .13, 2.1], [.18, .09, .70, .12, 4.4], [.05, .20, .46, .11, 1.2], [-.07, -.19, .54, .12, 3.3]]) {
+      const k = 1 + (calm ? 0 : .16 * sin(T * 7.3 + n) * sin(T * 4.1 + n * 2)), a = [x + dx, .10, v + dv], lean = .10 * sin(T * 2.3 + n), b = [x + dx * .6 + lean, .10 + h * k, v + dv * .6 + .07 * sin(T * 1.9 + n * 3)], mid = q => a.map((z, i) => z + (b[i] - z) * q);
+      r.bar(a, b, w_, low, w_, fire); r.bar(mid(-.02), mid(.58), w_ * 1.03, hot, w_ * .55, fire);
+    }
   },
   /** For the light on everything round it (Rite.fire asks). */
   light() { if (!this.here || !this.ready || !this.w) return null; const m = Sky.shown(); if (m < 1112 || m > 1392 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
