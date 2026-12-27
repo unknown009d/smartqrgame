@@ -132,6 +132,8 @@ const Xocial = {
     return h_('div', {class: 'mid_ own'}, h_('div', {class: 'cover'}, Desk.photo(id === 'Sujit' ? 'x_quiet' : shots[0]?.[4] || (id === '—' ? 'floor' : 'x_sky'))), h_('div', {class: 'top_'}, this.face(id, 104, false), h_('div', {}, h_('h1', {}, id === '—' ? '(no name)' : id), h_('p', {}, w?.[1] || ''), h_('small', {}, id === 'You' ? `${this.friends.size} friends. You wrote to one of them.` : id === '—' ? '0 posts. 1 picture. Follows: you' : w ? `${w[2]} friends in common` : 'A page')), id === 'You' || !w ? null : this.befriend(b, id)), id === 'Director' ? h_('p', {class: 'post'}, 'There is nothing to see here. The office reads every message.') : null, l.map(p => this.card(b, p)));
   },
 };
+/** What the dark screen shows of the room behind them (Desk.light_). */
+Desk.STILLS.mirror = () => { const [px, pv] = Lore.mine; return Xocial.snap(px - .62, pv, 90, [['you', 0, .80, 0, {sit: true}], ['her', -.50, 1.22, 0]], {y: 1.46, p: .08, night: true, lamp: .5, fov: 1.15}); };
 for (const k of Object.keys(Xocial.SHOTS)) Desk.STILLS['x_' + k] = Xocial.SHOTS[k];
 Browser.prototype.at_xocial = function (k) { return Xocial.page(this, k); };
 { const back = Browser.prototype.back; Browser.prototype.back = function () { if (!Xocial.shut()) back.call(this); }; const f = Desk.frame; Desk.frame = function (dt) { f.call(this, dt); Xocial.tick(dt); }; const key = Desk.key; Desk.key = function (e) { if (Xocial.big?.isConnected && this.on) { if (e.key === 'Escape') { e.preventDefault(); Xocial.shut(); return; } const b = {ArrowLeft: '.go.l', ArrowRight: '.go.r'}[e.key]; if (b && e.target.tagName !== 'INPUT') { Xocial.big.querySelector(b)?.click(); return; } } key.call(this, e); }; }

@@ -3,7 +3,7 @@
 // opens the way, and the guard finds out too late whose card it is. Late in the evening he sleeps on his chair. In the last
 // room hangs a board, and on it is what nobody will ever explain. Whoever is found there twice at night doesn't walk out.
 const Hostel = {
-  IN: [108.7, 48.95, 121.3, 57.05], ROOM: [111.2, 51.1, 119.2, 57], DOOR: [105.2, 47.55], HALL: [110.0, 49.9, 90], OUT: [105.2, 46.2, 180], LAST: [119.3, 55.3], BOARD: [111.35, 1.62, 54.3], TABLE: [114.6, 54.2],
+  IN: [108.7, 48.95, 121.3, 57.05], ROOM: [111.2, 51.1, 119.2, 57], DOOR: [104.35, 47.45], HALL: [110.0, 49.9, 90], OUT: [104.35, 46.2, 180], LAST: [119.3, 55.3], BOARD: [111.35, 1.62, 54.3], TABLE: [114.6, 54.2],
   ASLEEP: 1365, card: '', spot: null, found: 0, caught: 0, fade: null, room: 0, seen: false, scene: null, up: 0, peeps: null, told: 0, shutAt: 0,
   /** Where Dipu may have lost it. */
   LOST: [[-17.9, -51.6], [15.9, -12.9], [-2.1, -8.9], [96.8, 41.9], [23.4, -4.4]],

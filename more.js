@@ -210,3 +210,23 @@
   reply('They wanted me on the middle chair once. I had a fever that day. I’ve kept the thermometer.', ['Who sat there instead?', 'You can see it in the photo. Right in the middle. | 1 | Dark glasses.', {k: 'glasses'}], ['Lucky.', 'That’s one word for it. I haven’t slept well since.']);
   reply('They’re collecting money for flowers. I gave ten. Nobody says who they’re for.', ['Has somebody died?', 'No! | .8 | Not… no.'], ['I’ll give ten, too.', 'No. Not you. | 1 | I mean, we already have enough.']);
 }
+
+// Papers to find on top of those in talk.js: more of the other people's small days, a few with something under them, and three in the player's own handwriting
+PAPERS.push(
+  {who: 'In your own handwriting', t: 'If you find this: you’ve written it before.\n\nDon’t look for the date. I’ve torn it off so that you don’t get frightened.', k: 'four', c: '#dfe9f2'},
+  {who: 'In your own handwriting', t: 'Things that are different this year:\n\n1. Ponit is nicer\n2. the biscuits\n3.', c: '#dfe9f2'},
+  {who: 'In your own handwriting', t: 'The third step on the stairs creaks.\n\nI don’t use the stairs. I use the lift.', k: 'walk', c: '#dfe9f2'},
+  {who: 'Ponit, on a napkin', t: '27 = 3 × 3 × 3\n303 = 3 × 101\n4 am = 2 × 2\n\n3 + 3 + 3 = 9 chairs taken!!\n\nI don’t know what this is for, but it’s BEAUTIFUL', k: 'chair', c: '#f4efe6'},
+  {who: 'Ponit’s cricket team', t: '1 Ponit (captain)\n2 Joy (stump)\n3 Dipu\n4 Rana\n5 the guard\n6 the guard’s dog\n7 the guard’s dog\n8 a man from the bus\n9 his mother\n10 –\n11 you!!! (please)'},
+  {who: 'Ponit, idea no. 41', t: 'What if the app hums when you go the right way?\n\nUnderneath, in small letters: “Yes, if it stops when they talk to somebody.”\n\nUnderneath that: “YOU’RE A GENIUS”', c: '#f3e58f'},
+  {who: 'Test sheet, start button', t: 'Person 1: found it\nPerson 2: found it\nPerson 3: found it\nPerson 4: “Which of the two?”\n\nThere is only one.', k: 'phone'},
+  {who: 'Contrast check', t: 'Violet on black: good\nWhite on violet: good\nLong pale dress on dark corridor: very good. Seen from 40 metres.', k: 'walk'},
+  {who: 'Mampi, crossed out', t: 'Button texts, version 6:\n\n“Go”\n“Go now”\n“You can still go”', c: '#f7b8c8'},
+  {who: 'Canteen', t: 'Tea ........ 10\nSamosa ..... 15\nBiscuits ... Joy has them\n\nOn the 28th we open at 9.\nOne plate less.', k: 'four'},
+  {who: 'Seating plan, bus 18:00', t: '1 Mampi\n2 Rupa\n3 Tuli\n4 Officer\n5 Officer\n6 –\n7 you (crossed out)'},
+  {who: 'Tailor', t: 'One jacket, blue.\nPick-up: the 27th, evening.\nPaid by: the office.\n\nThe customer doesn’t know. A surprise!', k: 'chair'},
+  {who: 'Library, reminder', t: '“How to Say No”, two copies.\n\nOne has been out since last year. The other one is on your desk. You haven’t opened it.'},
+  {who: 'Lift, notice', t: 'The lift is all right.\n\nIt likes to go up by itself. Please don’t wait for it at night. It isn’t coming for you.\n\n(It isn’t bringing anybody, either.)', k: 'walk'},
+  {who: 'Somebody’s sum', t: 'Went up: 11\nCame down: 10\n\nChecked twice. P. says it’s an off by one.', k: 'four'},
+  {who: 'Folded very small', t: 'S. was here.\n\nThe phone has to stay ON. That’s all I know. Pass it on.', k: 'charger'},
+);
