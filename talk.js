@@ -58,10 +58,11 @@ const Talk = {
   },
   Tuli: {
     hi: [[['', 'Hi. I’m waiting. For what, I forgot.']]], ask: [[['', 'I’d do anything for a coffee. The pantry on the first floor has some.']]],
-    dark: [{l: [['', 'Can you bring me a coffee from the pantry? First floor. Then I’ll tell you something.']]}], taunt: [[['', 'Wow. And without coffee, too.']]], me: [[['', 'Ask me something easier.'], 1, ['', 'Did you come alone today?']]],
+    dark: [{l: [['', 'Can you bring me a coffee from the pantry? First floor. Then I’ll tell you something.']]}], after: [[['', 'You came back without spilling it. That’s more than the last one managed.']], [['', 'If they ask you to sit in the middle for a photo, be ill.']], [['', 'I asked for the staff list of last year. They gave me one with a hole in it.']]], taunt: [[['', 'Wow. And without coffee, too.']]], me: [[['', 'Ask me something easier.'], 1, ['', 'Did you come alone today?']]],
   },
   'Mr. Saha': {
     hi: [[['', 'Shh. Good day.']]], ask: [[['', 'Books come back late here. Some come back wet.']], [['', 'If you look for something on circuits, second shelf. If you look for something else, no.']]],
+    late: [[['', 'We closed at six.']], [['', 'Still here? So am I. One of us should go home.']], [['', 'I’m waiting for somebody to bring a book back.']]],
     dark: [{k: 'four', l: [['', 'Somebody left a diary here. Nobody asks for it.'], ['', 'I read one page. I won’t read another.']]}, {l: [['', 'There’s a gap in the yearbooks. The same gap every year.']]}, {k: 'glasses', l: [['', 'I used to know them all by name, the ones with the glasses. One a year.']]}, {k: '303', l: [['', 'The clock over the door stops at three past three. I set it every morning.']]}],
     taunt: [[['', 'Shh.']]], me: [[['', 'Sit down.'], 1, ['', 'No. Don’t sit down. Go home.']]],
   },

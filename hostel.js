@@ -22,7 +22,7 @@ const Hostel = {
   get guard() { return Folk.by['Hostel guard']; },
   lines(w) {
     if (this.asleep) { this.enter(w); return; }
-    if (this.card !== 'have') { Folk.say(...Folk.one('gate', Talk.hostel.no)); return; }
+    if (this.card !== 'have') { const g = this.guard, q = 'Hostel ID card?'; if (g && !g.off && Folk.answers(q).length) Folk.faces(g, w, 6, [g.name, q]); else Folk.say(...Folk.one('gate', Talk.hostel.no)); return; }
     this.found++; Folk.say(...Folk.one('card', Talk.hostel.card), () => this.enter(w));
   },
   offers(w, try_) {

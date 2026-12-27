@@ -59,7 +59,7 @@ The night starts at 2:50 (never 12 or 1), lasts about 14 minutes, 3:03 is the be
 - The word "sacrifice" at most once. "The gathering", "the meeting" or silence frighten more.
 
 **How it speaks**
-- **Words are only ever in the subtitles.** Whoever speaks mumbles along without words (`murmur.js`); no recorded or synthetic speech. (The app on the phone does have its voice.)
+- **Words are only ever in the subtitles.** Whoever speaks makes the hush-hush gibberish of the blind walk (`Choir` syllables, whispered, played by `murmur.js`). The owner found synthetic voices annoying: never again. The player's own lines and thoughts are silent. (The app on the phone does have its voice.)
 - Silent mode (Q) means no sound at all, without exceptions.
 - No breathing sounds for her. English in short, plain sentences. No emojis; icons are Lucide icons.
 
@@ -145,8 +145,13 @@ Plain JavaScript and WebGL2, no framework, no build step, no downloads. Files ar
 - [x] **The road without an end** (`Road` in `campus.js`, `loop.js`). At both sides of the gate's stretch lies the same double bend through the forest, tree for tree (walls of kind `jungle` with the same `seed`). Halfway round, `Loop.move` shifts the walker to the same place in the other bend, so they come back to the gate from the other side. It only works because the two bends are moved, not turned, against each other: the sun and the shadows stay right. Change one bend and the other must change in the same way, so change only `Road`.
   - Somebody stands there: first he stops them, then he knows them, then he is blind, then only his cane lies there, then somebody in the player's own jacket, then nobody. His face is one of those on the hostel's board; nobody says so.
 - [x] **The player's own lines** (`Talk.mine`): what they say comes first, with the name "Me". Thoughts have no name.
-- [x] **Small voices** (`murmur.js`): wordless mumbling, a sound for every syllable, pitch and pace by person. Replaces the earlier rule "no voices at all" (owner, 2026-12-27). Thoughts have none, and Q silences everything.
+- [x] **The gibberish** (`murmur.js`): whoever speaks makes the whispered syllables of the blind walk for as long as their line stands there, from where they are. The voices made before (one sound per syllable) are gone, the owner found them annoying (2026-12-27). Q silences everything.
 - [x] The talk box closes when one turns away, and other things can be used while nobody speaks. A coffee can always be taken.
+- [x] **The choice wheel** (`wheel.js`, `wheel.css`): a flat ring, never tilted, up to six choices left and right of it. The mouse pushes the arrow towards one, click or Space says it; also 1 to 6, arrow keys, right stick or D-pad, and on phones a list to tap. While it is open the mouse doesn't turn the view; walking on closes it. The hand with the phone goes down while they talk (`body.talking`). The lift's floors keep their bar.
+- [x] **Answers** (`answers.js`): what the player can say to a line, found by the line word for word (change a line in `talk.js`, change its key there too). Each only once. `r` leads on to further answers, `k` is something learned, `x` was rude, `end` ends it. Lines without answers of their own get general ones. What one has heard of elsewhere can be asked about (`AnswersAny.about`).
+- [x] **Others ask first** (`Folk.faces`): the Director, the teacher, the hostel guard, the man on the road and whoever is followed ask something, and the wheel opens for the answer.
+- [x] Mr. Saha, a heavy man, always sits at the desk at the back of the Library, also after closing time (`Talk['Mr. Saha'].late`).
+- [x] **People who drift about** (`Folk.ROAM`, `Folk.drift`): five on the first floor, in and out of the glass doors onto the roof of the porch (not in the rain), three outside, from a place to the next at random during working hours.
 - [ ] More words: every person should have enough lines that two visits hardly repeat. Keep them short, and never explain.
 - [ ] Try what section 6 still lists as not tried.
 
