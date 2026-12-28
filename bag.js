@@ -433,17 +433,17 @@ const Bag = {
     ];
     const rise = p.y ?? 0;
     const box = (lx, ly, lz, sx, sy, sz, col) => {
-      const a = sc * sx, b = sc * sy, c = sc * sz;
+      const a = sc * sx, b = sc * sy, c = sc * sz, ly0 = ly - .5 * sy;
       const o = [
-        ctr[0] + sc * (lx * X[0] + ly * Y[0] + lz * Z[0]),
-        ctr[1] + sc * (lx * X[1] + ly * Y[1] + lz * Z[1]),
-        ctr[2] + sc * (lx * X[2] + ly * Y[2] + lz * Z[2]),
+        ctr[0] + sc * (lx * X[0] + ly0 * Y[0] + lz * Z[0]),
+        ctr[1] + sc * (lx * X[1] + ly0 * Y[1] + lz * Z[1]),
+        ctr[2] + sc * (lx * X[2] + ly0 * Y[2] + lz * Z[2]),
       ];
       r.put(r.block, [
         X[0] * a, X[1] * a, X[2] * a, 0,
         Y[0] * b, Y[1] * b, Y[2] * b, 0,
         Z[0] * c, Z[1] * c, Z[2] * c, 0,
-        o[0], o[1] - .5 * b, o[2], 1,
+        o[0], o[1], o[2], 1,
       ], [a * a, b * b, c * c], col);
     };
     const decal = (key, w, h, lx, ly, lz, flipBack, drawFn) => {
@@ -482,20 +482,31 @@ const Bag = {
       r.bar(pt(-.011, .074, -.026), pt(.011, .074, -.026), .0065 * sc, [.09, .08, .08], .0065 * sc);
       r.bar(pt(-.002, .073, .016), pt(.002, .073, .016), .0025 * sc, [.09, .08, .08], .0025 * sc);
     } else if (id === 'key') {
-      const gold = [.84, .63, .16], darkGold = [.74, .53, .13], tag = [.92, .88, .78];
-      // Smooth hollow 16-segment circular brass bow ring.
-      const n = 16, br = .021;
-      for (let i = 0; i < n; i++) {
-        const a0 = (i / n) * PI * 2, a1 = ((i + 1) / n) * PI * 2;
-        r.bar(pt(cos(a0) * br, .036 + sin(a0) * br, 0), pt(cos(a1) * br, .036 + sin(a1) * br, 0), .0048 * sc, gold);
-      }
-      // Shaft & two notched teeth.
+      const gold = [.84, .63, .16], darkGold = [.74, .53, .13], tag = [.92, .88, .78], metal = [.46, .48, .52];
+      const torus = (cx_, cy_, cz_, rx_, ry_, tilt, segs, thick, col) => {
+        const ct = cos(tilt), st = sin(tilt), ptAt = i => {
+          const a = (i / segs) * PI * 2, u = cos(a) * rx_, v = sin(a) * ry_;
+          return pt(cx_ + u * ct, cy_ + v, cz_ + u * st);
+        };
+        let p0 = ptAt(0);
+        for (let i = 1; i <= segs; i++) {
+          const p1 = ptAt(i);
+          r.bar(p0, p1, thick, col);
+          r.orb(p0[0], p0[1], p0[2], thick, thick, col);
+          p0 = p1;
+        }
+      };
+      // Smooth continuous brass bow ring (sphere joints eliminate cylinder V-notches).
+      torus(0, .036, 0, .021, .021, 0, 24, .0048 * sc, gold);
+      // Collar, shaft & two notched teeth.
+      r.bar(pt(0, .018, 0), pt(0, .011, 0), .0076 * sc, darkGold);
       r.bar(pt(0, .016, 0), pt(0, -.062, 0), .0058 * sc, [.86, .65, .18]);
+      r.orb(...pt(0, -.062, 0), .0056 * sc, .0056 * sc, [.86, .65, .18]);
       box(.013, -.036, 0, .017, .010, .005, darkGold);
       box(.016, -.053, 0, .022, .011, .005, darkGold);
-      // Metal split ring connecting bow to the tag's top hole.
-      r.bar(pt(.018, .022, 0), pt(.036, -.005, .004), .0024 * sc, [.38, .40, .44]);
-      // Cream tag centered cleanly at y = -.026 so front/back decals sit 100% flush with zero floating backing box.
+      // Circular steel split-ring loop threading through both the bow rim (.015, .021) and tag hole (.036, -.008).
+      torus(.025, .009, .002, .018, .019, .24, 18, .0019 * sc, metal);
+      // Cream tag centered at (.036, -.026, .004); local-Y box keeps front/back decals flush at any angle.
       box(.036, -.026, .004, .038, .052, .004, tag);
       decal('keyFront', .036, .050, .036, -.026, .0066, false, (g, w, h) => {
         g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h);
@@ -546,12 +557,13 @@ const Bag = {
       });
     }
 
-    // Project real painted right hand (#hand3d) onto the WebGL item's exact grip edge.
-    if (h3 && typeof Renderer !== 'undefined' && typeof document !== 'undefined') {
+    // Project real painted right hand (#hand3d) onto wide WebGL items; skip for narrow key so fingertips never float detached.
+    if (h3 && id === 'key') { h3.hidden = true; }
+    else if (h3 && typeof Renderer !== 'undefined' && typeof document !== 'undefined') {
       const stage = document.getElementById('stage');
       const sr = stage?.getBoundingClientRect?.();
       if (sr && sr.width > 0) {
-        const gripR = isCoffee ? .044 : .034;
+        const gripR = isCoffee ? .044 : .021;
         const gripY = isCoffee ? -.004 : -.008;
         const pL = Renderer.project(cam, ...pt(-gripR, gripY, 0));
         const pR = Renderer.project(cam, ...pt(gripR, gripY, 0));
