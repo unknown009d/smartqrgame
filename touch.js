@@ -10,6 +10,7 @@ const Touch = {
     // Under the right thumb: whatever can be done here, and beside it the microphone; above them the torch and looking back
     this.use = add('use', '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>', '', () => {}); this.what = make('span', 'what', ''); deck.append(this.what); w.grip(this.use);
     add('mic', '<path d="M12 19v3M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>', 'Talk to the app', () => w.talk());
+    add('inspect-item', '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/>', 'Inspect held item', () => w.raise(true));
     { const b = add('sweep', '<path d="M5 19 17 7"/><circle cx="18" cy="6" r="1.6"/><path d="M3 13a10 10 0 0 1 8-8" stroke-dasharray="2.5 2.5"/>', 'Sweep cane', () => {}); b.onpointerdown = e => { try { b.setPointerCapture(e.pointerId); } catch {} w.sweep?.(true); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { w.sweep?.(false); }; b.oncontextmenu = e => e.preventDefault(); }
     this.torch = add('torch', '<g class="lit"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12zM6 6h12M12 12v.01"/></g><g class="out"><path d="M16 16v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4M7 2h11v4c0 2-2 2-2 4v1M11 6h7M2 2l20 20"/></g>', 'Torch', () => w.light());
     { const b = add('behind', '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', 'Hold to look back', () => {}); b.onpointerdown = e => { try { b.setPointerCapture(e.pointerId); } catch {} this.back = true; }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { this.back = false; }; b.oncontextmenu = e => e.preventDefault(); }
@@ -17,6 +18,8 @@ const Touch = {
     document.body.append(stick, deck); this.pull(); addEventListener('resize', () => this.size()); this.size();
     // A tap on the phone at the side brings it up; only then its own buttons count
     const phone = document.getElementById('phone'), aside = () => this.on && !document.body.classList.contains('raised'); for (const k of ['pointerdown', 'pointerup', 'click']) phone.addEventListener(k, e => { if (!aside()) return; e.stopPropagation(); e.preventDefault(); if (k === 'click') w.bring(); }, true);
+    const heldEl = document.getElementById('held-right');
+    if (heldEl) for (const k of ['pointerdown', 'pointerup', 'click']) heldEl.addEventListener(k, e => { if (!aside()) return; e.stopPropagation(); e.preventDefault(); if (k === 'click') w.raise(true); }, true);
   },
   /** What can be done here, if anything ([text]), and whether there is a torch to switch and it's on. */
   offers(text, down, torch, lamp) { if (this.said !== text) { this.said = text; document.body.classList.toggle('offers', !!text); if (text) { this.what.textContent = text; this.use.ariaLabel = this.use.title = text; } } this.use.classList.toggle('down', down); const q = `${torch}${lamp}`; if (this.torch_ !== q) { this.torch_ = q; this.torch.hidden = !torch; this.torch.setAttribute('aria-pressed', lamp); this.torch.ariaLabel = this.torch.title = lamp ? 'Torch off' : 'Torch on'; } },

@@ -8,8 +8,27 @@ const LOOK = {
   both:  {bands: .85, stroke: .9, cool: 1, rich: 1.08, line: [1.3, .80, 1.3], glow: .62, paper: .45, dab: 2, dusk: .34, tone: [.055, .075, .09]},
 }[(() => { const q = new URLSearchParams(location.search).get('look'); try { if (q) sessionStorage.setItem('look', q); return q || sessionStorage.getItem('look') || 'both'; } catch { return q || 'both'; } })()] ?? null;
 
-/** Phones and tablets get a lighter picture: the same drawing with fewer looks at every point of it. ?light=1 or 0 in the address decides it. */
-const LIGHT = (() => { const q = new URLSearchParams(location.search).get('light'); return q ? q !== '0' : matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches; })();
+/** Detect software/CPU WebGL (no hardware GPU, e.g. SwiftShader/WARP/llvmpipe — works even under Brave fingerprinting shields). */
+const SOFT_GPU = (() => {
+  try {
+    const c = document.createElement('canvas');
+    const fast = c.getContext('webgl2', {failIfMajorPerformanceCaveat: true});
+    if (!fast) return true;
+    const dbg = fast.getExtension('WEBGL_debug_renderer_info');
+    const ren = String((dbg && fast.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) || fast.getParameter(fast.RENDERER) || '');
+    const soft = /swiftshader|llvmpipe|software|basic render|microsoft basic|warp|lavapipe|mesa offscreen|cpu/i.test(ren);
+    fast.getExtension('WEBGL_lose_context')?.loseContext();
+    return soft;
+  } catch { return false; }
+})();
+
+/** Phones, tablets, and PCs without a hardware GPU get a lighter picture: the same drawing with fewer looks at every point of it. ?light=1 or 0 or Pause → Lite graphics decides it. */
+const LIGHT = (() => {
+  const q = new URLSearchParams(location.search).get('light');
+  if (q !== null) return q !== '0';
+  try { const s = localStorage.getItem('sim-light'); if (s === '1' || s === '0') return s === '1'; } catch {}
+  return SOFT_GPU || (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches);
+})();
 
 if (LOOK) {
   /** A ball without edges; a rough one is a cloud of smaller ones, as a brush would dab a crown of leaves. */
@@ -113,6 +132,6 @@ void main(){
     if (!LIGHT) for (const [from, to] of [[A, [A, gl.NONE]], [B, [gl.NONE, B]]]) { gl.readBuffer(from); gl.drawBuffers(to); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.pics[1]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.pics[0]); gl.generateMipmap(gl.TEXTURE_2D);
     const dz_ = ((typeof Haunt !== 'undefined' && Haunt.daze()) || [0, 0, 0, 0]).slice(); if (typeof Sprint !== 'undefined' && Sprint.zoomBlur > 0) dz_[2] += Sprint.zoomBlur;
-    gl.uniform1i(u.col, 0); gl.uniform1i(u.geo, 1); gl.uniform2f(u.px, 1 / this.w, 1 / this.h); gl.uniform2f(u.size, w, h); gl.uniform3fv(u.line, LOOK.line); gl.uniform3fv(u.tone, LOOK.tone); gl.uniform4f(u.fx, LOOK.glow, LOOK.paper, LOOK.dab, LOOK.dusk); gl.uniform1f(u.rich, LOOK.rich); gl.uniform4fv(u.daze, dz_); gl.uniform1f(u.haze, this.haze || 0); gl.uniform1f(u.deep, this.deep || 0); gl.uniform1f(u.now, performance.now() / 1000 % 60); if (typeof Waves !== 'undefined') Waves.give(gl, u, this.R.cam, w, h); else gl.uniform1f(u.numb, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
+    gl.uniform1i(u.col, 0); gl.uniform1i(u.geo, 1); gl.uniform2f(u.px, 1 / this.w, 1 / this.h); gl.uniform2f(u.size, w, h); gl.uniform3fv(u.line, LOOK.line); gl.uniform3fv(u.tone, LOOK.tone); gl.uniform4f(u.fx, LOOK.glow, LOOK.paper, SOFT_GPU ? 0 : LOOK.dab, LOOK.dusk); gl.uniform1f(u.rich, LOOK.rich); gl.uniform4fv(u.daze, dz_); gl.uniform1f(u.haze, this.haze || 0); gl.uniform1f(u.deep, this.deep || 0); gl.uniform1f(u.now, performance.now() / 1000 % 60); if (typeof Waves !== 'undefined') Waves.give(gl, u, this.R.cam, w, h); else gl.uniform1f(u.numb, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
   }
 }

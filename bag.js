@@ -168,23 +168,6 @@ const Bag = {
       this.stageEl.addEventListener('pointerup', stop);
       this.stageEl.addEventListener('pointercancel', stop);
     }
-
-    // Direct pointer/touch drag rotation for WebGL 3D items when unlocked or on touchscreens.
-    let dlx = 0, dly = 0, drag3d = false;
-    document.addEventListener('pointerdown', e => {
-      if (!this.is3d() || !this.raised || this.on || e.button) return;
-      if (document.pointerLockElement) return;
-      if (e.target?.id === 'stage') { drag3d = true; dlx = e.clientX; dly = e.clientY; }
-    });
-    document.addEventListener('pointermove', e => {
-      if (!drag3d) return;
-      const dx = e.clientX - dlx, dy = e.clientY - dly; dlx = e.clientX; dly = e.clientY;
-      this.tyaw += dx * .48;
-      this.tpitch = cl(this.tpitch - dy * .36, -58, 58);
-    });
-    const end3d = () => { drag3d = false; };
-    document.addEventListener('pointerup', end3d);
-    document.addEventListener('pointercancel', end3d);
   },
 
   /** Everything currently carried, derived from real story state. */
@@ -315,7 +298,9 @@ const Bag = {
     this.raised = now;
     if (this.tipEl) {
       this.tipEl.hidden = !now;
-      if (now) this.tipEl.textContent = 'Move mouse to rotate · E / Right-click to lower · Tab for wheel';
+      if (now) this.tipEl.textContent = typeof Touch !== 'undefined' && Touch.on
+        ? 'Drag to rotate · Tap ↓ to lower'
+        : 'Move mouse to rotate · E / Right-click to lower · Tab for wheel';
     }
     if (!now) { this.dragging = false; this.stageEl?.classList.remove('dragging'); }
   },
@@ -557,7 +542,7 @@ const Bag = {
           const a = abs(((this.yaw % 360) + 540) % 360 - 180);
           const turned = this.raised ? cl((max(a, abs(this.pitch) * 1.4) - 6) / 18, 0, 1) : 0;
           const lookFade = (1 - rk) * cl((k - .25) / .50, 0, 1);
-          const op = cl(1 - max(rk * .62, turned, lookFade), 0, 1);
+          const op = cl(1 - max(rk * 1.4, turned, lookFade), 0, 1);
           h3.style.width = `${wPx.toFixed(1)}px`;
           h3.style.transform = `translate(${(cxPx - wPx / 2).toFixed(1)}px,${(cyPx - wPx * mix(.84, .68, k)).toFixed(1)}px)`;
           h3.style.opacity = op.toFixed(3);

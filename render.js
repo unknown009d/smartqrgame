@@ -2,7 +2,7 @@
 // Draws the campus with WebGL: once for the stage, and once more for the phone's camera.
 class Renderer {
   constructor(canvas, world, glsl) {
-    const gl = this.gl = canvas.getContext('webgl2', {antialias: true, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance'});
+    const gl = this.gl = canvas.getContext('webgl2', {antialias: !LIGHT, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance'});
     if (!gl) throw new Error('This browser has no WebGL 2.');
     this.canvas = canvas;
     // First light: cool shade, one low warm sun, mist that takes on the colour of the sky behind it.

@@ -49,6 +49,7 @@ body.touring #story{display:block}
 #dots button.on::before{background:var(--brand)}
 #steps{display:flex;margin:4px -8px 0}#steps button{width:44px;padding:0;display:grid;place-items:center}#steps button:last-child{margin-left:auto}
 #mapCard{position:fixed;left:16px;bottom:16px;width:230px;overflow:hidden;z-index:4}
+body:not(.touring) #mapCard{display:none!important}
 #map{display:block;width:100%;height:160px;cursor:pointer}
 #mapCard p{display:none;font-size:15px;color:var(--soft);padding:10px 16px}
 #mapSize{position:absolute;right:0;top:0;width:44px;padding:0;display:grid;place-items:center}
@@ -61,8 +62,7 @@ body.away:not(.holding-item) #right,body.away:not(.holding-item):not([data-view=
 body.holding-item #phone{display:none}
 body.holding-item #held-right{display:grid}
 body.holding-3d #right{display:none!important}
-body.holding-item.raised #held-right~.palm{opacity:calc(1 - var(--turned,0))}
-body.holding-item.raised .palm-back{opacity:calc(1 - var(--backturn,0))}
+body.holding-item.raised .palm{opacity:0!important;transition:opacity .18s}
 body.holstered:not(.holding-item) #right{translate:0 90vh;opacity:0;pointer-events:none}
 #screen::after{content:"";position:absolute;inset:0;z-index:5;background:#020203;opacity:0;pointer-events:none;transition:opacity .16s}body.away #screen::after{opacity:1;pointer-events:auto;cursor:pointer}
 #pocket{position:fixed;right:16px;top:16px;width:44px;padding:0;display:grid;place-items:center;z-index:8}#pocket svg,#quiet svg{width:20px;height:20px;display:block}#quiet{position:fixed;right:68px;top:16px;width:44px;padding:0;display:grid;place-items:center;z-index:8}#quiet .still,#quiet.still .aloud{display:none}#quiet.still .still{display:block}body:is(.away,.phonedead) #quiet{display:none}#pocket .off,body.away #pocket .on{display:none}body.away #pocket .off{display:block}
@@ -168,7 +168,7 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
 .home-end span{font-size:17px;color:#b8c4c6}
 @media(prefers-reduced-motion:reduce){#phone.buzz{animation:none}#spot i{animation:none}#last,#screen[data-hurt] :is(#glass,#app){animation:none!important}*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="pause.css?v=1762"><link rel="stylesheet" href="controls.css?v=1763"><link rel="stylesheet" href="touch.css?v=1803"><link rel="stylesheet" href="pad.css?v=1764"><link rel="stylesheet" href="inspect.css?v=1799"><link rel="stylesheet" href="pc.css?v=1794"><link rel="stylesheet" href="desktop.css?v=1794"><link rel="stylesheet" href="wheel.css?v=1803"><link rel="stylesheet" href="bag.css?v=1802">
+<link rel="stylesheet" href="pause.css?v=1762"><link rel="stylesheet" href="controls.css?v=1763"><link rel="stylesheet" href="touch.css?v=1804"><link rel="stylesheet" href="pad.css?v=1764"><link rel="stylesheet" href="inspect.css?v=1804"><link rel="stylesheet" href="pc.css?v=1794"><link rel="stylesheet" href="desktop.css?v=1794"><link rel="stylesheet" href="wheel.css?v=1803"><link rel="stylesheet" href="bag.css?v=1802">
 </head>
 <body class="title" data-view="eyes">
 <canvas id="stage" role="img" aria-label="The campus from above, with a person walking through it holding a phone and a white cane"></canvas>
@@ -185,7 +185,7 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
   <h3>Put in the way</h3><div class="row" id="put"></div>
   <p>The paths are the real campus map; the rooms are drawn around them.</p>
  </div>
- <div id="controls"><h3>Controls</h3><dl><div><dt>Mouse</dt><dd>Look around</dd></div><div><dt>W A S D / Arrows</dt><dd>Walk</dd></div><div><dt>Shift</dt><dd>Hurry</dd></div><div><dt>Hold R</dt><dd>Look back while you walk on</dd></div><div><dt>E / Right click</dt><dd>Lift phone or held item</dd></div><div><dt>Tab</dt><dd>Item wheel (hold or tap)</dd></div><div><dt>Hold left click</dt><dd>Talk to the app</dd></div><div><dt>I</dt><dd>Turn the phone in your hand: volume, power button, damage</dd></div><div><dt>P</dt><dd>Phone away, or open</dd></div><div><dt>Q</dt><dd>App silent, or talking</dd></div><div><dt>C</dt><dd>Phone’s camera</dd></div><div><dt>H</dt><dd>Phone’s home screen, with its other apps</dd></div><div><dt>Space</dt><dd>Talk to somebody, read, sit down</dd></div><div><dt>V / Middle click</dt><dd>Sweep white cane</dd></div><div class="late"><dt>F</dt><dd>Torch on or off</dd></div><div><dt>M</dt><dd>Large map</dd></div><div><dt>Esc</dt><dd>Pause, and the map</dd></div></dl></div>
+ <div id="controls"><h3>Controls</h3><dl><div><dt>Mouse</dt><dd>Look around</dd></div><div><dt>W A S D / Arrows</dt><dd>Walk</dd></div><div><dt>Shift</dt><dd>Hurry</dd></div><div><dt>Hold R</dt><dd>Look back while you walk on</dd></div><div><dt>E / Right click</dt><dd>Lift phone or held item</dd></div><div><dt>Tab</dt><dd>Item wheel (hold or tap)</dd></div><div><dt>Hold left click</dt><dd>Talk to the app</dd></div><div><dt>I</dt><dd>Turn the phone in your hand: volume, power button, damage</dd></div><div><dt>P</dt><dd>Phone away, or open</dd></div><div><dt>Q</dt><dd>App silent, or talking</dd></div><div><dt>C</dt><dd>Phone’s camera</dd></div><div><dt>H</dt><dd>Phone’s home screen, with its other apps</dd></div><div><dt>Space</dt><dd>Talk to somebody, read, sit down</dd></div><div><dt>V / Middle click</dt><dd>Sweep white cane</dd></div><div class="late"><dt>F</dt><dd>Torch on or off</dd></div><div><dt>M</dt><dd>Map</dd></div><div><dt>Esc</dt><dd>Pause, and the map</dd></div></dl></div>
 </div>
 <div id="story" class="card" aria-live="polite"></div>
 <div id="mapCard" class="card"><canvas id="map" role="img" aria-label="Map of the campus"></canvas><button id="mapSize"></button><p>Press a path to close or open it. Press anywhere else to walk there.</p></div>
@@ -223,8 +223,8 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
 <div id="pc" hidden></div>
 <div id="fail" hidden></div>
 <script src="world.js?v=1758"></script>
-<script src="sky.js?v=1792"></script><script src="weather.js?v=1757"></script><script src="look.js?v=1771"></script><script src="render.js?v=1798"></script>
-<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=${f === 'models' || f === 'level' || f === 'campus' ? 1801 : 1800}"><\/script>`);</script>
+<script src="sky.js?v=1792"></script><script src="weather.js?v=1757"></script><script src="look.js?v=1806"></script><script src="render.js?v=1806"></script>
+<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=${f === 'level' ? 1806 : f === 'models' || f === 'campus' ? 1801 : 1800}"><\/script>`);</script>
 <script src="own.js?v=1800"></script>
 <script src="phone.js?v=1757"></script>
 <script src="her.js?v=1757"></script>
@@ -238,9 +238,9 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
 <script src="flesh.js?v=1757"></script>
 <script src="gouge.js?v=1757"></script>
 <script src="loose.js?v=1783"></script><script src="blind.js?v=1798"></script><script src="cane.js?v=1800"></script>
-<script src="pause.js?v=1765"></script><script src="controls.js?v=1798"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1757"></script><script src="touch.js?v=1798"></script><script src="pad.js?v=1799"></script>
-<script src="talk.js?v=1786"></script><script src="answers.js?v=1784"></script><script src="wheel.js?v=1803"></script><script src="ponit.js?v=1797"></script><script src="more.js?v=1795"></script><script src="folk.js?v=1797"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1799"></script><script src="hostel.js?v=1792"></script><script src="bus.js?v=1792"></script><script src="rides.js?v=1795"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1795"></script><script src="web.js?v=1795"></script><script src="pc.js?v=1795"></script><script src="desktop.js?v=1795"></script><script src="xocial.js?v=1795"></script><script src="backend.js?v=1795"></script><script src="bag.js?v=1802"></script><script src="bio.js?v=1796"></script>
-<script src="main.js?v=1803"></script>
+<script src="pause.js?v=1806"></script><script src="controls.js?v=1805"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1757"></script><script src="touch.js?v=1804"></script><script src="pad.js?v=1805"></script>
+<script src="talk.js?v=1786"></script><script src="answers.js?v=1784"></script><script src="wheel.js?v=1803"></script><script src="ponit.js?v=1797"></script><script src="more.js?v=1795"></script><script src="folk.js?v=1797"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1799"></script><script src="hostel.js?v=1792"></script><script src="bus.js?v=1792"></script><script src="rides.js?v=1795"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1795"></script><script src="web.js?v=1795"></script><script src="pc.js?v=1795"></script><script src="desktop.js?v=1795"></script><script src="xocial.js?v=1795"></script><script src="backend.js?v=1795"></script><script src="bag.js?v=1804"></script><script src="bio.js?v=1796"></script>
+<script src="main.js?v=1806"></script>
 <script src="voice.js?v=1757" async></script>
 </body>
 </html>

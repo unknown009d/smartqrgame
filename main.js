@@ -305,17 +305,20 @@ function ambient(out) {
   }); return out;
 }
 /** Where the pictures come too slowly, [ms] apart, they get a little coarser; if that doesn't help, it's something else, and they get fine again for good. */
-let fine = 1, gaps = [], first = 0, slow = 0, calmly = 0, most_ = 1.25;
-/** On phones: coarser as long as that helps, down to what still reads as a drawing, and finer again when there's plenty of time. A browser that only shows 30 a second is left alone. */
+let fine = typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? .72 : 1, gaps = [], first = 0, slow = 0, calmly = 0, most_ = typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? .9 : 1.25, slowHinted = false;
+/** On phones & no-GPU PCs: coarser as long as that helps, down to what still reads as a drawing, and finer again when there's plenty of time. A browser that only shows 30 a second is left alone. */
 function easeLight(ms) {
   if (ms > 400 || Pause.on || titled()) { gaps = []; return; } if (gaps.push(ms) < 30) return; const m = gaps.sort((a, b) => a - b)[15]; gaps = [];
-  if (slow && m > slow * .93 && m < 36) { fine = min(1.25, fine + .15); first = -1; slow = 0; most_ = fine; fit(); return; } slow = 0; if (m < 18 && first >= 0) { if (++calmly > 5 && fine < most_ - .01) { calmly = 0; fine = min(most_, fine + .1); fit(); } return; } calmly = 0;
-  if (m > (first < 0 ? 36 : 23) && fine > (m > 48 ? .56 : .71)) { slow = m; fine = max(m > 48 ? .55 : .7, fine - .15); most_ = fine; fit(); } // and not up again, or it would go to and fro
+  if (slow && m > slow * .93 && m < 36) { fine = min(most_, fine + .15); first = -1; slow = 0; most_ = fine; fit(); return; } slow = 0; if (m < 18 && first >= 0) { if (++calmly > 5 && fine < most_ - .01) { calmly = 0; fine = min(most_, fine + .1); fit(); } return; } calmly = 0;
+  const floor_ = typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? .50 : (m > 48 ? .55 : .7);
+  const trigger = typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? 32 : (first < 0 ? 36 : 23);
+  if (m > trigger && fine > floor_ + .01) { slow = m; fine = max(floor_, fine - .15); most_ = fine; fit(); } // and not up again, or it would go to and fro
 }
 function ease(ms) {
   if (LIGHT) { easeLight(ms); return; }
   if (first < 0) return; if (ms > 250 || Pause.on) { gaps = []; return; } if (gaps.push(ms) < 60) return; const m = gaps.sort((a, b) => a - b)[30]; gaps = []; if (m < 21) return;
-  if (fine > .7) { first ||= m; fine -= .2; fit(); } else if (m > first * .8) { fine = 1; first = -1; fit(); }
+  if (m > 42 && !slowHinted && typeof hint === 'function') { slowHinted = true; hint('Running slow? Open Pause → Lite graphics for smoother FPS.', 7); }
+  if (fine > .55) { first ||= m; fine = max(.55, fine - .15); fit(); } else if (m > first * .8) { fine = 1; first = -1; fit(); }
 }
 function fit() {
   dpr = min(LIGHT ? 1 : Touch.on ? 1.5 : 1.75, devicePixelRatio || 1) * fine; W = max(2, stage.clientWidth * dpr | 0); H = max(2, stage.clientHeight * dpr | 0); if (stage.width !== W || stage.height !== H) { stage.width = W; stage.height = H; }
@@ -776,7 +779,7 @@ let taps = 0, tapWait = 0; function tap() { if (Desk.on || Glass.dead && !away) 
   document.addEventListener('mouseup', e => { if (e.button === 1) { Cane.setHold(false); return; } if (e.button === 2) { held2 = false; lift(); if (!raised()) PhoneNav.clear(); } else if (e.button === 0 && press) { clearTimeout(press); press = 0; tap(); } });
   document.addEventListener('contextmenu', e => { if (!titled() && e.target.tagName !== 'INPUT') e.preventDefault(); });
   stage.onpointerdown = e => { if (Pause.on) { Pause.close(); return; } if (Wheel.on && e.pointerType !== 'mouse') { e.preventDefault(); Wheel.touchStart(e); return; } if (caught()) return; from = {x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, yaw: orbit.yaw, tilt: orbit.tilt, far: 0, id: e.pointerId, t: e.pointerType !== 'mouse'}; stage.setPointerCapture(e.pointerId); };
-  stage.onpointermove = e => { if (!from || from.id !== e.pointerId || caught()) return; const dx = e.clientX - from.x, dy = e.clientY - from.y; from.far = max(from.far, hypot(dx, dy)); if (from.far < 6) return; if (view === 'eyes') { const by = from.t ? -.0056 : TURN_; /* a thumb pushes the view, a mouse pulls the picture */ if (!tour) mouse.x -= (e.clientX - from.px) * by; mouse.y -= (e.clientY - from.py) * by; from.px = e.clientX; from.py = e.clientY; } else { orbit.yaw = from.yaw - dx * .006; orbit.tilt = want.tilt = cl(from.tilt + dy * .005, .22, 1.45); } };
+  stage.onpointermove = e => { if (!from || from.id !== e.pointerId || caught()) return; const dx = e.clientX - from.x, dy = e.clientY - from.y; from.far = max(from.far, hypot(dx, dy)); if (from.far < 6) return; if (view === 'eyes') { if (Bag.is3d?.() && raised()) { mouse.x += (e.clientX - from.px) * .0055; mouse.y -= (e.clientY - from.py) * .0055; } else { const by = from.t ? -.0056 : TURN_; /* a thumb pushes the view, a mouse pulls the picture */ if (!tour) mouse.x -= (e.clientX - from.px) * by; mouse.y -= (e.clientY - from.py) * by; } from.px = e.clientX; from.py = e.clientY; } else { orbit.yaw = from.yaw - dx * .006; orbit.tilt = want.tilt = cl(from.tilt + dy * .005, .22, 1.45); } };
   stage.onpointerup = e => { const f = from; from = null; if (!f || f.far >= 6 || !stageCam || tour || e.button) return; if (asEyes()) { if (Inspect.on) Inspect.end(); else if (Touch.on && kept) raise(false); else if (e.pointerType === 'mouse') grab(); return; } const r = stage.getBoundingClientRect(), p = Renderer.ground(stageCam, (e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (p && hypot(p[0] - you.x, p[1] - you.v) < 60) goHere(...p); };
   stage.onwheel = e => {
     e.preventDefault();
@@ -835,7 +838,7 @@ onkeydown = e => {
   else if (k === 'e' && !e.repeat) raise(!kept);
   else if (k === 'p' && !e.repeat && !e.ctrlKey && !e.metaKey) { if (!tour && !titled()) { if (Bag.held) Bag.equipPhone(); else pocket(!away); } }
   else if (k === 'q' && !e.repeat && !e.ctrlKey && !e.metaKey) { if (!tour && !titled() && !away && !Glass.dead) hushApp(); }
-  else if (k === 'm') { e.preventDefault(); enlarge(!big()); }
+  else if (k === 'm' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (!e.repeat) { if (tour) enlarge(!big()); else Pause.open('map'); } }
   else if (k === 't') { e.preventDefault(); if (Bag.held && !Sprint.dropped.phone) Bag.equipPhone(); talk(); }
   else if (k === 'escape') { if (!$('sheet').hidden) listen(false); else if (big()) enlarge(false); else if (kept && !Touch.on) raise(false); else Pause.open(); }
 };
@@ -850,7 +853,7 @@ Folk.put = sitAt; Desk.init({free: () => { free_(); held.clear(); vel.x = vel.v 
 function grip(b) { let took = false; b.onpointerdown = e => { if (Sprint.down > 0) { took = true; Sprint.push(); return; } const sp = Sprint.offer(you); if (sp) { took = true; sp.do(); return; } took = !Den.locked && !!Trap.offer()?.grip; if (took) { try { b.setPointerCapture(e.pointerId); } catch {} const id = e.pointerId, up = q => { if (q.pointerId !== id) return; for (const k of ['pointerup', 'pointercancel']) removeEventListener(k, up, true); Trap.let(); }; for (const k of ['pointerup', 'pointercancel']) addEventListener(k, up, true); /* the button may be hidden by then */ Trap.act(); } else if (Dawn.on) { took = true; Trap.act(); } }; b.onclick = () => { b.blur(); if (took) { took = false; return; } if (Sprint.down > 0) { Sprint.push(); return; } const sp = Sprint.offer(you); if (sp) { sp.do(); return; } if (!Haunt.on && !Haunt.frozen) { Folk.offer(you)?.do(); return; } Den.locked ? Den.hit() : Trap.act(); }; b.oncontextmenu = e => e.preventDefault(); }
 Touch.init({raise(on) { Inspect.end(); raise(on); }, talk: () => talk(), light: () => Trap.light(), turn: () => Inspect.begin(), sweep: on => { if (on) { Cane.pulse(); Cane.setHold(true); } else Cane.setHold(false); }, grip, walk() { Inspect.end(); if (tour || titled()) roam(); },
   bring() { Voice.unlock(); if (away) { pocket(false); return; } raise(true); if (App.phase === 'home' && !tour) { App.open(); App.camera = true; } }}); // A controller (pad.js) does what the keys do
-Pad.init({titled, raised, hint, talk: () => talk(), tap: () => tap(), roam: () => roam(), touring: () => !!tour, tour: d => d > 0 ? next() : play(tour, max(0, at_ - 1), true), look(x, y) { if (tour) return; mouse.x += x; mouse.y += y; }, lift(on) { held2 = on; lift(); if (on) setTimeout(() => raised() && PhoneNav.ensure(), 30); else if (!raised()) PhoneNav.clear(); }, still() { edge = 0; }, keep: () => raise(!kept), map: () => enlarge(!big()), close() { if (big()) { enlarge(false); return true; } if (Trap.book) { Trap.shut(); return true; } if (Lore.reading) { Lore.stepNote(); return true; } return false; }, sweep: () => Cane.pulse(),
+Pad.init({titled, raised, hint, talk: () => talk(), tap: () => tap(), roam: () => roam(), touring: () => !!tour, tour: d => d > 0 ? next() : play(tour, max(0, at_ - 1), true), look(x, y) { if (tour) return; mouse.x += x; mouse.y += y; }, lift(on) { held2 = on; lift(); if (on) setTimeout(() => raised() && PhoneNav.ensure(), 30); else if (!raised()) PhoneNav.clear(); }, still() { edge = 0; }, keep: () => raise(!kept), map: () => { if (tour) enlarge(!big()); else Pause.open('map'); }, close() { if (big()) { enlarge(false); return true; } if (Trap.book) { Trap.shut(); return true; } if (Lore.reading) { Lore.stepNote(); return true; } return false; }, sweep: () => Cane.pulse(),
   phoneNav: d => PhoneNav.move(d), phonePress: () => PhoneNav.press(), phoneBack: () => PhoneNav.back(),
   camera() { if (App.phase !== 'home') App.camera = !App.camera; }, pocket() { if (!tour) pocket(!away); }, home() { if (!tour && !titled()) homeScreen(); }, hush() { if (!tour && !away && !Glass.dead) hushApp(); }, turn: () => Inspect.toggle(), again() { if (said_ && !$('keys').classList.contains('gone')) $('keys').textContent = Pad.say(said_); }}); fit();
 
@@ -914,7 +917,7 @@ function draw(dt = .016) {
       sprintBlur = false;
     }
   }
-  if (back.k && !calm) leaning = {nod: leaning?.nod || 0, y: leaning?.y || 0, roll: (leaning?.roll || 0) + back.s * back.e * (8 + 1.6 * you.go * sin(you.gait * PI / .72))}; { const r = leaning ? `rotate(${leaning.roll.toFixed(2)}deg) scale(${(1 + min(.01, .02 * abs(leaning.roll)) + abs(sin(leaning.roll * RAD)) * max(W / H, H / W)).toFixed(3)})` : Den.ride ? `rotate(${Den.ride.roll.toFixed(2)}deg) scale(${(1.01 + abs(sin(Den.ride.roll * RAD)) * max(W / H, H / W)).toFixed(3)})` : ''; if (stage.style.transform !== r) stage.style.transform = r; } settle(dt); sway(dt); if (!LIGHT || raised() ? !LIGHT || camK === 0 || ++turn_ % 2 : ++turn_ % 3 === 0) guard(drawPhone); guard(() => drawStage(dt)); guard(() => Cane.render(stageCam, you)); labels(); if ((mapDue -= dt) <= 0) { mapDue = .1; drawMap(); } }
+  if (back.k && !calm) leaning = {nod: leaning?.nod || 0, y: leaning?.y || 0, roll: (leaning?.roll || 0) + back.s * back.e * (8 + 1.6 * you.go * sin(you.gait * PI / .72))}; { const r = leaning ? `rotate(${leaning.roll.toFixed(2)}deg) scale(${(1 + min(.01, .02 * abs(leaning.roll)) + abs(sin(leaning.roll * RAD)) * max(W / H, H / W)).toFixed(3)})` : Den.ride ? `rotate(${Den.ride.roll.toFixed(2)}deg) scale(${(1.01 + abs(sin(Den.ride.roll * RAD)) * max(W / H, H / W)).toFixed(3)})` : ''; if (stage.style.transform !== r) stage.style.transform = r; } settle(dt); sway(dt); if (!LIGHT || raised() ? !LIGHT || camK === 0 || ++turn_ % 2 : ++turn_ % (typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? 4 : 3) === 0) guard(drawPhone); guard(() => drawStage(dt)); guard(() => Cane.render(stageCam, you)); labels(); if (tour && (mapDue -= dt) <= 0) { mapDue = .1; drawMap(); } }
 let last = 0, stopped = false;
 function frame(now) { const dt = min(.1, (now - last) / 1000 || 0); if (!stopped) ease(now - last); last = now; if (!stopped) { const n = Math.ceil(dt / .02) || 1; guard(() => { for (let i = 0; i < n; i++) advance(dt / n); }); if (!Pause.still) guard(() => draw(dt)); } requestAnimationFrame(frame); }
 async function begin() {

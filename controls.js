@@ -306,7 +306,7 @@ const Controls = {
           ['bag', 'Tab', 'Bag (inventory)'],
           ['stow', 'B', 'Hold item / put in bag'],
           ...(trapped ? [['torch', 'F', 'Torch on or off']] : []),
-          ['map', 'M', 'Large map'],
+          ['map', 'M', 'Map'],
           ['pause', 'Esc', 'Pause, and the map'],
           ...(ownOn ? [['lift_floor', '0 to 9', 'Floor, in a lift']] : []),
         ],
@@ -557,7 +557,7 @@ const Controls = {
           <!-- Top center -->
           <g class="ctl-call" data-act="map">
             <text class="c-k" x="444" y="34" text-anchor="end">View</text>
-            <text class="c-d" x="444" y="51" text-anchor="end">Large map</text>
+            <text class="c-d" x="444" y="51" text-anchor="end">Map</text>
           </g>
           <g class="ctl-call" data-act="pause">
             <text class="c-k" x="556" y="34" text-anchor="start">Menu</text>
