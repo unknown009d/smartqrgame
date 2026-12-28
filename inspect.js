@@ -68,8 +68,52 @@ const Inspect = {
   },
   /** Its back, with what the night has done to it. */
   paint() {
-    this.level(); const c = this.back.firstChild, W = c.width = 340, H = c.height = 729, g = c.getContext('2d'), n = Glass.hurt; let s = 7; const luck = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, '#4b4660'); q.addColorStop(.45, '#38344a'); q.addColorStop(1, '#28253a'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff10'; g.beginPath(); g.moveTo(0, 190); g.lineTo(W, 20); g.lineTo(W, 150); g.lineTo(0, 330); g.fill();
-    g.font = '600 25px Hind, "Segoe UI", sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffffff2e'; g.fillText('SmartQrNav', W / 2, H * .60); g.lineCap = 'round'; for (let i = 0; i < 5 + 9 * n; i++) { const x = luck() * W, y = luck() * H, a = luck() * 6.28, l = 8 + 40 * luck(); g.strokeStyle = `rgba(222,220,236,${(.08 + .16 * luck()).toFixed(2)})`; g.lineWidth = .8 + luck(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos(a) * l, y + sin(a) * l); g.stroke(); }
+    this.level(); const c = this.back.firstChild, W = 340, H = 729; c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'), n = Glass.hurt; g.scale(2, 2); let s = 7; const luck = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, '#4b4660'); q.addColorStop(.45, '#38344a'); q.addColorStop(1, '#28253a'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff10'; g.beginPath(); g.moveTo(0, 190); g.lineTo(W, 20); g.lineTo(W, 150); g.lineTo(0, 330); g.fill();
+    g.save();
+    // Lyme bitten-lime emblem rendered on an offscreen canvas so cutouts never punch through the back finish
+    const m = document.createElement('canvas'); m.width = 240; m.height = 280; const k = m.getContext('2d'); k.scale(2, 2); k.translate(60, 82); k.fillStyle = k.strokeStyle = '#fff';
+    k.beginPath(); k.arc(0, 0, 43, 0, PI * 2); k.fill();
+    k.beginPath(); k.moveTo(-10, 41.5); k.bezierCurveTo(-5, 43, -4, 46.5, 0, 46.5); k.bezierCurveTo(4, 46.5, 5, 43, 10, 41.5); k.closePath(); k.fill();
+    k.globalCompositeOperation = 'destination-out'; k.beginPath(); k.arc(0, 0, 36.5, 0, PI * 2); k.fill();
+    k.globalCompositeOperation = 'source-over'; k.lineJoin = 'round'; k.lineWidth = 2.8;
+    for (let i = 0; i < 8; i++) { const a0 = i * PI / 4 + .13, a1 = (i + 1) * PI / 4 - .13; k.beginPath(); k.arc(0, 0, 30.5, a0, a1); k.arc(0, 0, 7.5, a1, a0, true); k.closePath(); k.fill(); k.stroke(); }
+    k.globalCompositeOperation = 'destination-out'; k.beginPath(); k.arc(37.5, -2.5, 23.5, 0, PI * 2); k.fill();
+    k.globalCompositeOperation = 'source-over'; k.lineCap = 'round'; k.lineWidth = 4.6;
+    k.beginPath(); k.moveTo(2, -40); k.quadraticCurveTo(3, -51, -3, -59); k.stroke();
+    k.beginPath(); k.moveTo(4, -43); k.quadraticCurveTo(10, -61, 31, -57); k.quadraticCurveTo(24, -40, 4, -43); k.fill();
+    k.globalCompositeOperation = 'destination-out'; k.lineWidth = 1.8; k.beginPath(); k.moveTo(8, -45); k.quadraticCurveTo(16, -50, 25, -54); k.stroke();
+    g.globalAlpha = .24; g.drawImage(m, W / 2 - 60, H * .475 - 82, 120, 140); g.globalAlpha = 1;
+    // Lower-back wordmark, regulatory fine print, and Easter eggs
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.font = '700 26px Hind, "Segoe UI", sans-serif'; g.fillStyle = '#ffffff36'; g.fillText('Lyme', W / 2, H * .785);
+    g.font = '500 7.2px Hind, "Segoe UI", sans-serif'; g.fillStyle = '#ffffff24';
+    g.fillText('Designed by Druba  ·  Assembled in Nowhere', W / 2, H * .822);
+    g.fillText('Model L-0303  EMC 2812  XCC ID: LYM-XIELIT-04  3.13GHz', W / 2, H * .840);
+    g.fillText('S/N: MAAA0-NGIN-00  DO NOT FORGET CHARGER  04:00', W / 2, H * .858);
+    // Etched regulatory-style icon row: XC, crossed-out bin, CE-style mark, 0303, alert circle
+    const iy = H * .896; g.strokeStyle = '#ffffff28'; g.fillStyle = '#ffffff28'; g.lineWidth = 1.25; g.lineCap = 'round'; g.lineJoin = 'round';
+    // XC mark
+    const fx = W / 2 - 58; g.beginPath(); g.moveTo(fx - 7, iy - 6.5); g.lineTo(fx + 1.5, iy + 6.5); g.moveTo(fx + 1.5, iy - 6.5); g.lineTo(fx - 7, iy + 6.5); g.stroke();
+    g.beginPath(); g.arc(fx + 11, iy, 7, PI * .28, PI * 1.72); g.stroke();
+    g.beginPath(); g.arc(fx + 11, iy, 4.4, PI * .3, PI * 1.7); g.stroke();
+    // Crossed-out wheelie bin
+    const bx = W / 2 - 22; g.beginPath(); g.moveTo(bx - 5, iy - 4.5); g.lineTo(bx + 5, iy - 4.5); g.lineTo(bx + 3.6, iy + 5.5); g.lineTo(bx - 3.6, iy + 5.5); g.closePath(); g.stroke();
+    g.beginPath(); g.moveTo(bx - 6.2, iy - 4.5); g.lineTo(bx + 6.2, iy - 6.2); g.moveTo(bx - 1.8, iy - 6.8); g.lineTo(bx + 1.2, iy - 7.2); g.stroke();
+    g.beginPath(); g.arc(bx + 3.4, iy + 5.8, 1.3, 0, PI * 2); g.stroke();
+    g.fillRect(bx - 5, iy + 7.6, 10, 1.5);
+    g.beginPath(); g.moveTo(bx - 7.5, iy - 7.5); g.lineTo(bx + 7.5, iy + 7); g.moveTo(bx + 7.5, iy - 7.5); g.lineTo(bx - 7.5, iy + 7); g.stroke();
+    // CE-style mark
+    const cx = W / 2 + 12; g.beginPath(); g.arc(cx, iy, 7, PI * .52, PI * 1.48); g.stroke();
+    g.beginPath(); g.arc(cx + 12, iy, 7, PI * .52, PI * 1.48); g.stroke();
+    g.beginPath(); g.moveTo(cx + 5.5, iy); g.lineTo(cx + 10.6, iy); g.stroke();
+    // Notified body code 0303
+    g.font = '600 6.5px Hind, "Segoe UI", sans-serif'; g.textAlign = 'center'; g.fillText('0303', W / 2 + 43, iy + 2);
+    // Alert circle (!)
+    const ax = W / 2 + 63; g.beginPath(); g.arc(ax, iy, 7.5, 0, PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(ax, iy - 4.3); g.lineTo(ax, iy + 1.2); g.stroke();
+    g.beginPath(); g.arc(ax, iy + 4.1, 1, 0, PI * 2); g.fill();
+    g.restore();
+    g.lineCap = 'round'; for (let i = 0; i < 5 + 9 * n; i++) { const x = luck() * W, y = luck() * H, a = luck() * 6.28, l = 8 + 40 * luck(); g.strokeStyle = `rgba(222,220,236,${(.08 + .16 * luck()).toFixed(2)})`; g.lineWidth = .8 + luck(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos(a) * l, y + sin(a) * l); g.stroke(); }
     const run = (x, y, a, long, w) => { let l = 0; const p = [[x, y]]; while (l < long) { const d = 6 + 12 * luck(); a += (luck() - .5) * .5; x += cos(a) * d; y += sin(a) * d; l += d; p.push([x, y]); if (l > long * .3 && luck() < .10 && w > 1) run(x, y, a + (luck() < .5 ? -.7 : .7), long * .4, w * .6); } for (const [o, col, k] of [[1.1, '#0008', 1.8], [0, '#dfe4f2c8', .9]]) { g.strokeStyle = col; g.lineWidth = w * k; g.beginPath(); p.forEach(([u, v], i) => i ? g.lineTo(u + o, v + o) : g.moveTo(u + o, v + o)); g.stroke(); } };
     for (const [x, y, a, i] of [[W, H * .87, PI * 1.14, 1], [0, H * .72, -.5, 2], [W * .72, H, -PI * .62, 3], [W, H * .40, PI * .86, 4]]) if (n >= i) { for (let k = 0; k < 2 + i; k++) run(x, y, a + (luck() - .5) * 1.5, (i > 2 ? 330 : 190) * (.5 + .7 * luck()), 1.7 - .25 * k); g.fillStyle = '#0b0a12d8'; g.beginPath(); for (let k = 0; k < 8; k++) { const b = k / 8 * 6.28, l = 9 + 14 * luck(); g.lineTo(x + cos(b) * l, y + sin(b) * l); } g.fill(); } this.back.dataset.hurt = n;
   },
