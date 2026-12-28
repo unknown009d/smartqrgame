@@ -207,6 +207,15 @@ const Pad = {
     this.x = lx; this.y = -ly; if (down('sprint')) this.run = !this.run; if (lk < .1) this.run = false; this.fast = lk > .1 && (now[B.hurry] || !!this.run); this.back = !!now[B.behind];
     if (Wheel.on) { if (rk > .4) Wheel.aim(rx, ry); if (down('left') || down('up')) Wheel.step(-1); else if (down('right') || down('down')) Wheel.step(1); else if (down('use') && Wheel.sel >= 0) Wheel.pick(); else if (down('close')) Folk.close(); return; }
     { const k = rk ** .8 * (w.raised() ? .7 : 1), q = this.look; for (const [a, v] of [['x', rx * k * this.ROUND], ['y', ry * k * this.NOD]]) { q[a] += (v - q[a]) * near; if (!rk && abs(q[a]) < .01) q[a] = 0; } if (q.x || q.y) w.look(q.x * dt, q.y * dt); }
+    if (typeof Badminton !== 'undefined' && Badminton.play && !Wheel.on && !Folk.with && !Haunt.frozen && !w.raised()) {
+      if (down('use')) Badminton.onSpaceDown(App.you);
+      if (up('use')) Badminton.onSpaceUp(App.you);
+      if (down('tap') || down('talk')) Badminton.onSmashPress(App.you);
+      if (down('close')) Badminton.onDive(App.you, lx, -ly);
+      if (down('behind')) Badminton.onTrick(App.you);
+      if (down('torch')) Badminton.handOver(App.you, null);
+      return;
+    }
     if (Inspect.on) { this.x = this.y = this.look.x = this.look.y = 0; const to = now[B.left] || lx < -.55 || rx < -.55 ? -1 : now[B.right] || lx > .55 || rx > .55 ? 1 : 0; if (to && to !== this.to) Inspect.turn(to); this.to = to; if (now[B.up] || ly < -.55 || ry < -.55) Inspect.sel = 'up'; if (now[B.down] || ly > .55 || ry > .55) Inspect.sel = 'down'; if (now[B.use]) Inspect.push(!down('use')); if (down('close') || down('lift')) Inspect.end(); return; }
     const lift = !!now[B.lift]; if (lift !== !!this.lifted) { this.lifted = lift; w.lift(lift); }
     // A finger on the phone's screen, as with the left mouse button: a tap, or held for talking

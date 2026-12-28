@@ -301,12 +301,50 @@ const Answers = {
     ['Just watching for now.', ['', 'Fair enough. Thanks for the shuttle!'], {end: 1}],
   ],
   'Your turn! Step in — take my racket when you’re ready.': [
+    ['Let’s play!', ['', 'Alright, take the east side — good luck!'], {deed: 'badmPlay', end: 1}],
     ['Give me a minute, warming up.', ['', 'Take your time — we’ll hold this side for you.'], {end: 1}],
     ['Actually I’ll just watch this one.', ['', 'No worries, next guy in!'], {end: 1}],
   ],
   'Alright, game’s over — you’re up next!': [
+    ['Let’s play!', ['', 'Nice, step onto the east side!'], {deed: 'badmPlay', end: 1}],
     ['Give me a minute, warming up.', ['', 'Alright, call when you’re ready.'], {end: 1}],
     ['Actually I’ll just watch this one.', ['', 'Cool, we’ll keep the rotation going.'], {end: 1}],
+  ],
+  'Hey, we need one more — want to play badminton?': [
+    ['Sure, I’m in.', ['', 'Awesome — step onto the east side!'], {deed: 'badmPlay', end: 1}],
+    ['Maybe later.', ['', 'No worries, catch you after.'], {end: 1}],
+  ],
+  'Come, one quick game?': [
+    ['Sure, I’m in.', ['', 'Come on then, grab a racket!'], {deed: 'badmPlay', end: 1}],
+    ['Maybe later.', ['', 'Alright, call out if you change your mind.'], {end: 1}],
+  ],
+  'Short one player here — want to play a round?': [
+    ['Sure, I’m in.', ['', 'Great, we’ll start with your serve!'], {deed: 'badmPlay', end: 1}],
+    ['Maybe later.', ['', 'Fine, we’ll grab someone from the side.'], {end: 1}],
+  ],
+  'Hey bro, want to play one round? Come come, let’s play!': [
+    ['Haan, let’s play!', ['Pintu', 'Haan haan, come! Let’s play one round.'], {deed: 'badmPlayPintu', end: 1}],
+    ['Maybe later, Pintu.', ['Pintu', 'Okay okay, no problem. I am watching only.'], {end: 1}],
+  ],
+  'Hey, are you playing fine? Want me to grab it for you?': [
+    ['Yeah, here — take it.', ['', 'Alright, watch and learn!'], {deed: 'badmHandover', end: 1}],
+    ['No, I got this!', ['', 'Alright, show us then — don’t miss the next one!'], {end: 1}],
+    ['Just warming up, relax.', ['', 'You’ve been warming up for four points, bro.'], {end: 1}],
+  ],
+  'Bro, rough set — give me the racket, you can watch and learn.': [
+    ['Yeah, here — take it.', ['', 'Cool, stand back and watch how it’s done.'], {deed: 'badmHandover', end: 1}],
+    ['No, I got this!', ['', 'Okay, let’s see a comeback then!'], {end: 1}],
+    ['Just warming up, relax.', ['', 'Sure, sure — keep telling yourself that!'], {end: 1}],
+  ],
+  'Want to tag out for a bit? I can take this side.': [
+    ['Yeah, here — take it.', ['', 'Got it — take a breather!'], {deed: 'badmHandover', end: 1}],
+    ['No, I got this!', ['', 'Alright, stay sharp!'], {end: 1}],
+    ['Just warming up, relax.', ['', 'Good, because we need points now!'], {end: 1}],
+  ],
+  'Should I step in? We’re getting cooked here, haha.': [
+    ['Yeah, here — take it.', ['', 'Leave it to me, haha!'], {deed: 'badmHandover', end: 1}],
+    ['No, I got this!', ['', 'Prove it next serve!'], {end: 1}],
+    ['Just warming up, relax.', ['', 'Bro, this set is almost over!'], {end: 1}],
   ],
   'We’re heading back to the hostel. You’re really staying here alone?': [
     ['Heading straight to the main gate.', ['', 'Good. Walk fast.'], {end: 1}],
@@ -315,6 +353,53 @@ const Answers = {
   'Packing up before ten — don’t stay out by that wall.': [
     ['Heading straight to the main gate.', ['', 'See you tomorrow then.'], {end: 1}],
     ['Just five more minutes.', ['', 'Suit yourself. We’re locking up our room.'], {end: 1}],
+  ],
+  // ---- Bonfire stories & phone watchers ----
+  'Nobody went to get it. Two seconds later, it floated right back over.': [
+    ['Probably the wind.', ['', 'Wind doesn’t lob a shuttle straight over a net.'], {end: 1}],
+    ['Are you sure nobody was there?', ['', 'That corner lamp’s dead. It was pitch black.'], {k: 'walk', end: 1}],
+    ['Good reason to stop by ten.', ['', 'Exactly. We leave on time now.'], {end: 1}],
+  ],
+  'Doors opened, nobody inside, nobody in the corridor.': [
+    ['Faulty button panel.', ['', 'Every single night at the exact same minute?'], {k: '303', end: 1}],
+    ['I take the stairs anyway.', ['', 'Smart choice.'], {end: 1}],
+  ],
+  'Dipu’s old card says Room 7. Nobody counts the last door without a number.': [
+    ['What’s behind it?', ['', 'Nobody asks. Don’t go looking if you visit the hostel.'], {k: 'ritual', end: 1}],
+    ['Maybe just a storeroom.', ['', 'A storeroom doesn’t stay lit at 3 AM.'], {end: 1}],
+  ],
+  'He told us never to wave back.': [
+    ['Has anyone ever waved back?', ['', 'Not that they admitted. Guard quit asking questions after that.'], {k: 'walk', end: 1}],
+    ['Good advice.', ['', 'Yeah. Keep your head down if you pass at night.'], {end: 1}],
+  ],
+  'Some senior uploaded a blurry clip of the second-floor corridor at 3 AM. Probably fake… still creepy though.': [
+    ['Show me the clip.', ['', 'Hold on, buffering… yeah, campus Wi-Fi’s dead again. You can just hear footsteps, though.'], {k: 'walk', end: 1}],
+    ['Put the phone down and warm up.', ['', 'Haha, fair. My battery’s almost dead anyway.'], {k: 'phone', end: 1}],
+    ['Check your battery.', ['', 'Eleven percent. I’m grabbing my charger as soon as we head back.'], {k: 'charger', end: 1}],
+  ],
+  'Just scrolling reels — wait, let me pause it. Too cold to stay in the room.': [
+    ['Anything good?', ['', 'Mostly memes and cricket clips. Want to sit by the fire?'], {end: 1}],
+    ['Better than listening to ghost stories.', ['', 'Exactly! They start talking about 3:03 every single night.'], {end: 1}],
+  ],
+  'Cricket highlights from last night. Pintu kept talking about that last over all day.': [
+    ['Classic Pintu.', ['', 'Right? He walked off a badminton game in two minutes just to talk cricket.'], {end: 1}],
+    ['Who won?', ['', 'Still watching the last over — no spoilers!'], {end: 1}],
+  ],
+  'Honestly just staring at my phone so I don’t have to listen to Dipu’s ghost stories.': [
+    ['Are they that bad?', ['', 'Every night it’s a new story about the second floor or that dark pole.'], {end: 1}],
+    ['Fair enough.', ['', 'Pass me some firewood if it dies out, though.'], {end: 1}],
+  ],
+  'Dipu was bragging about his jump smash all evening, then hit the tall volleyball pole twice in a row.': [
+    ['Sounds like Dipu.', ['', 'He’ll swear the pole moved, just wait.'], {end: 1}],
+    ['To be fair, that pole is weirdly placed.', ['', 'Don’t defend him or he’ll play till midnight.'], {end: 1}],
+  ],
+  'Pintu agreed to play one round of badminton, finished the point, and ran straight off talking about cricket.': [
+    ['He loves cricket.', ['', 'He was holding his phone like a bat before the round even ended.'], {end: 1}],
+    ['At least he showed up.', ['', 'True, more than I can say for the guys hiding in their rooms.'], {end: 1}],
+  ],
+  'Nobody took the money.': [
+    ['Wait, who offered five hundred?', ['', 'The seniors last semester. They stopped joking about it after winter.'], {k: 'four', end: 1}],
+    ['I’d definitely skip that.', ['', 'Yeah, sleep beats five hundred rupees.'], {end: 1}],
   ],
 };
 /** For whatever has no answers of its own. */

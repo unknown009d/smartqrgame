@@ -157,6 +157,7 @@ const Cane = {
       (typeof Pause === 'undefined' || !Pause.on) &&
       (typeof Folk === 'undefined' || !Folk.with) &&
       (typeof Wash === 'undefined' || !Wash.on) &&
+      (typeof Badminton === 'undefined' || !Badminton.play) &&
       !document.body.classList.contains('talking') &&
       !document.body.classList.contains('title') &&
       !document.body.classList.contains('touring') &&
@@ -550,6 +551,7 @@ const Cane = {
 
   /** Crisp stereo material audio (obeys silent mode Q and ducks softly under SmartQrNav voice). */
   sound(mat, pan = 0, strength = .8, distFrac = .7) {
+    return;
     const c = typeof Voice !== 'undefined' ? Voice.ctx : null;
     if (!c || !Voice.on || c.state !== 'running') return;
     const t0 = c.currentTime;

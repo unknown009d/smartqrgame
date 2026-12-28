@@ -165,6 +165,14 @@ body[data-hide=under] #peep{background:radial-gradient(ellipse 78% 74% at 50% 58
 #spot{position:fixed;left:0;top:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;translate:-50% -50%;pointer-events:none}#spot[hidden]{display:none}#spot i{width:8px;height:8px;rotate:45deg;border:1.5px solid #11181b;background:#f2c66d;box-shadow:0 0 8px #f2c66daa;animation:spotBob 1.7s ease-in-out infinite}#spot span{font-size:11px;line-height:1;font-weight:600;color:#f4efe6;white-space:nowrap;-webkit-text-stroke:3px #11181b;paint-order:stroke;opacity:.85}@keyframes spotBob{0%,100%{translate:0 0}50%{translate:0 -4px}}
 body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.hiding,.unseeing,.going-home) :is(#stamina,#goal,#spot),body.bigmap #goal{opacity:0!important;pointer-events:none}
 body.going-home :is(#right,#cane,#mapCard,#pause-button,#keys,#sheet,#lamp,#pocket,#quiet,#smash,#goal,#spot,#stamina){opacity:0!important;pointer-events:none!important}
+body.playing-badminton :is(#right,#cane,#hand3d,#goal,#spot){opacity:0!important;pointer-events:none!important;translate:0 100vh}
+#sport-hit,#sport-smash,#sport-dive,#sport-trick{display:none}
+body.touch.playing-badminton :is(#use,#what,#mic,#inspect-item,#sweep,#torch,#behind,#turn,#lower){display:none!important}
+body.touch.playing-badminton :is(#sport-hit,#sport-smash,#sport-dive,#sport-trick){display:grid!important}
+#badm-focus{position:fixed;left:50%;bottom:40px;translate:-50% 0;width:148px;height:8px;border-radius:4px;background:#0b1f26b8;border:1.5px solid #11181b;overflow:hidden;pointer-events:none;z-index:6;opacity:0;transition:opacity .25s}#badm-focus.show{opacity:1}#badm-focus i{display:block;height:100%;width:100%;transform-origin:0 50%;background:#59c9b8;transition:background-color .2s}#badm-focus.active i{background:#f2c66d}#badm-focus.cooling i{background:#7d9196}
+body.badminton-focus #mood{background:radial-gradient(ellipse at 50% 45%,#0b1f2600 48%,#13485266 86%,#071f2699)}
+#badm-power{position:fixed;left:50%;bottom:54px;translate:-50% 0;width:148px;height:7px;border-radius:4px;background:#0b1f26b8;border:1.5px solid #11181b;overflow:hidden;pointer-events:none;z-index:6;opacity:0;transition:opacity .12s}#badm-power.show{opacity:1}#badm-power i{display:block;height:100%;width:100%;transform-origin:0 50%;background:#59c9b8}#badm-power.high i{background:#f2c66d}#badm-power.max i{background:#ff6b4a}
+#badm-qte{position:fixed;left:50%;top:50%;width:156px;height:156px;translate:-50% -50%;pointer-events:none;z-index:9}#badm-qte[hidden]{display:none}#badm-qte svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 6px #0009)}#badm-qte circle{fill:none}#badm-qte .q-out{stroke:#11181b7a;stroke-width:2.5}#badm-qte .q-sweet-ink{stroke:#11181b;stroke-width:9;opacity:.92}#badm-qte .q-sweet{stroke:#f2c66d;stroke-width:4.5;opacity:.98}#badm-qte .q-ring-ink{stroke:#11181b;stroke-width:7.5;opacity:.9}#badm-qte .q-ring{stroke:#f6efe2;stroke-width:3.8}#badm-qte.in-sweet .q-ring{stroke:#ffd666;stroke-width:4.8}#badm-qte.perfect .q-sweet{stroke:#ffe57f;stroke-width:9;animation:qtePop .42s ease-out forwards}#badm-qte.good .q-sweet{stroke:#59c9b8;stroke-width:7;animation:qtePop .34s ease-out forwards}#badm-qte.miss .q-sweet{stroke:#c25245;stroke-width:4.5;opacity:.45}#badm-qte:is(.perfect,.good,.miss) :is(.q-ring,.q-ring-ink,.q-out,.q-sweet-ink){opacity:0}@keyframes qtePop{from{transform-origin:50% 50%;transform:scale(1);opacity:1}to{transform-origin:50% 50%;transform:scale(1.85);opacity:0}}
 body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!important;translate:-50% 0!important;max-width:min(760px,88vw)!important}
 #home-ui{position:fixed;inset:0;z-index:14;display:grid;place-items:center;padding:clamp(16px,4vh,36px);pointer-events:auto;color-scheme:dark;background:radial-gradient(ellipse 76% 68% at 50% 48%,#11262d99 0%,#060d10ee 66%,#000 100%)}#home-ui[hidden]{display:none}
 #home-defs .line{flood-color:#e9e1d2}
@@ -245,11 +253,14 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
 <div id="spot" hidden><i></i><span></span></div>
 <div id="spot-tag" hidden aria-live="polite"></div>
 <div id="stamina" aria-hidden="true"><i></i></div>
+<div id="badm-power" aria-hidden="true"><i></i></div>
+<div id="badm-focus" aria-hidden="true"><i></i></div>
+<div id="badm-qte" aria-hidden="true" hidden><svg viewBox="0 0 100 100"><circle class="q-out" cx="50" cy="50" r="46"/><circle class="q-sweet-ink" cx="50" cy="50" r="26"/><circle class="q-sweet" cx="50" cy="50" r="26"/><circle class="q-ring-ink" cx="50" cy="50" r="46"/><circle class="q-ring" cx="50" cy="50" r="46"/></svg></div>
 <div id="item-tip" hidden></div>
 <div id="pc" hidden></div>
 <div id="fail" hidden></div>
 <script src="world.js?v=1758"></script>
-<script src="sky.js?v=1792"></script><script src="weather.js?v=1815"></script><script src="look.js?v=1807"></script><script src="render.js?v=1806"></script>
+<script src="sky.js?v=1792"></script><script src="weather.js?v=1815"></script><script src="look.js?v=1867"></script><script src="render.js?v=1806"></script>
 <script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=${f === 'level' ? 1862 : f === 'models' ? 1860 : f === 'campus' ? 1859 : 1800}"><\/script>`);</script>
 <script src="own.js?v=1800"></script>
 <script src="phone.js?v=1757"></script>
@@ -263,10 +274,10 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
 <script src="dawn.js?v=1795"></script>
 <script src="flesh.js?v=1757"></script>
 <script src="gouge.js?v=1757"></script>
-<script src="loose.js?v=1783"></script><script src="blind.js?v=1823"></script><script src="cane.js?v=1861"></script>
-<script src="pause.js?v=1818"></script><script src="controls.js?v=1805"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1757"></script><script src="touch.js?v=1822"></script><script src="pad.js?v=1805"></script>
-<script src="talk.js?v=1860"></script><script src="answers.js?v=1860"></script><script src="wheel.js?v=1803"></script><script src="ponit.js?v=1851"></script><script src="more.js?v=1848"></script><script src="folk.js?v=1862"></script><script src="badminton.js?v=1860"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1848"></script><script src="hostel.js?v=1792"></script><script src="bus.js?v=1840"></script><script src="rides.js?v=1862"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1795"></script><script src="web.js?v=1815"></script><script src="pc.js?v=1823"></script><script src="desktop.js?v=1819"></script><script src="xocial.js?v=1819"></script><script src="backend.js?v=1816"></script><script src="bag.js?v=1848"></script><script src="bio.js?v=1847"></script>
-<script src="main.js?v=1861"></script>
+<script src="loose.js?v=1783"></script><script src="blind.js?v=1823"></script><script src="cane.js?v=1864"></script>
+<script src="pause.js?v=1818"></script><script src="controls.js?v=1805"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1757"></script><script src="touch.js?v=1823"></script><script src="pad.js?v=1806"></script>
+<script src="talk.js?v=1880"></script><script src="answers.js?v=1874"></script><script src="wheel.js?v=1803"></script><script src="ponit.js?v=1851"></script><script src="more.js?v=1848"></script><script src="folk.js?v=1874"></script><script src="badminton.js?v=1880"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1848"></script><script src="hostel.js?v=1793"></script><script src="bus.js?v=1840"></script><script src="rides.js?v=1862"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1865"></script><script src="web.js?v=1816"></script><script src="pc.js?v=1824"></script><script src="desktop.js?v=1819"></script><script src="xocial.js?v=1819"></script><script src="backend.js?v=1816"></script><script src="bag.js?v=1848"></script><script src="bio.js?v=1847"></script>
+<script src="main.js?v=1875"></script>
 <script src="voice.js?v=1757" async></script>
 </body>
 </html>

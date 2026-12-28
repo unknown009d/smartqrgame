@@ -12,7 +12,7 @@ const Folk = {
     lunchA: [14, -13, 60], lunchB: [15.3, -13.5, -30], lunchC: [14.7, -12, 180], lunchD: [13.4, -11.8, 130], lunchE: [12.6, -13.1, 80], pitch: [10, -22, 200], bikeA: [-17.6, -50.2, 70], bikeB: [-16.5, -49.9, -100], gate: [3.6, -56.9, 215], porch: [-3, -9, 100], porter: [102.6, 47, 180],
     dirPorch: [-2.2, -6.2, 145], dirAid: [-0.9, -6.5, -50], dirGuest: [-2.6, -7.4, 30], gfCall: [-7.5, -9.2, 130],
     boss: [8.2, 1.85, 90, 2, 1], beside: [7.7, 3.2, 130, 2], head: [12.55, 6.42, 0, 2, 1], tableA: [10.93, 7.45, 90, 2, 1], tableB: [10.93, 8.85, 90, 2, 1], tableC: [14.17, 8.15, -90, 2, 1], tableD: [14.17, 8.85, -90, 2, 1], office2: [-16.02, 6.28, 90, 2, 1], office1: [-15.82, 3.47, 90, 2, 1], office3: [-8.24, 1.45, -90, 2, 1],
-    fire1: [97.6, 42.6, 0, 0, 1], fire2: [99.1, 43.6, -70, 0, 1], fire3: [96.1, 43.7, 75, 0, 1], fire4: [98.6, 45.3, -140, 0, 1], tea: [-18.6, 11.6, 0, 1], tea2: [-17.4, 11.45, -30, 1], class1: [24, -3.4, 20],
+    fire1: [-46.2, 4.45, 0, 0, 1], fire2: [-44.55, 5.45, -68, 0, 1], fire3: [-47.85, 5.65, 72, 0, 1], fire4: [-47.45, 7.55, 138, 0, 1], fire5: [-45.15, 7.65, -145, 0, 1], fire6: [-44.15, 6.75, -108, 0, 0], deskWatch: [-10.95, 3.92, 105, 0], tea: [-18.6, 11.6, 0, 1], tea2: [-17.4, 11.45, -30, 1], class1: [24, -3.4, 20],
     street: [-38, -68.9, 90], street2: [40, -73.2, -90], hostel: [104, 47.4, 0], up: [-5, 5.6, 180],
     badmDipu: [-29.6, 5.2, -90], badmPintu: [-26.2, 2.0, -65],
   },
@@ -40,6 +40,7 @@ const Folk = {
     [[12, -5.9], [26, -5.9], [40, -5.9], [68, -26], [84, -28.5], [104, -28], [103.5, 4], [104, 46]],
     [[7.8, -17], [12.4, -32], [21.4, -36.4], [39, -39.8], [58.6, -38.2], [68.6, -30.6], [84, -28.5], [104, -28], [103.5, 4], [104, 46]],
   ],
+  FIRE_HOSTEL_WAY: [[-44.5, 0.5], [-22.2, -4.45], [-9, -5.9], [12, -5.9], [40, -5.9], [68, -26], [84, -28.5], [104, -28], [103.5, 4], [104, 46]],
   /** Biometric attendance machines in the Admin Block lobby. */
   bio: [],
   initBio() {
@@ -213,18 +214,20 @@ const Folk = {
       return [x, v];
     });
   },
-  FIRE: [97.6, 44.1], OPEN: 570, CLOSE: 1080,
+  FIRE: [-46.2, 6.2], OPEN: 570, CLOSE: 1080,
   /** Who there is: how they look, and from when on they are where. */
   CAST: [
-    {id: 'Joy', g: 1, look: {hair: 'curly', skin: '#a8693e', c: '#c2542e', wear: 'shirt', legs: '#2c3448', tall: .4}, day: [[0, 'hostel'], [575, 'lobbyA'], [672, 'sw'], [780, 'lunchA'], [826, 'sw'], [936, 'tea'], [955, 'sw'], [1080.12, 'hostel'], [1125, 'fire1'], [1358, 'hostel']], home: 'sw'},
+    {id: 'Joy', g: 1, look: {hair: 'curly', skin: '#a8693e', c: '#c2542e', wear: 'shirt', legs: '#2c3448', tall: .4}, day: [[0, 'hostel'], [575, 'lobbyA'], [672, 'sw'], [780, 'lunchA'], [826, 'sw'], [936, 'tea'], [955, 'sw'], [1080.12, 'hostel'], [1114, 'fire1'], [1358, 'hostel']], home: 'sw'},
     {id: 'Mampi', g: 1, look: {she: true, hair: 'plait', skin: '#c08a5c', c: '#2f7f7a', c2: '#e7c25a', wear: 'kurta', tall: .3}, day: [[0, ''], [580, 'lobbyB'], [672, 'nw'], [780, 'lunchB'], [827, 'nw'], [936, 'tea2'], [955, 'nw'], [1080.18, '']], home: 'nw'},
-    {id: 'Bikram', g: 1, look: {hair: 'short', skin: '#a8693e', c: '#6f7a3c', wear: 'shirt', legs: '#3a3a3e', tall: .7}, day: [[0, 'hostel'], [585, 'lobbyC'], [672, 'front'], [780, 'lunchC'], [828, 'front'], [1080.28, 'hostel'], [1128, 'fire2'], [1362, 'hostel']], home: 'front'},
+    {id: 'Bikram', g: 1, look: {hair: 'short', skin: '#a8693e', c: '#6f7a3c', wear: 'shirt', legs: '#3a3a3e', tall: .7}, day: [[0, 'hostel'], [585, 'lobbyC'], [672, 'front'], [780, 'lunchC'], [828, 'front'], [1080.28, 'hostel'], [1116, 'fire2'], [1362, 'hostel']], home: 'front'},
     {id: 'Pintu', look: {hair: 'short', skin: '#b87a4c', c: '#4b5f86', wear: 'shirt', beard: true, legs: '#3a3a3e', tall: .6}, day: [[0, ''], [577, 'ne'], [780, 'gfCall'], [826, 'ne'], [995, 'pitch'], [1025, 'ne'], [1035, 'badmPintu'], [1085, '']]}, // ponit.js
     {id: 'Rupa', look: {she: true, hair: 'bun', skin: '#c8935f', c: '#8c2f52', c2: '#e2b04a', wear: 'saree', tall: .35}, pass: true, day: [[0, ''], [568, 'desk'], [782, 'lunchD'], [824, 'desk'], [1080.22, '']]},
     {id: 'Tuli', look: {she: true, hair: 'long', skin: '#b87f52', c: '#6b4a8c', c2: '#d8c9e6', wear: 'kurta', tall: .45}, day: [[0, ''], [592, 'sofa'], [1080.25, '']]},
     {id: 'Mr. Saha', look: {hair: 'bald', grey: true, skin: '#a8693e', c: '#8a7a55', wear: 'kurta', tall: .3, wide: 1.42, belly: true}, day: [[0, 'books']]},
-    {id: 'Dipu', g: 2, look: {hair: 'short', skin: '#9c6238', c: '#d8a62c', wear: 'shirt', legs: '#23304a', tall: .8}, day: [[0, 'hostel'], [385, 'badmDipu'], [515, 'hostel'], [570, 'bikeA'], [845, 'class1'], [900, 'bikeA'], [1005, 'badmDipu'], [1122, 'fire3'], [1366, 'hostel']]},
-    {id: 'Rana', g: 2, look: {hair: 'curly', skin: '#8f5a34', c: '#3b3f46', wear: 'shirt', legs: '#6a5a40', tall: .6}, day: [[0, 'hostel'], [574, 'bikeB'], [840, 'hostel'], [1135, 'fire4'], [1370, 'hostel']]},
+    {id: 'Dipu', g: 2, look: {hair: 'short', skin: '#9c6238', c: '#d8a62c', wear: 'shirt', legs: '#23304a', tall: .8}, day: [[0, 'hostel'], [385, 'badmDipu'], [515, 'hostel'], [570, 'bikeA'], [845, 'class1'], [900, 'bikeA'], [1005, 'badmDipu'], [1118, 'fire3'], [1366, 'hostel']]},
+    {id: 'Rana', g: 2, look: {hair: 'curly', skin: '#8f5a34', c: '#3b3f46', wear: 'shirt', legs: '#6a5a40', tall: .6}, day: [[0, 'hostel'], [574, 'bikeB'], [840, 'hostel'], [1115, 'fire4'], [1370, 'hostel']]},
+    {id: 'FireStu1', name: 'Student', like: 'bonfirePhone', phoneWatch: true, look: {hair: 'short', skin: '#b4784a', c: '#2e6a7c', wear: 'shirt', legs: '#2b3242', tall: .52}, day: [[0, 'hostel'], [1113, 'fire5'], [1360, 'hostel']]},
+    {id: 'FireStu2', name: 'Student', like: 'bonfirePhone', phoneWatch: true, look: {she: true, hair: 'plait', skin: '#c48d60', c: '#9e4c3f', c2: '#e2cba4', wear: 'kurta', tall: .38}, day: [[0, 'hostel'], [1120, 'fire6'], [1355, 'hostel']]},
     {id: 'Guard', look: {hair: 'short', skin: '#94603a', c: '#55708f', wear: 'shirt', legs: '#1f2a3a', tall: .6, beard: true}, day: [[0, 'gate']]},
     {id: 'Hostel guard', look: {hair: 'bald', skin: '#8f5a34', c: '#5d6a4a', wear: 'shirt', legs: '#2c3226', wide: 1.12, tall: .5}, day: [[0, 'porter']]},
     {id: 'Sweeper', look: {hair: 'scarf', she: true, skin: '#8a5632', c: '#b0573a', c2: '#e0a04a', wear: 'saree', tall: .2}, day: [[0, ''], [400, 'porch'], [1062, '']]},
@@ -240,7 +243,7 @@ const Folk = {
   chairAt(x, v, f) { let best = null, least = .45; for (const o of Own.L.objects) if (o.f === f && this.SWIVEL.has(o.m)) { const d = hypot(o.x - x, o.v - v); if (d < least) { least = d; best = o; } } return best; },
   start() {
     if (this.ready) return; this.ready = true; Trap.find(); const L = Own.L, P = Own.place;
-    if (typeof Lore !== 'undefined' && Lore.MINE === 'poster') { this.AT.myCabin = [-9.82, 5.73, 90, 0, 1]; this.AT.ne = [-8.08, 3.18, -90, 0, 1]; } this.all = this.CAST.map((c, i) => ({...c, n: i, name: c.name || c.id, x: 0, v: 0, y: 0, f: 0, h: 0, eye: 0, chair: null, go: 0, gait: 0, at: undefined, path: null, off: true, kind: 'person', day: c.day.map(([m, p]) => [m ? m + (m >= 1075 && m <= 1090 ? +(random() - .5) * .60 : round((random() - .5) * 8)) : 0, p])})); for (const p of this.all) this.by[p.id] = p;
+    if (typeof Lore !== 'undefined' && Lore.MINE === 'poster') { this.AT.myCabin = [-9.82, 5.73, 90, 0, 1]; this.AT.ne = [-8.08, 3.18, -90, 0, 1]; this.AT.deskWatch = [-10.95, 5.05, 75, 0]; } this.all = this.CAST.map((c, i) => ({...c, n: i, name: c.name || c.id, x: 0, v: 0, y: 0, f: 0, h: 0, eye: 0, chair: null, go: 0, gait: 0, at: undefined, path: null, off: true, kind: 'person', day: c.day.map(([m, p]) => [m ? m + (m >= 1075 && m <= 1090 ? +(random() - .5) * .60 : round((random() - .5) * 8)) : 0, p])})); for (const p of this.all) this.by[p.id] = p;
     this.busAt = 585 + random() * 15; const taken = (x, v, f) => Object.values(this.AT).some(q => (q[3] || 0) === f && hypot(q[0] - x, q[1] - v) < .5) || Lore.SEAT.some(q => !f && hypot(q[0] - x, q[1] - v) < .5) || L.objects.some(o => o.m === 'sitting' && o.f === f && hypot(o.x - x, o.v - v) < .4);
     this.extras = L.objects.filter(o => o.m === 'officechair' && o.x < 16 && o.f < 3 && !taken(o.x, o.v, o.f)).filter(() => random() < .7).map((o, i) => ({name: 'Colleague', x: o.x, v: o.v, f: o.f, y: P.ys[o.f] + upAt(L, o.f, o.x, o.v), h: o.r * RAD, eye: 0, chair: o, look: Photos.someone(200 + i * 7 + floor(random() * 5)), pass: true, sit: true, go: 0, gait: 0, plain: 1 + i, kind: 'person'}));
     // The laboratories and the reading tables of the Library: before every machine, on every stool, or nobody, and in some rooms more than in others
@@ -515,6 +518,12 @@ const Folk = {
     } else if (out && !riderOut && from.f === 0 && from.v > -50) {
       const fc = cabinOf(from.x, from.v, 0); if (fc) p.legs.push(cabinDoor(fc));
       addOutWay(to, false);
+    } else if (was === 'hostel' && /^fire|badmDipu/.test(k || '')) {
+      for (const q of this.FIRE_HOSTEL_WAY.slice().reverse()) p.legs.push([q[0], q[1], 0]);
+      p.legs.push([to.x, to.v, to.f]);
+    } else if (k === 'hostel' && /^fire|badmDipu/.test(was || '')) {
+      for (const q of this.FIRE_HOSTEL_WAY) p.legs.push([q[0], q[1], 0]);
+      p.legs.push([to.x, to.v, to.f]);
     } else if (!from.f && !to.f) {
       pushFloor0(to.x, to.v, to.f);
     } else {
@@ -759,13 +768,13 @@ const Folk = {
     if (!Own.on || Own.L?.base !== 'nielit') return; if (typeof Home !== 'undefined' && Home.on) return; if (Hostel.fade) Hostel.fading(dt, w); if (!Haunt.on) Night.ears(w); if (typeof Badminton !== 'undefined') Badminton.grillTick(dt, w); if (this.here) Murmur.near(); /* that's how they talk (mumble.js) */ if (!this.here) { if (!Haunt.her) Loop.move(w); /* the road has no end at night either */ if (this.with || this.now || this.lines.length) this.hush(); if (this.ready) { Ponit.swept(); this.due = true; for (const p of this.all) p.off = true; Own.place.gone = false; } return; } if (!this.ready) this.start(); this.t += dt; this.w = w;
     const m = Sky.shown(), sweep = performance.now() - Sky.since < Sky.SWEEP; if (!sweep && Math.floor(m) !== this.min || this.due) { this.min = floor(m); const was = this.empty, prevAbsent = this.absent; this.empty = m < this.OPEN + 20 || m > this.CLOSE + 4; Own.place.gone = this.empty; if (was !== this.empty && !this.empty && this.near_(w)) Own.place.gone = true; this.absent = new Set([...this.stood, ...this.dogIds]); for (const q of this.rides) { const off = m < q[1] || m > q[2]; if (off) this.absent.add(q[0].id); for (const b of q.boxes || []) b.off = off; } if (Own.scene && (was !== this.empty || prevAbsent.size !== this.absent.size || [...this.absent].some(id => !prevAbsent.has(id)))) Own.scene.sunAt = [1e9, 0]; }
     if (sweep) { this.due = true; return; } if (abs(m - (this.last_ ?? m)) > 4) this.due = true; this.last_ = m; const due = this.due; this.due = false;
-    for (const p of this.all) { const k = this.wants(p, m); if (due) { p.sent = ''; this.set(p, this.wants(p, m)); p.was = p.at; } else if (k !== p.at && !this.with?.g.includes(p)) this.send(p, k); if ((!p.off || p.legs?.length) && !p.riding) this.move(p, dt, w); }
+    for (const p of this.all) { if (typeof Badminton !== 'undefined' && Badminton.isBusyWith?.(p)) continue; if (p.tailRecent > 0 && !this.with?.g.includes(p)) p.tailRecent = max(0, p.tailRecent - dt); if (p.tailingMe && !due) continue; const k = this.wants(p, m); if (due) { p.sent = ''; p.staringDesk = false; p.tailingMe = false; p.tailRecent = 0; this.set(p, this.wants(p, m)); p.was = p.at; } else if (k !== p.at && !this.with?.g.includes(p)) this.send(p, k); if ((!p.off || p.legs?.length) && !p.riding) this.move(p, dt, w); }
     { const t = performance.now(); while (this.jobs.length && performance.now() - t < 2.5) { const p = this.jobs[0]; if (!p.job) { this.jobs.shift(); continue; } const q = p.job.next(); if (q.done) { this.jobs.shift(); p.job = null; const [x, v] = p.legs[0]; if (q.value) { p.path = q.value; if (!p.path.length) p.path = [[x, v]]; } else { /* a seat between desk and chair: they step out of it or into it */ const a = this.beside(p.x, p.v, p.legs[0][2]), b = this.beside(x, v, p.legs[0][2]), l = a && b && Own.walk(a[0], a[1], b[0], b[1], {f: p.legs[0][2]}); if (l) p.path = [a, ...l, b, [x, v]]; else { p.legs = []; this.set(p, p.at); } } } } }
     for (const d of Own.place.doors) { d.by = false; if (!d.shut) for (const p of this.all) if (p.path && abs(d.y - p.y) < 1 && hypot(d.o.x - p.x, d.o.v - p.v) < 1.3) { d.by = true; break; } }
     for (const p of this.all) if (!p.off && p.sit) { const to = this.with?.g.includes(p) ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye = (p.eye || 0) + cl(cl(to, -.7, .7) - (p.eye || 0), -2.6 * dt, 2.6 * dt); if (p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
     for (const p of this.extras) if (p.on) { const to = this.with?.p === p ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye = (p.eye || 0) + cl(cl(to, -.8, .8) - (p.eye || 0), -2.6 * dt, 2.6 * dt); if (p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
     for (const p of this.olds) { const to = this.with?.p === p ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye += cl((p.sit ? cl(to, -.8, .8) : to) - p.eye, -2.6 * dt, 2.6 * dt); if (!this.empty && p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
-    this.seats(w, m); this.tickBio(dt, w); if (typeof Bio !== 'undefined') Bio.tick(dt, w); this.tickDogs(dt, w, m); this.speak(dt); this.follow(dt, w); this.listen(dt, w); this.boss(dt, w); this.school(dt, w, m); this.gate(dt, w, m); this.dirEve(dt, w, m); this.passBye(dt, w, m); Lore.tick(dt, w); Ponit.tick(dt, w); if (typeof Badminton !== 'undefined') Badminton.tick(dt, w, m); Bus.tick(dt, w); Rides.tick(dt, w); Loop.tick(dt, w); Hostel.tick(dt, w); if (Haunt.frozen) return; if (w.f === 2) { Haunt.w = w; Photos.prepare(w); }
+    this.seats(w, m); this.tickBio(dt, w); if (typeof Bio !== 'undefined') Bio.tick(dt, w); this.tickDogs(dt, w, m); this.tickSuspicious(dt, w, m); this.speak(dt); this.follow(dt, w); this.listen(dt, w); this.boss(dt, w); this.school(dt, w, m); this.gate(dt, w, m); this.dirEve(dt, w, m); this.passBye(dt, w, m); Lore.tick(dt, w); Ponit.tick(dt, w); if (typeof Badminton !== 'undefined') Badminton.tick(dt, w, m); Bus.tick(dt, w); Rides.tick(dt, w); Loop.tick(dt, w); Hostel.tick(dt, w); if (Haunt.frozen) return; if (w.f === 2) { Haunt.w = w; Photos.prepare(w); }
     const g = this.with; if (g) { const p = g.p, d = hypot(p.x - w.x, p.v - w.v); g.away = !this.now && !this.lines.length && d > .5 && abs(ang(atan2(p.x - w.x, p.v - w.v) - w.h)) > 1.05 && w.turnTo === undefined ? (g.away || 0) + dt : 0; if (Wheel.on) { g.wait = (g.wait || 0) + dt; g.walk = w.go > .3 && !(w.turnTo !== undefined) ? (g.walk || 0) + dt : 0; } if (d > (g.far || 3.4) || g.walk > (g.asked ? 1.2 : .45) || g.asked && g.wait > 18 || abs(p.y - w.y) > 1.2 || p.off || g.away > .9) /* walked off, or turned away */ this.close(); }
   },
   near_(w) { return Own.L.objects.some(o => Haunt.person(o) && o.f === w.f && hypot(o.x - w.x, o.v - w.v) < .8); },
@@ -776,10 +785,11 @@ const Folk = {
   /** Show subtitles only when in the same room, looking directly at the speaker, or actively talking with them. Audio still plays via Murmur. */
   canRead(who, w) {
     if (!who || who === 'Me' || !w) return true;
+    if (typeof Badminton !== 'undefined' && Badminton.play) return true;
     if (Hostel.scene || Hostel.fade) return true;
     if (this.with && (this.with.asked || this.with.g.some(q => q.id === who || q.name === who))) return true;
     const p = typeof Murmur !== 'undefined' ? Murmur.who(who, w) : null;
-    if (!p) return true;
+    if (!p || p.x === undefined) return true;
     if (abs(p.y - w.y) > 1.2) return false;
     const d = hypot(p.x - w.x, p.v - w.v);
     const wIn = Own.place.indoors(w.x, w.v, w.y), pIn = Own.place.indoors(p.x, p.v, p.y);
@@ -833,17 +843,102 @@ const Folk = {
     if (this.awake) { const left = Object.keys(any.about).filter(k => this.know.has(k) && !this.told.has(`about${g.key}${k}`)), k = left.find(k => T.on?.[k] || T.dark?.some(q => q.k === k)) || (T.on ? '' : left[0]); if (k) l.push({s: any.about[k], do: () => this.about(k)}); if (this.know.size >= 4) l.push({s: 'Why does it feel like it’s about me?', do: () => this.choose('me')}); }
     if (g.key === 'Pintu' && (g.shown || 0) < 3 && l.length < 5) l.push({s: 'Look at this.', do: () => { g.shown = (g.shown || 0) + 1; g.n++; g.kind = 'show'; this.words(...this.one('Pintushow', Talk.Pintu.show).map(t => Array.isArray(t) && !t[0] ? [g.p.name, t[1]] : t)); }});
     if (g.key === 'Pintu' && (this.know.has('ritual') || this.know.has('four'))) l.push({s: 'Do you know about the ritual?', do: () => this.ritual()});
-    if (l.length < 5) l.push({s: 'What are you doing here?', do: () => this.choose('here')});
     l.push({s: 'Say something rude.', do: () => this.choose('taunt')}); if (l.length < 6) l.splice(Math.ceil((l.length + 1) / 2) - 1, 0, bye);
+    if (this.whyHere(g.p)) l.unshift({s: 'What are you doing here?', do: () => this.choose('here')});
+    if (/^fire/.test(g.p.at || '') && Sky.shown() > 1110 && Sky.shown() < 1392) {
+      if (g.p.phoneWatch) l.unshift({s: 'What are you watching?', do: () => this.choose('firePhone')});
+      else l.unshift({s: 'Tell me a ghost story.', do: () => this.choose('fireGhost')}, {s: 'What’s everyone talking about?', do: () => this.choose('fireTalk')});
+    }
     if (isGuard && Hostel.card === 'have') l.unshift(giveGuard());
     if (isDipu && Hostel.card === 'have') l.unshift(giveDipu());
     if (isTuli && Bag.has('coffee')) l.unshift(giveCoffee());
     if (g.p.act === 'moon' || g.p.act === 'lamp') l.unshift({s: 'Hey, are you okay?', do: () => this.checkAct(g.p)});
     else if (g.p.act === 'dog') l.unshift({s: 'Friendly dog, huh?', do: () => this.checkAct(g.p)});
-    if ((g.key === 'badminton' || g.p?.at === 'badmDipu') && typeof Badminton !== 'undefined' && !Badminton.queued && Badminton.windowOf(Sky.shown())) {
-      l.unshift({s: 'Can I take the next turn?', do: () => { Badminton.joinQueue(g.p); this.words(['Me', 'Can I take the next turn?'], .25, [g.p.name, 'Sure — stand on the side, you’re up after this point.']); this.say(() => this.close()); }});
+    if (g.p?.id === 'Pintu' && g.p.at === 'badmPintu' && typeof Badminton !== 'undefined' && !Badminton.play && !Badminton.pintuDone && Badminton.windowOf(Sky.shown())) {
+      l.unshift({s: 'Want to play one round?', do: () => { const reply = Badminton.pick(Talk.badmintonPlay.pintuAgree); this.words(['Me', 'Want to play one round?'], .25, ['Pintu', reply]); this.say(() => { this.close(); Badminton.startMatch(this.w, g.p, true); }); }});
+    }
+    if ((g.key === 'badminton' || g.p?.at === 'badmDipu') && typeof Badminton !== 'undefined' && !Badminton.play && Badminton.windowOf(Sky.shown())) {
+      if (Badminton.queued || Badminton.readyStepIn) l.unshift({s: 'Step in and play now.', do: () => { this.close(); Badminton.startMatch(this.w, g.p, false); }});
+      else l.unshift({s: 'Can I take the next turn?', do: () => { Badminton.joinQueue(g.p); this.words(['Me', 'Can I take the next turn?'], .25, [g.p.name, 'Sure — stand on the side, you’re up after this point.']); this.say(() => this.close()); }});
     }
     Wheel.open(l);
+  },
+  /** True only when asking "What are you doing here?" genuinely fits the situation. */
+  whyHere(p) {
+    if (!p) return false;
+    if (p.staringDesk || p.tailingMe || (p.tailRecent || 0) > 0) return true;
+    if (p.act === 'lamp' || p.act === 'moon') return true;
+    return Sky.shown() > this.CLOSE + 15 && Own.place.indoors(p.x, p.v, p.y) && !['Mr. Saha', 'Guard', 'Hostel guard'].includes(p.id);
+  },
+  /** True while a bonfire student is standing or sitting by the fire absorbed in their phone. */
+  isPhoneWatch(p) {
+    return !!p?.phoneWatch && /^fire/.test(p.at || '') && !p.path && !p.legs?.length && !this.with?.g.includes(p);
+  },
+  /** Subtle office-hour moments where a roaming NPC pauses outside your desk or briefly follows you. */
+  tickSuspicious(dt, w, m) {
+    if (Haunt.on || m < this.OPEN + 15 || m >= this.CLOSE - 10 || Desk.on || (typeof Badminton !== 'undefined' && Badminton.play) || document.body.classList.contains('title') || document.body.classList.contains('touring')) return;
+    if (this.deskWatchNext === undefined) this.deskWatchNext = 30 + random() * 25;
+    if (this.tailMeNext === undefined) this.tailMeNext = 45 + random() * 30;
+    const staring = this.all.find(p => p.staringDesk || p.sent === 'deskWatch');
+    if (staring) {
+      if (staring.at === 'deskWatch' && !staring.path && !staring.legs?.length) {
+        if (!staring.staringDesk) { staring.staringDesk = true; staring.stareLeft = 24 + random() * 14; }
+        const [mx, mv] = typeof Lore !== 'undefined' ? Lore.mine : [-8.08, 3.18];
+        if (!this.with?.g.includes(staring)) {
+          staring.to = atan2(mx - staring.x, mv - staring.v);
+          if ((staring.stareLeft -= dt) <= 0) { staring.staringDesk = false; staring.sent = ''; staring.till = 0; staring.to = undefined; }
+        }
+      }
+    } else if (!this.with && w.f === 0 && w.x > -22 && w.x < 16 && w.v > -4 && w.v < 18 && (this.deskWatchNext -= dt) <= 0) {
+      this.deskWatchNext = 85 + random() * 55;
+      const cand = this.all.filter(p => p.roam === 0 && !p.off && !p.sent && !p.tailingMe && p.f === 0);
+      if (cand.length) {
+        const p = cand[floor(random() * cand.length)];
+        p.sent = 'deskWatch'; p.staringDesk = false; p.till = 0;
+      }
+    }
+    const tailer = this.all.find(p => p.tailingMe);
+    if (tailer) {
+      const d = hypot(tailer.x - w.x, tailer.v - w.v);
+      if (tailer.f !== w.f || d > 16 || tailer.off) {
+        tailer.tailingMe = false; tailer.tailRecent = 0; tailer.to = undefined;
+        return;
+      }
+      if (this.with?.g.includes(tailer)) {
+        tailer.go += -tailer.go * min(1, dt * 8);
+        return;
+      }
+      tailer.tailRecent = 10;
+      const looking = d < 9 && abs(ang(atan2(tailer.x - w.x, tailer.v - w.v) - w.h)) < .65;
+      if (looking) {
+        tailer.go += -tailer.go * min(1, dt * 8);
+        tailer.h = ang(tailer.h + cl(ang(atan2(w.x - tailer.x, w.v - tailer.v) - tailer.h), -3 * dt, 3 * dt));
+      } else if (d > 2.6) {
+        const to = atan2(w.x - tailer.x, w.v - tailer.v), spd = 1.12;
+        tailer.h = ang(tailer.h + cl(ang(to - tailer.h), -3.8 * dt, 3.8 * dt));
+        const nx = tailer.x + sin(tailer.h) * spd * dt, nv = tailer.v + cos(tailer.h) * spd * dt;
+        if (!Own.place.hit(nx, nv, .20, tailer.y) && Own.clearLine(tailer.x, tailer.v, nx, nv, tailer.y + 1.15, .10, .50)) {
+          tailer.x = nx; tailer.v = nv;
+          tailer.gait += spd * dt;
+          tailer.go += (min(1, spd / 1.2) - tailer.go) * min(1, dt * 7);
+          tailer.y += (Own.place.ground(tailer.x, tailer.v, tailer.y + .05) - tailer.y) * min(1, dt * 10);
+        } else {
+          tailer.go += -tailer.go * min(1, dt * 8);
+        }
+      } else {
+        tailer.go += -tailer.go * min(1, dt * 8);
+      }
+      if ((tailer.tailLeft -= dt) <= 0) {
+        tailer.tailingMe = false; tailer.tailRecent = 10; tailer.to = undefined; tailer.till = 0;
+      }
+    } else if (!this.with && !staring && (this.tailMeNext -= dt) <= 0) {
+      this.tailMeNext = 95 + random() * 60;
+      const cand = this.all.filter(p => p.roam !== undefined && !p.off && !p.sent && !p.staringDesk && p.f === w.f && hypot(p.x - w.x, p.v - w.v) > 4.5 && hypot(p.x - w.x, p.v - w.v) < 14);
+      if (cand.length) {
+        const p = cand[floor(random() * cand.length)];
+        p.tailingMe = true; p.tailLeft = 16 + random() * 8; p.tailRecent = 10; p.path = null; p.job = null; p.legs = null;
+      }
+    }
   },
   /** Respond when the player checks on someone staring at a lamp/moon or petting a dog. */
   checkAct(p) {
@@ -859,7 +954,7 @@ const Folk = {
   /** One of the answers (answers.js), and what comes back. */
   answer(q, key) {
     const g = this.with, o = typeof q.at(-1) === 'object' && !Array.isArray(q.at(-1)) ? q.at(-1) : {}, l = q.slice(1).filter(t => t !== o), me = this.sayer || g.p.name, mine = o.me ?? q[0]; if (key) this.told.add(key); g.n++; if (g.p?.id === 'Guard' && this.gateAsked === 1) this.gateAsked = 2; if (o.k) this.know.add(o.k); if (o.r) g.next = o.r; if (o.deed === 'sorry') for (const p of g.g) { this.cross.delete(p.id); p.cross = 0; } if (o.deed === 'badmQueue' && typeof Badminton !== 'undefined') Badminton.joinQueue(g.p); if (o.x && g.p.id && (g.p.cross = (g.p.cross || 0) + 1) > 2) this.cross.add(g.p.id);
-    this.words(...(mine ? [['Me', mine], .25] : []), ...l.map(t => Array.isArray(t) && !t[0] ? [me, t[1]] : t)); if (o.end) this.say(() => this.close());
+    this.words(...(mine ? [['Me', mine], .25] : []), ...l.map(t => Array.isArray(t) && !t[0] ? [me, t[1]] : t)); if (o.deed === 'badmPlay' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, false); }); return; } if (o.deed === 'badmPlayPintu' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, true); }); return; } if (o.deed === 'badmHandover' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.handOver(this.w, p_, true); }); return; } if (o.end) this.say(() => this.close());
   },
   ritual() { const g = this.with; g.n++; g.kind = 'dark'; this.words(...this.one('mineritual', Talk.mine.ritual), .25, ...this.one('Pinturitual', Talk.Pintu.ritual).map(t => Array.isArray(t) ? [g.p.name, t[1]] : t)); },
   /** About something they have heard of elsewhere: whoever knows more says it. */
@@ -871,10 +966,28 @@ const Folk = {
   /** As a group speaks: names in the lines stand for whoever is there. */
   choose(kind) {
     const g = this.with; if (!g) return; for (const p of g.g) if (p.id) this.spoken.add(p.id); this.lines = []; this.line = 0; const T = Talk[g.key] || Talk.plain, me = g.p.name, here = all => { const q = all.filter(q => (q.l || q).every(t => !t[0] || !this.by[t[0]] || g.g.some(p => p.id === t[0]))); return q.length ? q : all; }, /* only those who are there say something */ say = (key, all) => this.say(...this.one(g.key + key + g.g.length, here(all)).map(q => typeof q === 'object' && q.length === 2 && !q[0] ? [me, q[1]] : q)), id = g.g.map(p => p.id || 'x'), late = T.late && (Sky.shown() < this.OPEN || Sky.shown() > this.CLOSE); g.n++; if (kind === 'hi') g.hi = true; g.kind = kind === 'ask' ? this.awake ? 'dark' : 'ask' : kind;
-    if (kind === 'here') { this.say(['Me', 'What are you doing here?'], .25); say('here', this.awake ? [...Talk.hereDark, ...Talk.here] : Talk.here); return; }
+    if (kind === 'here') {
+      this.say(['Me', 'What are you doing here?'], .25);
+      const caught = g.p.staringDesk || g.p.tailingMe || (g.p.tailRecent || 0) > 0;
+      if (caught) {
+        const pool = this.awake ? [...Talk.hereDark, ...Talk.here] : Talk.here;
+        if (!this.told.has('hereCaught0')) { this.told.add('hereCaught0'); this.say([me, pool[0][0][1]]); }
+        else say('here', pool);
+        const p = g.p;
+        this.say(() => { p.staringDesk = false; p.tailingMe = false; p.tailRecent = 0; p.sent = ''; p.till = 0; p.to = undefined; this.close(); });
+      } else say('here', this.awake ? [...Talk.hereDark, ...Talk.here] : Talk.here);
+      return;
+    }
+    if (kind === 'firePhone') { g.kind = 'bonfirePhone'; this.say(['Me', 'What are you watching?'], .25); say('firePhone', Talk.bonfire.phoneWatch); return; }
+    if (kind === 'fireGhost') { g.kind = 'ask'; this.say(['Me', 'Tell me a ghost story.'], .25); say('fireGhost', Talk.bonfire.ghost); return; }
+    if (kind === 'fireTalk') { g.kind = 'ask'; this.say(['Me', 'What’s everyone talking about?'], .25); say('fireTalk', Talk.bonfire.stuff); return; }
     this.say(...this.one('mine' + kind, kind === 'ask' && this.awake ? Talk.mine.askDark : Talk.mine[kind]), .25);
     if (id.some(q => this.cross.has(q)) && kind !== 'me') { g.kind = 'work'; this.say(...this.one('work', this.awake ? [...Talk.working, ...Talk.warning] : Talk.working).map(q => Array.isArray(q) && !q[0] ? [me, q[1]] : q)); return; }
-    if (late && kind !== 'taunt' && kind !== 'me') say('late', T.late); else if (g.key === 'Director' && g.p.at === 'dirPorch' && kind !== 'taunt' && kind !== 'me' && T.porch) say('porch', T.porch); else if (g.key === 'Pintu' && g.p.at === 'gfCall' && kind !== 'taunt' && kind !== 'me' && T.gf) say('gf', T.gf); else if (g.p?.id === 'Dipu' && g.p.at === 'badmDipu' && kind !== 'taunt' && kind !== 'me') { const bt = Talk.badminton; say('badm' + kind, kind === 'ask' && this.awake ? [...bt.dark, ...bt.ask] : (bt[kind] || bt.ask)); } else if (kind === 'hi' && Sky.shown() >= 1110 && Talk.after630 && (g.key === 'badminton' || g.key === 'volleyball' || g.key === 'student' || g.p?.id === 'Dipu')) say('after630', this.awake ? [...Talk.after630, ...Talk.after630Dark] : Talk.after630); else if (kind === 'hi' && Sky.shown() >= 1065 && Talk.eveHi) say('eveHi', Talk.eveHi); else if (kind === 'hi') say('hi', T.hi); else if (kind === 'ask' && g.key === 'Tuli' && this.errand === 'done') say('after', T.after); else if (kind === 'ask' && g.key === 'Pintu') { const pool = Ponit.askPool(g.p); say('ask' + (g.p.at || ''), this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .35 ? pool : [])] : pool); } else if (kind === 'ask') say('ask', this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .25 ? T.ask : [])] : T.ask); else if (kind === 'me') { say('me', T.me || Talk.me); this.say(() => { if (!this.answers(this.said).length) this.close(); }); }
+    if (late && kind !== 'taunt' && kind !== 'me') say('late', T.late);
+    else if (g.key === 'bonfirePhone' && kind !== 'me') say('bfp' + kind, kind === 'hi' ? Talk.bonfire.phoneHi : kind === 'taunt' ? Talk.bonfire.phoneTaunt : Talk.bonfire.phoneAsk);
+    else if (kind === 'hi' && typeof Badminton !== 'undefined' && !Badminton.play && !Haunt.on && this.w?.f === 0 && Badminton.windowOf(Sky.shown()) && (typeof Weather === 'undefined' || (Weather.rain || 0) < .3) && g.p?.id === 'Pintu' && g.p.at === 'badmPintu' && !Badminton.pintuDone && random() < .45) { this.say(['Pintu', Talk.badmintonPlay.pintuInvite]); }
+    else if (kind === 'hi' && typeof Badminton !== 'undefined' && !Badminton.play && !Haunt.on && this.w?.f === 0 && Badminton.windowOf(Sky.shown()) && (typeof Weather === 'undefined' || (Weather.rain || 0) < .3) && (g.key === 'badminton' || g.key === 'student' || g.p?.id === 'Dipu' || (g.p?.role === 'colleague' && Sky.shown() < 1105) || (g.p?.pass && Sky.shown() < 1105)) && random() < (hypot(this.w.x - Badminton.CX, this.w.v - Badminton.CV) < 16 ? .50 : .25)) { this.say([me, Badminton.pick(Talk.badmintonPlay.invite)]); }
+    else if (g.key === 'Director' && g.p.at === 'dirPorch' && kind !== 'taunt' && kind !== 'me' && T.porch) say('porch', T.porch); else if (g.key === 'Pintu' && g.p.at === 'gfCall' && kind !== 'taunt' && kind !== 'me' && T.gf) say('gf', T.gf); else if (g.p?.id === 'Dipu' && g.p.at === 'badmDipu' && kind !== 'taunt' && kind !== 'me') { const bt = Talk.badminton; say('badm' + kind, kind === 'ask' && this.awake ? [...bt.dark, ...bt.ask] : (bt[kind] || bt.ask)); } else if (kind === 'hi' && Sky.shown() >= 1110 && Talk.after630 && (g.key === 'badminton' || g.key === 'volleyball' || g.key === 'student' || g.p?.id === 'Dipu')) say('after630', this.awake ? [...Talk.after630, ...Talk.after630Dark] : Talk.after630); else if (kind === 'hi' && Sky.shown() >= 1065 && Talk.eveHi) say('eveHi', Talk.eveHi); else if (kind === 'hi') say('hi', T.hi); else if (kind === 'ask' && g.key === 'Tuli' && this.errand === 'done') say('after', T.after); else if (kind === 'ask' && g.key === 'Pintu') { const pool = Ponit.askPool(g.p); say('ask' + (g.p.at || ''), this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .35 ? pool : [])] : pool); } else if (kind === 'ask') say('ask', this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .25 ? T.ask : [])] : T.ask); else if (kind === 'me') { say('me', T.me || Talk.me); this.say(() => { if (!this.answers(this.said).length) this.close(); }); }
     else { say('taunt' + (g.key === 'Pintu' ? g.p.at || '' : ''), g.key === 'Pintu' ? Ponit.tauntPool(g.p) : (T.taunt || Talk.plain.taunt)); if (g.key === 'Pintu' && g.p.at === 'myCabin') { this.say(() => { g.p.sent = 'ne'; this.close(); }); return; } const c = g.g.filter(p => p.home || p.g === 2); if (g.g.length > 1 && c.length) { this.say(() => { for (const p of g.g) { this.cross.add(p.id); if (p.home && p.at !== p.home) p.sent = p.home; else if (p.g === 2 && p.id === 'Rana') p.sent = 'hostel'; } this.close(); }); } else if (g.p.id) { g.p.cross = (g.p.cross || 0) + 1; if (g.p.cross > 1) this.cross.add(g.p.id); } }
     if (g.key === 'Tuli' && kind === 'ask' && this.awake && !this.errand) { this.errand = 'coffee'; }
   },
@@ -902,7 +1015,8 @@ const Folk = {
         return;
       }
     }
-    const near = this.all.filter(p => !p.off && !p.path && abs(p.y - w.y) < 1 && hypot(p.x - w.x, p.v - w.v) < 6.5).map(p => p.id); if (near.length < 2) return;
+    const nearDist = (m > 1110 && m < 1392 && hypot(this.FIRE[0] - w.x, this.FIRE[1] - w.v) < 10) ? 8.2 : 6.5;
+    const near = this.all.filter(p => !p.off && !p.path && abs(p.y - w.y) < 1 && hypot(p.x - w.x, p.v - w.v) < nearDist).map(p => p.id); if (near.length < 2) return;
     if (this.awake && !this.dared && ['Dipu', 'Rana'].every(id => { const q = this.by[id]; return q && !q.off && !q.path && !this.cross.has(id) && abs(q.y - w.y) < 1 && hypot(q.x - w.x, q.v - w.v) < 4.5; })) {
       this.dared = true; this.know.add('303');
       this.say(['Dipu', '3:03. Alone. Bet you won’t.'], .4, ['Rana', 'He didn’t either.']);
@@ -1045,21 +1159,32 @@ const Folk = {
     for (const p of this.all) if (!p.off && see(p, w.f || p.f ? 34 : 95)) {
       const talking = this.with?.g.includes(p), to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0, torso = p.sit ? (p.eye || 0) : 0, face = talking && p.id !== 'Woman' ? (p.sit ? cl(to - torso, -1.1, 1.1) : cl(to, -.9, .9)) : undefined;
       const bioK = p.bioArm > .001 ? sm(p.bioArm) : 0, pw = p.look.wide || 1;
+      const phoneW = this.isPhoneWatch(p);
+      const scroll = phoneW && !Haunt.calm ? .014 * sin(t * 2.4 + p.n) : 0;
       const scanArms = bioK > .01
         ? q => q > 0 ? [[mix(.27 * pw, .12, bioK), mix(.82, 1.22, bioK), mix(.02, .35, bioK)], [mix(.27 * pw, .22, bioK), mix(1.10, 1.08, bioK), mix(-.03, .15, bioK)]] : null
+        : phoneW ? q => q > 0 ? [[.042, 1.155 + scroll, .295], [.21, 1.14, .08]] : [[-.042, 1.148, .295], [-.21, 1.14, .08]]
         : p.act === 'dog' ? q => q > 0 ? [[.08, .76 + .04 * sin(t * 7), .36], [.18, 1.02, .16]] : [[-.24, .88, .08], [-.26, 1.12, -.02]] : null;
-      const actLean = p.act === 'dog' ? .24 : (p.act === 'lamp' || p.act === 'moon') ? -.09 : 0;
+      const actLean = phoneW ? (p.sit ? .14 : .11) : p.act === 'dog' ? .24 : (p.act === 'lamp' || p.act === 'moon') ? -.09 : 0;
       fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : actLean, shut: p.id === 'Hostel guard' && p.sit, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(scanArms ? {arms: scanArms} : null), sit: p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.id === 'Pintu' ? Ponit.how(p, t) : null), ...(typeof Badminton !== 'undefined' && (p.id === 'Dipu' || p.id === 'Pintu') ? Badminton.how(p, t) : null), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
+      if (phoneW) {
+        const sn = sin(p.h), cs = cos(p.h), tall = p.sit ? 1 : .95 + .10 * (p.look.tall ?? .5);
+        const py = (p.sit ? .715 : 1.14) * tall, fz = .305 + actLean * 1.15, px = p.x + fz * sn, pv = p.v + fz * cs;
+        const glow = Offering.glow(r.gl, 'wax'), flick = Haunt.calm ? 1 : .86 + .14 * sin(t * 7.5 + p.n * 2.1);
+        r.cube(px, p.y + py - .055, pv, .072, .115, .016, p.h, [.08, .09, .12]);
+        r.bar([px - sn * .011, p.y + py - .044, pv - cs * .011], [px - sn * .011, p.y + py + .044, pv - cs * .011], .025, [.48 * flick, .76 * flick, 1.15 * flick], .025, glow);
+      }
     }
     { const p = this.all.find(q => q.id === 'Woman'); if (p && !p.off) Fortune.draw(r, p); }
     for (const p of this.extras) if (p.on && p.f === w.f && see(p, LIGHT ? 8 : 15)) { const talking = this.with?.p === p, to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0, torso = p.eye || 0; fig(p, {h: p.h + torso, face: talking ? cl(to - torso, -1.1, 1.1) : 0, sit: true, pass: p.pass, mouth: talking ? talks(p) : 0}); }
     if (!this.empty) for (const p of this.olds) if (p.f === w.f && see(p, p.out ? 95 : LIGHT ? 11 : 20)) { const talking = this.with?.p === p, to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; fig(p, {h: p.h + p.eye, face: talking ? cl(to - p.eye, -1.1, 1.1) : 0, sit: p.sit, pass: p.pass, mouth: talking ? talks(p) : 0}); }
     if (w.f && w.x > 30) for (const k of this.classes) if (k.f === w.f) { for (const p of k.pupils) if (p.on && see(p, LIGHT ? 7 : 14)) fig(p, {h: p.h + (k.look || 0) * cl(ang(atan2(w.x - p.x, w.v - p.v) - p.h), -.75, .75), sit: true}); if (k.on && k.t && see(k.t, 18)) fig(k.t, {h: mix(0, 1, 1) && k.look > .3 ? atan2(w.x - k.t.x, w.v - k.t.v) : k.t.h, pass: true, mouth: talks(k.t)}); }
-    if (m > 1112 && m < 1392) this.burn(r, w, t); if (w.f === 2) Photos.draw(r); Lore.draw(r, w); if (typeof Badminton !== 'undefined') Badminton.draw(r, w); Hostel.draw(r, w); Bus.draw(r); Rides.draw(r, w); this.drawDogs(r, w); Loop.draw(r, w);
+    this.burn(r, w, t, m > 1110 && m < 1392); if (w.f === 2) Photos.draw(r); Lore.draw(r, w); if (typeof Badminton !== 'undefined') Badminton.draw(r, w); Hostel.draw(r, w); Bus.draw(r); Rides.draw(r, w); this.drawDogs(r, w); Loop.draw(r, w);
   },
-  /** The fire on the grass before the hostel, and what they sit on. */
-  burn(r, w, t) {
-    const [x, v] = this.FIRE; if (hypot(x - w.x, v - w.v) > 130) return; const gl = r.gl, calm = Haunt.calm; for (let i = 0; i < 5; i++) { const a = i * 1.257; r.bar([x + sin(a) * .42, .05, v + cos(a) * .42], [x - sin(a) * .06, .30, v - cos(a) * .06], .055, [.17, .11, .08]); } for (let i = 0; i < 9; i++) r.cube(x + sin(i * .698) * .62, 0, v + cos(i * .698) * .62, .2, .13, .16, i, [.36, .35, .33]); for (const k of ['fire1', 'fire2', 'fire3', 'fire4']) { const q = this.AT[k]; r.cube(q[0], 0, q[1], .5, .42, .34, q[2] * RAD, [.30, .20, .13]); }
+  /** The bonfire beside the west badminton court, with stones, crossed logs and log seats. */
+  burn(r, w, t, lit = true) {
+    const [x, v] = this.FIRE; if (hypot(x - w.x, v - w.v) > 130) return; const gl = r.gl, calm = Haunt.calm; for (let i = 0; i < 5; i++) { const a = i * 1.257; r.bar([x + sin(a) * .42, .05, v + cos(a) * .42], [x - sin(a) * .06, .30, v - cos(a) * .06], .055, [.17, .11, .08]); } for (let i = 0; i < 9; i++) r.cube(x + sin(i * .698) * .62, 0, v + cos(i * .698) * .62, .2, .13, .16, i, [.36, .35, .33]); for (const k of ['fire1', 'fire2', 'fire3', 'fire4', 'fire5']) { const q = this.AT[k]; r.cube(q[0], 0, q[1], .5, .42, .34, q[2] * RAD, [.30, .20, .13]); }
+    if (!lit) return;
     // Tongues of fire, none like the other: orange outside, yellow within
     const fire = Offering.glow(gl, 'flame'), low = [1.45, .44, .09], hot = [1.75, 1.20, .42], T = calm ? 0 : t;
     for (const [dx, dv, h, w_, n] of [[.02, -.03, .92, .17, 0], [-.17, .06, .62, .13, 2.1], [.18, .09, .70, .12, 4.4], [.05, .20, .46, .11, 1.2], [-.07, -.19, .54, .12, 3.3]]) {
@@ -1068,5 +1193,5 @@ const Folk = {
     }
   },
   /** For the light on everything round it (Rite.fire asks). */
-  light() { if (!this.here || !this.ready || !this.w) return null; const own = Hostel.light(); if (own) return own; const m = Sky.shown(); if (m < 1112 || m > 1392 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
+  light() { if (!this.here || !this.ready || !this.w) return null; const own = Hostel.light(); if (own) return own; const m = Sky.shown(); if (m < 1110 || m > 1392 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
 };

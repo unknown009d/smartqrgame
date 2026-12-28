@@ -49,7 +49,7 @@ class Ink {
     this.R = R; const gl = this.gl = R.gl; this.ok = !!gl.getExtension('EXT_color_buffer_float'); this.w = this.h = 0; if (!this.ok) return;
     this.pass = R.program(`#version 300 es
 void main(){ gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }`, `#version 300 es
-${LIGHT ? '#define LIGHT\n#define SHOTS 12\n' : '#define SHOTS 22\n'}precision highp float; uniform sampler2D col, geo; uniform vec2 px, size; uniform vec3 line, tone; uniform vec4 fx; uniform float rich, now, haze, deep; uniform vec4 daze; uniform float numb; uniform vec3 face; uniform vec4 shock, jolt; out vec4 O; // daze: the way it smears when turning, towards the middle, and how far gone
+${LIGHT ? '#define LIGHT\n#define SHOTS 12\n' : '#define SHOTS 22\n'}precision highp float; uniform sampler2D col, geo; uniform vec2 px, size; uniform vec3 line, tone; uniform vec4 fx; uniform float rich, now, haze, deep; uniform vec4 daze; uniform float numb; uniform vec3 face; uniform vec4 shock, jolt; uniform vec2 slowmo; out vec4 O; // daze: the way it smears when turning, towards the middle, and how far gone
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + 1.), f.x), f.y); }
 vec4 G(vec2 p){ return texture(geo, clamp(p, vec2(.5), size - .5) * px); }
@@ -61,6 +61,8 @@ void main(){
   float hit = 0.; vec2 off_ = f - face.xy; float U = min(size.y, size.x * 1.35); if (numb > 0.) { vec2 m = f - size * .5; float a = shock.z; m = mat2(cos(a), sin(a), -sin(a), cos(a)) * m * (1. - .045 * numb - .025 * shock.x); f = size * .5 + m + jolt.xy * U; off_ = f - face.xy; float l = length(off_), out_ = smoothstep(face.z * .9, face.z * 2.6, l); vec2 ray = off_ / (l + 1.), q = off_ / U * 5.5 - ray * shock.y * 7.;
     hit = numb * shock.x * mix(.14, 1., out_); f += (vec2(soft(q + 40.), soft(q * vec2(1.3, .7) + 90.)) - .5) * U * out_ * numb * (.010 + .034 * shock.x);
     f = clamp(f, vec2(.5), size - .5); uv = f * px; g0 = G(f); }
+  float sm = slowmo.x, pf = slowmo.y;
+  if (sm > .001 || pf > .001) { vec2 sc = (f - size * .5) / size; float r2 = dot(sc, sc), pull = sm * .18 * smoothstep(.03, .30, r2) + pf * .07 * smoothstep(.05, .30, r2); f = clamp(size * .5 + (f - size * .5) * (1. - pull), vec2(.5), size - .5); uv = f * px; g0 = G(f); }
   vec3 c = K(f);
   if (fx.z > .5 && g0.z < 7.) { // dabs: each point takes the calmest of the four patches around it; far off the brush is broader and says less
     float dab = fx.z * .5 * k * (1. + 1.1 * min(deep, 1.) * smoothstep(30., 120., g0.w));
@@ -70,7 +72,8 @@ void main(){
     float best = 1e9; vec3 pick = c; for (int q = 0; q < 4; q++) { vec2 s = vec2(q & 1, q >> 1) * 2. - 1.; vec3 m = vec3(0.), v = vec3(0.); float n = 0.;
       for (int i = 0; i <= 2; i++) for (int j = 0; j <= 2; j++) { vec3 z = K(f + s * vec2(i, j) * dab); m += z; v += z * z; n++; } m /= n; v = abs(v / n - m * m); float e = v.r + v.g + v.b; if (e < best) { best = e; pick = m; } } c = pick; }
 #endif
-  vec2 run = daze.xy * size.y + (f - size * .5) * daze.z * smoothstep(.16, .68, length(f / size - .5)); float smear = length(run); if (smear > 1.) { vec3 sum = vec3(0.); float jit = h(f + now) - .5; for (int i = 0; i < 12; i++) sum += K(f + run * ((float(i) + .5 + jit) / 12. - .5)); c = sum / 12.; }
+  float rimR = smoothstep(.12, .58, length(f / size - .5));
+  vec2 run = daze.xy * size.y + (f - size * .5) * (daze.z * smoothstep(.16, .68, length(f / size - .5)) + (sm * .22 + pf * .14) * rimR); float smear = length(run); if (smear > 1.) { vec3 sum = vec3(0.); float jit = h(f + now) - .5; if (sm > .05) { vec2 ca = (f - size * .5) * (.016 * sm * rimR); for (int i = 0; i < 12; i++) { vec2 p0 = f + run * ((float(i) + .5 + jit) / 12. - .5); sum += vec3(K(p0 - ca).r, K(p0).g, K(p0 + ca * 1.25).b); } } else { for (int i = 0; i < 12; i++) sum += K(f + run * ((float(i) + .5 + jit) / 12. - .5)); } c = sum / 12.; }
   if (numb > 0.) { // two pictures beside each other for a moment, a little out of focus, and the colours come apart, most towards the sides, as in a lens that is being shaken
     vec2 m = (f - size * .5) / U, apart = (m * (.45 + 1.3 * dot(m, m)) + vec2(.10, .03)) * U * .098 * hit, drag = jolt.zw * U * numb * mix(.25, 1., smoothstep(face.z * .9, face.z * 2.6, length(off_))), twin = vec2(cos(shock.w), sin(shock.w)) * U * .017 * hit; float wide = U * .0065 * hit, lod = log2(max(1., wide * .5 + length(apart) * .14 + length(drag) * .10)), jit = h(f + now) * .7; vec3 sum = vec3(0.), all = vec3(0.);
     for (int i = 0; i < SHOTS; i++) { float n = float(i) + jit, e = fract(n * .618), g = n * 2.4; vec3 x = textureLod(col, clamp(f + vec2(cos(g), sin(g)) * sqrt(n / float(SHOTS)) * wide + apart * (e - .5) + drag * (fract(n * .381) - .5) + ((i & 1) == 0 ? twin : -twin), vec2(.5), size - .5) * px, lod).rgb, w = clamp(1.35 - abs(4. * e - vec3(.7, 2., 3.3)), 0., 1.); w *= ((i & 1) == 0 ? 1.25 : .75) * (1. + 2.2 * dot(x, x) * hit); w += .004; sum += w * x; all += w; }
@@ -107,6 +110,8 @@ void main(){
   c *= 1. + (grain - .6) * .16 * fx.y;
   vec2 z = f / size - .5; float rim = smoothstep(.36, .86, length(z * vec2(1., .92)) + (soft(f / (80. * k) + 17.) - .5) * .10); c = mix(c, c * mix(vec3(.30, .42, .50), vec3(1.), .25), rim * fx.w);
   if (daze.w > 0.) { float y2 = dot(c, vec3(.3, .55, .15)); c = mix(c, vec3(y2) * vec3(.90, 1., .97), .45 * daze.w); c *= 1. - daze.w * .55 * smoothstep(.30, .80, length(z)); c += (h(f + fract(now) * 311.) - .5) * .045 * daze.w * (1. - y2); }
+  if (sm > .001) { float luma = dot(c, vec3(.299, .587, .114)); vec3 cool = mix(vec3(luma * .68, luma * .96, luma * 1.38), c * vec3(.66, .93, 1.38), .62); c = mix(c, cool, sm * .84); float radZ = length(z), angZ = atan(z.y, z.x), streak = smoothstep(.74, .98, soft(vec2(angZ * 14., radZ * 3. - now * 1.4))) * smoothstep(.24, .62, radZ); c += vec3(.32, .74, 1.15) * streak * sm * .42; c = mix(c, c * vec3(.35, .62, 1.05), smoothstep(.32, .78, radZ) * sm * .58); }
+  if (pf > .001) { c += vec3(1.0, .78, .28) * pf * (.14 + .45 * smoothstep(.16, .66, length(z))); }
   O = vec4(c, 1.); }`);
     this.all = gl.createFramebuffer(); this.flat = gl.createFramebuffer();
   }
@@ -132,6 +137,6 @@ void main(){
     if (!LIGHT) for (const [from, to] of [[A, [A, gl.NONE]], [B, [gl.NONE, B]]]) { gl.readBuffer(from); gl.drawBuffers(to); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.pics[1]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.pics[0]); gl.generateMipmap(gl.TEXTURE_2D);
     const dz_ = ((typeof Haunt !== 'undefined' && Haunt.daze()) || [0, 0, 0, 0]).slice(); if (typeof Sprint !== 'undefined' && Sprint.zoomBlur > 0) dz_[2] += Sprint.zoomBlur;
-    gl.uniform1i(u.col, 0); gl.uniform1i(u.geo, 1); gl.uniform2f(u.px, 1 / this.w, 1 / this.h); gl.uniform2f(u.size, w, h); gl.uniform3fv(u.line, LOOK.line); gl.uniform3fv(u.tone, LOOK.tone); gl.uniform4f(u.fx, LOOK.glow, LOOK.paper, LOOK.dab, LOOK.dusk); gl.uniform1f(u.rich, LOOK.rich); gl.uniform4fv(u.daze, dz_); gl.uniform1f(u.haze, this.haze || 0); gl.uniform1f(u.deep, this.deep || 0); gl.uniform1f(u.now, performance.now() / 1000 % 60); if (typeof Waves !== 'undefined') Waves.give(gl, u, this.R.cam, w, h); else gl.uniform1f(u.numb, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
+    gl.uniform1i(u.col, 0); gl.uniform1i(u.geo, 1); gl.uniform2f(u.px, 1 / this.w, 1 / this.h); gl.uniform2f(u.size, w, h); gl.uniform3fv(u.line, LOOK.line); gl.uniform3fv(u.tone, LOOK.tone); gl.uniform4f(u.fx, LOOK.glow, LOOK.paper, LOOK.dab, LOOK.dusk); gl.uniform1f(u.rich, LOOK.rich); gl.uniform4fv(u.daze, dz_); gl.uniform1f(u.haze, this.haze || 0); gl.uniform1f(u.deep, this.deep || 0); gl.uniform1f(u.now, performance.now() / 1000 % 60); const sm_ = typeof Badminton !== 'undefined' && Badminton.slowFx ? Badminton.slowFx() : [0, 0]; if (u.slowmo) gl.uniform2f(u.slowmo, sm_[0], sm_[1]); if (typeof Waves !== 'undefined') Waves.give(gl, u, this.R.cam, w, h); else gl.uniform1f(u.numb, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
   }
 }

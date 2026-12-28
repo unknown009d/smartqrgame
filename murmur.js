@@ -13,7 +13,15 @@ const Murmur = {
   voice(id) { const k = {Pintu: 0, 'Mr. Saha': 1, Director: 3, Bikram: 2, Joy: 1, Dipu: 2, Rana: 0, Guard: 3, Mampi: 1, Rupa: 0, Tuli: 3, Assistant: 2}[id]; return k ?? floor(this.hash(id) * 9973 / 7) % 4; },
   /** Who says it, and where they are. */
   who(name, w) {
-    const T = Folk; return T.with?.g.find(q => q.name === name || q.id === name) || (name === 'Teacher' || /voice$/.test(name) ? T.classes?.find(k => k.in)?.t : null) || (name === 'Hostel guard' && Hostel.scene ? {x: Hostel.scene.at[0], v: Hostel.scene.at[1]} : name === 'Man on the road' ? {x: Loop.near(w)[1], v: Loop.near(w)[2]} : name === 'Driver' && Bus.s ? Bus.where(Bus.s.at) : T.all?.find(q => (q.id === name || q.name === name) && !q.off && q.f === w.f && hypot(q.x - w.x, q.v - w.v) < 25)) || {};
+    const T = Folk;
+    const hit = T.with?.g.find(q => q.name === name || q.id === name)
+      || (name === 'Teacher' || /voice$/.test(name) ? T.classes?.find(k => k.in)?.t : null)
+      || (name === 'Hostel guard' && Hostel.scene ? {x: Hostel.scene.at[0], v: Hostel.scene.at[1]} : name === 'Man on the road' ? {x: Loop.near(w)[1], v: Loop.near(w)[2]} : name === 'Driver' && Bus.s ? Bus.where(Bus.s.at) : null);
+    if (hit) return hit;
+    const pool = [...(T.all || []), ...(typeof Badminton !== 'undefined' ? [...(Badminton.cast || []), ...(Badminton.vcast || [])] : [])]
+      .filter(q => (q.id === name || q.name === name) && !q.off && (q.f ?? 0) === w.f && hypot(q.x - w.x, q.v - w.v) < 30)
+      .sort((a, b) => hypot(a.x - w.x, a.v - w.v) - hypot(b.x - w.x, b.v - w.v));
+    return pool[0] || {};
   },
   stop() { const g = this.last, c = Night.c; this.last = null; if (!g || !c) return; g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0, c.currentTime, .05); const q = Choir.live.find(q => q.g === g); for (const s of q?.all || []) try { s.stop(c.currentTime + .3); } catch { /* it had ended */ } },
   /** Which sentences of [takes] stand for these words: as many, about as long, asking where they ask. [[at, take], …], all within [long] seconds. */

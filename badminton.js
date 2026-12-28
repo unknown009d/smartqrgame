@@ -7,9 +7,63 @@
 // - North court (lightly worn grass, higher wider net): Volleyball (-33.5, 14.5), played occasionally
 //   by a separate group of 5–6 students in front of the Electric Sub Station.
 // Both courts wrap up and walk back toward the hostel before 22:00. Empty at noon and class/office hours.
+// Shared sports dive controller (reusable by Badminton, Volleyball, and Cricket)
+const SportDive = {
+  t: 0, recT: 0, cd: 0, dx: 0, dv: 0, rollDir: 0, slowT: 0, autoSaved: false,
+  dur: .42, recDur: .26, cdDur: 1.1,
+  get active() { return this.t > 0; },
+  reset() { this.t = 0; this.recT = 0; this.cd = 0; this.dx = 0; this.dv = 0; this.rollDir = 0; this.slowT = 0; this.autoSaved = false; },
+  sound(x, v) {
+    if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
+    const o = Night.from(x, v, .24);
+    Night.rush(o, 1180, 380, .28, .18, {q: 1.1, soft: .02});
+  },
+  trigger(w, dirX, dirV, rollDir = 1, clutchSlow = false) {
+    if (this.t > 0 || this.cd > 0 || !w) return false;
+    const len = hypot(dirX, dirV);
+    const nx = len > 1e-3 ? dirX / len : sin(w.h);
+    const nv = len > 1e-3 ? dirV / len : cos(w.h);
+    this.dx = nx; this.dv = nv;
+    this.rollDir = rollDir || 1;
+    this.t = this.dur;
+    this.recT = this.recDur;
+    this.cd = this.cdDur;
+    this.autoSaved = false;
+    this.slowT = clutchSlow ? .45 : 0;
+    if (typeof Sprint !== 'undefined') Sprint.val = max(.08, Sprint.val - .20);
+    this.sound(w.x, w.v);
+    return true;
+  },
+  tick(dt) {
+    if (this.cd > 0) this.cd = max(0, this.cd - dt);
+    if (this.slowT > 0) this.slowT = max(0, this.slowT - dt);
+    if (this.t > 0) this.t = max(0, this.t - dt);
+    else if (this.recT > 0) this.recT = max(0, this.recT - dt);
+  },
+  vel() {
+    if (this.t > 0) {
+      const sp = 5.6 * (this.t / this.dur);
+      return {x: this.dx * sp, v: this.dv * sp};
+    }
+    if (this.recT > 0) {
+      const sp = 1.1 * (this.recT / this.recDur);
+      return {x: this.dx * sp, v: this.dv * sp};
+    }
+    return null;
+  },
+  lean(calm = false) {
+    const k = this.t > 0 ? sin((this.t / this.dur) * PI * .85) : this.recT > 0 ? (this.recT / this.recDur) * .45 : 0;
+    if (k <= .005) return null;
+    return {y: -(calm ? .42 : .76) * k, roll: calm ? 0 : this.rollDir * 18 * k, nod: .08 * k};
+  },
+};
+
 const Badminton = {
   CX: -33.5, CV: 4.2,
   VX: -33.5, VV: 14.5,
+  NET_Y: 1.55,
+  COURT: {x0: -39.6, x1: -27.4, v0: 1.2, v1: 7.2},
+  PINTU_ACAD_RUN: [[-22.2, -4.45], [-9, -5.9], [12, -5.9], [24, -3.4]],
   MORNING: [360, 525], EVENING: [1005, 1305],
   WRAP_M: 520, WRAP_E: 1300,
   HOSTEL_EXIT: [[-26.2, 4.2], [-22.2, -4.45], [-9, -5.9], [12, -5.9], [40, -5.9]],
@@ -19,6 +73,7 @@ const Badminton = {
   ready: false, cast: [], vcast: [], ball: null, vball: null, lastWin: '',
   grillNight: null, grillHaunt: false, grillStep: 0, grillUnlocked: false,
   lateGreetT: 12, lateGreeted: 0, queued: false, queueT: 0, queueBy: null,
+  readyStepIn: false, play: null, pintuRun: null, pintuDone: false, lookUp: 0,
   cutInT: 0, stray: null, strayLob: null, rallyCount: 0,
   lightFixer: null, lightFixT: 0, lightYellT: 0, packCalled: false,
 
@@ -131,7 +186,1426 @@ const Badminton = {
     }
   },
 
+  soundSmash(x, v) {
+    if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
+    const o = Night.from(x, v, .18);
+    Night.tone(o, 920, 160, .07, .24, {type: 'sawtooth', soft: .001});
+    Night.rush(o, 2800, 900, .06, .18, {q: 1.4, soft: .001});
+  },
+
+  soundNet(x, v, cord = false) {
+    if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
+    const o = Night.from(x, v, cord ? .09 : .13);
+    Night.tone(o, cord ? 340 : 180, cord ? 220 : 88, cord ? .05 : .14, .18, {type: 'triangle', soft: .002});
+    Night.rush(o, 1400, 620, cord ? .04 : .10, .11, {q: 1.8, soft: .002});
+  },
+
+  soundWhoosh(x, v, vol = .06) {
+    if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
+    const o = Night.from(x, v, vol);
+    Night.rush(o, 1200, 420, .09, .09, {q: 1.3, soft: .012});
+  },
+
+  isBusyWith(p) {
+    if (!p) return false;
+    if (this.pintuRun?.p === p) return true;
+    if (this.play && (this.play.npcs.includes(p) || this.play.watchers.includes(p))) return true;
+    return false;
+  },
+
+  stepPintuRun(dt) {
+    const run = this.pintuRun;
+    if (!run || !run.p) return;
+    const p = run.p;
+    p.badmPhone = false;
+    p.queue = false;
+    p.swing = 0;
+    const pt = this.PINTU_ACAD_RUN[run.wp];
+    if (!pt) {
+      p.at = 'class1';
+      p.was = 'class1';
+      p.sent = '';
+      p.go = 0;
+      p.to = undefined;
+      this.pintuRun = null;
+      return;
+    }
+    const dx = pt[0] - p.x, dv = pt[1] - p.v, d = hypot(dx, dv);
+    if (d < .95) { run.wp++; return; }
+    const to = atan2(dx, dv), spd = 2.65;
+    p.h = ang(p.h + cl(ang(to - p.h), -6.5 * dt, 6.5 * dt));
+    p.x += sin(p.h) * spd * dt;
+    p.v += cos(p.h) * spd * dt;
+    p.gait = (p.gait || 0) + spd * dt * 1.15;
+    p.go = min(1.5, (p.go || 0) + (1.35 - (p.go || 0)) * min(1, dt * 8));
+    p.y = Own.place.ground(p.x, p.v, .2);
+  },
+
+  startMatch(w, inviter, withPintu = false) {
+    if (!w || !Own.on || Own.L?.base !== 'nielit' || Haunt.on || w.f !== 0) return false;
+    const m = typeof Sky !== 'undefined' ? Sky.shown() : 720;
+    if (!this.windowOf(m) || (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .3) || (typeof Sky !== 'undefined' && Sky.powerOff())) return false;
+    if (!this.ready) this.init();
+    if (this.play) return true;
+
+    const colOn = this.windowOf(m) === 'evening' && m < 1105;
+    const eligible = [];
+    for (const p of this.cast) {
+      if (p.id === 'bs_sit' || p.id === 'bc1' || p.leaving) continue;
+      if (p.role === 'colleague' && !colOn) continue;
+      if (p.off) {
+        p.off = false; p.leaving = false; p.wp = 0; p.badmPhone = false;
+        p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Own.place.ground(p.x, p.v, .2);
+      }
+      eligible.push(p);
+    }
+    const dipu = this.activeFolkPlayer('Dipu', 'badmDipu');
+    if (dipu && !eligible.includes(dipu)) eligible.unshift(dipu);
+    const pintu = withPintu ? (Folk.by?.Pintu || null) : null;
+    if (pintu && !pintu.off && !pintu.path && pintu.f === 0 && !this.pintuDone) {
+      pintu.badmPhone = false;
+      pintu.sit = false;
+      const idx = eligible.indexOf(pintu);
+      if (idx >= 0) eligible.splice(idx, 1);
+      eligible.unshift(pintu);
+    }
+    const pintuIn = pintu && eligible[0] === pintu && !this.pintuDone ? pintu : null;
+
+    // Strictly lock format to whatever is live on court: no mode selection menu!
+    const isDoubles = this.doubles && eligible.length >= 3;
+    const order = eligible.slice();
+    if (inviter && order.includes(inviter) && inviter !== pintuIn) {
+      order.splice(order.indexOf(inviter), 1);
+      order.splice(pintuIn ? 1 : 0, 0, inviter);
+    }
+
+    let partner = null, opps = [];
+    if (isDoubles) {
+      if (pintuIn) {
+        partner = pintuIn;
+        opps = order.filter(p => p !== pintuIn).slice(0, 2);
+      } else {
+        partner = order[0];
+        opps = order.slice(1, 3);
+      }
+      // Put partner on east side north half; player on south half
+      partner.side = 1; partner.queue = false; partner.hx = -29.6; partner.hv = 5.6; partner.hh = -PI / 2;
+      partner.x = partner.hx; partner.v = partner.hv; partner.h = partner.hh; partner.y = Own.place.ground(partner.x, partner.v, .2);
+      opps[0].side = -1; opps[0].queue = false; opps[0].hx = -36.8; opps[0].hv = 2.7; opps[0].hh = PI / 2;
+      opps[1].side = -1; opps[1].queue = false; opps[1].hx = -36.8; opps[1].hv = 5.7; opps[1].hh = PI / 2;
+    } else {
+      opps = [order[0]];
+      opps[0].side = -1; opps[0].queue = false; opps[0].hx = -36.8; opps[0].hv = 4.2; opps[0].hh = PI / 2;
+    }
+    for (const o of opps) { o.x = o.hx; o.v = o.hv; o.h = o.hh; o.y = Own.place.ground(o.x, o.v, .2); o.swing = 0; }
+    if (partner) partner.swing = 0;
+
+    const npcs = [...(partner ? [partner] : []), ...opps];
+    const watchers = this.cast.filter(p => !p.off && !p.leaving && !npcs.includes(p));
+    if (dipu && !npcs.includes(dipu) && !watchers.includes(dipu)) watchers.push(dipu);
+    const pintuSide = this.activeFolkPlayer('Pintu', 'badmPintu');
+    if (pintuSide && !npcs.includes(pintuSide) && !watchers.includes(pintuSide)) watchers.push(pintuSide);
+    const wSpots = this.waitSpots();
+    let wi = 0;
+    for (const q of watchers) {
+      if (q.id === 'bs_sit' || q.id === 'bc1') continue;
+      q.queue = true; q.side = 0;
+      const ws = wSpots[wi++ % wSpots.length];
+      q.hx = ws[0]; q.hv = ws[1];
+      // Clear anyone standing inside the court straight to the sideline so nobody lingers with their back to the match
+      if (q.x > -40.2 && q.x < -27.0 && q.v > .8 && q.v < 7.6) {
+        q.x = ws[0]; q.v = ws[1];
+        q.h = atan2(this.CX - ws[0], this.CV - ws[1]);
+        q.y = Own.place.ground(q.x, q.v, .2);
+        q.go = 0; q.swing = 0;
+      }
+    }
+
+    if (w.x > -26.8 || w.x < -33.2 || w.v < 1.0 || w.v > 7.4) {
+      w.x = -29.6;
+      w.v = isDoubles ? 2.7 : 4.2;
+      w.h = -PI / 2;
+      w.y = Own.place.ground(w.x, w.v, .2);
+    }
+
+    this.play = {
+      isDoubles, partner, opps, npcs, watchers,
+      score: [0, 0], pointTo: 7, serverSide: 1,
+      shuttle: {x: w.x - .4, y: 1.15, v: w.v, vx: 0, vy: 0, vv: 0, state: 'held', holder: 'me', lastHitBy: null, lastSide: 1, netFault: false, faultSide: 0, groundT: 0, picker: null, isSmash: false, tossTo: null, scoopT: 0, trail: []},
+      swingT: 0, swingKind: '', swingSide: 1, swingHit: false,
+      trickT: 0, trickKind: 0, bounceT: 0, offCourtT: 0,
+      focusT: 0, focusCd: 0, focusMax: 2.8, focusCdMax: 8.0,
+      charging: false, charge: 0, swingPower: .5, qte: null, hitStop: 0, qteFlash: 0, slowFxVal: 0, perfFxVal: 0, whiffCd: 0,
+      myMisses: 0, badOffered: false, crossedT: 0,
+      hogStreak: 0, poaches: 0, partnerAnger: 0, partnerSteal: false,
+      squabbleT: 0, withPintu: !!pintuIn, pintuLines: 0, pintuExiting: false, pintuPhoneT: 0,
+      rallyHits: 0, serveDelay: 0, pendingSay: '', pendingWho: null,
+    };
+    this.queued = false; this.readyStepIn = false; this.stray = null; this.strayLob = null; this.ball = null;
+    SportDive.reset();
+    document.body.classList.add('playing-badminton');
+    document.body.classList.remove('badminton-focus');
+    this.focusHud();
+    this.powerHud();
+    this.qteHud(null);
+    if (pintuIn) {
+      // Pintu starts quiet — just one quick Indian-English nod
+      Folk.say(['Pintu', 'Serve bro.']);
+      this.play.pintuLines++;
+    } else if (opps[0]) {
+      Folk.say([opps[0].name, 'Your serve!']);
+    }
+    return true;
+  },
+
+  handoverOffer(w) {
+    const pl = this.play;
+    if (!pl || !w || Folk.with || pl.pintuExiting) return null;
+    if (w.x <= -27.8 && w.v >= 1.4 && w.v <= 7.0) return null;
+    let best = null, bestD = 2.4;
+    for (const q of pl.watchers) {
+      if (q.off || q.leaving || q.id === 'bs_sit' || q.id === 'bc1') continue;
+      const d = hypot(q.x - w.x, q.v - w.v);
+      if (d < bestD) { bestD = d; best = q; }
+    }
+    if (!best) return null;
+    return {p: [best.x, best.y + 1.35, best.v], text: 'Hand over racket', do: () => this.handOver(w, best)};
+  },
+
+  handOver(w, receiver, quiet = false) {
+    const pl = this.play;
+    if (!pl) return;
+    const [us, them] = pl.score;
+    const almostWin = (us >= pl.pointTo - 2 && us > them) || (us >= 4 && us - them >= 2);
+    const playingBad = (them - us >= 3) || (pl.myMisses >= 3 && them >= us);
+    const closeGame = abs(us - them) <= 1 && (us + them >= 4);
+    const watchCand = pl.watchers.filter(q => !q.off && !q.leaving && q.id !== 'bs_sit' && q.id !== 'bc1' && q.id !== 'Pintu');
+    const rec = receiver || watchCand.slice().sort((a, b) => hypot(a.x - (w?.x ?? this.CX), a.v - (w?.v ?? this.CV)) - hypot(b.x - (w?.x ?? this.CX), b.v - (w?.v ?? this.CV)))[0] || pl.partner || pl.opps[0];
+    const reactNpc = almostWin
+      ? (pl.isDoubles && pl.partner && pl.partner.id !== 'Pintu' ? pl.partner : pl.opps.find(p => p.id !== 'Pintu') || rec)
+      : (rec && rec.id !== 'Pintu' ? rec : pl.partner && pl.partner.id !== 'Pintu' ? pl.partner : pl.opps.find(p => p.id !== 'Pintu'));
+    const wasWatcher = rec && pl.watchers.includes(rec);
+
+    this.endMatch('handover');
+
+    if (wasWatcher && rec && rec.id !== 'Pintu') {
+      this.rotIdx++;
+      rec.queue = false;
+      rec.hx = -29.6; rec.hv = 4.2; rec.hh = -PI / 2;
+      rec.x = rec.hx; rec.v = rec.hv; rec.h = rec.hh; rec.y = Own.place.ground(rec.x, rec.v, .2);
+    }
+
+    if (!quiet && !Folk.with && !Folk.now) {
+      if (pl.withPintu) {
+        Folk.say(['Pintu', 'Acha okay, I am also going then.']);
+      } else if (almostWin) {
+        const pool = pl.isDoubles && pl.partner ? Talk.badmintonPlay.handoverWinTeam : Talk.badmintonPlay.handoverWinOpp;
+        if (reactNpc) Folk.say([reactNpc.name, this.pickFresh('hoWin', pool)]);
+      } else if (playingBad) {
+        if (reactNpc) Folk.say([reactNpc.name, this.pickFresh('hoBad', Talk.badmintonPlay.handoverBad)]);
+      } else if (closeGame) {
+        if (reactNpc) Folk.say([reactNpc.name, this.pickFresh('hoClose', Talk.badmintonPlay.handoverClose)]);
+      } else {
+        if (reactNpc) Folk.say([reactNpc.name, this.pickFresh('hoEarly', Talk.badmintonPlay.handoverEarly)]);
+      }
+    }
+  },
+
+  endMatch(reason) {
+    const pl = this.play;
+    if (!pl) return;
+    if (reason === 'leave') {
+      this.handOver(Folk.w, null);
+      return;
+    }
+    this.play = null;
+    this.ball = null;
+    SportDive.reset();
+    document.body.classList.remove('playing-badminton');
+    document.body.classList.remove('badminton-focus');
+    const fe = document.getElementById('badm-focus');
+    if (fe) fe.classList.remove('show', 'active', 'cooling');
+    this.powerHud();
+    this.qteHud(null);
+    for (const p of [...pl.npcs, ...pl.watchers]) {
+      p.queue = false;
+      p.swing = 0;
+      p.badmPhone = false;
+    }
+  },
+
+  slowFx() {
+    const pl = this.play;
+    if (!pl) return [0, 0];
+    const calm = typeof Haunt !== 'undefined' && Haunt.calm;
+    return [pl.slowFxVal * (calm ? .45 : 1), pl.perfFxVal * (calm ? .40 : 1)];
+  },
+
+  soundFocus(on) {
+    if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
+    const w = Folk.w || {x: this.CX, v: this.CV};
+    const o = Night.from(w.x, w.v, on ? .18 : .11);
+    Night.tone(o, on ? 260 : 180, on ? 96 : 300, on ? .32 : .20, on ? .24 : .14, {type: 'sine', soft: .02});
+  },
+
+  soundPerfectSmash(x, v) {
+    if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
+    const o = Night.from(x, v, .24);
+    Night.tone(o, 1180, 120, .09, .30, {type: 'sawtooth', soft: .001});
+    Night.rush(o, 3600, 720, .08, .22, {q: 1.2, soft: .001});
+    Night.tone(o, 880, 1320, .14, .18, {type: 'sine', soft: .004, at: .02});
+  },
+
+  onFocus(w) {
+    const pl = this.play;
+    if (!pl || pl.pintuExiting || pl.focusT > 0 || pl.focusCd > 0) return false;
+    const s = pl.shuttle;
+    if (!pl.qte && s.state === 'flight' && !s.tossTo && !s.netFault && s.lastHitBy !== 'me' && hypot(s.x - w.x, s.v - w.v) < 4.2 && s.y >= .85) {
+      return this.onSmashPress(w);
+    }
+    pl.focusT = pl.focusMax;
+    document.body.classList.add('badminton-focus');
+    this.soundFocus(true);
+    this.focusHud();
+    return true;
+  },
+
+  powerHud() {
+    const el = document.getElementById('badm-power');
+    if (!el) return;
+    const pl = this.play;
+    if (!pl || !pl.charging) { el.classList.remove('show', 'high', 'max'); return; }
+    el.classList.add('show');
+    el.classList.toggle('high', pl.charge >= .60 && pl.charge < .92);
+    el.classList.toggle('max', pl.charge >= .92);
+    el.firstElementChild.style.transform = `scaleX(${cl(pl.charge).toFixed(3)})`;
+  },
+
+  qteHud(mode, u = 0) {
+    const el = document.getElementById('badm-qte');
+    if (!el) return;
+    if (!mode) {
+      el.hidden = true;
+      el.classList.remove('in-sweet', 'perfect', 'good', 'miss');
+      return;
+    }
+    el.hidden = false;
+    if (mode === 'run') {
+      el.classList.remove('perfect', 'good', 'miss');
+      const r = cl(46 - (46 - 12) * u, 12, 46);
+      for (const elR of el.querySelectorAll('.q-ring,.q-ring-ink')) elR.setAttribute('r', r.toFixed(1));
+      const inSweet = abs(u - (this.play?.qte?.sweet ?? .64)) <= (this.play?.qte?.perfectTol ?? .095);
+      el.classList.toggle('in-sweet', inSweet);
+      return;
+    }
+    el.classList.remove('in-sweet', 'perfect', 'good', 'miss');
+    el.classList.add(mode);
+  },
+
+  cancelCharge() {
+    const pl = this.play;
+    if (!pl) return;
+    pl.charging = false;
+    pl.charge = 0;
+    this.powerHud();
+  },
+
+  onSpaceDown(w) {
+    const pl = this.play;
+    if (!pl || pl.pintuExiting) return;
+    if (pl.qte) { this.resolveQte(w); return; }
+    const ho = this.handoverOffer(w);
+    if (ho) { ho.do(); return; }
+    const s = pl.shuttle;
+    if (s.state === 'ground' && hypot(s.x - w.x, s.v - w.v) < 2.15) {
+      this.onSwing(w, false);
+      return;
+    }
+    if (pl.whiffCd > 0) return;
+    pl.charging = true;
+    pl.charge = 0;
+    this.powerHud();
+  },
+
+  onSpaceUp(w) {
+    const pl = this.play;
+    if (!pl || !pl.charging) return;
+    const power = cl(pl.charge, 0, 1);
+    pl.charging = false;
+    pl.charge = 0;
+    this.powerHud();
+    const s = pl.shuttle;
+    if (s.state === 'held' && s.holder === 'me') {
+      pl.swingT = .32;
+      pl.swingKind = 'hit';
+      pl.swingHit = true;
+      const fx = sin(w.h), fv = cos(w.h);
+      s.x = w.x + fx * .52; s.v = w.v + fv * .52; s.y = 1.15;
+      const lat = cl(fv / max(.35, abs(fx)), -1.4, 1.4);
+      const tx = cl(-35.0 - power * 3.1, this.COURT.x0 + 1.25, this.CX - 1.2);
+      const tv = cl(w.v + lat * 2.1, this.COURT.v0 + .55, this.COURT.v1 - .55);
+      const loft = cl((this.lookUp - .06) / .48, 0, 1);
+      this.launchShuttleTo(s, tx, tv, 'me', loft > .35 ? 'serve' : power >= .65 ? 'power' : 'serve', loft);
+      pl.rallyHits = 1;
+      pl.bounceT = 0;
+      return;
+    }
+    this.onSwing(w, false, power);
+  },
+
+  onDive(w, side = 0, fwd = 0) {
+    const pl = this.play;
+    if (!pl || pl.pintuExiting || !w) return false;
+    const s = pl.shuttle;
+    let dirX = 0, dirV = 0, rollDir = 1;
+    if (hypot(side, fwd) < .15) {
+      // Auto-aim toward incoming shuttle when no direction is held
+      dirX = s.x - w.x; dirV = s.v - w.v;
+      const sideDot = dirX * cos(w.h) - dirV * sin(w.h);
+      rollDir = sideDot >= 0 ? 1 : -1;
+    } else {
+      const a = sin(w.h), b = cos(w.h);
+      dirX = a * fwd + b * side;
+      dirV = b * fwd - a * side;
+      rollDir = abs(side) > .1 ? (side > 0 ? 1 : -1) : 1;
+    }
+    const clutchSlow = s.state === 'flight' && !s.tossTo && !s.netFault && s.lastHitBy !== 'me' && s.y < 1.45 && s.vy < .4 && pl.focusCd <= 0 && !pl.qte;
+    const ok = SportDive.trigger(w, dirX, dirV, rollDir, clutchSlow);
+    if (ok && clutchSlow) {
+      pl.charging = false; pl.charge = 0; this.powerHud();
+      pl.focusCd = max(pl.focusCd, 3.5);
+      document.body.classList.add('badminton-focus');
+      this.soundFocus(true);
+    }
+    return ok;
+  },
+
+  onSmashPress(w) {
+    const pl = this.play;
+    if (!pl || pl.pintuExiting) return;
+    if (pl.qte) { this.resolveQte(w); return; }
+    const s = pl.shuttle;
+    if ((s.state === 'ground' && hypot(s.x - w.x, s.v - w.v) < 2.15) || (s.state === 'held' && s.holder === 'me')) {
+      this.onSwing(w, false, .5);
+      return;
+    }
+    if (s.state === 'flight' && !s.tossTo && !s.netFault && s.lastHitBy !== 'me' && pl.focusCd <= 0 && hypot(s.x - w.x, s.v - w.v) < 4.2 && s.y >= .85) {
+      pl.charging = false; pl.charge = 0; this.powerHud();
+      pl.qte = {t: 0, dur: 1.15, sweet: .64, perfectTol: .095, goodTol: .21};
+      document.body.classList.add('badminton-focus');
+      this.soundFocus(true);
+      this.qteHud('run', 0);
+      return;
+    }
+    this.onSwing(w, true, 1);
+  },
+
+  resolveQte(w, expired = false) {
+    const pl = this.play;
+    if (!pl || !pl.qte) return;
+    const q = pl.qte;
+    pl.qte = null;
+    pl.focusT = 0;
+    pl.focusCd = pl.focusCdMax;
+    document.body.classList.remove('badminton-focus');
+    this.focusHud();
+
+    const s = pl.shuttle;
+    const err = expired ? 1 : abs(q.t / q.dur - q.sweet);
+    const fx = sin(w.h), fv = cos(w.h);
+    const lat = cl(fv / max(.35, abs(fx)), -1.5, 1.5);
+    const tx = cl(-36.9 + (random() - .5) * 1.1, this.COURT.x0 + .60, this.CX - 1.2);
+    const tv = cl(s.v + lat * 2.3, this.COURT.v0 + .50, this.COURT.v1 - .50);
+
+    pl.swingT = .32;
+    pl.swingKind = 'smash';
+    pl.swingHit = true;
+    pl.swingSide = 1;
+    if (typeof Sprint !== 'undefined') Sprint.val = max(0, Sprint.val - .14);
+
+    const hitDist = hypot(s.x - w.x, s.v - w.v);
+    const inReach = hitDist <= 2.65 && s.y >= .65 && s.y <= 3.15 && ((s.x - w.x) * fx + (s.v - w.v) * fv > -1.1);
+    if (err <= q.perfectTol && s.state === 'flight' && !s.netFault && inReach) {
+      pl.hitStop = (typeof Haunt !== 'undefined' && Haunt.calm) ? 0 : .09;
+      pl.qteFlash = .45;
+      pl.perfFxVal = 1.0;
+      this.qteHud('perfect');
+      this.launchShuttleTo(s, tx, tv, 'me', 'perfectSmash');
+      this.soundPerfectSmash(s.x, s.v);
+      pl.rallyHits++;
+    } else if (err <= q.goodTol && s.state === 'flight' && !s.netFault && inReach) {
+      pl.qteFlash = .36;
+      pl.perfFxVal = .45;
+      this.qteHud('good');
+      this.launchShuttleTo(s, tx, tv, 'me', 'smash');
+      pl.rallyHits++;
+    } else {
+      pl.qteFlash = .30;
+      this.qteHud('miss');
+      if (s.state === 'flight' && !s.netFault && inReach) {
+        this.launchShuttleTo(s, this.CX, tv, 'me', 'net');
+      } else {
+        this.soundWhoosh(w.x, w.v, .08);
+      }
+    }
+  },
+
+  focusHud() {
+    const el = document.getElementById('badm-focus');
+    if (!el) return;
+    const pl = this.play;
+    if (!pl) { el.classList.remove('show', 'active', 'cooling'); return; }
+    el.classList.add('show');
+    const active = pl.focusT > 0 || !!pl.qte;
+    const cooling = !active && pl.focusCd > 0;
+    el.classList.toggle('active', active);
+    el.classList.toggle('cooling', cooling);
+    const frac = pl.qte ? (1 - pl.qte.t / pl.qte.dur) : active ? pl.focusT / pl.focusMax : cooling ? 1 - pl.focusCd / pl.focusCdMax : 1;
+    el.firstElementChild.style.transform = `scaleX(${cl(frac).toFixed(3)})`;
+  },
+
+  predictLanding(s) {
+    let x = s.x, y = s.y, v = s.v, vx = s.vx, vy = s.vy, vv = s.vv;
+    const dt = .035, k = .72, G = 9.2;
+    for (let i = 0; i < 125; i++) {
+      const drag = exp(-k * dt);
+      vx *= drag; vv *= drag;
+      vy = max(vy - G * dt, -6.8);
+      x += vx * dt; y += vy * dt; v += vv * dt;
+      if (y <= 1.05 && vy < 0) return {x, v, y: max(.3, y), t: i * dt};
+      if (y <= .04) return {x, v, y: .04, t: i * dt};
+    }
+    return {x, v, y: max(.04, y), t: 3.15};
+  },
+
+  /** Exact drag-compensated ballistic solver so shots land accurately inside the court and follow upward aim for high floating lobs. */
+  launchShuttleTo(s, tx, tv, fromP, kind = 'clear', loft = 0) {
+    const d = hypot(tx - s.x, tv - s.v) || 1;
+    const k = .72, G = 9.2;
+    let T = .95, yEnd = .50, isSmash = false, isPerfect = false;
+    if (kind === 'serve') { T = cl(.88 + d * .045, .95, 1.25); yEnd = .55; }
+    else if (kind === 'clear') { T = cl(.82 + d * .042, .90, 1.20); yEnd = .50; }
+    else if (kind === 'drive') { T = cl(.46 + d * .032, .52, .72); yEnd = .65; }
+    else if (kind === 'power') { T = cl(.42 + d * .028, .48, .64); yEnd = .42; }
+    else if (kind === 'drop') { T = cl(.68 + d * .04, .72, .92); yEnd = .35; }
+    else if (kind === 'smash') { T = cl(.32 + d * .025, .36, .52); yEnd = .15; isSmash = true; }
+    else if (kind === 'perfectSmash') { T = cl(.26 + d * .020, .28, .38); yEnd = .12; isSmash = true; isPerfect = true; }
+    else if (kind === 'net') { T = .45; yEnd = .25; }
+    else if (kind === 'toss') { T = cl(.68 + d * .04, .72, 1.05); yEnd = 1.15; }
+
+    // Aiming higher lofts the shuttle into a towering floating arc while still landing accurately inside the court
+    const lo = (loft > 0 && kind !== 'net' && kind !== 'toss' && !isSmash) ? cl(loft, 0, 1) : 0;
+    if (lo > 0) T = cl(T + lo * .78, T, 1.95);
+
+    // Ensure non-net, non-toss shots crossing the net clear NET_Y cleanly without flying overhead
+    if (kind !== 'net' && kind !== 'toss' && ((s.x < this.CX && tx > this.CX) || (s.x > this.CX && tx < this.CX))) {
+      const fNet = cl((this.CX - s.x) / ((tx - s.x) || 1e-6), .05, .95);
+      for (let i = 0; i < 4; i++) {
+        const tNet = -Math.log(max(1e-4, 1 - fNet * (1 - exp(-k * T)))) / k;
+        const vyTry = (yEnd - s.y + .5 * G * T * T) / T;
+        const yNet = s.y + vyTry * tNet - .5 * G * tNet * tNet;
+        if (yNet >= this.NET_Y + (isSmash ? .06 : .18)) break;
+        T = min(1.95, T + .10);
+      }
+    }
+
+    const denom = max(1e-4, 1 - exp(-k * T));
+    const factor = k / denom;
+    const vyMax = 6.2 + lo * 3.2;
+    s.vx = (tx - s.x) * factor;
+    s.vv = (tv - s.v) * factor;
+    s.vy = min(vyMax, (yEnd - s.y + .5 * G * T * T) / T);
+    s.isSmash = isSmash;
+    s.isPerfect = isPerfect;
+    s.netFault = false;
+    s.faultSide = 0;
+    s.state = 'flight';
+    s.holder = null;
+    s.trail = [];
+    s.lastHitBy = fromP;
+    s.lastSide = fromP === 'me' ? 1 : (fromP?.side || -1);
+    if (isPerfect) { /* caller plays soundPerfectSmash */ }
+    else if (isSmash) this.soundSmash(s.x, s.v);
+    else this.soundHit(s.x, s.v, false, kind === 'drop' ? .07 : kind === 'power' ? .16 : .12);
+  },
+
+  onSwing(w, smash = false, power = .5) {
+    const pl = this.play;
+    if (!pl || pl.pintuExiting) return;
+    const s = pl.shuttle;
+
+    // 1. Ground scoop & toss straight off the ground with the racket
+    if (s.state === 'ground' && hypot(s.x - w.x, s.v - w.v) < 2.15) {
+      pl.swingT = .32;
+      pl.swingKind = 'scoop';
+      pl.swingHit = true;
+      s.picker = null;
+      if (pl.serverSide === 1) {
+        s.state = 'scoop';
+        s.scoopT = .32;
+        s.holder = 'me';
+        this.soundWhoosh(w.x, w.v, .08);
+      } else {
+        const opp = pl.opps[0];
+        if (opp) {
+          s.tossTo = opp;
+          this.launchShuttleTo(s, opp.x, opp.v, 'me', 'toss');
+        }
+      }
+      return;
+    }
+
+    // 2. Player serve when holding shuttle
+    if (s.state === 'held' && s.holder === 'me') {
+      pl.swingT = .32;
+      pl.swingKind = 'hit';
+      pl.swingHit = true;
+      const fx = sin(w.h), fv = cos(w.h);
+      s.x = w.x + fx * .52; s.v = w.v + fv * .52; s.y = 1.15;
+      // Steer serve cleanly inside West court based on look direction
+      const lat = cl(fv / max(.35, abs(fx)), -1.4, 1.4);
+      const tx = -36.5 + (random() - .5) * .9;
+      const tv = cl(w.v + lat * 2.1, this.COURT.v0 + .55, this.COURT.v1 - .55);
+      this.launchShuttleTo(s, tx, tv, 'me', 'serve');
+      pl.rallyHits = 1;
+      pl.bounceT = 0;
+      return;
+    }
+
+    // 3. Normal active swing or overhead smash
+    if (pl.swingT > .10 || pl.whiffCd > 0) return;
+    if (smash && typeof Sprint !== 'undefined') Sprint.val = max(0, Sprint.val - .15);
+    pl.swingT = .32;
+    pl.swingKind = smash ? 'smash' : 'hit';
+    pl.swingPower = cl(power, 0, 1);
+    pl.swingHit = false;
+    // Pick forehand/backhand based on shuttle side relative to facing
+    const sideDot = (s.x - w.x) * cos(w.h) - (s.v - w.v) * sin(w.h);
+    pl.swingSide = sideDot >= 0 ? 1 : -1;
+    this.soundWhoosh(w.x, w.v, smash ? .10 : .07);
+  },
+
+  onTrick(w) {
+    const pl = this.play;
+    if (!pl || pl.swingT > 0 || pl.trickT > 0 || pl.pintuExiting) return;
+    const s = pl.shuttle;
+    if (s.state === 'held' && s.holder === 'me') {
+      pl.bounceT = 1.15;
+      pl.trickT = .55;
+      pl.trickKind = 0;
+      this.soundHit(w.x, w.v, false, .06);
+    } else {
+      pl.trickKind = pl.trickKind === 1 ? 2 : 1;
+      pl.trickT = .62;
+      this.soundWhoosh(w.x, w.v, .05);
+    }
+  },
+
+  speakScore(pl, reason, loserSide, w) {
+    const [us, them] = pl.score;
+    const call = us === them ? `${us} all.` : us > them ? `${us}–${them}, ours.` : `${them}–${us}, theirs.`;
+    const talkers = pl.npcs.filter(p => p.id !== 'Pintu');
+    const watcher = pl.watchers.find(p => !p.off && !p.leaving && p.id !== 'Pintu');
+
+    // Random human squabble (~20%) when not playing Pintu's quiet round
+    if (!pl.withPintu && random() < .20 && pl.npcs.length >= 2 && !Folk.now && !Folk.lines.length) {
+      const a = talkers[0] || pl.npcs[0];
+      const b = talkers[1] || pl.opps[0] || a;
+      const ww = watcher || b;
+      const sq = this.pick(Talk.badmintonPlay.squabbles);
+      const lines = sq.map(([role, txt]) => [role === 'a' ? a.name : role === 'b' ? b.name : ww.name, txt]);
+      pl.squabbleT = 2.8;
+      Folk.say(...lines);
+      return;
+    }
+
+    if (Folk.now || Folk.lines.length) return;
+    // Pintu mostly stays silent — only 1 short quiet reaction per round
+    if (pl.withPintu && pl.pintuLines < 2 && random() < .22 && pl.opps[0]?.id !== 'Pintu') {
+      pl.pintuLines++;
+      Folk.say(['Pintu', this.pick(Talk.badmintonPlay.pintuQuiet)]);
+      return;
+    }
+
+    if (reason === 'missedOwn' && pl.partner && pl.partner.id !== 'Pintu') {
+      Folk.say([pl.partner.name, `${this.pickFresh('missedOwn', Talk.badmintonPlay.missedOwnSide)} ${call}${matchPt}`]);
+      return;
+    }
+
+    let prefix = '';
+    if (reason === 'net' && loserSide === 1) prefix = this.pickFresh('pnet', Talk.badmintonPlay.playerNet) + ' ';
+    else if (reason === 'net') prefix = this.pickFresh('net', pl.onVolleyCourt ? Talk.badmintonPlay.netBanterVolley : Talk.badmintonPlay.netBanter) + ' ';
+    else if (reason === 'out') prefix = this.pickFresh('out', Talk.badmintonPlay.outBanter) + ' ';
+    else if (reason === 'miss' && loserSide === -1 && random() < .65) prefix = this.pickFresh('miss', Talk.badmintonPlay.missBanter) + ' ';
+
+    const matchPt = (us === pl.pointTo - 1 || them === pl.pointTo - 1) && us !== them ? ' Match point!' : '';
+    const sayByMe = random() < .35 && !(reason === 'net' && loserSide === 1);
+    const speaker = sayByMe ? 'Me' : (this.pick(talkers.length ? talkers : pl.npcs)?.name || 'Student');
+    Folk.say([speaker, `${prefix}${call}${matchPt}`]);
+
+    if (watcher && random() < .28) {
+      Folk.say(.35, [watcher.name, this.pick(Talk.badmintonPlay.sidelineReact)]);
+    }
+  },
+
+  resolvePoint(w) {
+    const pl = this.play;
+    if (!pl) return;
+    const s = pl.shuttle;
+    let loserSide = 1, reason = 'in';
+    if (s.netFault) {
+      loserSide = s.faultSide || s.lastSide || 1;
+      reason = 'net';
+    } else if (s.x < this.COURT.x0 || s.x > this.COURT.x1 || s.v < this.COURT.v0 || s.v > this.COURT.v1) {
+      loserSide = s.lastSide || 1;
+      reason = 'out';
+    } else {
+      loserSide = s.x < this.CX ? -1 : 1;
+      reason = s.isSmash || pl.rallyHits >= 2 ? 'miss' : 'in';
+    }
+    const winSide = loserSide === 1 ? -1 : 1;
+    if (winSide === 1) { pl.score[0]++; pl.myMisses = 0; }
+    else { pl.score[1]++; pl.myMisses++; }
+    pl.serverSide = winSide;
+    pl.rallyHits = 0;
+
+    const [us, them] = pl.score;
+    const won = (us >= pl.pointTo && us - them >= 2) || us >= pl.pointTo + 2;
+    const lost = (them >= pl.pointTo && them - us >= 2) || them >= pl.pointTo + 2;
+    if (won || lost) {
+      const msg = won ? `Game! ${us}–${them}, nice match!` : `Game! ${them}–${us}, good game!`;
+      const sp = pl.opps.find(p => p.id !== 'Pintu') || pl.partner || pl.opps[0];
+      if (!Folk.now) Folk.say([sp ? sp.name : 'Student', msg]);
+      if (pl.withPintu) {
+        const pintu = pl.npcs.find(p => p.id === 'Pintu');
+        if (pintu) {
+          pl.pintuExiting = true;
+          pl.pintuPhoneT = 1.5;
+          pintu.badmPhone = true;
+          return;
+        }
+      }
+      pl.score = [0, 0];
+      pl.myMisses = 0; pl.badOffered = false;
+      pl.hogStreak = 0; pl.poaches = 0; pl.partnerAnger = 0; pl.partnerSteal = false;
+      return;
+    }
+
+    // Proactive tag-out offer when the player is losing badly or missing repeatedly
+    if (!pl.badOffered && !pl.withPintu && !Folk.with && !Folk.now && ((them - us >= 3) || (pl.myMisses >= 3 && them >= 3))) {
+      const offerer = (pl.isDoubles && pl.partner && pl.partner.id !== 'Pintu')
+        ? pl.partner
+        : pl.watchers.find(q => !q.off && !q.leaving && q.id !== 'bs_sit' && q.id !== 'bc1' && q.id !== 'Pintu');
+      if (offerer) {
+        pl.badOffered = true;
+        const line = this.pickFresh('badOffer', Talk.badmintonPlay.badPlayOffer);
+        Folk.faces(offerer, w, 12, [offerer.name, line]);
+        return;
+      }
+    }
+
+    const missedOwn = pl.isDoubles && pl.partner && pl.partner.id !== 'Pintu'
+      && loserSide === 1 && !s.netFault
+      && s.x >= this.CX && s.x <= this.COURT.x1 && s.v >= this.COURT.v0 && s.v < 4.25
+      && (pl.crossedT > 0 || w.v > 4.65);
+    if (missedOwn) reason = 'missedOwn';
+    pl.crossedT = 0;
+
+    this.speakScore(pl, reason, loserSide, w);
+  },
+
+  stepPlay(dt, w, m, ok, wrapping) {
+    const pl = this.play;
+    if (!ok || wrapping || w.f !== 0 || Haunt.on) {
+      this.endMatch('closed');
+      return;
+    }
+    // Exit automatically if player walks far away from the court
+    if (hypot(w.x - this.CX, w.v - this.CV) > 12.5) {
+      pl.offCourtT += dt;
+      if (pl.offCourtT > 1.2) { this.endMatch('leave'); return; }
+    } else pl.offCourtT = 0;
+
+    // Smooth bullet-time visual intensity & impact burst decay
+    const wantSlow = (pl.qte || pl.focusT > 0 || SportDive.slowT > 0) ? 1 : 0;
+    pl.slowFxVal += (wantSlow - pl.slowFxVal) * min(1, dt * (wantSlow ? 12 : 6.5));
+    if (pl.slowFxVal < .002 && !wantSlow) pl.slowFxVal = 0;
+    pl.perfFxVal = max(0, pl.perfFxVal - dt * (pl.hitStop > 0 ? .8 : 2.6));
+
+    // Hit-stop freeze-frame after a Perfect Smash!
+    if (pl.hitStop > 0) {
+      pl.hitStop = max(0, pl.hitStop - dt);
+      if (pl.qteFlash > 0) { pl.qteFlash -= dt; if (pl.qteFlash <= 0) this.qteHud(null); }
+      return;
+    }
+
+    // Power charge build-up (0 -> 1 in 0.45s, safely capped at 1.0 even when pre-held)
+    if (pl.charging) {
+      pl.charge = min(1, pl.charge + dt / .40);
+      this.powerHud();
+    }
+
+    // Smash QTE flash fade-out
+    if (pl.qteFlash > 0) {
+      pl.qteFlash = max(0, pl.qteFlash - dt);
+      if (pl.qteFlash <= 0 && !pl.qte) this.qteHud(null);
+    }
+
+    // Slow-Mo Smash QTE & Focus ability timers run in real time
+    if (pl.qte) {
+      pl.qte.t += dt;
+      this.qteHud('run', cl(pl.qte.t / pl.qte.dur, 0, 1));
+      if (pl.qte.t >= pl.qte.dur) this.resolveQte(w, true);
+    } else if (pl.focusT > 0) {
+      pl.focusT = max(0, pl.focusT - dt);
+      if (pl.focusT <= 0) {
+        pl.focusCd = pl.focusCdMax;
+        document.body.classList.remove('badminton-focus');
+        this.soundFocus(false);
+      }
+    } else if (pl.focusCd > 0) {
+      pl.focusCd = max(0, pl.focusCd - dt);
+    }
+    SportDive.tick(dt);
+    const diveSlow = SportDive.slowT > 0;
+    const inSlow = !!(pl.qte || pl.focusT > 0 || diveSlow);
+    if (!pl.qte && pl.focusT <= 0) {
+      if (diveSlow) document.body.classList.add('badminton-focus');
+      else if (document.body.classList.contains('badminton-focus')) document.body.classList.remove('badminton-focus');
+    }
+    this.focusHud();
+    const simDt = pl.qte ? dt * .22 : diveSlow ? dt * .26 : pl.focusT > 0 ? dt * .38 : dt;
+
+    pl.swingT = max(0, pl.swingT - dt);
+    pl.whiffCd = max(0, pl.whiffCd - dt);
+    pl.crossedT = max(0, pl.crossedT - dt);
+    if (pl.isDoubles && w.v > 4.85) pl.crossedT = 6.5;
+    pl.trickT = max(0, pl.trickT - dt);
+    pl.bounceT = max(0, pl.bounceT - dt);
+    pl.squabbleT = max(0, pl.squabbleT - dt);
+    pl.serveDelay = max(0, pl.serveDelay - simDt);
+    for (const p of pl.npcs) p.swing = max(0, (p.swing || 0) - simDt * 3.4);
+
+    // Watchers keep facing the court
+    for (const q of pl.watchers) {
+      if (q.off || q.leaving) continue;
+      if (q.id === 'bs_sit' || q.id === 'bc1') {
+        q.go = 0; q.swing = 0;
+        const to = atan2(this.CX - q.x, this.CV - q.v);
+        q.h = ang(q.h + cl(ang(to - q.h), -3 * simDt, 3 * simDt));
+      } else if (pl.shuttle.picker !== q) {
+        this.driftTo(q, q.hx, q.hv, atan2(this.CX - q.x, this.CV - q.v), simDt, 1.3);
+      }
+    }
+
+    // Pintu finishes 1 round -> pulls out phone -> quiet cricket exit -> runs to Academic Building
+    if (pl.pintuExiting) {
+      const pintu = pl.npcs.find(p => p.id === 'Pintu');
+      if (pintu) {
+        pintu.go = 0;
+        pintu.badmPhone = true;
+        const awayH = atan2(-1, -1);
+        pintu.h = ang(pintu.h + cl(ang(awayH - pintu.h), -3 * dt, 3 * dt));
+      }
+      pl.pintuPhoneT -= dt;
+      if (pl.pintuPhoneT <= 0) {
+        this.pintuDone = true;
+        if (pintu) {
+          pintu.badmPhone = false;
+          Folk.say(['Pintu', this.pick(Talk.badmintonPlay.pintuLeave)]);
+          this.pintuRun = {p: pintu, wp: 0};
+        }
+        this.endMatch('pintu');
+      }
+      return;
+    }
+
+    const s = pl.shuttle;
+
+    // Ground scoop rising into player's hand
+    if (s.state === 'scoop') {
+      s.scoopT -= dt;
+      const fx = sin(w.h), fv = cos(w.h);
+      s.x = w.x + fx * .48; s.v = w.v + fv * .48;
+      s.y = .15 + (1 - cl(s.scoopT / .32)) * 1.0 + sin(cl(s.scoopT / .32) * PI) * .45;
+      if (s.scoopT <= 0) { s.state = 'held'; s.holder = 'me'; s.y = 1.15; }
+    }
+
+    // Held shuttle follows holder
+    if (s.state === 'held') {
+      if (s.holder === 'me') {
+        const fx = sin(w.h), fv = cos(w.h);
+        const hop = pl.bounceT > 0 ? abs(sin((1.15 - pl.bounceT) * 9.5)) * .38 : 0;
+        s.x = w.x + fx * .52 + cos(w.h) * .08;
+        s.v = w.v + fv * .52 - sin(w.h) * .08;
+        s.y = 1.10 + hop;
+      } else if (s.holder) {
+        const p = s.holder;
+        s.x = p.x + sin(p.h) * .35;
+        s.v = p.v + cos(p.h) * .35;
+        s.y = p.y + 1.15;
+        this.driftTo(p, p.hx, p.hv, p.hh, simDt, 1.4);
+        if (Folk.with) pl.serveDelay = max(pl.serveDelay, .6);
+        if (!Folk.with && pl.serveDelay <= 0 && pl.squabbleT <= 0) {
+          p.swing = 1;
+          const tx = -29.6 + (random() - .5) * 1.4;
+          const tv = cl(pl.isDoubles ? (random() < .5 ? 2.7 : 5.7) + (random() - .5) * .8 : 4.2 + (random() - .5) * 2.0, this.COURT.v0 + .55, this.COURT.v1 - .55);
+          this.launchShuttleTo(s, tx, tv, p, 'serve');
+          pl.rallyHits = 1;
+        }
+      }
+    }
+
+    // Real 3D feather-shuttle flight + net collision + ground drop (uses exact matching drag/gravity)
+    if (s.state === 'flight') {
+      const wind = typeof Weather !== 'undefined' ? (Weather.v || [0, 0, 0]) : [0, 0, 0];
+      const windX = wind[0] * .12, windV = wind[1] * .12;
+      const steps = 3, sdt = simDt / steps, k = .72, G = 9.2;
+      for (let i = 0; i < steps; i++) {
+        const prevX = s.x;
+        const drag = exp(-k * sdt);
+        s.vx = s.vx * drag + windX * sdt;
+        s.vv = s.vv * drag + windV * sdt;
+        s.vy = max(s.vy - G * sdt, -6.8);
+        s.x += s.vx * sdt;
+        s.y += s.vy * sdt;
+        s.v += s.vv * sdt;
+
+        // Check net crossing
+        if (!s.tossTo && !s.netFault && s.v >= this.COURT.v0 - .1 && s.v <= this.COURT.v1 + .1 && ((prevX < this.CX && s.x >= this.CX) || (prevX > this.CX && s.x <= this.CX))) {
+          const u = (this.CX - prevX) / ((s.x - prevX) || 1e-6);
+          const yNet = s.y - s.vy * sdt * (1 - u);
+          if (yNet < this.NET_Y) {
+            if (yNet > this.NET_Y - .14 && random() < .35) {
+              // Lucky net-cord dribble over the top tape
+              s.vx *= .38;
+              s.vy = 1.65;
+              s.y = this.NET_Y + .04;
+              this.soundNet(this.CX, s.v, true);
+            } else {
+              // Dead net hit!
+              s.x = this.CX + (prevX < this.CX ? -.09 : .09);
+              s.vx = -s.vx * .16;
+              s.vy = -.8;
+              s.vv *= .25;
+              s.netFault = true;
+              s.faultSide = s.lastSide;
+              this.soundNet(this.CX, s.v, false);
+            }
+          }
+        }
+        if (s.y <= .035) {
+          s.y = .035;
+          if (s.tossTo) {
+            const to = s.tossTo;
+            s.tossTo = null;
+            if (pl.serverSide === -1 && pl.opps.includes(to)) {
+              s.state = 'held'; s.holder = to; pl.serveDelay = .95;
+            } else {
+              s.state = 'held'; s.holder = 'me';
+            }
+          } else {
+            s.state = 'ground'; s.vx = s.vy = s.vv = 0; s.groundT = 0; s.picker = null;
+            this.resolvePoint(w);
+          }
+          break;
+        }
+      }
+      // Toss arrives at receiver hand & update short visible motion trail
+      if (s.state === 'flight') {
+        s.trail ||= [];
+        s.trail.push([s.x, s.y, s.v]);
+        if (s.trail.length > 5) s.trail.shift();
+      }
+      if (s.state === 'flight' && s.tossTo) {
+        const to = s.tossTo;
+        if (to === 'me' && hypot(s.x - w.x, s.v - w.v) < 1.55) {
+          s.tossTo = null; s.state = 'held'; s.holder = 'me'; s.trail = [];
+        } else if (to !== 'me' && hypot(s.x - to.x, s.v - to.v) < 1.25 && s.y < 2.2) {
+          s.tossTo = null; s.state = 'held'; s.holder = to; pl.serveDelay = .95; s.trail = [];
+        }
+      }
+    }
+
+    // Player Dive auto-scoop save (Option 2A) when diving into an incoming shuttle
+    if (SportDive.active && !SportDive.autoSaved && s.state === 'flight' && !s.tossTo && !s.netFault && s.lastHitBy !== 'me') {
+      const dDist = hypot(s.x - w.x, s.v - w.v);
+      if (dDist < 3.45 && s.y >= .08 && s.y <= 2.35) {
+        SportDive.autoSaved = true;
+        pl.swingT = .32;
+        pl.swingKind = 'scoop';
+        pl.swingHit = true;
+        const fx = sin(w.h), fv = cos(w.h);
+        const lat = cl(fv / max(.35, abs(fx)), -1.4, 1.4);
+        const tx = cl(-36.4 + (random() - .5) * .9, this.COURT.x0 + 1.25, this.CX - 1.2);
+        const tv = cl(s.v + lat * 1.4, this.COURT.v0 + .55, this.COURT.v1 - .55);
+        this.launchShuttleTo(s, tx, tv, 'me', 'clear', .62);
+        pl.rallyHits++;
+        if (!Folk.with && !Folk.now && !pl.withPintu && Talk.badmintonPlay?.diveSave) {
+          const reactor = (pl.partner && pl.partner.id !== 'Pintu') ? pl.partner : pl.opps.find(p => p.id !== 'Pintu');
+          if (reactor) Folk.say([reactor.name, this.pickFresh('diveSave', Talk.badmintonPlay.diveSave)]);
+        }
+      }
+    }
+
+    // Organic Xoutube guide hint after a couple of misses if the player hasn't watched it yet
+    if (pl.myMisses >= 2 && !this.xoutubeHinted && !(typeof Desk !== 'undefined' && Desk.watched?.has('badminton')) && !Folk.with && !Folk.now && !pl.withPintu) {
+      this.xoutubeHinted = true;
+      const tipster = pl.watchers.find(q => !q.off && !q.leaving && q.id !== 'Pintu') || pl.opps.find(p => p.id !== 'Pintu');
+      if (tipster) Folk.say([tipster.name, 'Check Dipu’s badminton guide on Xoutube — shows the smashes, dives and tricks.']);
+    }
+
+    // Player active swing hit detection (middle-ground arcady feel: forgiving reach + light whiff cooldown)
+    if (pl.swingT > 0 && pl.swingT < .04 && !pl.swingHit && pl.swingKind !== 'scoop' && s.state === 'flight' && !s.tossTo && !s.netFault) {
+      pl.swingHit = true;
+      pl.whiffCd = .22;
+    }
+    if (s.state === 'flight' && !s.tossTo && !s.netFault && pl.swingT >= .04 && pl.swingT <= .29 && !pl.swingHit && s.lastHitBy !== 'me') {
+      const dist = hypot(s.x - w.x, s.v - w.v);
+      const fwd = (s.x - w.x) * sin(w.h) + (s.v - w.v) * cos(w.h);
+      const maxReach = SportDive.active ? 3.55 : 2.35;
+      const minY = SportDive.active ? .08 : .10;
+      if (dist < maxReach && s.y >= minY && s.y <= 3.00 && fwd > -1.1) {
+        pl.swingHit = true;
+        const isSmash = pl.swingKind === 'smash';
+        const fx = sin(w.h), fv = cos(w.h);
+        const timing = cl((pl.swingT - .17) / .12, -1, 1);
+
+        // Steer shot smoothly left/right across West court based on where you look & hold power (strictly inside court!)
+        const pw = cl(pl.swingPower ?? .5, 0, 1);
+        const lat = cl(fv / max(.35, abs(fx)), -1.5, 1.5);
+        const txBase = isSmash ? -36.6
+          : pw < .28 ? (-34.6 - pw * 2.2)
+          : pw < .70 ? (-35.8 - (pw - .28) * 3.4)
+          : (-37.4 - (pw - .70) * 2.8);
+        const tx = cl(txBase + (random() - .5) * .5, this.COURT.x0 + 1.15, this.CX - 1.1);
+        const tv = cl(s.v + lat * 2.2 + timing * .20, this.COURT.v0 + .55, this.COURT.v1 - .55);
+
+        if (isSmash && s.y < 1.05) {
+          // Trying to smash below waist height clips straight into the net!
+          this.launchShuttleTo(s, this.CX, tv, 'me', 'net');
+        } else if (isSmash) {
+          this.launchShuttleTo(s, tx, tv, 'me', 'smash');
+        } else {
+          const loft = cl((this.lookUp - .06) / .48, 0, 1);
+          const rawKind = pw < .28 ? 'drop' : pw >= .70 ? 'power' : (pw > .48 ? 'drive' : 'clear');
+          const kind = (loft > .35 && rawKind === 'drive') ? 'clear' : rawKind;
+          this.launchShuttleTo(s, tx, tv, 'me', kind, loft);
+        }
+        pl.rallyHits++;
+
+        // Doubles partner psychology: complaints only fire on extreme poaching, never annoyingly!
+        if (pl.isDoubles && pl.partner) {
+          const p = pl.partner;
+          const dPartner = hypot(s.x - p.x, s.v - p.v);
+          const deepPartner = s.v > 5.05 && dPartner < dist + .10;
+          if (s.v > 4.85) pl.crossedT = 6.5;
+          pl.hogStreak++;
+          if (deepPartner) pl.poaches++;
+          if (!Folk.now && p.id !== 'Pintu') {
+            if ((pl.poaches >= 5 || pl.hogStreak >= 9) && pl.partnerAnger < 1 && random() < .55) {
+              pl.partnerAnger = 1;
+              Folk.say([p.name, this.pickFresh('hog1', Talk.badmintonPlay.hogMild)]);
+            } else if ((pl.poaches >= 8 || pl.hogStreak >= 13) && pl.partnerAnger < 2) {
+              pl.partnerAnger = 2;
+              Folk.say([p.name, this.pickFresh('hog2', Talk.badmintonPlay.hogAnnoyed)]);
+            } else if ((pl.poaches >= 10 || pl.hogStreak >= 16) && pl.partnerAnger < 3) {
+              pl.partnerAnger = 3;
+              pl.partnerSteal = true;
+              Folk.say([p.name, this.pickFresh('hog3', Talk.badmintonPlay.hogSteal)]);
+            }
+          }
+        }
+      }
+    }
+
+    // Grounded shuttle pickup by nearest NPC if player doesn't scoop it
+    if (s.state === 'ground') {
+      s.groundT += dt;
+      if (!s.picker && s.groundT > .80 && pl.squabbleT <= 0 && !Folk.with) {
+        const cands = [...pl.npcs, ...pl.watchers.filter(q => !q.off && !q.leaving && q.id !== 'bs_sit' && q.id !== 'bc1')];
+        s.picker = cands.sort((a, b) => hypot(a.x - s.x, a.v - s.v) - hypot(b.x - s.x, b.v - s.v))[0] || null;
+      }
+      if (s.picker) {
+        const pk = s.picker;
+        this.driftTo(pk, s.x, s.v, atan2(s.x - pk.x, s.v - pk.v), simDt, 2.25);
+        if (hypot(pk.x - s.x, pk.v - s.v) < .90) {
+          s.picker = null;
+          if (pl.serverSide === 1) {
+            // Toss gently back to player
+            s.tossTo = 'me';
+            this.launchShuttleTo(s, w.x, w.v, pk, 'toss');
+          } else {
+            const srv = pl.opps[0] || pk;
+            if (pk === srv) {
+              s.state = 'held'; s.holder = srv; pl.serveDelay = .95;
+            } else {
+              s.tossTo = srv;
+              this.launchShuttleTo(s, srv.x, srv.v, pk, 'toss');
+            }
+          }
+        }
+      }
+    }
+
+    // NPC AI positioning & shots (opponents + doubles partner)
+    const pred = s.state === 'flight' && !s.tossTo && !s.netFault ? this.predictLanding(s) : null;
+    const chaserOpp = pred && s.vx < 0
+      ? pl.opps.slice().sort((a, b) => hypot(a.x - pred.x, a.v - pred.v) - hypot(b.x - pred.x, b.v - pred.v))[0]
+      : null;
+
+    for (const o of pl.opps) {
+      if (s.picker === o || s.holder === o) continue;
+      if (o === chaserOpp && pred) {
+        const spd = o.id === 'Dipu' ? 3.25 : 2.85;
+        this.driftTo(o, cl(pred.x - .25, this.COURT.x0 + .3, this.CX - .7), cl(pred.v, this.COURT.v0 + .3, this.COURT.v1 - .3), atan2(this.CX - o.x, this.CV - o.v), simDt, spd);
+        if (s.state === 'flight' && s.lastSide === 1 && !s.netFault && hypot(s.x - o.x, s.v - o.v) < 1.38 && s.y >= .28 && s.y <= 2.75) {
+          o.swing = 1;
+          const far = hypot(s.x - o.x, s.v - o.v);
+          const whiff = s.isPerfect ? random() < .82 : s.isSmash && far > .78 ? random() < .55 : random() < .06;
+          if (whiff && s.isPerfect && !Folk.now && o.id !== 'Pintu') {
+            Folk.say([o.name, this.pick(Talk.badmintonPlay.perfectSmash)]);
+          }
+          if (!whiff) {
+            const roll = random();
+            const deepCamp = w.x > -29.2, netCamp = w.x < -31.0;
+            const openNorth = w.v < 4.0, openSouth = w.v > 4.4;
+            let kind = 'clear';
+            let tx = (netCamp ? -28.6 : -29.8) + (random() - .5) * 1.1;
+            // In doubles, send ~65% of returns to the player's south/center half so you actually get to play!
+            let tv = cl(
+              pl.isDoubles
+                ? (random() < .65 ? 1.85 + random() * 2.65 : 4.85 + random() * 1.50)
+                : (openNorth ? 5.0 + random() * 1.3 : openSouth ? 1.9 + random() * 1.5 : 2.8 + (random() - .5) * 2.0),
+              this.COURT.v0 + .55, this.COURT.v1 - .55
+            );
+            if (roll < .08) { kind = 'net'; tx = this.CX; }
+            else if (roll < .13) { kind = 'clear'; tx = this.COURT.x1 + .55; } // hits slightly long out
+            else if (deepCamp && roll < .61) { kind = 'drop'; tx = -31.9 + (random() - .5) * .5; }
+            else if (netCamp && roll < .73) { kind = 'clear'; tx = -28.6 + (random() - .5) * .5; }
+            else if (s.y > 1.75 && roll < .32) { kind = 'smash'; tx = -29.7 + (random() - .5) * 1.2; }
+            else if (roll < .50) { kind = 'drop'; tx = -31.8 + (random() - .5) * .7; }
+            this.launchShuttleTo(s, tx, tv, o, kind);
+            pl.rallyHits++;
+          }
+        }
+      } else {
+        this.driftTo(o, o.hx, o.hv, o.hh, simDt, 1.35);
+      }
+    }
+
+    if (pl.isDoubles && pl.partner && s.picker !== pl.partner && s.holder !== pl.partner) {
+      const p = pl.partner;
+      const incoming = pred && s.vx > 0 && s.lastSide === -1 && !s.netFault;
+      const wantBall = incoming && (pl.partnerSteal || pred.v > 4.85 || (w.v > 4.9 && pred.v < 3.6));
+      if (wantBall) {
+        const spd = pl.partnerSteal ? 3.55 : 2.85;
+        this.driftTo(p, cl(pred.x + .2, this.CX + .75, this.COURT.x1 - .3), cl(pred.v, this.COURT.v0 + .3, this.COURT.v1 - .3), atan2(this.CX - p.x, this.CV - p.v), simDt, spd);
+        if (s.state === 'flight' && s.lastSide === -1 && !s.netFault && hypot(s.x - p.x, s.v - p.v) < 1.38 && s.y >= .28 && s.y <= 2.75) {
+          p.swing = 1;
+          const kind = pl.partnerSteal && s.y > 1.45 ? 'smash' : random() < .3 ? 'drop' : 'clear';
+          const tx = -36.8 + (random() - .5) * 1.4;
+          const tv = cl(4.2 + (random() - .5) * 3.0, this.COURT.v0 + .55, this.COURT.v1 - .55);
+          this.launchShuttleTo(s, tx, tv, p, kind);
+          pl.rallyHits++;
+          pl.hogStreak = 0;
+          pl.poaches = max(0, pl.poaches - 2);
+          pl.partnerAnger = max(0, pl.partnerAnger - .8);
+          if (pl.partnerSteal && !Folk.now && p.id !== 'Pintu') {
+            Folk.say([p.name, this.pick(Talk.badmintonPlay.hogSteal)]);
+            if (pl.partnerAnger < 1.6) pl.partnerSteal = false;
+          }
+        }
+      } else {
+        this.driftTo(p, p.hx, p.hv, p.hh, simDt, 1.3);
+      }
+    }
+  },
+
+  buildRacketMeshes(r) {
+    if (this.racketGl === r.gl && this.racketGpu && this.handGpu) return;
+    this.racketGl = r.gl;
+    // Helper pushing right-handed (x, y, z) directly without Mesh.v's z-negation double-flip
+    const pushV = (m, p, n, c) => m.v([p[0], p[1], -p[2]], [n[0], n[1], -n[2]], c);
+    const tube = (m, a, b, r0, r1, segs, colFn, cap0 = false, cap1 = false) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+      const L = hypot(dx, dy, dz) || 1;
+      const uy = [dx / L, dy / L, dz / L];
+      const ref = abs(uy[1]) > .92 ? [1, 0, 0] : [0, 1, 0];
+      let ux = [uy[1] * ref[2] - uy[2] * ref[1], uy[2] * ref[0] - uy[0] * ref[2], uy[0] * ref[1] - uy[1] * ref[0]];
+      const ul = hypot(...ux) || 1; ux = ux.map(q => q / ul);
+      const uz = [ux[1] * uy[2] - ux[2] * uy[1], ux[2] * uy[0] - ux[0] * uy[2], ux[0] * uy[1] - ux[1] * uy[0]];
+      const ring = (o, rad, k) => Array.from({length: segs}, (_, j) => {
+        const ang_ = j * PI * 2 / segs, cs_ = cos(ang_), sn_ = sin(ang_);
+        const n = [ux[0] * cs_ + uz[0] * sn_, ux[1] * cs_ + uz[1] * sn_, ux[2] * cs_ + uz[2] * sn_];
+        return [[o[0] + n[0] * rad, o[1] + n[1] * rad, o[2] + n[2] * rad], n, k];
+      });
+      const rA = ring(a, r0, 0), rB = ring(b, r1, 1);
+      for (let j = 0; j < segs; j++) {
+        const j1 = (j + 1) % segs;
+        const c = typeof colFn === 'function' ? colFn(j / segs) : colFn;
+        for (const [q] of [[rA[j]], [rA[j1]], [rB[j1]], [rA[j]], [rB[j1]], [rB[j]]]) pushV(m, q[0], q[1], c);
+      }
+      if (cap0) {
+        const c = typeof colFn === 'function' ? colFn(0) : colFn;
+        const n0 = [-uy[0], -uy[1], -uy[2]];
+        for (let j = 0; j < segs; j++) { const j1 = (j + 1) % segs; pushV(m, a, n0, c); pushV(m, rA[j1][0], n0, c); pushV(m, rA[j][0], n0, c); }
+      }
+      if (cap1) {
+        const c = typeof colFn === 'function' ? colFn(1) : colFn;
+        for (let j = 0; j < segs; j++) { const j1 = (j + 1) % segs; pushV(m, b, uy, c); pushV(m, rB[j][0], uy, c); pushV(m, rB[j1][0], uy, c); }
+      }
+    };
+    const strip = (m, p0, p1, halfW, halfT, col) => {
+      const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+      const L = hypot(dx, dy) || 1;
+      const nx = -dy / L * halfW, ny = dx / L * halfW;
+      const q = (a, b, c, d, n) => { for (const p of [a, b, c, a, c, d]) pushV(m, p, n, col); };
+      q([p0[0] - nx, p0[1] - ny, halfT], [p0[0] + nx, p0[1] + ny, halfT], [p1[0] + nx, p1[1] + ny, halfT], [p1[0] - nx, p1[1] - ny, halfT], [0, 0, 1]);
+      q([p0[0] + nx, p0[1] + ny, -halfT], [p0[0] - nx, p0[1] - ny, -halfT], [p1[0] - nx, p1[1] - ny, -halfT], [p1[0] + nx, p1[1] + ny, -halfT], [0, 0, -1]);
+    };
+
+    // ---- 1. Seamless 3D Campus Badminton Racket Mesh (exact match to NPC colors, smooth single outline) ----
+    const mr = new Mesh();
+    const dark = [.18, .20, .24], crimson = [.72, .22, .18], gripA = [.14, .14, .16], gripB = [.19, .18, .21];
+    // Wrapped dark charcoal grip matching NPC rackets
+    tube(mr, [0, -.138, 0], [0, -.129, 0], .0140, .0132, 10, dark, true, false);
+    for (let i = 0; i < 6; i++) {
+      const y0 = -.129 + i * .028, y1 = y0 + .028;
+      tube(mr, [0, y0, 0], [0, y1, 0], .0128, .0128, 10, i % 2 ? gripB : gripA);
+    }
+    // Conical cap bridging grip smoothly into red shaft
+    tube(mr, [0, .039, 0], [0, .072, 0], .0128, .0056, 10, dark);
+    // Red shaft matching NPC drawRacket ([.72, .22, .18])
+    tube(mr, [0, .070, 0], [0, .226, 0], .0055, .0050, 10, crimson);
+    // T-joint / throat smoothly connecting shaft into oval base
+    tube(mr, [0, .224, 0], [0, .246, 0], .0054, .0088, 10, dark, false, true);
+    tube(mr, [0, .236, 0], [-.022, .252, 0], .0048, .0052, 8, dark);
+    tube(mr, [0, .236, 0], [.022, .252, 0], .0048, .0052, 8, dark);
+
+    // Smooth 32-segment elliptical torus frame in solid dark campus frame color (zero sausage-link seams!)
+    const cyH = .358, rx = .092, ry = .118, trX = .0062, trZ = .0076;
+    const S = 32, T = 8;
+    const hoopRing = i => {
+      const a = i * PI * 2 / S, ca = cos(a), sa = sin(a);
+      const px = ca * rx, py = cyH + sa * ry;
+      let nx = ca / rx, ny = sa / ry;
+      const nl = hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+      return {
+        col: dark,
+        verts: Array.from({length: T}, (_, j) => {
+          const b = j * PI * 2 / T, cb = cos(b), sb = sin(b);
+          const ox = nx * cb * trX, oy = ny * cb * trX, oz = sb * trZ;
+          const nnx = nx * cb / trX, nny = ny * cb / trX, nnz = sb / trZ;
+          const nlen = hypot(nnx, nny, nnz) || 1;
+          return [[px + ox, py + oy, oz], [nnx / nlen, nny / nlen, nnz / nlen]];
+        }),
+      };
+    };
+    const rings = Array.from({length: S}, (_, i) => hoopRing(i));
+    for (let i = 0; i < S; i++) {
+      const r0 = rings[i], r1 = rings[(i + 1) % S];
+      for (let j = 0; j < T; j++) {
+        const j1 = (j + 1) % T;
+        const p00 = r0.verts[j], p01 = r0.verts[j1], p11 = r1.verts[j1], p10 = r1.verts[j];
+        for (const p of [p00, p10, p11, p00, p11, p01]) pushV(mr, p[0], p[1], r0.col);
+      }
+    }
+
+    // Clean 5x7 cream stringbed clipped inside the oval
+    const stCol = [.92, .91, .86];
+    for (let i = -2; i <= 2; i++) {
+      const fx = i * .30;
+      const h = sqrt(max(0, .94 - fx * fx)) * ry;
+      strip(mr, [fx * rx, cyH - h, 0], [fx * rx, cyH + h, 0], .0013, .0009, stCol);
+    }
+    for (let i = -3; i <= 3; i++) {
+      const fy = i * .24;
+      const hw = sqrt(max(0, .94 - fy * fy)) * rx;
+      strip(mr, [-hw, cyH + fy * ry, 0], [hw, cyH + fy * ry, 0], .0013, .0009, stCol);
+    }
+    this.racketGpu = r.upload(mr);
+
+    // ---- 2. Sculpted Right Hand + Blue Jacket Forearm Cuff (stays steady while racket twirls!) ----
+    const mh = new Mesh();
+    const skin = [.72, .48, .32], jacket = [.20, .30, .44], cuff = [.14, .21, .32];
+    // Forearm in player's blue jacket extending cleanly off lower-right
+    tube(mh, [.095, -.255, .034], [.032, -.132, .016], .038, .030, 10, jacket, true, false);
+    tube(mh, [.036, -.138, .017], [.020, -.105, .012], .031, .027, 10, cuff);
+    // Warm matte wrist & palm cupping back/right side of grip
+    tube(mh, [.021, -.108, .011], [.016, -.030, .004], .025, .026, 10, skin, true, true);
+    // Four curled fingers wrapping naturally across the front bevel of the grip
+    const fingers = [
+      [-.022, .0106],
+      [-.044, .0102],
+      [-.066, .0096],
+      [-.087, .0088],
+    ];
+    for (const [fy, fr] of fingers) {
+      tube(mh, [.022, fy, -.010], [.009, fy, .016], fr, fr * .95, 8, skin, true, true);
+      tube(mh, [.009, fy, .016], [-.015, fy - .002, .012], fr * .94, fr * .82, 8, skin, false, true);
+    }
+    // Thumb angled along front-left edge pointing slightly upward toward the cone
+    tube(mh, [.010, -.068, .020], [-.010, -.026, .018], .0110, .0096, 8, skin, true, true);
+    tube(mh, [-.010, -.026, .018], [-.015, .008, .012], .0095, .0080, 8, skin, false, true);
+    this.handGpu = r.upload(mh);
+  },
+
+  drawFirstPerson(r, w, cam) {
+    const pl = this.play;
+    if (!pl || !cam) return;
+    this.buildRacketMeshes(r);
+    const calm = typeof Haunt !== 'undefined' && Haunt.calm;
+    const e = cam.eye, rf = cam.r, uf = cam.u, ff = cam.f;
+    this.lookUp = ff[1];
+
+    const t = typeof Folk !== 'undefined' ? Folk.t : 0;
+    const sway = calm ? 0 : sin(t * 2.2) * .009 + (w.go || 0) * sin((w.gait || 0) * PI / .72) * .018;
+
+    // Natural 3/4 first-person badminton ready stance (bZ = -ff, so rx > 0 tilts FORWARD into depth!)
+    let cx = .20 + sway, cy = -.16 + abs(sway) * .35, cz = .34;
+    let rx = .52;   // tilt ~30° forward toward the net (true foreshortening!)
+    let rz = .22;   // lean slightly inward toward court center
+    let tw = .68;   // 39° three-quarter face angle (not flat lollipop!)
+    let spin = 0;
+
+    if (pl.charging) {
+      const ch = pl.charge, jit = (!calm && ch >= .9) ? sin(t * 48) * .004 : 0;
+      cx += ch * .09 + jit; cy += ch * .04; cz -= ch * .03;
+      rx -= ch * .35; rz -= ch * .28; tw -= ch * .35;
+    } else if (pl.whiffCd > 0 && pl.swingT <= 0) {
+      const wf = cl(pl.whiffCd / .22, 0, 1);
+      cy -= wf * .08; rx += wf * .35; rz += wf * .18;
+    }
+    if (SportDive.active || SportDive.recT > 0) {
+      const dk = SportDive.active ? sin((SportDive.t / SportDive.dur) * PI * .85) : (SportDive.recT / SportDive.recDur) * .4;
+      cx += SportDive.rollDir * .20 * dk; cy -= .09 * dk; cz += .16 * dk;
+      rz += SportDive.rollDir * .55 * dk; rx += .28 * dk;
+    }
+
+    if (pl.swingT > 0) {
+      const u = 1 - pl.swingT / .32;
+      const sd = pl.swingSide || 1;
+      const arc = sin(u * PI);
+      if (pl.swingKind === 'smash') {
+        cx = mix(.22, .05, arc);
+        cy = mix(.05, -.24, u * u);
+        cz = mix(.34, .44, arc);
+        rx = mix(-.12, 1.28, u);
+        rz = mix(-.18, .40, u);
+        tw = mix(.20, .05, arc);
+      } else if (pl.swingKind === 'scoop') {
+        cx = .18;
+        cy = mix(-.16, -.28, arc);
+        cz = mix(.36, .44, arc);
+        rx = mix(.78, 1.15, arc);
+        rz = .16;
+        tw = mix(.65, 1.32, arc);
+      } else {
+        cx = mix(.24 * sd, -.10 * sd, u);
+        cy = mix(-.14, -.09, arc);
+        cz = mix(.34, .44, arc);
+        rx = mix(.18, 1.05, arc);
+        rz = mix(-.34 * sd, .62 * sd, u);
+        tw = mix(.48 * sd, -.45 * sd, u);
+      }
+    } else if (pl.trickT > 0) {
+      const u = 1 - pl.trickT / .62;
+      if (pl.trickKind === 1) {
+        // 360-degree shaft spin right inside your steady hand!
+        spin = u * PI * 2;
+        cx += sin(u * PI) * .02;
+        cy += sin(u * PI) * .03;
+        rx = .36;
+        rz = .18;
+      } else if (pl.trickKind === 2) {
+        // Wrist figure-8 flourish
+        const a = u * PI * 2;
+        cx += sin(a) * .05;
+        cy += sin(a * 2) * .03;
+        rx = .52 + cos(a) * .26;
+        rz = .22 + sin(a) * .42;
+        tw = .68 + sin(a) * .52;
+      } else {
+        // String bounce tilt
+        cy += sin(u * PI * 6) * .022;
+        rx = .92 + sin(u * PI * 6) * .12;
+        tw = 1.25;
+      }
+    }
+
+    // Orthonormal camera-relative basis (R, U, -F) rotated by rz -> rx -> tw (+ spin for racket only)
+    const mix3 = (a, b, ca, cb) => [a[0] * ca + b[0] * cb, a[1] * ca + b[1] * cb, a[2] * ca + b[2] * cb];
+    const bZ = [-ff[0], -ff[1], -ff[2]];
+    const X1 = mix3(rf, uf, cos(rz), sin(rz));
+    const Y1 = mix3(rf, uf, -sin(rz), cos(rz));
+    const Y2 = mix3(Y1, bZ, cos(rx), -sin(rx));
+    const Z2 = mix3(Y1, bZ, sin(rx), cos(rx));
+    const makeTwist = a => [mix3(X1, Z2, cos(a), -sin(a)), Y2, mix3(X1, Z2, sin(a), cos(a))];
+
+    const rise = w.y || 0;
+    const ctr = [
+      e[0] + cx * rf[0] + cy * uf[0] + cz * ff[0],
+      e[1] + cx * rf[1] + cy * uf[1] + cz * ff[1] + rise,
+      e[2] + cx * rf[2] + cy * uf[2] + cz * ff[2],
+    ];
+    const putGpu = (gpu, X, Y, Z) => {
+      if (!gpu || !r.gl || !r.lit?.u) return;
+      const gl = r.gl, {u} = r.lit;
+      gl.uniformMatrix4fv(u.model, false, new Float32Array([
+        X[0], X[1], X[2], 0,
+        Y[0], Y[1], Y[2], 0,
+        Z[0], Z[1], Z[2], 0,
+        ctr[0], ctr[1], ctr[2], 1,
+      ]));
+      gl.uniform3f(u.stretch, 1, 1, 1);
+      gl.uniform4f(u.paint, 0, 0, 0, 0);
+      gl.bindVertexArray(gpu.vao);
+      gl.drawArrays(gl.TRIANGLES, 0, gpu.n);
+    };
+
+    const [Xh, Yh, Zh] = makeTwist(tw);
+    const [Xr, Yr, Zr] = makeTwist(tw + spin);
+    putGpu(this.racketGpu, Xr, Yr, Zr);
+    putGpu(this.handGpu, Xh, Yh, Zh);
+
+    // Visible left-hand shuttlecock hold (matching blue jacket cuff + perspective cork & flared skirt)
+    r.rise = rise;
+    const pt = (lx, ly, lz) => [
+      e[0] + rf[0] * lx + uf[0] * ly + ff[0] * lz,
+      e[1] + rf[1] * lx + uf[1] * ly + ff[1] * lz - rise,
+      -(e[2] + rf[2] * lx + uf[2] * ly + ff[2] * lz),
+    ];
+    const s = pl.shuttle;
+    if (s.state === 'held' && s.holder === 'me') {
+      const bounce = pl.bounceT > 0;
+      const hop = bounce ? abs(sin((1.15 - pl.bounceT) * 9.5)) * .16 : 0;
+      if (!bounce) {
+        const lh = pt(-.22, -.165 + sway * .5, .40);
+        const lcuff = pt(-.30, -.265 + sway * .4, .28);
+        r.bar(pt(-.40, -.40, .14), lcuff, .036, [.20, .30, .44]);
+        r.bar(lcuff, pt(-.27, -.225 + sway * .45, .32), .031, [.14, .21, .32]);
+        r.bar(pt(-.27, -.225 + sway * .45, .32), lh, .026, [.72, .48, .32]);
+        r.orb(...lh, .036, .032, [.72, .48, .32], .034, w.h);
+      }
+      const cork = bounce ? pt(.21, -.02 + hop, .56) : pt(-.19, -.105 + sway * .5, .44);
+      const skirt = bounce ? pt(.22, .055 + hop, .58) : pt(-.16, -.035 + sway * .5, .49);
+      r.orb(...cork, .022, .022, [.98, .96, .88], .022, w.h);
+      r.bar(cork, skirt, .016, [.98, .98, .95], .032);
+    }
+  },
+
   pick(arr) { return arr[floor(random() * arr.length)]; },
+  lastPick: {},
+  pickFresh(key, arr) {
+    if (!arr?.length) return '';
+    if (arr.length === 1) return arr[0];
+    const prev = this.lastPick[key];
+    const opts = arr.filter(x => x !== prev);
+    const choice = opts[floor(random() * opts.length)];
+    this.lastPick[key] = choice;
+    return choice;
+  },
 
   joinQueue(p) {
     this.queued = true;
@@ -212,14 +1686,22 @@ const Badminton = {
       this.lastWin = win;
       this.rollSession();
       this.packCalled = false;
+      this.pintuDone = false;
     } else if (!win && !wrapping) {
+      if (this.play) this.endMatch('closed');
       this.lastWin = '';
       this.ball = null; this.vball = null;
-      this.stray = null; this.strayLob = null; this.queued = false; this.lightFixer = null; this.packCalled = false;
-      for (const p of [...this.cast, ...this.vcast]) { p.off = true; p.leaving = false; p.wp = 0; p.swing = 0; p.queue = false; }
+      this.stray = null; this.strayLob = null; this.queued = false; this.readyStepIn = false; this.lightFixer = null; this.packCalled = false;
+      for (const p of [...this.cast, ...this.vcast]) { p.off = true; p.leaving = false; p.wp = 0; p.swing = 0; p.queue = false; p.badmPhone = false; }
+      this.stepPintuRun(dt);
       return;
     }
     if (!wrapping) this.packCalled = false;
+    this.stepPintuRun(dt);
+    if (this.play) {
+      this.stepPlay(dt, w, m, ok, wrapping);
+      return;
+    }
 
     // Periodically rotate singles/doubles and swap waiting sideline players in during rally pauses
     if (!wrapping) {
@@ -380,6 +1862,7 @@ const Badminton = {
             ? this.queueBy
             : this.cast.find(p => !p.off && !p.leaving && p.role === 'student' && p.queue) || this.cast[0];
           this.queued = false;
+          this.readyStepIn = true;
           if (caller) Folk.faces(caller, w, 9, [caller.name, this.pick(Talk.badminton.yourTurn)]);
         }
       }
@@ -516,7 +1999,14 @@ const Badminton = {
 
   how(p) {
     if (!this.ready || !Folk.here || Haunt.on || p.path || p.legs?.length || p.off) return null;
+    if (p.badmPhone) {
+      return {arms: s => s > 0 ? [[.12, 1.38, .26], [.24, 1.16, .10]] : null};
+    }
+    if (this.pintuRun?.p === p) return null;
     const sw = p.swing || 0;
+    if (this.play && this.play.npcs.includes(p)) {
+      return {arms: s => s > 0 ? [[.18, 1.02 + .78 * sw, .32 + .12 * sin(sw * PI)], [.26, 1.14, .08]] : null};
+    }
     if (p.id === 'Dipu' && p.at === 'badmDipu') {
       return p.queue ? null : {arms: s => s > 0 ? [[.18, 1.02 + .78 * sw, .32 + .12 * sin(sw * PI)], [.26, 1.14, .08]] : null};
     }
@@ -527,20 +2017,34 @@ const Badminton = {
   },
 
   drawRacket(r, p, idle = false) {
+    this.buildRacketMeshes(r);
+    if (!this.racketGpu || !r.gl || !r.lit?.u) return;
     const s = sin(p.h), c = cos(p.h), sw = idle ? 0 : (p.swing || 0);
     const at = (a, b, f) => [p.x + a * c + f * s, p.y + b, p.v - a * s + f * c];
     const hand = idle ? at(.25, .86, .08) : at(.18, 1.02 + .78 * sw, .32 + .12 * sin(sw * PI));
-    const tip = idle ? at(.27, .42, .20) : at(.18 + .04 * sw, 1.02 + .78 * sw + .26 + .32 * sw, .32 + .22 + .18 * sin(sw * PI));
-    const mid = hand.map((q, i) => mix(q, tip[i], .62));
-    r.bar(hand, mid, .012, [.14, .14, .16]);
-    r.bar(mid, tip, .009, [.72, .22, .18]);
-    const cx = tip[0], cy = tip[1], cz = tip[2], rx = .085, ry = .115;
-    for (let i = 0; i < 6; i++) {
-      const a0 = i * PI / 3, a1 = (i + 1) * PI / 3;
-      const p0 = [cx + c * cos(a0) * rx, cy + sin(a0) * ry, cz - s * cos(a0) * rx];
-      const p1 = [cx + c * cos(a1) * rx, cy + sin(a1) * ry, cz - s * cos(a1) * rx];
-      r.bar(p0, p1, .007, [.18, .20, .24]);
-    }
+    const tip = idle ? at(.27, .36, .18) : at(.18 + .04 * sw, 1.02 + .78 * sw + .34 + .28 * sw, .32 + .24 + .18 * sin(sw * PI));
+    const handGL = [hand[0], hand[1], -hand[2]], tipGL = [tip[0], tip[1], -tip[2]];
+    const dy = [tipGL[0] - handGL[0], tipGL[1] - handGL[1], tipGL[2] - handGL[2]];
+    const yl = hypot(...dy) || 1;
+    const Y = [dy[0] / yl, dy[1] / yl, dy[2] / yl];
+    const refZ = idle ? [c, 0, s] : [s, 0, -c];
+    let X = [Y[1] * refZ[2] - Y[2] * refZ[1], Y[2] * refZ[0] - Y[0] * refZ[2], Y[0] * refZ[1] - Y[1] * refZ[0]];
+    const xl = hypot(...X);
+    if (xl < 1e-4) X = [1, 0, 0]; else X = [X[0] / xl, X[1] / xl, X[2] / xl];
+    const Z = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]];
+    const sc = 1.18;
+    const ctr = [handGL[0] + Y[0] * .05 * sc, handGL[1] + Y[1] * .05 * sc, handGL[2] + Y[2] * .05 * sc];
+    const gl = r.gl, {u} = r.lit;
+    gl.uniformMatrix4fv(u.model, false, new Float32Array([
+      X[0] * sc, X[1] * sc, X[2] * sc, 0,
+      Y[0] * sc, Y[1] * sc, Y[2] * sc, 0,
+      Z[0] * sc, Z[1] * sc, Z[2] * sc, 0,
+      ctr[0], ctr[1], ctr[2], 1,
+    ]));
+    gl.uniform3f(u.stretch, 1, 1, 1);
+    gl.uniform4f(u.paint, 0, 0, 0, 0);
+    gl.bindVertexArray(this.racketGpu.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, this.racketGpu.n);
   },
 
   grillDoor() {
@@ -650,7 +2154,7 @@ const Badminton = {
 
   offers(w, try_) {
     this.grillOffer(w, try_);
-    if (!w || w.f !== 0) return;
+    if (!w || w.f !== 0 || this.play) return;
     const lamp = this.courtLamp();
     if (lamp && !Sky.powerOff()) {
       try_(lamp.x, lamp.v, 0, 2.2, {p: [lamp.x, 1.30, lamp.v], text: lamp.o?.off ? 'Switch light on' : 'Switch light off', do: () => this.toggleLight(w)});
@@ -676,8 +2180,9 @@ const Badminton = {
     for (const p of this.cast) {
       if (p.off) continue;
       const isWatch = p.id === 'bs_sit' || p.id === 'bc1';
-      const idleHold = p.queue && !p.leaving;
-      const active = !isWatch && !idleHold && !p.leaving;
+      const inPlay = this.play ? this.play.npcs.includes(p) : false;
+      const idleHold = this.play ? (!isWatch && !inPlay && !p.leaving) : (p.queue && !p.leaving);
+      const active = this.play ? inPlay : (!isWatch && !idleHold && !p.leaving);
       const sw = p.swing || 0;
       const talking = Folk.with?.g.includes(p);
       const to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0;
@@ -686,9 +2191,38 @@ const Badminton = {
       if (active || idleHold) this.drawRacket(r, p, idleHold);
     }
     const dipu = this.activeFolkPlayer('Dipu', 'badmDipu');
-    if (dipu) this.drawRacket(r, dipu, !!dipu.queue);
-    const pintu = this.activeFolkPlayer('Pintu', 'badmPintu');
-    if (pintu && this.pintuPlays) this.drawRacket(r, pintu, !!pintu.queue);
+    if (dipu) this.drawRacket(r, dipu, this.play ? !this.play.npcs.includes(dipu) : !!dipu.queue);
+    const pintu = this.play?.npcs.includes(Folk.by?.Pintu) ? Folk.by.Pintu : this.activeFolkPlayer('Pintu', 'badmPintu');
+    if (pintu && !pintu.badmPhone && this.pintuRun?.p !== pintu && ((this.play && this.play.npcs.includes(pintu)) || this.pintuPlays)) this.drawRacket(r, pintu, !this.play && !!pintu.queue);
+    if (pintu && pintu.badmPhone) {
+      const s_ = sin(pintu.h), c_ = cos(pintu.h);
+      r.cube(pintu.x + .12 * c_ + .28 * s_, pintu.y + 1.38, pintu.v - .12 * s_ + .28 * c_, .072, .145, .016, pintu.h, [.08, .09, .12]);
+    }
+
+    if (this.play) {
+      const s = this.play.shuttle;
+      if (!(s.state === 'held' && s.holder === 'me')) {
+        r.orb(s.x, s.y, s.v, .026, .026, [.97, .96, .90], .026, 0);
+        if (s.state === 'flight' || s.state === 'scoop') {
+          const sp = hypot(s.vx, s.vy, s.vv) || 1;
+          r.bar([s.x, s.y, s.v], [s.x - (s.vx / sp) * .078, s.y - (s.vy / sp) * .078, s.v - (s.vv / sp) * .078], .030, [.97, .96, .92]);
+          // Short trailing beads for crystal-clear readability in 3D flight (golden blazing trail on Perfect Smash!)
+          if (s.trail?.length) {
+            const tCol = s.isPerfect ? [1.0, .86, .38] : [.96, .95, .90];
+            for (let i = 0; i < s.trail.length - 1; i++) {
+              const tp = s.trail[i];
+              const rad = (s.isPerfect ? .012 : .008) + i * (s.isPerfect ? .005 : .003);
+              r.orb(tp[0], tp[1], tp[2], rad, rad, tCol, rad, 0);
+            }
+          }
+          // Natural dark ground shadow directly beneath the airborne shuttlecock (zero score UI)
+          const shR = cl(.072 - s.y * .006, .040, .072);
+          r.orb(s.x, .025, s.v, shR, .006, [.09, .08, .07], shR, 0);
+        } else {
+          r.bar([s.x, s.y, s.v], [s.x + .060, s.y + .038, s.v + .022], .030, [.97, .96, .92]);
+        }
+      }
+    }
 
     for (const p of this.vcast) {
       if (p.off) continue;

@@ -107,6 +107,7 @@ Before you go home: charger!`,
     const s = Own.scene, gl = s.gl, W = c.width, H = c.height, y = Own.ys[q.f || 0]; if (gl.canvas.width < W || gl.canvas.height < H) return false; const cam = Renderer.camera(q.x, q.y, q.v, q.h, q.p || 0, q.fov || 1.05, W / H, 0, 0, .1, 260), keep = [Haunt.give, s.ink, Sky.day]; cam.look = s.sunAt.slice(); const lift = y;
     Haunt.give = (gl, u) => { for (const k of ['fire', 'blue', 'red', 'her', 'guide']) if (u[k]) gl.uniform4f(u[k], 0, 0, 0, 0); if (u.dread) gl.uniform4f(u.dread, q.night ? .85 : 0, q.night ? .12 : 1, q.lamp || 0, 1); if (u.beam) { gl.uniform3fv(u.beam, cam.f); gl.uniform3fv(u.beamAt, [cam.eye[0], cam.eye[1] + lift, cam.eye[2]]); } }; s.ink = null; Sky.day = q.night ? Sky.made(-15, 300, 60) : Sky.made(30, 170, 660);
     try { s.draw(cam, W, H, {people: r => { r.rise = 0; q.who?.(r, y); r.rise = 0; }, hide: Haunt.person, codes: false, day: true, mist: q.night ? .02 : .005, lift}); } finally { [Haunt.give, s.ink, Sky.day] = keep; } const g = c.getContext('2d'); g.drawImage(gl.canvas, 0, gl.canvas.height - H, W, H, 0, 0, W, H);
+    if (q.hud) q.hud(g, W, H);
     if (q.night) { g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .34; g.drawImage(Cctv.grain, random() * 100, random() * 80, 256, 160, 0, 0, W, H); g.restore(); } return true;
   },
   HER: {hair: 'hers', skin: '#6d6257', c: '#6f6b62', wear: 'kurta', she: true, wide: .84}, YOU: {hair: 'yours', skin: '#b87a4c', c: '#2f4a72', wear: 'shirt', legs: '#34405a'},
@@ -115,6 +116,7 @@ Before you go home: charger!`,
     corridor: () => ({f: 2, x: -8.4, v: 9.2, y: 1.45, h: 1.52, p: .06, night: true, lamp: 1.1, who: (r, y) => Photos.figure(r, 5.2, y, 9.2, Desk.HER, {h: PI / 2})}), desk: () => Desk.behind(false),
     plug_day: () => (typeof Trap !== 'undefined' && Trap.plugShot?.(false)) || {x: 1, v: -79, y: 1.7, h: .16, fov: .95},
     plug_night: () => (typeof Trap !== 'undefined' && Trap.plugShot?.(true)) || {f: 2, x: -9.6, v: 9.3, y: 1.7, h: 1.6, night: true, lamp: .5},
+    badminton: () => Desk.badmFrame(2.4, true),
   },
   behind(late) { const [x, v] = Lore.mine; return {x: x + .55, v: v + (v > 4.5 ? .85 : -.9), y: 2.35 + .45, h: atan2(-1.1, v > 4.5 ? -.9 : .9), p: .62, fov: 1.25, who: r => { Photos.figure(r, x, Own.place.ground(x + .9, v, .6), v, Desk.YOU, {h: -PI / 2, sit: true}); if (late) Photos.figure(r, x - 2.6, .45, v + (v > 4.5 ? -1.2 : 1.2), Photos.LEAD, {h: atan2(2.6, v > 4.5 ? 1.2 : -1.2)}); }}; },
   /** Called with every picture of the game, before it is drawn. */
@@ -123,7 +125,7 @@ Before you go home: charger!`,
     this.calls(dt); this.chatting(dt); const q = this.wait.shift(); if (q) { const [k, c] = q; let had = this.shots.get(k); if (!had) { if (/frame$/.test(k)) { had = Photos.paint(Photos.FROM + Photos.N - 1); } else { const spec = this.STILLS[k.replace('big_', '')]?.(); if (!spec) return; const big = /^(wall|big_)/.test(k) ? 8 / 3 : 1, z = big * min(1, Own.scene.gl.canvas.width / 480 / big, Own.scene.gl.canvas.height / 270 / big), s = h_('canvas', {width: 480 * z | 0, height: 270 * z | 0}); if (!this.shoot(spec, s)) { this.wait.push(q); return; } had = s; } this.shots.set(k, had); } this.copy(had, c); if (/frame$/.test(k)) c.classList.add('whole'); return; }
     const v = this.vid; if (!v) return; if (!v.c.isConnected) { this.vid = null; return; } if (!v.play) return; v.t += dt; if ((v.due -= dt) > 0) return; v.due = 1 / 18; const L = v.long; if (v.t >= L) { v.t = 0; v.play = v.k !== 'corridor'; if (!v.play) { v.c.parentNode.classList.add('stopped'); this.watched.add(v.k); return; } } const s = this['clip_' + v.k](v.t, v); if (s) this.shoot(s, v.c); v.done.style.width = `${v.t / L * 100}%`; if (v.t > L * .6) this.watched.add(v.k); const w = (v.words || []).findLast(q => v.t > q[0]); v.sub.textContent = w && v.t < w[0] + 2.6 ? w[1] : '';
   },
-  video(k, of) { const c = h_('canvas', {width: 640, height: 360, role: 'img', 'aria-label': Web.VIDEOS[k].t}), done = h_('i'), sub = h_('p'), box = h_('div', {class: 'player'}, c, sub, h_('div', {class: 'line'}, done), Web.VIDEOS[k].live ? h_('em', {}, 'LIVE') : null, h_('span', {class: 'go'}, icon('play', 44))); this.vid = {k, c, of, t: 0, due: 0, play: true, long: {corridor: 27, road: 40, app: 34, live: 60}[k], done, sub, words: {corridor: [[1, 'Rana: Is it on?'], [4, 'Dipu: It’s only a corridor.'], [8, 'Rana: Then you go first.'], [13, 'Dipu: Did you leave that door open?'], [17, 'Rana: Which door?'], [20.4, 'Rana: …Dipu.'], [22.6, 'Dipu: Run. Run!']], app: [[1, '“Good morning! Where would you like to go?”'], [6, '“The gate is right in front of you.”'], [16, '“Keep to the left. The way is clear.”'], [28, '“Somebody is behind you.”']], live: [[9, '(somebody comes in)'], [40, '(nobody has gone out)']], road: []}[k]}; const v = this.vid; box.onclick = () => { if (this.vid !== v) this.vid = v; v.play = !v.play; box.classList.toggle('stopped', !v.play); }; return box; },
+  video(k, of) { const c = h_('canvas', {width: 640, height: 360, role: 'img', 'aria-label': Web.VIDEOS[k].t}), done = h_('i'), sub = h_('p'), box = h_('div', {class: 'player'}, c, sub, h_('div', {class: 'line'}, done), Web.VIDEOS[k].live ? h_('em', {}, 'LIVE') : null, h_('span', {class: 'go'}, icon('play', 44))); this.vid = {k, c, of, t: 0, due: 0, play: true, long: {corridor: 27, road: 40, app: 34, badminton: 30, live: 60}[k], done, sub, words: {corridor: [[1, 'Rana: Is it on?'], [4, 'Dipu: It’s only a corridor.'], [8, 'Rana: Then you go first.'], [13, 'Dipu: Did you leave that door open?'], [17, 'Rana: Which door?'], [20.4, 'Rana: …Dipu.'], [22.6, 'Dipu: Run. Run!']], app: [[1, '“Good morning! Where would you like to go?”'], [6, '“The gate is right in front of you.”'], [16, '“Keep to the left. The way is clear.”'], [28, '“Somebody is behind you.”']], badminton: [[0.5, 'Dipu: Quick guide to playing on the XIELIT west court.'], [4.2, 'Tap Space for soft drops, hold for power clears, look up for high lobs.'], [8.5, 'High shuttle? Press Left Click or F for Slow-Mo Smash!'], [12.0, 'Hit Space or Click right on the golden ring for a blazing smash.'], [16.2, 'Ball dropping wide? Double-tap WASD (or B/Circle on controller) to Dive Save!'], [20.0, 'Low balls automatically trigger clutch Slow-Mo if Focus is ready.'], [23.8, 'Press Right Click or V for 360 spins, figure-8s and shuttle bounces.'], [27.0, 'Walk to the sideline or press B to hand over your racket.']], live: [[9, '(somebody comes in)'], [40, '(nobody has gone out)']], road: []}[k]}; const v = this.vid; box.onclick = () => { if (this.vid !== v) this.vid = v; v.play = !v.play; box.classList.toggle('stopped', !v.play); }; return box; },
   stopVideo() { this.vid = null; },
   clip_corridor(t) {
     const calm = Haunt.calm, run = max(0, t - 22.4), m = min(t, 20) * .52 - (t > 13 && t < 16 ? 0 : 0), k = calm ? 0 : run ? .16 : .028, wob = f => sin(t * f) + .5 * sin(t * f * 2.3 + 1), h = run ? 1.55 + min(1, run / .55) * 3.0 : 1.55 + (t > 13.4 && t < 16 ? .75 * sm(min(1, (t - 13.4) / .8)) * (1 - sm(cl((t - 15.2) / .8))) : 0), x = run ? .4 - max(0, run - .5) * 3 : -10 + m;
@@ -132,6 +134,144 @@ Before you go home: charger!`,
   clip_road(t) { const near = [96, 60, 34, 17][min(3, floor((this.roads = (this.roads || 0) + 1 / 720 * .9))) % 4]; return {x: 60, v: -80.9, y: 1.5, h: -1.47, p: .02, fov: .85, night: true, lamp: .75, who: r => { const p = Folk.ready ? [60 - near, -80.9 + near * .125] : null; if (p && !(t % 11 > 10.6)) Photos.figure(r, p[0], 0, p[1] - 3, this.HER, {h: PI / 2}); }}; },
   clip_app(t) { const k = min(1, t / 26), a = [[1.9, -69], [1.9, -59], [3.4, -52], [5.4, -40], [3.8, -29], [-2.2, -16], [0, -5]], i = min(a.length - 2, floor(k * (a.length - 1))), f = k * (a.length - 1) - i, x = mix(a[i][0], a[i + 1][0], f), v = mix(a[i][1], a[i + 1][1], f), b = a[min(a.length - 1, i + 1)], to = i < a.length - 2 ? a[i + 2] : [0, 6], h0 = atan2(b[0] - a[i][0], b[1] - a[i][1]), h1 = atan2(to[0] - b[0], to[1] - b[1]); return {x, v, y: 1.62 + .02 * abs(sin(t * 5)), h: h0 + ang(h1 - h0) * f * f, p: .03, fov: 1.1}; },
   clip_live(t) { return {...this.behind(t > 9), night: false}; },
+  clip_badminton(t) { return this.badmFrame(t, false); },
+  badmFrame(t, thumb = false) {
+    const dipuLook = {hair: 'short', skin: '#9c6238', c: '#d8a62c', wear: 'shirt', legs: '#23304a', tall: .8};
+    const stuLook = {hair: 'curly', skin: '#b4784a', c: '#2e6a7c', wear: 'shirt', legs: '#2b3242', tall: .55};
+    const phase = t < 7.5 ? 0 : t < 15.5 ? 1 : t < 23.0 ? 2 : 3;
+    const u = phase === 0 ? t / 7.5 : phase === 1 ? (t - 7.5) / 8.0 : phase === 2 ? (t - 15.5) / 7.5 : (t - 23.0) / 7.0;
+    const cx = -33.5, cv = 4.2;
+    let cam = {x: -26.2, v: 4.2, y: 1.75, h: -PI / 2, p: .04, fov: 1.02};
+    let dPos = [-36.9, 4.2, PI / 2, 0], sPos = [-29.6, 4.2, -PI / 2, 0];
+    let shut = [-33.5, 2.2, 4.2], trailCol = [.96, .95, .90], trailPts = [];
+    let slowOn = false, qteU = -1, qteHit = false, powerVal = 0, bank = 0, trickSpin = 0;
+
+    if (phase === 0) {
+      // 1. Hit, power clear & high floating lob across the west court
+      const k = (u * 2.0) % 1.0;
+      const goingW = floor(u * 2.0) % 2 === 0;
+      const sx = goingW ? mix(-29.7, -36.8, k) : mix(-36.8, -29.7, k);
+      const sv = 4.2 + sin(k * PI) * (goingW ? .45 : -.35);
+      const peak = goingW ? 4.4 : 3.1;
+      const sy = mix(1.25, 1.35, k) + 4 * k * (1 - k) * (peak - 1.3);
+      shut = [sx, sy, sv];
+      dPos = [-36.9, 4.2 + sin(u * PI * 2) * .3, PI / 2, goingW && k > .78 ? sm((k - .78) / .22) : 0];
+      sPos = [-29.6, 4.2, -PI / 2, !goingW && k < .22 ? 1 - k / .22 : 0];
+      powerVal = goingW ? cl(k < .3 ? 0 : (1 - k) * 1.4, 0, .92) : cl(sin(k * PI), 0, .85);
+      cam = {x: -26.0, v: 4.55, y: 1.85, h: -PI / 2 - .06, p: .04 - sin(k * PI) * .10, fov: 1.04};
+    } else if (phase === 1) {
+      // 2. Bullet-time Slow-Mo Smash QTE
+      slowOn = u > .22 && u < .58;
+      if (u < .55) {
+        const k = cl(u / .55);
+        const sx = mix(-36.6, -29.8, k);
+        const sy = 1.65 + 4 * k * (1 - k) * 2.1;
+        shut = [sx, sy, 4.1];
+        dPos = [-36.9, 4.1, PI / 2, k < .18 ? 1 - k / .18 : 0];
+        sPos = [-29.6, 4.1, -PI / 2, u > .44 ? sm((u - .44) / .11) : 0];
+        qteU = slowOn ? cl((u - .22) / .34) : -1;
+        qteHit = u > .51;
+      } else {
+        const k = cl((u - .55) / .30);
+        const sx = mix(-29.8, -37.2, k);
+        const sy = mix(2.35, .18, k * k);
+        shut = [sx, sy, 4.1 + k * .6];
+        trailCol = [1.0, .86, .34];
+        for (let i = 1; i <= 5; i++) {
+          const kk = max(0, k - i * .06);
+          trailPts.push([mix(-29.8, -37.2, kk), mix(2.35, .18, kk * kk), 4.1 + kk * .6]);
+        }
+        dPos = [-36.9, 4.1, PI / 2, 0];
+        sPos = [-29.6, 4.1, -PI / 2, max(0, 1 - (u - .55) * 4)];
+      }
+      cam = {x: -26.8, v: 4.9, y: 1.72, h: -PI / 2 - .14, p: -.05, fov: slowOn ? 1.16 : 1.00};
+    } else if (phase === 2) {
+      // 3. Side Dive Save with auto clutch Slow-Mo
+      slowOn = u > .26 && u < .54;
+      const diveK = u < .30 ? 0 : u < .60 ? sin(((u - .30) / .30) * PI * .85) : max(0, 1 - (u - .60) / .30) * .45;
+      bank = diveK * .22;
+      const sx = u < .46 ? mix(-36.5, -29.7, u / .46) : mix(-29.7, -36.4, (u - .46) / .54);
+      const sv = u < .46 ? mix(3.4, 6.2, u / .46) : mix(6.2, 3.8, (u - .46) / .54);
+      const sy = u < .46 ? mix(1.4, .32, (u / .46) ** 1.3) : mix(.32, 3.6, sin(((u - .46) / .54) * PI));
+      shut = [sx, sy, sv];
+      dPos = [-36.8, 3.6, PI / 2, u < .18 ? 1 - u / .18 : 0];
+      sPos = [-29.6, mix(4.2, 6.1, diveK), -PI / 2, u > .35 && u < .62 ? 1 : 0];
+      cam = {x: -26.3, v: mix(4.4, 5.8, diveK), y: mix(1.68, .96, diveK), h: -PI / 2 - .12, p: .06 - diveK * .04, fov: slowOn ? 1.14 : 1.04};
+    } else {
+      // 4. Racket Tricks & Handover
+      trickSpin = u * PI * 6;
+      const hop = abs(sin(u * PI * 5)) * .34;
+      shut = [-29.2, 1.38 + hop, 4.15];
+      dPos = [-36.8, 4.2, PI / 2, 0];
+      sPos = [-29.6, 4.2, -PI / 2, abs(sin(u * PI * 5)) * .45];
+      cam = {x: -27.4, v: 4.55, y: 1.56, h: -PI / 2 - .16, p: .02, fov: .96};
+    }
+
+    return {
+      ...cam,
+      who: r => {
+        if (typeof Badminton !== 'undefined') Badminton.buildRacketMeshes(r);
+        const dp = {x: dPos[0], y: 0, v: dPos[1], h: dPos[2], swing: dPos[3], go: 0, gait: t * 2};
+        const sp = {x: sPos[0], y: 0, v: sPos[1], h: sPos[2], swing: sPos[3], go: 0, gait: t * 2, lean: bank * .9};
+        const armsD = s => s > 0 ? [[.18, 1.02 + .78 * dp.swing, .32 + .12 * sin(dp.swing * PI)], [.26, 1.14, .08]] : null;
+        const armsS = s => s > 0 ? [[.18, 1.02 + .78 * sp.swing, .32 + .12 * sin(sp.swing * PI)], [.26, 1.14, .08]] : null;
+        Photos.figure(r, dp.x, dp.y, dp.v, dipuLook, {h: dp.h, arms: armsD});
+        Photos.figure(r, sp.x, sp.y, sp.v, stuLook, {h: sp.h, arms: armsS, lean: phase === 2 ? bank * 1.1 : 0});
+        if (typeof Badminton !== 'undefined') {
+          Badminton.drawRacket(r, dp, false);
+          if (phase === 3) {
+            // Subtle trick flourish spin for demo
+            Badminton.drawRacket(r, {...sp, h: sp.h + sin(trickSpin) * .35}, false);
+          } else Badminton.drawRacket(r, sp, false);
+        }
+        // Shuttlecock + trail + ground shadow
+        r.orb(shut[0], shut[1], shut[2], .038, .038, [.97, .96, .90], .038, 0);
+        r.bar([shut[0], shut[1], shut[2]], [shut[0] + .08, shut[1] + .04, shut[2]], .040, [.97, .96, .92]);
+        for (let i = 0; i < trailPts.length; i++) {
+          const tp = trailPts[i], rad = .028 - i * .004;
+          r.orb(tp[0], tp[1], tp[2], max(.008, rad), max(.008, rad), trailCol, max(.008, rad), 0);
+        }
+        r.orb(shut[0], .03, shut[2], .09, .008, [.09, .08, .07], .09, 0);
+      },
+      hud: thumb ? null : (g, W, H) => {
+        if (slowOn) {
+          g.save();
+          const gr = g.createRadialGradient(W / 2, H / 2, W * .18, W / 2, H / 2, W * .62);
+          gr.addColorStop(0, 'rgba(40,110,210,0)');
+          gr.addColorStop(1, 'rgba(20,75,180,0.44)');
+          g.fillStyle = gr; g.fillRect(0, 0, W, H);
+          g.restore();
+        }
+        // Clean compact chapter & keycap HUD drawn directly over the live video footage
+        const pill = (txt, x, y, bg, fg, bd) => {
+          g.save();
+          g.font = `700 ${round(H * .042)}px "Segoe UI", system-ui, sans-serif`;
+          const tw = g.measureText(txt).width, ph = H * .078, px = H * .038;
+          g.fillStyle = bg; g.strokeStyle = bd || 'rgba(255,255,255,0.65)'; g.lineWidth = 2;
+          g.beginPath(); g.roundRect(x, y, tw + px * 2, ph, 8); g.fill(); g.stroke();
+          g.fillStyle = fg; g.textBaseline = 'middle'; g.fillText(txt, x + px, y + ph / 2 + 1);
+          g.restore();
+        };
+        const titles = ['1 · HIT, POWER & HIGH LOB', '2 · SLOW-MO SMASH QTE', '3 · DIVE SAVE (+ CLUTCH SLOW-MO)', '4 · TRICKS & HANDOVER'];
+        const hints = ['SPACE (A)  ·  LOOK UP = LOB', 'LEFT CLICK / F (RT / X)', 'DOUBLE-TAP WASD · SIDE BTN · B', 'RIGHT CLICK / V (LB)  ·  B LEAVE'];
+        pill(titles[phase], W * .04, H * .05, 'rgba(18,26,30,0.82)', '#fff5df', '#e8b63a');
+        pill(hints[phase], W * .04, H * .15, 'rgba(246,239,226,0.92)', '#1b282c', '#1b282c');
+        if (phase === 0 && powerVal > .05) {
+          const bw = W * .24, bh = H * .032, bx = (W - bw) / 2, by = H * .80;
+          g.fillStyle = 'rgba(15,20,24,0.82)'; g.fillRect(bx, by, bw, bh);
+          g.fillStyle = powerVal > .8 ? '#ffcf4d' : '#63d8ff'; g.fillRect(bx + 2, by + 2, (bw - 4) * powerVal, bh - 4);
+        }
+        if (qteU >= 0) {
+          const rSweet = H * .10, rNow = H * (.19 - .13 * qteU), ox = W / 2, oy = H * .50;
+          g.save();
+          g.strokeStyle = '#182226'; g.lineWidth = 10; g.beginPath(); g.arc(ox, oy, rSweet, 0, PI * 2); g.stroke();
+          g.strokeStyle = qteHit ? '#ffd452' : '#7ee8ff'; g.lineWidth = 5; g.beginPath(); g.arc(ox, oy, rSweet, 0, PI * 2); g.stroke();
+          g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.beginPath(); g.arc(ox, oy, max(12, rNow), 0, PI * 2); g.stroke();
+          g.restore();
+        }
+      },
+    };
+  },
   spin() { const g = this.orb.getContext('2d'), t = Haunt.calm ? 1 : this.t; g.clearRect(0, 0, 220, 220); for (let i = 0; i < 260; i++) { const y = 1 - 2 * (i + .5) / 260, r = Math.sqrt(1 - y * y), a = i * 2.4 + t * .5, z = cos(a) * r, x = sin(a) * r; g.globalAlpha = .35 + .5 * (z + 1) / 2; g.fillStyle = z > .3 ? '#cfd4ff' : '#8f7bff'; g.beginPath(); g.arc(110 + x * 84, 110 + y * 84, 1.1 + 1.1 * (z + 1), 0, 7); g.fill(); } g.globalAlpha = 1; },
 
   // ---- The phone ----
