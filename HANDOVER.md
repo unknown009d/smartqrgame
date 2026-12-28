@@ -5,6 +5,8 @@ Written 2026-12-27 for another AI agent (or person) who takes over. It says what
 Read this whole file before changing anything. It is about `simulator/` only. The Android app, the backend and the admin site have their own rules in [`../CLAUDE.md`](../CLAUDE.md).
 
 > **Active Multi-Ending, Toilet Hiding & Slender Man Plan:** See [`ENDINGS_SLENDER_PLAN.md`](ENDINGS_SLENDER_PLAN.md) for the persistent, ticked/struck-out roadmap and current phase status (`02:50 AM → 04:00 AM` timeline).
+>
+> **Approved Sleep Time-Skip & Festival-Wake Plan (Ready to Implement):** See [`SLEEP_TIMESKIP_PLAN.md`](SLEEP_TIMESKIP_PLAN.md) for the locked owner decisions (always wakes at `04:00 AM`, real-time `Time: Now` uncapped for active play, `5A`–`5D` approved) and implementation checklist.
 
 ---
 
