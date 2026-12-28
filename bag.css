@@ -363,11 +363,7 @@ body:is(.title,.touring,.atpc,.paused,.wasted,.dragged,.waking,.given,.bagging,.
 }
 .wheel-slice .w-ico{
   pointer-events:none;
-  transition:transform .12s;
-  transform-box:fill-box;
-  transform-origin:center;
 }
-.wheel-slice.hot .w-ico{transform:scale(1.12)}
 .wheel-slice .w-dot{
   fill:#f2c66d;
   stroke:#181310;

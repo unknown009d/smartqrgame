@@ -305,7 +305,7 @@ function ambient(out) {
   }); return out;
 }
 /** Where the pictures come too slowly, [ms] apart, they get a little coarser; if that doesn't help, it's something else, and they get fine again for good. */
-let fine = typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? .72 : 1, gaps = [], first = 0, slow = 0, calmly = 0, most_ = typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? .9 : 1.25, slowHinted = false;
+let fine = LIGHT && typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? .72 : 1, gaps = [], first = 0, slow = 0, calmly = 0, most_ = LIGHT && typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? .9 : 1.25, slowHinted = false;
 /** On phones & no-GPU PCs: coarser as long as that helps, down to what still reads as a drawing, and finer again when there's plenty of time. A browser that only shows 30 a second is left alone. */
 function easeLight(ms) {
   if (ms > 400 || Pause.on || titled()) { gaps = []; return; } if (gaps.push(ms) < 30) return; const m = gaps.sort((a, b) => a - b)[15]; gaps = [];

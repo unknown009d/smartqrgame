@@ -20,6 +20,12 @@ const Lore = {
     const el = (t, c, s) => { const q = document.createElement(t); if (c) q.className = c; q.textContent = s; return q; };
     text.split('~~').forEach((s, i) => body.append(i % 2 ? el('s', '', s) : s));
   },
+  noteHeld() { return typeof Bag !== 'undefined' && !!Bag.hasNote; },
+  putNote() {
+    if (typeof Bag === 'undefined' || !Bag.hasNote) return;
+    Bag.w?.raise?.(false);
+    Bag.drop('note');
+  },
   readNote(night = false) {
     const d = this.deskSpot(); if (!d) return;
     this.noteSeen = true;
@@ -50,13 +56,16 @@ const Lore = {
   },
   offers(w, try_) {
     const [x, v] = this.mine, y = w.y; if (!w.f && !Sky.powerOff()) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
-    if (!w.f) { const d = this.deskSpot(); if (d) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(false)}); }
+    if (!w.f) { const d = this.deskSpot(); if (d) { if (!this.noteHeld()) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(false)}); else if (Bag.held === 'note') try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Put note back', do: () => this.putNote()}); } }
     if (w.f === 1 && !Bag.has('coffee')) try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { Bag.take('coffee'); if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot. Now down to Tuli, before it isn’t.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});
     if (Folk.awake) for (const p of this.papers || []) if (p.f === w.f && !(typeof Bag !== 'undefined' && Bag.hasPaper?.(p.n))) try_(p.x, p.v, p.hang ? w.y : p.y - .7, 1.5, {p: [p.x, p.y + .06, p.v], text: 'Pick up note', do: () => this.open(p)});
   },
   nightOffer(w, at) {
     const d = this.deskSpot();
-    if (d && w.f === 0 && at(d.x, d.v, 1.5, .6)) return {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(true)};
+    if (d && w.f === 0 && at(d.x, d.v, 1.5, .6)) {
+      if (!this.noteHeld()) return {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(true)};
+      if (Bag.held === 'note') return {p: [d.x, d.y + .06, d.v], text: 'Put note back', do: () => this.putNote()};
+    }
     return null;
   },
   open(p) {
@@ -70,7 +79,7 @@ const Lore = {
     t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); this.tex.set(p.n, t); return t;
   },
   drawNote(r, w, night = false) {
-    const d = this.deskSpot(); if (!d || d.f !== w.f || (typeof Bag !== 'undefined' && Bag.held === 'note' && Bag.raised) || hypot(d.x - w.x, d.v - w.v) > 14) return;
+    const d = this.deskSpot(); if (!d || d.f !== w.f || this.noteHeld() || hypot(d.x - w.x, d.v - w.v) > 14) return;
     const gl = r.gl, {u} = r.lit; r.rise = 0;
     const dist = hypot(d.x - w.x, d.v - w.v);
     if (dist >= 7) { r.cube(d.x, d.y, d.v, .15, .004, .2, d.h, colour(d.c)); return; }
