@@ -34,7 +34,7 @@ const Dawn = {
   // ---- From beginning to end ----
   /** [from] 'hostel': they were taken there, not on the campus after midnight, and their phone was taken too. */
   begin(w, from) {
-    const p = Offering.place(), h = PI + .45; this.on = true; Trap.lines = []; Trap.line = 0; Haunt.her = null; Haunt.fear = .5; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
+    const p = Offering.place(), h = PI + .45; Stray.stop(); this.on = true; Trap.lines = []; Trap.line = 0; Haunt.her = null; Haunt.fear = .5; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
     this.s = {t: 0, x: p.x + .02, v: p.v - .06, h, floor: p.y, step: 0, lid: 0, look: {x: 0, y: -.35}, turn: 0, tilt: .62, pull: 0, pulls: 0, cues: [], jolt: 0, breath: 0}; Loose.clear(); this.s.crowd = this.people(); Den.act('dawn'); Gouge.clear(); Den.put(w, this.s.x, this.s.v, p.top, 0); w.h = h;
     Trap.clock = 337; Den.el('stage').style.filter = ''; Den.lids(1); Den.dark(1); document.body.classList.remove('dragged'); document.body.classList.add('given'); Night.drone(0);
     const s = this.s, on = (t, f) => s.cues.push([t, f]), say = (t, ...l) => on(t, () => Trap.say(...l)), all = f => { for (const a of [-.45, .1, .75]) f(...this.at(3, a)); };
@@ -87,7 +87,7 @@ const Dawn = {
   },
   /** The next morning. Everything is as it always was, only that they can't see it (blind.js). */
   over(w, back) {
-    Photos.keep(true); this.stop(); Den.end(); Trap.stop(); Trap.over = true; Object.assign(Haunt, {chase: false, her: null, safe: 1, grace: 99}); Night.drone(0); Sky.pick = '06:45'; Sky.since = Sky.keptAt = -1e9; back(); Led.begin();
+    Photos.keep(true); this.stop(); Den.end(); Trap.stop(); Trap.over = true; Object.assign(Haunt, {chase: false, her: null, safe: 1, grace: 99}); Night.drone(0); Sky.pick = '06:45'; Sky.pickAt = performance.now(); Sky.since = Sky.keptAt = -1e9; back(); Led.begin();
   },
   stop() { if (!this.on) return; this.on = false; Loose.clear(); this.s = null; Haunt.her = null; Choir.hush(); Gouge.clear(); Blind.glare = 0; Blind.show(0); document.body.classList.remove('given'); },
 

@@ -66,6 +66,7 @@ body:is(.title,.touring,.wasted,.dragged,.waking) :is(#pocket,#quiet){display:no
 #feel{position:absolute;left:50%;top:-46px;translate:-50% 0;background:#ffe08a;color:#3a2a00;border-radius:10px;padding:5px 14px;font-weight:600;white-space:nowrap}#feel:empty{display:none}
 .palm{position:absolute;left:-28%;top:calc(100%*60/214.4);width:240%;max-width:none;pointer-events:none;user-select:none;-webkit-user-select:none;filter:brightness(var(--day,1))}
 #cane{position:fixed;left:0;top:0;width:100px;transform-origin:0 0;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:2;filter:brightness(var(--day,1))}#cane[hidden]{display:none}body.dim #cane{filter:blur(8px) saturate(.6) brightness(.72)}
+#run-hands{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;user-select:none;-webkit-user-select:none}#run-hands[hidden]{display:none}#run-hands img{position:absolute;bottom:-14vh;width:clamp(112px,13.5vw,190px);height:auto;transform-origin:50% 92%;will-change:transform,opacity}#run-hands .rh-l{left:4vw}#run-hands .rh-r{right:4vw}
 #phone{position:relative;height:min(calc(100dvh - 120px),760px);aspect-ratio:9/19.3;border-radius:13% / 6.1%;background:#17151c;padding:9px;box-shadow:0 0 0 2px #45414f,0 18px 40px #0b1f2699;user-select:none;-webkit-user-select:none}
 #phone.buzz{animation:buzz .09s linear infinite}
 #phone::after{content:"";position:absolute;right:-4px;top:23%;width:3px;height:9%;background:#45414f;border-radius:2px}
@@ -140,10 +141,24 @@ body[data-hide=under] #peep{background:radial-gradient(ellipse 78% 74% at 50% 58
 #stamina{position:fixed;left:50%;bottom:24px;translate:-50% 0;width:148px;height:7px;border-radius:4px;background:#0b1f26a8;border:1.5px solid #11181b;overflow:hidden;pointer-events:none;z-index:6;opacity:0;transition:opacity .35s}#stamina.show{opacity:1}#stamina i{display:block;height:100%;width:100%;transform-origin:0 50%;background:#e8c47a;transition:background-color .25s}#stamina.low i{background:#cf3b2b}
 #goal{position:fixed;left:16px;top:16px;z-index:6;display:flex;align-items:center;gap:8px;max-width:min(320px,34vw);padding:5px 11px;border-radius:9px;background:#0b1f2678;border:1.5px solid #14323a99;color:#f4efe6;font-size:13.5px;line-height:1.25;font-weight:500;text-shadow:0 1px 2px #000c;pointer-events:none;opacity:.34;transition:opacity .8s ease}#goal[hidden]{display:none}#goal.fresh{opacity:.90;transition:opacity .18s ease}#goal i{flex:none;width:6px;height:6px;border-radius:50%;background:#f2c66d;box-shadow:0 0 6px #f2c66d88}@media(max-width:900px),(hover:none){#goal{left:72px;max-width:calc(100vw - 156px);font-size:12.5px}body:has(#goal:not([hidden])) #keys{top:62px;left:auto;right:16px;translate:none;max-width:calc(100vw - 150px);text-align:right}}body.touch:has(#goal:not([hidden])) #keys{top:62px;left:auto;right:16px;translate:none;max-width:calc(100vw - 150px);text-align:right}
 #spot{position:fixed;left:0;top:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;translate:-50% -50%;pointer-events:none}#spot[hidden]{display:none}#spot i{width:8px;height:8px;rotate:45deg;border:1.5px solid #11181b;background:#f2c66d;box-shadow:0 0 8px #f2c66daa;animation:spotBob 1.7s ease-in-out infinite}#spot span{font-size:11px;line-height:1;font-weight:600;color:#f4efe6;white-space:nowrap;-webkit-text-stroke:3px #11181b;paint-order:stroke;opacity:.85}@keyframes spotBob{0%,100%{translate:0 0}50%{translate:0 -4px}}
-body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.hiding,.unseeing) :is(#stamina,#goal,#spot),body.bigmap #goal{opacity:0!important;pointer-events:none}
+body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.hiding,.unseeing,.going-home) :is(#stamina,#goal,#spot),body.bigmap #goal{opacity:0!important;pointer-events:none}
+body.going-home :is(#right,#cane,#mapCard,#pause-button,#keys,#sheet,#lamp,#pocket,#quiet,#smash,#goal,#spot,#stamina){opacity:0!important;pointer-events:none!important}
+body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!important;translate:-50% 0!important;max-width:min(760px,88vw)!important}
+#home-ui{position:fixed;inset:0;z-index:14;display:grid;place-items:center;padding:24px;pointer-events:auto}#home-ui[hidden]{display:none}
+.home-card,.home-end{width:min(460px,92vw);padding:26px 28px;border-radius:16px;background:#10262cf2;border:1.5px solid #ffffff29;box-shadow:0 18px 50px #000b;color:#f4efe6;text-align:center;display:grid;gap:14px}
+.home-card h2{font-size:24px;line-height:1.25;font-weight:700;color:#fff}
+.home-card p{font-size:16px;line-height:1.5;color:#cfd9db}
+.home-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+.home-btns button,.home-end button{min-height:44px;padding:10px 18px;border-radius:10px;font-weight:600;background:#ffffff1a;color:#f4efe6;border:1.5px solid #ffffff2e}
+.home-btns button.yes{background:#c24f26;border-color:#c24f26;color:#fff}
+.home-btns button:hover,.home-end button:hover{filter:brightness(1.12)}
+.home-btns button:focus,.home-end button:focus{outline:2.5px solid #f2c66d;outline-offset:2px}
+.home-end{background:transparent;border:0;box-shadow:none;gap:16px;justify-items:center}
+.home-end b{font-size:clamp(30px,4.5vw,52px);line-height:1.15;color:#f4efe6;letter-spacing:-.01em;text-shadow:0 2px 18px #b3201c66}
+.home-end span{font-size:17px;color:#b8c4c6}
 @media(prefers-reduced-motion:reduce){#phone.buzz{animation:none}#spot i{animation:none}#last,#screen[data-hurt] :is(#glass,#app){animation:none!important}*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="pause.css?v=1762"><link rel="stylesheet" href="controls.css?v=1763"><link rel="stylesheet" href="touch.css?v=1757"><link rel="stylesheet" href="pad.css?v=1764"><link rel="stylesheet" href="inspect.css?v=1757"><link rel="stylesheet" href="pc.css?v=1768"><link rel="stylesheet" href="desktop.css?v=1757"><link rel="stylesheet" href="wheel.css?v=1757"><link rel="stylesheet" href="bag.css?v=1765">
+<link rel="stylesheet" href="pause.css?v=1762"><link rel="stylesheet" href="controls.css?v=1763"><link rel="stylesheet" href="touch.css?v=1757"><link rel="stylesheet" href="pad.css?v=1764"><link rel="stylesheet" href="inspect.css?v=1757"><link rel="stylesheet" href="pc.css?v=1793"><link rel="stylesheet" href="desktop.css?v=1757"><link rel="stylesheet" href="wheel.css?v=1757"><link rel="stylesheet" href="bag.css?v=1765">
 </head>
 <body class="title" data-view="eyes">
 <canvas id="stage" role="img" aria-label="The campus from above, with a person walking through it holding a phone and a white cane"></canvas>
@@ -165,6 +180,7 @@ body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.hiding,.unseeing)
 <div id="story" class="card" aria-live="polite"></div>
 <div id="mapCard" class="card"><canvas id="map" role="img" aria-label="Map of the campus"></canvas><button id="mapSize"></button><p>Press a path to close or open it. Press anywhere else to walk there.</p></div>
 <img id="cane" src="hand-cane.webp?v=2" alt="" hidden>
+<div id="run-hands" aria-hidden="true" hidden><img class="rh-l" src="hand-door.webp?v=2" alt=""><img class="rh-r" src="hand-door.webp?v=2" alt=""></div>
 <div id="right"><div id="sway">
  <img class="palm" src="hand-back.webp?v=5" alt="">
  <div id="phone"><div id="feel" role="status"></div><div id="screen"><u></u><u></u><u></u><u></u>
@@ -187,31 +203,31 @@ body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.hiding,.unseeing)
 <div id="black"></div><div id="lids" hidden></div>
 <div id="wasted" role="status"><b></b><p id="wait"></p></div>
 <button id="smash" hidden><kbd>Space</kbd><span>Break open</span></button><button id="lamp" hidden><kbd>F</kbd><span>Light off</span></button>
-<div id="peep"></div><div id="book" hidden></div><p id="lines" aria-live="polite" hidden></p><div id="morning" hidden></div>
+<div id="peep"></div><div id="book" hidden></div><p id="lines" aria-live="polite" hidden></p><div id="morning" hidden></div><div id="home-ui" hidden></div>
 <div id="goal" hidden><i aria-hidden="true"></i><span></span></div>
 <div id="spot" hidden><i></i><span></span></div>
 <div id="stamina" aria-hidden="true"><i></i></div>
 <div id="pc" hidden></div>
 <div id="fail" hidden></div>
 <script src="world.js?v=1758"></script>
-<script src="sky.js?v=1777"></script><script src="weather.js?v=1757"></script><script src="look.js?v=1771"></script><script src="render.js?v=1757"></script>
-<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=1773"><\/script>`);</script>
-<script src="own.js?v=1773"></script>
+<script src="sky.js?v=1792"></script><script src="weather.js?v=1757"></script><script src="look.js?v=1771"></script><script src="render.js?v=1757"></script>
+<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=1792"><\/script>`);</script>
+<script src="own.js?v=1793"></script>
 <script src="phone.js?v=1757"></script>
 <script src="her.js?v=1757"></script>
-<script src="shades.js?v=1757"></script><script src="kid.js?v=1757"></script><script src="blood.js?v=1757"></script><script src="rite.js?v=1757"></script><script src="den.js?v=1757"></script><script src="haunt.js?v=1760"></script><script src="choir.js?v=1757"></script>
-<script src="trap.js?v=1765"></script><script src="snap.js?v=1757"></script><script src="stare.js?v=1757"></script><script src="stray.js?v=1757"></script><script src="waves.js?v=1757"></script><script src="splinter.js?v=1757"></script><script src="wreck.js?v=1757"></script><script src="gust.js?v=1757"></script>
+<script src="shades.js?v=1757"></script><script src="kid.js?v=1757"></script><script src="blood.js?v=1757"></script><script src="rite.js?v=1757"></script><script src="den.js?v=1779"></script><script src="haunt.js?v=1781"></script><script src="choir.js?v=1757"></script>
+<script src="trap.js?v=1792"></script><script src="snap.js?v=1757"></script><script src="stare.js?v=1757"></script><script src="stray.js?v=1779"></script><script src="waves.js?v=1757"></script><script src="splinter.js?v=1757"></script><script src="wreck.js?v=1757"></script><script src="gust.js?v=1757"></script>
 <script src="offer.js?v=1757"></script>
 <script src="photos.js?v=1757"></script>
 <script src="wash.js?v=1757"></script>
-<script src="cctv.js?v=1757"></script>
-<script src="dawn.js?v=1757"></script>
+<script src="cctv.js?v=1792"></script>
+<script src="dawn.js?v=1779"></script>
 <script src="flesh.js?v=1757"></script>
 <script src="gouge.js?v=1757"></script>
-<script src="loose.js?v=1759"></script><script src="blind.js?v=1757"></script>
-<script src="pause.js?v=1765"></script><script src="controls.js?v=1765"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1757"></script><script src="touch.js?v=1757"></script><script src="pad.js?v=1768"></script>
-<script src="talk.js?v=1757"></script><script src="answers.js?v=1757"></script><script src="wheel.js?v=1757"></script><script src="ponit.js?v=1757"></script><script src="more.js?v=1759"></script><script src="folk.js?v=1773"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1767"></script><script src="hostel.js?v=1765"></script><script src="bus.js?v=1757"></script><script src="rides.js?v=1757"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1757"></script><script src="web.js?v=1760"></script><script src="pc.js?v=1760"></script><script src="desktop.js?v=1757"></script><script src="xocial.js?v=1760"></script><script src="backend.js?v=1757"></script><script src="bag.js?v=1776"></script>
-<script src="main.js?v=1778"></script>
+<script src="loose.js?v=1783"></script><script src="blind.js?v=1757"></script>
+<script src="pause.js?v=1765"></script><script src="controls.js?v=1765"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1757"></script><script src="touch.js?v=1757"></script><script src="pad.js?v=1792"></script>
+<script src="talk.js?v=1786"></script><script src="answers.js?v=1784"></script><script src="wheel.js?v=1757"></script><script src="ponit.js?v=1793"></script><script src="more.js?v=1793"></script><script src="folk.js?v=1793"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1792"></script><script src="hostel.js?v=1792"></script><script src="bus.js?v=1792"></script><script src="rides.js?v=1789"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1757"></script><script src="web.js?v=1793"></script><script src="pc.js?v=1793"></script><script src="desktop.js?v=1793"></script><script src="xocial.js?v=1793"></script><script src="backend.js?v=1790"></script><script src="bag.js?v=1779"></script><script src="bio.js?v=1792"></script>
+<script src="main.js?v=1792"></script>
 <script src="voice.js?v=1757" async></script>
 </body>
 </html>

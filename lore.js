@@ -62,7 +62,7 @@ const Lore = {
   },
   /** The first step in: always before the gate. Who has been here a few times sometimes finds themselves at their desk, a video running. */
   enter(w, put) {
-    if (this.entered || !Own.on || Own.L?.base !== 'nielit') return; this.entered = true; if (this.MINE === 'poster') Folk.AT.ne = [...this.SEATS.arrow, -90, 0, 1]; let n = 0; try { n = +localStorage.getItem('visits') || 0; localStorage.setItem('visits', n + 1); } catch {} this.visits = n; if (n < this.VISITS || random() > .34 || Sky.goal(Sky.pick) < Haunt.END) return false; this.sit(w, put); Desk.go(['xoutube/app', 'xoutube/road', 'xoutube/corridor'][floor(random() * 3)]); return true;
+    if (this.entered || !Own.on || Own.L?.base !== 'nielit') return; this.entered = true; if (this.MINE === 'poster') Folk.AT.ne = [...this.SEATS.arrow, -90, 0, 1]; let n = 0; try { n = +localStorage.getItem('visits') || 0; localStorage.setItem('visits', n + 1); } catch {} this.visits = n; if (n < this.VISITS || random() > .34 || Sky.goal(Sky.pick) < 300) return false; this.sit(w, put); Desk.go(['xoutube/app', 'xoutube/road', 'xoutube/corridor'][floor(random() * 3)]); return true;
   },
   /** On the chair, with the screen before them; they get up beside it. */
   sit(w, put) { const [x, v] = this.mine; let q = null; for (let r = .5; r < 1.8 && !q; r += .1) for (let i = 0; i < 16 && !q; i++) { const a = PI * 1.5 + (i % 2 ? 1 : -1) * i * .2, p = [x + sin(a) * r, v + cos(a) * r]; if (!Own.place.hit(...p, .26, Own.ys[0] + .5)) q = p; } put?.(...(q || [w.x, w.v]), -90); Desk.open(); if (!Folk.awake) { Folk.awake = true; this.note = 45 + 60 * random(); } },
@@ -88,7 +88,7 @@ const Lore = {
     if (this.note > 0 && (this.note -= dt) <= 0) Desk.ping('XIELIT Official Group', 'when is the ritual?');
   },
   offers(w, try_) {
-    const [x, v] = this.mine, y = w.y; if (!w.f) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
+    const [x, v] = this.mine, y = w.y; if (!w.f && !Sky.powerOff()) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
     if (!w.f) { const d = this.deskSpot(); if (d) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: this.noteWritten ? 'Read your note' : 'Write a note', do: () => this.noteWritten ? this.readNote(false) : this.writeNote()}); }
     if (w.f === 1 && !Bag.has('coffee')) try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { Bag.take('coffee'); if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot. Now down to Tuli, before it isn’t.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});
     if (Folk.awake) for (const p of this.papers || []) if (p.f === w.f) try_(p.x, p.v, p.hang ? w.y : p.y - .7, 1.5, {p: [p.x, p.y + .06, p.v], text: 'Read', do: () => this.open(p)});

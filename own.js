@@ -19,16 +19,94 @@ const Own = {
   /** The floor under somebody, as high as it ought to be on this storey. */
   level(p) { return this.ys[p.f] + upAt(this.L, p.f, p.x, p.v); },
   dress(scene) { this.scene = scene; scene.load(this.L); scene.swing = this.place.swing; scene.bigSwing = this.place.bigSwing; scene.swivel = this.place.swivel; scene.lifts = new Map(this.place.lifts.map(t => [t.o.id, t])); scene.side = id => this.place.doors.find(d => d.o.id === id)?.side ?? 1; },
-  tick(dt, you) { this.place.tick(dt, you); you.f = this.place.floorAt(you.y); if (this.scene) { this.scene.time += dt; const off = Haunt.on || Sky.shown() < Haunt.END; this.fan = cl((this.fan ?? (off ? 0 : 1)) + (off ? -dt / 9 : dt / 5)); this.scene.fans = (this.scene.fans || 0) + dt * this.fan ** 1.5; } }, // at midnight the fans run down
+  tick(dt, you) { this.place.tick(dt, you); you.f = this.place.floorAt(you.y); if (this.scene) { this.scene.time += dt; const off = Sky.powerOff(); this.fan = cl((this.fan ?? (off ? 0 : 1)) + (off ? -dt / 9 : dt / 5)); this.scene.fans = (this.scene.fans || 0) + dt * this.fan ** 1.5; } }, // after midnight the fans run down
+  /** Cached floor-0 road, lawn, and kerb geometry for road-aware pathfinding. */
+  prepRoad() {
+    const L = this.L; if (!L) return null;
+    if (this.road_?.L === L) return this.road_;
+    const paved = [], lawns = [], kerbs = [], pavedSet = new Set(['road', 'path', 'paver', 'concrete', 'tile', 'parking']);
+    const boxOf = (pts, pad = 0) => {
+      let x0 = Infinity, v0 = Infinity, x1 = -Infinity, v1 = -Infinity;
+      for (const [x, v] of pts) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+      return [x0 - pad, v0 - pad, x1 + pad, v1 + pad];
+    };
+    for (const a of L.areas) {
+      if (a.f !== 0 || !a.pts?.length) continue;
+      if (a.m === 'lawn' && a.over) lawns.push({a, box: boxOf(a.pts, a.w ? a.w / 2 : 0)});
+      else if (pavedSet.has(a.m)) paved.push({a, box: boxOf(a.pts, a.w ? a.w / 2 : 0)});
+    }
+    for (const w of L.walls) {
+      if (w.f !== 0 || !(w.k === 'kerb' || w.k === 'kerb2' || w.k === 'hedge')) continue;
+      const [ax, av] = w.a, [bx, bv] = w.b, dx = bx - ax, dv = bv - av, l2 = dx * dx + dv * dv || 1;
+      kerbs.push({ax, av, dx, dv, l2, x0: min(ax, bx) - .55, v0: min(av, bv) - .55, x1: max(ax, bx) + .55, v1: max(av, bv) + .55});
+    }
+    return this.road_ = {L, paved, lawns, kerbs, cache: new Map()};
+  },
+  inArea_(a, x, v) {
+    const pts = a.pts;
+    if (!a.w) {
+      let ins = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const [xi, yi] = pts[i], [xj, yj] = pts[j];
+        if (((yi > v) !== (yj > v)) && (x < (xj - xi) * (v - yi) / (yj - yi) + xi)) ins = !ins;
+      }
+      return ins;
+    }
+    const r = a.w / 2;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [ax, av] = pts[i], [bx, bv] = pts[i + 1], dx = bx - ax, dv = bv - av, l2 = dx * dx + dv * dv || 1;
+      const t = cl(((x - ax) * dx + (v - av) * dv) / l2, 0, 1);
+      if (hypot(x - (ax + dx * t), v - (av + dv * t)) <= r) return true;
+    }
+    return false;
+  },
+  /** Surface cost multiplier on floor 0: 1 on paved road/path, 8 on lawn/grass, 12 on/beside a kerb or hedge. */
+  roadPen(x, v) {
+    const R = this.prepRoad(); if (!R) return 1;
+    for (const k of R.kerbs) {
+      if (x < k.x0 || x > k.x1 || v < k.v0 || v > k.v1) continue;
+      const t = cl(((x - k.ax) * k.dx + (v - k.av) * k.dv) / k.l2, 0, 1);
+      if (hypot(x - (k.ax + k.dx * t), v - (k.av + k.dv * t)) < .50) return 12;
+    }
+    for (const q of R.lawns) {
+      const b = q.box; if (x < b[0] || x > b[2] || v < b[1] || v > b[3]) continue;
+      if (this.inArea_(q.a, x, v)) return 8;
+    }
+    for (const q of R.paved) {
+      const b = q.box; if (x < b[0] || x > b[2] || v < b[1] || v > b[3]) continue;
+      if (this.inArea_(q.a, x, v)) return 1;
+    }
+    return 8;
+  },
+  onRoad(x, v) { return this.roadPen(x, v) === 1; },
+  /** True if the straight segment (x0,v0)->(x1,v1) at height y doesn't hit any solid box. */
+  clearLine(x0, v0, x1, v1, y, r = .14, head = 1.7) {
+    const d = hypot(x1 - x0, v1 - v0), n = max(1, Math.ceil(d / .12));
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      if (this.place.hit(mix(x0, x1, t), mix(v0, v1, t), r, y, head)) return false;
+    }
+    return true;
+  },
   /** Which way to walk to a place on the same floor: over squares of 40 cm. */
   walk(...a) { const job = this.route(...a); let q; do q = job.next(); while (!q.done); return q.value; },
   /** The same, a little at a time: it stops for a moment every few squares, so that nobody has to wait for it. */
   *route(ax, av, bx, bv, you) {
-    const G = .4, base = this.ys[you.f], ok = new Map(), high = new Map(), at = (i, j) => { const k = key(i, j); let q = high.get(k); if (q === undefined) high.set(k, q = this.place.ground(i * G, j * G, base + .1)); return q; }, key = (i, j) => i * 8192 + j + 4096, can = (i, j) => { const k = key(i, j); let q = ok.get(k); if (q === undefined) ok.set(k, q = !this.place.hit(i * G, j * G, .3, at(i, j)) && abs(at(i, j) - base) < .6); return q; };
-    const start = (x, v) => { const i = round(x / G), j = round(v / G); for (let r = 0; r < 6; r++) for (let p = -r; p <= r; p++) for (let q = -r; q <= r; q++) if (max(abs(p), abs(q)) === r && can(i + p, j + q)) return [i + p, j + q]; return null; }, s = start(ax, av), g = start(bx, bv); if (!s || !g) return null;
+    const G = .4, base = this.ys[you.f], ok = new Map(), high = new Map(), at = (i, j) => { const k = key(i, j); let q = high.get(k); if (q === undefined) high.set(k, q = this.place.ground(i * G, j * G, base + .1)); return q; }, key = (i, j) => i * 8192 + j + 4096, can = (i, j) => { const k = key(i, j); let q = ok.get(k); if (q === undefined) ok.set(k, q = !this.place.hit(i * G, j * G, .22, at(i, j)) && abs(at(i, j) - base) < .6); return q; };
+    const R = you.f === 0 ? this.prepRoad() : null, pen = R ? (i, j) => { const k = key(i, j); let q = R.cache.get(k); if (q === undefined) R.cache.set(k, q = this.roadPen(i * G, j * G)); return q; } : () => 1;
+    const start = (x, v) => {
+      const i = round(x / G), j = round(v / G), list = [];
+      for (let r = 0; r < 6; r++) for (let p = -r; p <= r; p++) for (let q = -r; q <= r; q++) if (max(abs(p), abs(q)) === r && can(i + p, j + q)) list.push([i + p, j + q, hypot((i + p) * G - x, (j + q) * G - v)]);
+      list.sort((a, b) => a[2] - b[2]);
+      const open = list.filter(([ci, cj]) => can(ci + 1, cj) || can(ci - 1, cj) || can(ci, cj + 1) || can(ci, cj - 1));
+      const pool = open.length ? open : list;
+      for (const [ci, cj] of pool) { const gy = at(ci, cj); if (this.clearLine(x, v, ci * G, cj * G, gy, .12)) return [ci, cj]; }
+      for (const [ci, cj] of pool) { const gy = at(ci, cj); if (this.clearLine(x, v, ci * G, cj * G, gy + 1.15, .08, .50)) return [ci, cj]; }
+      return pool[0] ? [pool[0][0], pool[0][1]] : null;
+    }, s = start(ax, av), g = start(bx, bv); if (!s || !g) return null;
     const cost = new Map([[key(...s), 0]]), from = new Map(), heap = [[0, ...s]], push = q => { let i = heap.push(q) - 1; while (i) { const k = i - 1 >> 1; if (heap[k][0] <= q[0]) break; heap[i] = heap[k]; i = k; } heap[i] = q; }, pop = () => { const top = heap[0], end = heap.pop(); if (heap.length) { let i = 0; for (;;) { let k = 2 * i + 1; if (k >= heap.length) break; if (k + 1 < heap.length && heap[k + 1][0] < heap[k][0]) k++; if (heap[k][0] >= end[0]) break; heap[i] = heap[k]; i = k; } heap[i] = end; } return top; }; let n = 0, got = false;
-    while (heap.length && n++ < 60000) { if (!(n % 100)) yield; const [, i, j] = pop(); if (i === g[0] && j === g[1]) { got = true; break; } const c0 = cost.get(key(i, j)); for (const [p, q, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.42], [1, -1, 1.42], [-1, 1, 1.42], [-1, -1, 1.42]]) { const a = i + p, b = j + q; if (!can(a, b) || abs(at(a, b) - at(i, j)) > .32 || p && q && (!can(a, j) || !can(i, b))) continue; const k = key(a, b), d = c0 + c; if (d < (cost.get(k) ?? 1e9)) { cost.set(k, d); from.set(k, [i, j]); push([d + hypot(a - g[0], b - g[1]), a, b]); } } } if (!got) return null;
-    let p = g; const cells = [g]; while (from.has(key(...p))) { p = from.get(key(...p)); cells.unshift(p); } const clear = (a, b) => { const l = hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(l * 2) || 1; let was = null; for (let i = 0; i <= m; i++) { const q = [round(mix(a[0], b[0], i / m)), round(mix(a[1], b[1], i / m))]; if (!can(...q) || was !== null && abs(at(...q) - was) > .32) return false; was = at(...q); } return true; }; const out = []; let k = 0; while (k < cells.length - 1) { yield; let e = min(cells.length - 1, k + 60); while (e > k + 1 && !clear(cells[k], cells[e])) e--; out.push([cells[e][0] * G, cells[e][1] * G]); k = e; } return out.length ? out : [[bx, bv]];
+    while (heap.length && n++ < 60000) { if (!(n % 100)) yield; const [, i, j] = pop(); if (i === g[0] && j === g[1]) { got = true; break; } const c0 = cost.get(key(i, j)); for (const [p, q, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.42], [1, -1, 1.42], [-1, 1, 1.42], [-1, -1, 1.42]]) { const a = i + p, b = j + q; if (!can(a, b) || abs(at(a, b) - at(i, j)) > .32 || p && q && (!can(a, j) || !can(i, b))) continue; const k = key(a, b), d = c0 + c * pen(a, b); if (d < (cost.get(k) ?? 1e9)) { cost.set(k, d); from.set(k, [i, j]); push([d + hypot(a - g[0], b - g[1]), a, b]); } } } if (!got) return null;
+    let p = g; const cells = [g]; while (from.has(key(...p))) { p = from.get(key(...p)); cells.unshift(p); } const clear = (a, b) => { const l = hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(l * 2) || 1, lim = max(pen(...a), pen(...b)); let was = null; for (let i = 0; i <= m; i++) { const q = [round(mix(a[0], b[0], i / m)), round(mix(a[1], b[1], i / m))]; if (!can(...q) || pen(...q) > lim || was !== null && abs(at(...q) - was) > .32) return false; was = at(...q); } return this.clearLine(a[0] * G, a[1] * G, b[0] * G, b[1] * G, max(at(...a), at(...b)), .18); }; const out = []; let k = 0; while (k < cells.length - 1) { yield; let e = min(cells.length - 1, k + 60); while (e > k + 1 && !clear(cells[k], cells[e])) e--; out.push([cells[e][0] * G, cells[e][1] * G]); k = e; } return out.length ? out : [[bx, bv]];
   },
   /** What's before their feet, of the things the app has a name for: the nearest bit of each. */
   ahead(you) { const out = [], s = sin(you.h), c = cos(you.h); for (const o of this.seen) { if (o.f !== you.f || hypot(o.x - you.x, o.v - you.v) > 4 + o.r) continue; for (let d = .5; d < 3.4; d += .35) { const x = you.x + s * d, v = you.v + c * d, [a, b] = o.near(x, v); if (hypot(a - x, b - v) < .5) { out.push({kind: o.kind, id: o.id, top: o.top, f: o.f, x: a, v: b, edge: true}); break; } } } return out; },

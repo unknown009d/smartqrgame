@@ -10,7 +10,8 @@ const Loose = {
   get HOLDS() { return Touch.on ? 3.7 : 4.5; }, BREATH: 9.5, // a thumb is slower than a finger on a key
 
   // ---- Tied ----
-  clear() { this.e = this.worn = this.rope = this.still = this.t = 0; this.on = this.told = this.tired = false; this.c = null; this.held.clear(); document.body.classList.remove('running'); },
+  clear() { this.e = this.worn = this.rope = this.still = this.t = 0; this.on = this.told = this.tired = false; this.c = null; this.held.clear(); this.hideHands(); document.body.classList.remove('running'); },
+  hideHands() { const e = document.getElementById('run-hands'); if (e) e.hidden = true; },
   /** One pull. False: they can't. */
   tap() { if (this.still > 0) return false; this.e++; const was = this.rope; this.rope += .046; if (floor(was * 4) !== floor(this.rope * 4)) this.gives = 1; return true; },
   get rate() { return this.e / .6; },
@@ -39,7 +40,7 @@ const Loose = {
     const s = Dawn.s; if (!Trap.house) return; this.on = true; this.t = 0; this.m = 0; this.side = 0; this.gait = 0; this.v = 0; this.jolt = 0; this.c = null; this.path = this.way(); this.late = s.cues.filter(q => q[0] >= Dawn.late + Gouge.RED - .001); s.cues = []; s.boy_ = s.boy; Choir.hush(); Haunt.her = null; Trap.lines = []; Trap.line = 0; document.body.classList.add('running');
     { const q = Trap.house.main; Own.place.swing.set(q.o.id, 1); q.open = true; } Night.rope(1.6); Night.thud(s.x, s.v); Trap.say(.5, 'It’s off.', .2, 'Go. Go!');
     this.x = s.x; this.v_ = s.v; this.vx = 0; this.vv = 0; this.h = s.h; this.pitch = 0; this.y = Offering.at.top; this.look = {x: 0, y: 0}; this.tight = 0; this.outSaid = false; this.doorPos = [Trap.house.main.o.x, Trap.house.main.o.v]; this.outDir = Trap.house.in.map(q => -q);
-    this.folk = s.crowd.map(p => ({p, ...this.beside(...Dawn.at(p.r - .165 * s.step - .04 * s.step * (p.r > 3.3), p.a))})); this.boy = this.beside(...Dawn.at(1.16, -.05)); this.lead = this.beside(...Dawn.at(2.22 + .02, -.035)); this.bumped = new Set();
+    this.folk = s.crowd.map(p => ({p, ...this.beside(...Dawn.at(p.r - .165 * s.step - .04 * s.step * (p.r > 3.3), p.a))})); this.boy = this.beside(...Dawn.at(1.16, -.05)); this.lead = this.beside(...Dawn.at(2.22 + .02, -.035)); this.bumped = new Set(); this.hideHands();
   },
   /** Free 360-degree look while running after untying. */
   turn(m) {
@@ -118,6 +119,7 @@ const Loose = {
       fov: 72 + 6 * k,
     };
     this.veil(calm ? .3 : 1.0 + 1.4 * abs(this.jolt) + .7 * (.5 + .5 * sin(t * 5.5)), 1 - .12 * (.5 + .5 * sin(t * 5.5)) * +!calm);
+    this.hands();
     Den.dark(0); Night.drone(.45, 0);
   },
   at_(w, x, v, y, dt) { const g = y ?? Own.place.ground(x, v, this.y + .3); this.y += (g - this.y) * min(1, dt * 9); Den.put(w, x, v, this.y, 0); w.h = this.h; },
@@ -130,7 +132,7 @@ const Loose = {
   grip() {
     const x = this.x, v = this.v_, h = this.h;
     this.c = {t: 0, x, v, h, y: Own.place.ground(x, v, this.y + .3), side: 0, v0: max(1.6, this.v), run: 0, was: 0, turn: 0};
-    Trap.lines = []; Trap.line = 0; Night.grasp();
+    this.hideHands(); Trap.lines = []; Trap.line = 0; Night.grasp();
     const dx = x - sin(h) * 2.8, dv = v - cos(h) * 2.8;
     this.door = [dx, dv, atan2(x - dx, v - dv)];
     this.doorY = Own.place.ground(dx, dv, this.y + .6);
@@ -154,7 +156,7 @@ const Loose = {
   /** Where their body is by now. */
   body() { const c = this.c, k = min(c.run, 7); return [c.x + sin(c.h) * k + cos(c.h) * c.side, c.v + cos(c.h) * k - sin(c.h) * c.side]; },
   /** On with the end of the ceremony: everything red, and then the morning. */
-  finish(w) { const s = Dawn.s; this.on = false; this.c = null; document.body.classList.remove('running'); s.t = Dawn.late + Gouge.RED - .02; s.cues = this.late; s.crowd = []; s.boy = false; Den.lids(0); Den.dark(0); Den.put(w, s.x, s.v, Offering.at.top, 0); },
+  finish(w) { const s = Dawn.s; this.on = false; this.c = null; this.hideHands(); document.body.classList.remove('running'); s.t = Dawn.late + Gouge.RED - .02; s.cues = this.late; s.crowd = []; s.boy = false; Den.lids(0); Den.dark(0); Den.put(w, s.x, s.v, Offering.at.top, 0); },
 
   // ---- What is there ----
   /** How light it is by now: outside the sky is red already. */
@@ -176,29 +178,30 @@ const Loose = {
     if (s.boy_ || s.boy) { this.boy.a_ = -.05; this.one(r, {...Dawn.CAST.find(p => p.boy), n: 40}, this.where(this.boy, 3)); }
     if (c) { const h = D[2], k = Haunt.calm ? 0 : 1, shut = sm((c.t - this.TURNED - .2) / 1.1), pull = sm((c.t - this.OUT + .12) / .2), a = c.t * 2.6; Photos.figure(r, D[0], this.doorY, D[1], Photos.LEAD, {h, bare: true, mouth: 0, lean: .06 - .16 * pull, arms: q => { const cx = q * mix(.34, .10, shut), w = (1 - shut) * k; return [[cx + q * .20 * w + w * .13 * cos(a * q + 1), mix(1.72, 1.50, shut) + w * .15 * sin(a) + .05 * pull, mix(.34, .52, shut) - .32 * pull], [q * mix(.46, .32, shut), 1.30 + .05 * w * sin(a), .16 - .10 * pull]]; }}); }
     else { this.lead.a_ = -.035; const z = this.where(this.lead, 1); Photos.figure(r, z.x, s.floor, z.v, Photos.LEAD, {h: z.h, bare: true, mouth: 0, lean: z.lean, arms: q => [[q * .27, .92, .10], [q * .29, 1.14, .02]]}); r.cube(...(([x, v]) => [x, s.floor, v])(Dawn.at(2.22, -.035)), .92, .014, .72, s.h - .035, [.46, .06, .07]); }
-    if (inside) this.arms(r); else if (c.t > this.OUT) this.fallen(r, c.t - this.OUT);
+    if (!inside && c.t > this.OUT) this.fallen(r, c.t - this.OUT);
   },
   one(r, p, z) { const s = Dawn.s, y = this.c && z.k === 0 && hypot(z.x - this.door[0], z.v - this.door[1]) < 4 ? this.doorY : s.floor, g = p.size ? Dawn.small(r, z.x, y, z.v, p.size) : r, up = z.k, S = (q, n = p.n || 0) => .05 * sin(this.t * 5 + q + n); Photos.figure(g, z.x, y, z.v, p, {h: z.h, lean: z.lean, bare: true, shut: false, mouth: 0, arms: up > .05 ? q => [[q * mix(.27, .20, up), mix(.86, 1.24 + S(q), up), mix(.05, .30, up)], [q * .30 * (p.wide || 1), mix(1.12, 1.08, up), mix(0, .02, up)]] : p.hold ? q => [[q * .026, 1.13, .205], [q * .29 * (p.wide || 1), 1.10, .05]] : null}); },
-  /** Their own arms: natural lower-corner swing while running, raised palms only when shoving through the crowd. */
-  arms(r) {
-    const w = Haunt.w, q = Den.ride, show = max(sm(this.v / .9), this.tight || 0);
-    if (show < .05) return;
-    const h = w.h + (q.turn || 0) * .4, p = (q.pitch || 0) * .45, cp = cos(p), sp = sin(p), sn = sin(h), cs = cos(h), y = w.y + q.y, g = this.gait * PI / .62, t = this.tight || 0, coat = colour(Photos.YOU), skin = colour('#b87a4c');
-    const at = (a, b, f) => {
-      const bf = b * cp + f * sp, ff = f * cp - b * sp;
-      return [w.x + a * cs + ff * sn, y + bf - .16 * (1 - show), w.v - a * sn + ff * cs];
-    };
-    for (const s of [-1, 1]) {
-      const m = Haunt.calm ? 0 : sin(g + (s > 0 ? PI : 0));
-      const shove = t;
-      const sh = at(s * .26, -.36, -.02);
-      const el = at(s * mix(.30, .24, shove), mix(-.40, -.26, shove) + .02 * m, mix(.14, .26, shove) + .04 * m);
-      const ha = at(s * mix(.22, .14, shove), mix(-.32, -.12, shove) + .035 * m + .02 * shove, mix(.34, .50, shove) + .05 * m);
-      const mid = el.map((z, i) => mix(z, ha[i], .68));
-      r.bar(sh, el, .046, coat);
-      r.bar(el, mid, .039, coat, .034);
-      r.bar(mid, ha, .025, skin, .028);
-      r.orb(...ha, .032, .038, skin, .019, h);
+  /** Their own hands (2D cel-shaded sprites matching the phone & cane hands): lower-corner stride swing, raised palms when shoving through the crowd. */
+  hands() {
+    const box = document.getElementById('run-hands'); if (!box) return;
+    const show = max(sm(this.v / .75), this.tight || 0);
+    if (show < .02 || this.c) { box.hidden = true; return; }
+    box.hidden = false;
+    const calm = Haunt.calm, g = this.gait * PI / .62, shove = this.tight || 0, jolt = calm ? 0 : this.jolt || 0;
+    const out = this.path ? sm((this.m - this.path.door + 1) / 3) : 0;
+    const bright = mix(.48, .72, out);
+    const blur = calm ? 0 : min(2.2, .45 + .55 * abs(jolt));
+    box.style.filter = `brightness(${bright.toFixed(2)})${out > .01 ? ` sepia(${(.30 * out).toFixed(2)}) saturate(${(1 + .85 * out).toFixed(2)}) hue-rotate(${(-15 * out).toFixed(1)}deg)` : ''}${blur > .1 ? ` blur(${blur.toFixed(1)}px)` : ''}`;
+    for (let i = 0; i < 2; i++) {
+      const img = box.children[i]; if (!img) continue;
+      const s = i ? 1 : -1;
+      const swing = calm ? 0 : sin(g + (s > 0 ? PI : 0));
+      const y = 30 * (1 - show) + mix(8, -9, shove) - (3.4 * swing + 1.8 * abs(cos(g)) * +!calm) * (1 - .45 * shove) + 2.2 * abs(jolt);
+      const x = -s * (mix(0, 7.5, shove) + 1.4 * swing * (1 - .5 * shove)) + jolt * 2.8;
+      const rot = -s * (mix(15, 24, shove) + 4.5 * swing * (1 - .4 * shove)) + jolt * 6;
+      const sc = mix(.92, 1.12, shove) + .035 * swing * (1 - .5 * shove);
+      img.style.opacity = cl(show * 1.25).toFixed(2);
+      img.style.transform = `translate(${x.toFixed(2)}vw, ${y.toFixed(2)}vh) rotate(${rot.toFixed(2)}deg) scale(${(s > 0 ? -sc : sc).toFixed(3)}, ${sc.toFixed(3)})`;
     }
   },
   /** Their body without them, [u] seconds after: it runs on with its hands before its face, goes down on its knees and falls over. */

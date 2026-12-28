@@ -9,14 +9,14 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUT = {"editor.js", "import.js", "chant.js"}
+OUT = {"editor.js", "import.js", "chant.js", "npc-styles.js"}
 MARK = ".made-by-make_public"
 
 # File, what stands there, what stands there online. Each must be found exactly once, or nothing is written.
 CHANGES = [
     ("index.html", r"(<head>)", r"""\1
 <script>{ const q = new URLSearchParams(location.search); if (q.get('campus') !== 'original') { q.set('campus', 'original'); history.replaceState(null, '', '?' + q + location.hash); } }</script>"""),
-    ("main.js", r"\$\('tours'\)\.append\(el\('a', Own\.on \? 'Change this campus'[^\n]*", ""),
+    ("main.js", r"if \(!Own\.on\) \$\('tours'\)\.append\(el\('a', 'Build your own campus'[^\n]*", ""),
     ("campus.js", r"\[\[-\.75, \{president: true\}\], \[0, \{\}\], \[\.75, \{minister: true\}\]\]", "[]"),
 ]
 

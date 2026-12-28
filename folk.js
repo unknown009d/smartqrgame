@@ -8,8 +8,9 @@ const Folk = {
   get here() { return Own.on && Own.L?.base === 'nielit' && !Haunt.on && !Haunt.frozen; },
   /** Where somebody can be: x, v, which way (degrees), and on what floor; sit: on something. */
   AT: {
-    lobbyA: [2.3, 4.2, 40], lobbyB: [3.1, 4.9, -80], lobbyC: [2.28, 5.3, 130], ne: [-8.08, 5.8, -90, 0, 1], front: [-15.92, .78, 90, 0, 1], sw: [-15.6, 3.18, 90, 0, 1], nw: [-15.6, 5.8, 90, 0, 1], desk: [-10.15, 12.95, 90, 0, 1], sofa: [-5.1, 13.4, -90, 0, 1], books: [14.7, 16.95, -112, 0, 1],
+    lobbyA: [2.3, 4.2, 40], lobbyB: [3.1, 4.9, -80], lobbyC: [2.28, 5.3, 130], myCabin: [-9.82, 3.25, 90, 0, 1], ne: [-8.08, 5.8, -90, 0, 1], front: [-15.92, .78, 90, 0, 1], sw: [-15.6, 3.18, 90, 0, 1], nw: [-15.6, 5.8, 90, 0, 1], desk: [-10.15, 12.95, 90, 0, 1], sofa: [-5.1, 13.4, -90, 0, 1], books: [14.7, 16.95, -112, 0, 1],
     lunchA: [14, -13, 60], lunchB: [15.3, -13.5, -30], lunchC: [14.7, -12, 180], lunchD: [13.4, -11.8, 130], lunchE: [12.6, -13.1, 80], pitch: [10, -22, 200], bikeA: [-17.6, -50.2, 70], bikeB: [-16.5, -49.9, -100], gate: [3.6, -56.9, 215], porch: [-3, -9, 100], porter: [102.6, 47, 180],
+    dirPorch: [-2.2, -6.2, 145], dirAid: [-0.9, -6.5, -50], dirGuest: [-2.6, -7.4, 30], gfCall: [-7.5, -9.2, 130],
     boss: [8.2, 1.85, 90, 2, 1], beside: [7.7, 3.2, 130, 2], head: [12.55, 6.42, 0, 2, 1], tableA: [10.93, 7.45, 90, 2, 1], tableB: [10.93, 8.85, 90, 2, 1], tableC: [14.17, 8.15, -90, 2, 1], tableD: [14.17, 8.85, -90, 2, 1], office2: [-16.02, 6.28, 90, 2, 1], office1: [-15.82, 3.47, 90, 2, 1], office3: [-8.24, 1.45, -90, 2, 1],
     fire1: [97.6, 42.6, 0, 0, 1], fire2: [99.1, 43.6, -70, 0, 1], fire3: [96.1, 43.7, 75, 0, 1], fire4: [98.6, 45.3, -140, 0, 1], tea: [-18.6, 11.6, 0, 1], tea2: [-17.4, 11.45, -30, 1], class1: [24, -3.4, 20],
     street: [-38, -68.9, 90], street2: [40, -73.2, -90], hostel: [104, 47.4, 0], up: [-5, 5.6, 180],
@@ -17,16 +18,26 @@ const Folk = {
   /** Where people drift about for no reason of their own, on the first floor (its hall, the balcony and the roof of the porch) and outside. */
   ROAM: [[[-.7, 6.2, 180, 1], [.8, 1.7, 185, 1], [-1.6, -2.6, 170, 1], [3.6, -6.4, 200, 1], [5.6, -2.4, 240, 1], [-5.4, -6.3, 150, 1], [-4.4, 9.4, 100, 1], [4.6, 9.3, -80, 1], [-8.6, 8.1, 180, 1], [-15.4, 9.1, 60, 1]],
     [[-3.6, -11.4, 160], [6.4, -12.2, 200], [13.2, -17.5, 40], [-9.4, -17, 120], [1.4, -26, 0], [16.4, -30.5, -90], [-1.2, 5.4, 20], [-1.4, -44, 180]]],
-  /** Distinct outdoor paths so people don't all walk in a single straight line. */
+  /** Verified 100%-on-road outdoor routes so departing people stay on paved roads/paths instead of lawns or kerbs. */
   OUT_WAYS: [
-    [[-12, -9], [-25, -20], [-26, -45], [-5, -52], [1.9, -59]],
-    [[-2.5, -14], [3.4, -29], [5.2, -45], [1.9, -59]],
-    [[8.5, -15], [12.5, -29], [15.5, -43], [8.5, -53], [1.9, -59]],
-    [[12, -6.5], [16.5, -24], [17, -43], [9, -54], [1.9, -59]],
+    [[-1.5, -8], [-3.5, -16.5], [3.6, -29.1], [6.6, -38.5], [5.4, -45], [5.4, -51], [2.4, -56], [1.9, -59.5]],
+    [[1.5, -8], [7.8, -17], [11.8, -27], [12.5, -34.5], [7.2, -38.5], [5.4, -45], [5.0, -51.5], [1.9, -59.5]],
+    [[1.5, -8], [7.8, -17], [11.8, -27], [14.2, -35], [17.6, -42], [15.5, -49], [9.5, -51.2], [3.4, -53], [1.9, -59.5]],
+    [[-4, -8], [-18.9, -10.5], [-35.4, -18.4], [-44, -26], [-44, -36], [-36.7, -42], [-22.4, -49.4], [-6, -50.2], [2.5, -54], [1.9, -59.5]],
+    [[1.5, -8], [7.8, -17], [11.8, -27], [14.2, -35], [21.4, -36.4], [19.5, -45.5], [16, -51], [5, -53], [1.9, -59.5]],
   ],
+  LAMPS: [
+    {stand: [-8.0, -10.2], look: [-8, -13.4]},
+    {stand: [2.6, -23.5], look: [6.2, -22.6]},
+    {stand: [3.8, -46.2], look: [1.5, -46.2]},
+    {stand: [13.5, -53.2], look: [15.4, -54.6]},
+    {stand: [18.5, -35.0], look: [20.6, -27.6]},
+  ],
+  MOON_SPOTS: [[-3.5, -16.5], [11.8, -27], [6.6, -38.5], [17.4, -42.5], [-18.9, -10.5], [-6, -50.2]],
+  bunchWays: new Map(),
   HOSTEL_WAYS: [
-    [[12, -6], [28, -6], [44, -6], [68, -6], [88, -6], [103, -6], [104, 18], [104, 46]],
-    [[10, -14], [16, -34], [42, -37], [68, -32], [103, -28], [104, 10], [104, 46]],
+    [[12, -5.9], [26, -5.9], [40, -5.9], [68, -26], [84, -28.5], [104, -28], [103.5, 4], [104, 46]],
+    [[7.8, -17], [12.4, -32], [21.4, -36.4], [39, -39.8], [58.6, -38.2], [68.6, -30.6], [84, -28.5], [104, -28], [103.5, 4], [104, 46]],
   ],
   /** Biometric attendance machines in the Admin Block lobby. */
   bio: [],
@@ -38,13 +49,23 @@ const Folk = {
       const a = o.r * RAD, nx = sin(a), nv = cos(a);
       // Queue tail stretches away from the scanner into the open lobby
       const tx = i === 0 ? nx : 0, tv = i === 0 ? nv : -1;
-      return {o, x: o.x, v: o.v, h: atan2(-nx, -nv), nx, nv, tx, tv, sx: o.x + nx * .58, sv: o.v + nv * .58, q: [], led: 0, fail: false};
+      return {o, x: o.x, v: o.v, h: atan2(-nx, -nv), nx, nv, tx, tv, sx: o.x + nx * .92, sv: o.v + nv * .92, q: [], led: 0, fail: false};
     });
   },
-  isAdminSpot(k) { return !!k && ['lobbyA', 'lobbyB', 'lobbyC', 'ne', 'front', 'sw', 'nw', 'desk', 'sofa', 'books', 'boss', 'beside', 'head', 'tableA', 'tableB', 'tableC', 'tableD', 'office1', 'office2', 'office3', 'tea', 'tea2'].includes(k) || /^roam0/.test(k || ''); },
+  isAdminSpot(k) { return !!k && ['lobbyA', 'lobbyB', 'lobbyC', 'myCabin', 'ne', 'front', 'sw', 'nw', 'desk', 'sofa', 'books', 'boss', 'beside', 'head', 'tableA', 'tableB', 'tableC', 'tableD', 'office1', 'office2', 'office3', 'tea', 'tea2'].includes(k) || /^roam0/.test(k || ''); },
   bioSlot(m, idx) {
-    const d = idx * .82;
-    return [m.sx + m.tx * d, m.sv + m.tv * d];
+    const d = idx * .85;
+    let x = m.sx + m.tx * d, v = m.sv + m.tv * d;
+    const y0 = Own.place.ground(x, v, .6);
+    if (Own.place.hit(x, v, .28, y0)) {
+      for (const s of [.35, -.35, .7, -.7]) {
+        const ax = x + m.tx * s, av = v + m.tv * s;
+        if (!Own.place.hit(ax, av, .28, Own.place.ground(ax, av, .6))) { x = ax; v = av; break; }
+        const px = x - m.tv * s, pv = v + m.tx * s;
+        if (!Own.place.hit(px, pv, .28, Own.place.ground(px, pv, .6))) { x = px; v = pv; break; }
+      }
+    }
+    return [x, v];
   },
   bioFree(p) {
     for (const m of this.bio) {
@@ -78,7 +99,17 @@ const Folk = {
       if (!m.q.length) continue;
       const head = m.q[0];
       const d = hypot(head.x - m.sx, head.v - m.sv);
-      if (head.f === 0 && d < .65 && !this.busy(head) && !head.path) {
+      if (head.f === 0 && !this.busy(head) && (!head.path || d < 1.8)) {
+        head.bioStuck = (head.bioStuck || 0) + dt;
+        if (head.bioStuck > 9) {
+          this.bioBeep(m.x, m.v, true);
+          head.bioStuck = 0; head.path = null; head.job = null;
+          this.bioFree(head);
+          if (head.legs) head.legs = head.legs.filter(l => l[4] !== 'bio');
+          continue;
+        }
+      }
+      if (head.f === 0 && d < 1.35 && !this.busy(head) && !head.path) {
         head.bioT = (head.bioT || 0) + dt;
         head.bioScan = 1;
         head.to = m.h;
@@ -106,54 +137,73 @@ const Folk = {
         }
         if (head.bioT >= head.bioNeed) {
           this.bioBeep(m.x, m.v, true);
+          head.bioStuck = 0; head.path = null; head.job = null;
           this.bioFree(head);
-          if (head.legs?.[0]?.[4] === 'bio') head.legs.shift();
+          if (head.legs) head.legs = head.legs.filter(l => l[4] !== 'bio');
           if (head.legs?.length && !head.legs[0].length) head.legs.shift();
         }
       } else {
         head.bioScan = 0;
       }
-      // Keep waiting people facing forward toward the scanner
+      // Keep waiting people facing forward toward the scanner, with a deadlock failsafe
       for (let i = 1; i < m.q.length; i++) {
         const p = m.q[i];
         p.bioScan = 0;
-        if (!p.path && p.f === 0 && !this.busy(p)) p.to = atan2(m.sx - p.x, m.sv - p.v);
+        if (p.f === 0 && !this.busy(p)) {
+          const mv = p.bioLast ? hypot(p.x - p.bioLast[0], p.v - p.bioLast[1]) : 1;
+          if (mv > .12) { p.bioLast = [p.x, p.v]; p.bioQStuck = 0; }
+          else {
+            p.bioQStuck = (p.bioQStuck || 0) + dt;
+            if (p.bioQStuck > 12) {
+              p.bioQStuck = 0; p.bioLast = null; p.path = null; p.job = null;
+              this.bioFree(p);
+              if (p.legs) p.legs = p.legs.filter(l => l[4] !== 'bio');
+              continue;
+            }
+          }
+          if (!p.path) p.to = atan2(m.sx - p.x, m.sv - p.v);
+        }
       }
     }
   },
-  jitter(pts, s = .75) {
-    return pts.map(([x, v]) => {
-      const ox = (random() - .5) * 2 * s, ov = (random() - .5) * 2 * s;
-      return !Own.place.hit(x + ox, v + ov, .28, 0) ? [x + ox, v + ov] : [x, v];
+  jitter(pts, s = 1.15, keepLast = false) {
+    return pts.map(([x, v], i) => {
+      if (keepLast && i === pts.length - 1) return [x, v];
+      for (let t = 0; t < 6; t++) {
+        const nx = x + (random() - .5) * 2 * s, nv = v + (random() - .5) * 2 * s;
+        if (Own.onRoad(nx, nv) && !Own.place.hit(nx, nv, .30, 0)) return [nx, nv];
+      }
+      return [x, v];
     });
   },
   FIRE: [97.6, 44.1], OPEN: 570, CLOSE: 1080,
   /** Who there is: how they look, and from when on they are where. */
   CAST: [
-    {id: 'Joy', g: 1, look: {hair: 'curly', skin: '#a8693e', c: '#c2542e', wear: 'shirt', legs: '#2c3448', tall: .4}, day: [[0, 'hostel'], [575, 'lobbyA'], [672, 'sw'], [780, 'lunchA'], [826, 'sw'], [936, 'tea'], [955, 'sw'], [1080, 'hostel'], [1125, 'fire1'], [1358, 'hostel']], home: 'sw'},
-    {id: 'Mampi', g: 1, look: {she: true, hair: 'plait', skin: '#c08a5c', c: '#2f7f7a', c2: '#e7c25a', wear: 'kurta', tall: .3}, day: [[0, ''], [580, 'lobbyB'], [672, 'nw'], [780, 'lunchB'], [827, 'nw'], [936, 'tea2'], [955, 'nw'], [1082, '']], home: 'nw'},
-    {id: 'Bikram', g: 1, look: {hair: 'short', skin: '#a8693e', c: '#6f7a3c', wear: 'shirt', legs: '#3a3a3e', tall: .7}, day: [[0, 'hostel'], [585, 'lobbyC'], [672, 'front'], [780, 'lunchC'], [828, 'front'], [1080, 'hostel'], [1128, 'fire2'], [1362, 'hostel']], home: 'front'},
-    {id: 'Ponit', look: {hair: 'short', skin: '#b87a4c', c: '#4b5f86', wear: 'shirt', beard: true, legs: '#3a3a3e', tall: .6}, day: [[0, ''], [577, 'ne'], [780, 'lunchE'], [826, 'ne'], [1018, 'pitch'], [1052, 'ne'], [1079, '']]}, // ponit.js
-    {id: 'Rupa', look: {she: true, hair: 'bun', skin: '#c8935f', c: '#8c2f52', c2: '#e2b04a', wear: 'saree', tall: .35}, pass: true, day: [[0, ''], [568, 'desk'], [782, 'lunchD'], [824, 'desk'], [1080, '']]},
-    {id: 'Tuli', look: {she: true, hair: 'long', skin: '#b87f52', c: '#6b4a8c', c2: '#d8c9e6', wear: 'kurta', tall: .45}, day: [[0, ''], [592, 'sofa'], [1078, '']]},
+    {id: 'Joy', g: 1, look: {hair: 'curly', skin: '#a8693e', c: '#c2542e', wear: 'shirt', legs: '#2c3448', tall: .4}, day: [[0, 'hostel'], [575, 'lobbyA'], [672, 'sw'], [780, 'lunchA'], [826, 'sw'], [936, 'tea'], [955, 'sw'], [1080.12, 'hostel'], [1125, 'fire1'], [1358, 'hostel']], home: 'sw'},
+    {id: 'Mampi', g: 1, look: {she: true, hair: 'plait', skin: '#c08a5c', c: '#2f7f7a', c2: '#e7c25a', wear: 'kurta', tall: .3}, day: [[0, ''], [580, 'lobbyB'], [672, 'nw'], [780, 'lunchB'], [827, 'nw'], [936, 'tea2'], [955, 'nw'], [1080.18, '']], home: 'nw'},
+    {id: 'Bikram', g: 1, look: {hair: 'short', skin: '#a8693e', c: '#6f7a3c', wear: 'shirt', legs: '#3a3a3e', tall: .7}, day: [[0, 'hostel'], [585, 'lobbyC'], [672, 'front'], [780, 'lunchC'], [828, 'front'], [1080.28, 'hostel'], [1128, 'fire2'], [1362, 'hostel']], home: 'front'},
+    {id: 'Ponit', look: {hair: 'short', skin: '#b87a4c', c: '#4b5f86', wear: 'shirt', beard: true, legs: '#3a3a3e', tall: .6}, day: [[0, ''], [577, 'myCabin'], [780, 'gfCall'], [826, 'myCabin'], [1018, 'pitch'], [1052, 'myCabin'], [1080.45, '']]}, // ponit.js
+    {id: 'Rupa', look: {she: true, hair: 'bun', skin: '#c8935f', c: '#8c2f52', c2: '#e2b04a', wear: 'saree', tall: .35}, pass: true, day: [[0, ''], [568, 'desk'], [782, 'lunchD'], [824, 'desk'], [1080.22, '']]},
+    {id: 'Tuli', look: {she: true, hair: 'long', skin: '#b87f52', c: '#6b4a8c', c2: '#d8c9e6', wear: 'kurta', tall: .45}, day: [[0, ''], [592, 'sofa'], [1080.25, '']]},
     {id: 'Mr. Saha', look: {hair: 'bald', grey: true, skin: '#a8693e', c: '#8a7a55', wear: 'kurta', tall: .3, wide: 1.42, belly: true}, day: [[0, 'books']]},
-    {id: 'Dipu', g: 2, look: {hair: 'short', skin: '#9c6238', c: '#d8a62c', wear: 'shirt', legs: '#23304a', tall: .8}, day: [[0, 'hostel'], [570, 'bikeA'], [845, 'class1'], [900, 'bikeA'], [1078, 'hostel'], [1130, 'fire3'], [1366, 'hostel']]},
+    {id: 'Dipu', g: 2, look: {hair: 'short', skin: '#9c6238', c: '#d8a62c', wear: 'shirt', legs: '#23304a', tall: .8}, day: [[0, 'hostel'], [570, 'bikeA'], [845, 'class1'], [900, 'bikeA'], [1080.52, 'hostel'], [1130, 'fire3'], [1366, 'hostel']]},
     {id: 'Rana', g: 2, look: {hair: 'curly', skin: '#8f5a34', c: '#3b3f46', wear: 'shirt', legs: '#6a5a40', tall: .6}, day: [[0, 'hostel'], [574, 'bikeB'], [840, 'hostel'], [1135, 'fire4'], [1370, 'hostel']]},
     {id: 'Guard', look: {hair: 'short', skin: '#94603a', c: '#55708f', wear: 'shirt', legs: '#1f2a3a', tall: .6, beard: true}, day: [[0, 'gate']]},
     {id: 'Hostel guard', look: {hair: 'bald', skin: '#8f5a34', c: '#5d6a4a', wear: 'shirt', legs: '#2c3226', wide: 1.12, tall: .5}, day: [[0, 'porter']]},
     {id: 'Sweeper', look: {hair: 'scarf', she: true, skin: '#8a5632', c: '#b0573a', c2: '#e0a04a', wear: 'saree', tall: .2}, day: [[0, ''], [400, 'porch'], [1062, '']]},
-    {id: 'Director', g: 3, look: {hair: 'spiky', skin: '#d0a071', c: '#8b8f95', wear: 'coat', shirt: '#f3f4f2', tie: '#2b5fa8', legs: '#4a4d53', glasses: true, tall: .55}, day: [[0, ''], [588, 'boss'], [690, 'head'], [750, 'boss'], [900, 'head'], [962, 'boss'], [1076, '']]},
-    {id: 'Assistant', g: 3, look: {she: true, hair: 'bun', skin: '#c08a5c', c: '#3a4a5c', wear: 'kurta', c2: '#d9dde2', tall: .5}, pass: true, day: [[0, ''], [586, 'beside'], [690, 'tableA'], [750, 'beside'], [900, 'tableA'], [962, 'beside'], [1077, '']]},
-    {id: 'Officer', g: 3, look: {hair: 'short', grey: true, skin: '#b87a4c', c: '#2f4a63', wear: 'coat', legs: '#23262b'}, pass: true, day: [[0, ''], [584, 'office2'], [690, 'tableB'], [752, 'office2'], [900, 'tableB'], [963, 'office2'], [1081, '']]},
-    {id: 'Officer 2', name: 'Officer', g: 3, look: {hair: 'bald', skin: '#a8693e', c: '#6d6250', wear: 'shirt', beard: true, legs: '#2a2c30'}, pass: true, day: [[0, ''], [590, 'office1'], [690, 'tableC'], [751, 'office1'], [900, 'tableC'], [964, 'office1'], [1083, '']]},
-    {id: 'Officer 3', name: 'Officer', g: 3, look: {she: true, hair: 'long', skin: '#c8935f', c: '#7a3d4c', c2: '#d6b98a', wear: 'saree'}, pass: true, day: [[0, ''], [589, 'office3'], [690, 'tableD'], [753, 'office3'], [900, 'tableD'], [961, 'office3'], [1084, '']]},
+    {id: 'Director', g: 3, look: {hair: 'spiky', skin: '#d0a071', c: '#8b8f95', wear: 'coat', shirt: '#f3f4f2', tie: '#2b5fa8', legs: '#4a4d53', glasses: true, tall: .55}, day: [[0, ''], [588, 'boss'], [690, 'head'], [750, 'boss'], [900, 'head'], [962, 'boss'], [1079, 'dirPorch'], [1088, '']]},
+    {id: 'Assistant', g: 3, look: {she: true, hair: 'bun', skin: '#c08a5c', c: '#3a4a5c', wear: 'kurta', c2: '#d9dde2', tall: .5}, pass: true, day: [[0, ''], [586, 'beside'], [690, 'tableA'], [750, 'beside'], [900, 'tableA'], [962, 'beside'], [1079, 'dirAid'], [1088.5, '']]},
+    {id: 'Officer', g: 3, look: {hair: 'short', grey: true, skin: '#b87a4c', c: '#2f4a63', wear: 'coat', legs: '#23262b'}, pass: true, day: [[0, ''], [584, 'office2'], [690, 'tableB'], [752, 'office2'], [900, 'tableB'], [963, 'office2'], [1079.2, 'dirGuest'], [1080.55, '']]},
+    {id: 'Officer 2', name: 'Officer', g: 3, look: {hair: 'bald', skin: '#a8693e', c: '#6d6250', wear: 'shirt', beard: true, legs: '#2a2c30'}, pass: true, day: [[0, ''], [590, 'office1'], [690, 'tableC'], [751, 'office1'], [900, 'tableC'], [964, 'office1'], [1080.35, '']]},
+    {id: 'Officer 3', name: 'Officer', g: 3, look: {she: true, hair: 'long', skin: '#c8935f', c: '#7a3d4c', c2: '#d6b98a', wear: 'saree'}, pass: true, day: [[0, ''], [589, 'office3'], [690, 'tableD'], [753, 'office3'], [900, 'tableD'], [961, 'office3'], [1080.35, '']]},
     {id: 'Woman', look: {she: true, hair: 'bun', skin: '#9c6238', c: '#c2257a', c2: '#e28ab4', wear: 'saree', grey: true, tall: .1}, stroll: [[-52, -69.4], [-8, -68.2]], day: [[0, ''], [370, 'street'], [1035, '']]},
   ],
   luck: n => { const q = Math.sin(n * 127.1 + 11.7) * 43758.5453; return q - floor(q); },
   SWIVEL: new Set(['officechair', 'redchair', 'confchair']),
   chairAt(x, v, f) { let best = null, least = .45; for (const o of Own.L.objects) if (o.f === f && this.SWIVEL.has(o.m)) { const d = hypot(o.x - x, o.v - v); if (d < least) { least = d; best = o; } } return best; },
   start() {
-    if (this.ready) return; this.ready = true; Trap.find(); const L = Own.L, P = Own.place; this.all = this.CAST.map((c, i) => ({...c, n: i, name: c.name || c.id, x: 0, v: 0, y: 0, f: 0, h: 0, eye: 0, chair: null, go: 0, gait: 0, at: undefined, path: null, off: true, kind: 'person', day: c.day.map(([m, p]) => [m ? m + round((random() - .5) * 8) : 0, p])})); for (const p of this.all) this.by[p.id] = p;
+    if (this.ready) return; this.ready = true; Trap.find(); const L = Own.L, P = Own.place;
+    if (typeof Lore !== 'undefined' && Lore.MINE === 'poster') { this.AT.myCabin = [-9.82, 5.73, 90, 0, 1]; this.AT.ne = [-8.08, 3.18, -90, 0, 1]; } this.all = this.CAST.map((c, i) => ({...c, n: i, name: c.name || c.id, x: 0, v: 0, y: 0, f: 0, h: 0, eye: 0, chair: null, go: 0, gait: 0, at: undefined, path: null, off: true, kind: 'person', day: c.day.map(([m, p]) => [m ? m + (m >= 1075 && m <= 1090 ? +(random() - .5) * .60 : round((random() - .5) * 8)) : 0, p])})); for (const p of this.all) this.by[p.id] = p;
     this.busAt = 585 + random() * 15; const taken = (x, v, f) => Object.values(this.AT).some(q => (q[3] || 0) === f && hypot(q[0] - x, q[1] - v) < .5) || Lore.SEAT.some(q => !f && hypot(q[0] - x, q[1] - v) < .5) || L.objects.some(o => o.m === 'sitting' && o.f === f && hypot(o.x - x, o.v - v) < .4);
     this.extras = L.objects.filter(o => o.m === 'officechair' && o.x < 16 && o.f < 3 && !taken(o.x, o.v, o.f)).filter(() => random() < .7).map((o, i) => ({name: 'Colleague', x: o.x, v: o.v, f: o.f, y: P.ys[o.f] + upAt(L, o.f, o.x, o.v), h: o.r * RAD, eye: 0, chair: o, look: Photos.someone(200 + i * 7 + floor(random() * 5)), pass: true, sit: true, go: 0, gait: 0, plain: 1 + i, kind: 'person'}));
     // The laboratories and the reading tables of the Library: before every machine, on every stool, or nobody, and in some rooms more than in others
@@ -169,7 +219,14 @@ const Folk = {
     // The bus (bus.js) and the bikes come and go with them
     this.ROAM.forEach((l, f) => l.forEach((q, i) => { this.AT[`roam${f}${i}`] = q; })); for (let i = 0; i < 8; i++) this.all.push({name: i % 3 ? 'Colleague' : 'Student', n: 100 + i, plain: 300 + i, roam: i < 5 ? 0 : 1, from: this.OPEN + 14 + i * 5, till_: this.CLOSE - 24 + i * 3, look: Photos.someone(900 + i * 13 + floor(random() * 9)), pass: i % 3 > 0, x: 0, v: 0, y: 0, f: 0, h: 0, go: 0, gait: 0, path: null, off: true, kind: 'person', day: []});
     this.all.push(...Bus.start()); this.initBio(); this.initDogs(); Rides.start();
-    for (const p of this.all) p.pace = .88 + random() * .26;
+    const bPace = new Map();
+    for (const p of this.all) {
+      if (p.bunchId) {
+        let bp = bPace.get(p.bunchId);
+        if (bp === undefined) { bp = .90 + random() * .16; bPace.set(p.bunchId, bp); }
+        p.pace = bp + (random() - .5) * .06;
+      } else p.pace = .86 + random() * .30;
+    }
   },
   /** Roaming campus dogs (daytime only; hidden completely at midnight). */
   dogs: [], dogIds: [],
@@ -180,7 +237,7 @@ const Folk = {
     const routes = [
       {name: 'Hey', c: '#2b2a2a', loop: [[9.6, -57.4], [6.8, -50.3], [14.5, -48], [12, -38], [5.5, -36], [3.5, -49]]},
       {name: 'Dog', c: '#8a6a44', loop: [[-54.6, -69.8], [-38, -69], [-20, -67], [-34, -71], [-50, -70.5]]},
-      {name: 'Dog', c: '#a87a4c', loop: [[12.5, -18], [22, -31], [38, -36], [26, -33], [14, -29], [9, -20]]},
+      {name: 'Dog', c: '#a87a4c', loop: [[11.8, -27], [14.2, -35], [21.4, -36.4], [17.6, -42], [11.8, -32], [7.8, -17]]},
     ];
     this.dogs = routes.map((rt, i) => {
       const o = stat[i];
@@ -288,7 +345,7 @@ const Folk = {
   gone(o) { return Haunt.person(o) || this.absent.has(o.id); }, absent: new Set(), stood: [], olds: [],
   get hide() { return Haunt.on && Own.on ? Haunt.person : !this.ready ? null : this.empty ? o => this.gone(o) : this.absent.size ? o => this.absent.has(o.id) : null; },
   spot(k) { const q = this.AT[k], f = q[3] || 0, P = Own.place; return {x: q[0], v: q[1], h: q[2] * RAD, f, sit: !!q[4], y: P.ground(q[0], q[1], P.ys[f] + .1)}; },
-  wants(p, m) { if (p.id === 'Woman' && Fortune.left) return ''; if (p.sent) return p.sent; if (p.roam !== undefined) return this.drift(p, m); let q = ''; for (const [t, k] of p.day) if (t <= m) q = k; return q; },
+  wants(p, m) { if (p.id === 'Woman' && Fortune.left) return ''; if (p.sent) return p.sent; if (p.dirGone) return ''; if (p.dirLeave) return 'dirBoard'; if (p.roam !== undefined) return this.drift(p, m); let q = ''; for (const [t, k] of p.day) if (t <= m) q = k; return q; },
   /** Somewhere, a while, and on to somewhere else; nobody stands about on the roof in the rain. */
   drift(p, m) {
     if (m < p.from || m > p.till_) return p.goal = ''; if (p.goal) { if (p.at !== p.goal || p.path || p.job || p.legs?.length) return p.goal; p.till ||= this.t + 4 + random() * 15; if (this.t < p.till) return p.goal; }
@@ -304,12 +361,13 @@ const Folk = {
     }
     this.bioFree(p);
     const from = {x: p.x, v: p.v, f: p.f};
-    const riderOut = out && Rides.has(p);
-    const to = riderOut ? {...Rides.spot(p), off: false} : out ? this.spot(p.bus ? 'bus' : p.n % 2 ? 'street' : 'street2') : this.spot(k);
-    p.at = k; p.sit = false; p.chair = null; p.eye = 0; p.legs = []; p.path = null; p.job = null;
+    const poolDriver = out && p.carpool && (!p.carpool.off || Rides.live.some(l => l.r === p.carpool.ride && l.mode === 'carpool'));
+    const riderOut = out && (Rides.has(p) || poolDriver);
+    const to = poolDriver ? {...Rides.spot(p.carpool), off: false} : riderOut ? {...Rides.spot(p), off: false} : out ? this.spot(p.bus ? 'bus' : p.n % 2 ? 'street' : 'street2') : this.spot(k);
+    p.at = k; p.sit = false; p.chair = null; p.eye = 0; p.legs = []; p.path = null; p.job = null; p.pause = undefined;
     if (p.off) {
       const s = this.spot(p.was === 'hostel' || p.was === 'within' ? p.was : p.bus ? 'bus' : p.n % 2 ? 'street' : 'street2');
-      Object.assign(p, {x: s.x, v: s.v, y: s.y, f: 0, off: false}); from.f = 0;
+      Object.assign(p, {x: s.x, v: s.v, y: s.y, f: 0, off: false}); from.x = p.x; from.v = p.v; from.f = 0;
     }
     const adminIn = this.isAdminSpot(k) && (!was || was === 'hostel' || was === 'within' || was === 'bus' || p.riding);
     const adminOut = (out || k === 'hostel') && this.isAdminSpot(was);
@@ -325,13 +383,66 @@ const Folk = {
     };
     const addOutWay = (dst, isHostel) => {
       if (isHostel && from.f === 0) {
-        const w = this.jitter(this.HOSTEL_WAYS[(p.n + floor(random() * 2)) % this.HOSTEL_WAYS.length], .6);
+        const w = this.jitter(this.HOSTEL_WAYS[(p.n + floor(random() * 2)) % this.HOSTEL_WAYS.length], .6, true);
         for (const q of w) p.legs.push([q[0], q[1], 0]);
         return;
       }
-      if (!p.bus && !riderOut) {
-        const w = this.jitter(this.OUT_WAYS[(p.n + floor(random() * this.OUT_WAYS.length)) % this.OUT_WAYS.length], .85);
-        for (const q of w) p.legs.push([q[0], q[1], 0]);
+      if (!riderOut) {
+        let cfg;
+        if (p.bunchId) {
+          cfg = this.bunchWays.get(p.bunchId);
+          if (!cfg) {
+            cfg = {wayIdx: floor(random() * this.OUT_WAYS.length), pauses: random() < .45 ? 2 + random() * 2.4 : 0};
+            this.bunchWays.set(p.bunchId, cfg);
+          }
+        } else {
+          cfg = {wayIdx: (p.n + floor(random() * this.OUT_WAYS.length)) % this.OUT_WAYS.length, pauses: random() < .45 ? 2 + random() * 2.4 : 0};
+        }
+        const base = this.OUT_WAYS[cfg.wayIdx];
+        const lat = p.bunchId ? (p.bunchSlot || 0) * .95 : ((p.n % 5) - 2) * .65;
+        const pts = this.jitter(base, .75, true).map((q, i) => {
+          if (i === base.length - 1) {
+            const gx = 1.9 + ((p.n % 3) - 1) * .45, gv = q[1];
+            return Own.onRoad(gx, gv) && !Own.place.hit(gx, gv, .30, 0) ? [gx, gv] : q;
+          }
+          if (!lat) return q;
+          const n = base[min(i + 1, base.length - 1)], dx = n[0] - q[0], dv = n[1] - q[1], l = hypot(dx, dv) || 1;
+          for (const k of [1, .5]) {
+            const nx = q[0] - dv / l * lat * k, nv = q[1] + dx / l * lat * k;
+            if (Own.onRoad(nx, nv) && !Own.place.hit(nx, nv, .30, 0)) return [nx, nv];
+          }
+          return q;
+        });
+        pts.forEach((q, i) => {
+          p.legs.push([q[0], q[1], 0]);
+          if (i === 0 && cfg.pauses > 0) p.legs.push([q[0], q[1], 0, false, 'wait', cfg.pauses]);
+        });
+        // Evening immersion stop: pet a campus dog, pause under a lamp, or look up at the moon
+        if (out && Sky.shown() >= 1065 && !isHostel && random() < .60) {
+          const canDog = this.dogsOn() && this.dogs.length > 0;
+          const picks = canDog ? ['dog', 'lamp', 'moon'] : ['lamp', 'moon'];
+          const act = picks[floor(random() * picks.length)];
+          if (act === 'dog') {
+            const d = this.dogs[random() < .65 ? 0 : min(2, this.dogs.length - 1)];
+            if (d && d.x > -30 && d.x < 30 && d.v < -10 && d.v > -62) {
+              let best = null, fallback = null;
+              for (let k = 0; k < 8; k++) {
+                const a = k * PI / 4, dx = d.x + cos(a) * .95, dv = d.v + sin(a) * .95;
+                if (Own.place.hit(dx, dv, .28, 0)) continue;
+                if (!fallback) fallback = [dx, dv];
+                if (Own.onRoad(dx, dv)) { best = [dx, dv]; break; }
+              }
+              const spot = best || fallback;
+              if (spot) p.legs.unshift([spot[0], spot[1], 0], [spot[0], spot[1], 0, false, 'act', 'dog', 4.5 + random() * 2, d]);
+            }
+          } else if (act === 'lamp') {
+            const lm = this.LAMPS[floor(random() * this.LAMPS.length)];
+            p.legs.splice(min(1, p.legs.length), 0, [lm.stand[0], lm.stand[1], 0], [lm.stand[0], lm.stand[1], 0, false, 'act', 'lamp', 7 + random() * 4, lm.look]);
+          } else {
+            const mn = this.MOON_SPOTS[floor(random() * this.MOON_SPOTS.length)];
+            p.legs.splice(min(1, p.legs.length), 0, [mn[0], mn[1], 0], [mn[0], mn[1], 0, false, 'act', 'moon', 7 + random() * 4, null]);
+          }
+        }
       }
       p.legs.push([dst.x, dst.v, dst.f]);
     };
@@ -353,17 +464,93 @@ const Folk = {
       else p.legs.push([to.x, to.v, to.f]);
     } else if (from.f !== to.f) {
       p.legs.push([up[0], up[1], from.f], [to.x, to.v, to.f, true]);
-    } else if (out && !p.bus && !riderOut && from.f === 0 && from.v > -50) {
+    } else if (out && !riderOut && from.f === 0 && from.v > -50) {
       addOutWay(to, false);
     } else {
       p.legs.push([to.x, to.v, to.f]);
     }
   },
   /** The nearest place beside [x, v] from which the lift can be reached on foot. */
-  beside(x, v, f) { const k = `${f} ${x.toFixed(1)} ${v.toFixed(1)}`, up = this.AT.up, y = Own.place.ys[f] + .1; if (this.besides.has(k)) return this.besides.get(k); let to = null; for (let r = 0; r < 2 && !to; r += .25) for (let i = 0; i < (r ? 12 : 1) && !to; i++) { const X = x + sin(i * PI / 6) * r, V = v + cos(i * PI / 6) * r; if (!Own.place.hit(X, V, .2, y) && Own.walk(X, V, up[0], up[1], {f})) to = [X, V]; } this.besides.set(k, to); return to; }, besides: new Map(),
+  beside(x, v, f) {
+    const k = `${f} ${x.toFixed(1)} ${v.toFixed(1)}`, up = this.AT.up, y = Own.place.ground(x, v, Own.place.ys[f] + .1);
+    if (this.besides.has(k)) return this.besides.get(k);
+    let to = null;
+    for (const check of [true, false]) {
+      for (let r = 0; r < 2 && !to; r += .25) {
+        for (let i = 0; i < (r ? 12 : 1) && !to; i++) {
+          const X = x + sin(i * PI / 6) * r, V = v + cos(i * PI / 6) * r;
+          if (!Own.place.hit(X, V, .2, y) && (!check || Own.clearLine(x, v, X, V, y + 1.15, .08, .50)) && Own.walk(X, V, up[0], up[1], {f})) to = [X, V];
+        }
+      }
+    }
+    this.besides.set(k, to); return to;
+  }, besides: new Map(),
   move(p, dt, w) {
     if (p.id === 'Woman' && !p.off && !p.legs?.length) { Fortune.move(p, dt, w); return; }
-    if (!p.path && !p.job && p.legs?.length) { const [x, v, f, lift] = p.legs[0]; if (lift) { p.x = this.AT.up[0]; p.v = this.AT.up[1]; p.f = f; p.y = Own.place.ground(p.x, p.v, Own.ys[f] + .1); } p.job = Own.route(p.x, p.v, x, v, {f}); this.jobs.push(p); return; }
+    if (!p.path && !p.job && p.legs?.length) {
+      const leg = p.legs[0];
+      if (leg[4] === 'act') {
+        p.act = leg[5]; p.actTarget = leg[7];
+        p.go += -p.go * min(1, dt * 7);
+        const talking = this.with?.g.includes(p);
+        if (!talking) p.pause = (p.pause ?? leg[6]) - dt;
+        if (p.act === 'dog' && p.actTarget) {
+          p.actTarget.happy = max(p.actTarget.happy || 0, 2.5);
+          p.actTarget.wait = max(p.actTarget.wait || 0, 1.2);
+          const want = talking ? atan2(w.x - p.x, w.v - p.v) : atan2(p.actTarget.x - p.x, p.actTarget.v - p.v);
+          p.h = ang(p.h + cl(ang(want - p.h), -4 * dt, 4 * dt));
+          if (!p.dogSaid && !this.now && !this.lines.length && !talking && hypot(w.x - p.x, w.v - p.v) < 8) {
+            p.dogSaid = true;
+            this.say([p.name, random() < .5 ? 'Good boy, Hey.' : 'See you tomorrow, buddy.']);
+          }
+        } else if (p.act === 'lamp' && p.actTarget) {
+          const want = talking ? atan2(w.x - p.x, w.v - p.v) : atan2(p.actTarget[0] - p.x, p.actTarget[1] - p.v);
+          p.h = ang(p.h + cl(ang(want - p.h), -3 * dt, 3 * dt));
+        } else if (p.act === 'moon') {
+          const want = talking ? atan2(w.x - p.x, w.v - p.v) : 2.35;
+          p.h = ang(p.h + cl(ang(want - p.h), -2.5 * dt, 2.5 * dt));
+        }
+        if ((p.pause ?? 0) <= 0 && !talking) { p.act = ''; p.actTarget = null; p.pause = undefined; p.legs.shift(); }
+        return;
+      }
+      if (leg[4] === 'wait') {
+        p.pause = (p.pause ?? leg[5]) - dt;
+        p.go += -p.go * min(1, dt * 7);
+        const mate = this.all.find(q => q !== p && !q.off && q.f === p.f && hypot(q.x - p.x, q.v - p.v) < 3.6);
+        const want = this.with?.g.includes(p) ? atan2(w.x - p.x, w.v - p.v) : mate ? atan2(mate.x - p.x, mate.v - p.v) : p.h;
+        p.h = ang(p.h + cl(ang(want - p.h), -3.5 * dt, 3.5 * dt));
+        if (p.pause <= 0) { p.pause = undefined; p.legs.shift(); }
+        return;
+      }
+      const [x, v, f, lift] = leg; if (lift) { p.x = this.AT.up[0]; p.v = this.AT.up[1]; p.f = f; p.y = Own.place.ground(p.x, p.v, Own.ys[f] + .1); } p.job = Own.route(p.x, p.v, x, v, {f}); this.jobs.push(p); return;
+    }
+    // Clear orphaned biometric legs immediately so nobody pumps in place forever
+    if (p.legs?.[0]?.[4] === 'bio' && (!p.bioAt || !p.bioAt.q.includes(p))) {
+      p.legs.shift(); p.path = null; p.job = null; p.bioScan = 0; p.stuckT = 0;
+      return;
+    }
+    // General movement watchdog so no NPC stays frozen against a wall/obstacle
+    const onBio = p.legs?.[0]?.[4] === 'bio';
+    const bioActive = onBio && (p.bioScan || p.bioAt?.q?.[0]?.bioScan);
+    if (p.legs?.length && !['wait', 'act'].includes(p.legs[0][4]) && !bioActive && !this.busy(p)) {
+      const movedD = p.lastPos ? hypot(p.x - p.lastPos[0], p.v - p.lastPos[1]) : 1;
+      if (movedD > .12) { p.lastPos = [p.x, p.v]; p.stuckT = 0; }
+      else {
+        p.stuckT = (p.stuckT || 0) + dt;
+        if (p.stuckT > (onBio ? 8 : 4.5)) {
+          p.stuckT = 0; p.lastPos = [p.x, p.v]; p.path = null; p.job = null;
+          if (onBio) { this.bioFree(p); p.legs = p.legs.filter(l => l[4] !== 'bio'); }
+          else p.legs.shift();
+          if (!p.legs.length && p.end) {
+            const e = p.end;
+            if (e.rideDir) Rides.boardDirector();
+            else if (e.ride) Rides.board(p);
+            else Object.assign(p, {x: e.x, v: e.v, y: e.y, f: e.f, sit: e.sit, off: e.off, to: e.h, eye: 0, chair: e.sit ? this.chairAt(e.x, e.v, e.f) : null});
+          }
+          return;
+        }
+      }
+    } else { p.stuckT = 0; p.lastPos = null; }
     if (p.path) {
       // Wait for queue slot to advance while punching biometric
       if (this.busy(p)) {
@@ -384,6 +571,7 @@ const Folk = {
           p.legs.shift();
           if (!p.legs.length) {
             const e = p.end;
+            if (e?.rideDir) { Rides.boardDirector(); return; }
             if (e?.ride) { Rides.board(p); return; }
             Object.assign(p, {x: e.x, v: e.v, y: e.y, f: e.f, sit: e.sit, off: e.off, to: e.h, eye: 0, chair: e.sit ? this.chairAt(e.x, e.v, e.f) : null});
             if (e.sit) p.h = e.h;
@@ -391,14 +579,42 @@ const Folk = {
         }
         return;
       }
-      const by = ahead ? (p.dodge ||= random() < .5 ? -1 : 1) * 1.15 : (p.dodge = 0), pace = (p.runs ? 4.2 : p.look.grey ? .95 : 1.3) * (p.pace || 1), turn = ang(atan2(dx, dv) + by - p.h); p.h = ang(p.h + cl(turn, -4 * dt, 4 * dt)); const go = pace * (ahead && near < .62 ? 0 : 1) * cl(1.4 - abs(turn), .1, 1), x = p.x + sin(p.h) * go * dt, v = p.v + cos(p.h) * go * dt;
-      if (!ahead || !Own.place.hit(x, v, .2, p.y)) { p.x = x; p.v = v; } p.gait += go * dt; p.go += (min(1, go / 1.2) - p.go) * min(1, dt * 7); p.y += (Own.place.ground(p.x, p.v, p.y + .05) - p.y) * min(1, dt * 10);
+      let sep = 0, slow = 1;
+      const sh = sin(p.h), ch = cos(p.h), onR = p.f === 0 && Own.onRoad(p.x, p.v);
+      for (const q of this.all) {
+        if (q === p || q.off || q.sit || q.f !== p.f) continue;
+        const qx = q.x - p.x, qv = q.v - p.v, fwd = qx * sh + qv * ch, lat = qx * ch - qv * sh;
+        if (fwd > -.2 && fwd < 1.5 && abs(lat) < .85) {
+          let dir = lat >= 0 ? -1 : 1;
+          if (onR) {
+            const t1x = p.x + sh * 1.1 + ch * dir * .85, t1v = p.v + ch * 1.1 - sh * dir * .85;
+            const t2x = p.x + sh * 1.1 - ch * dir * .85, t2v = p.v + ch * 1.1 + sh * dir * .85;
+            if (!Own.onRoad(t1x, t1v) && Own.onRoad(t2x, t2v)) dir = -dir;
+          }
+          const k = cl((1 - abs(lat) / .85) * (1 - max(0, fwd) / 1.5));
+          sep += dir * .85 * k;
+          if (p.bunchId && q.bunchId === p.bunchId && fwd > .25 && fwd < 1.4) slow = min(slow, .88);
+        }
+      }
+      sep = cl(sep, -.85, .85);
+      const by = ahead ? (p.dodge ||= random() < .5 ? -1 : 1) * 1.15 : ((p.dodge = 0), sep);
+      const pace = (p.runs ? 4.2 : p.look.grey ? .95 : 1.3) * (p.pace || 1) * slow;
+      const turn = ang(atan2(dx, dv) + by - p.h); p.h = ang(p.h + cl(turn, -4 * dt, 4 * dt));
+      const go = pace * (ahead && near < .62 ? 0 : 1) * cl(1.4 - abs(turn), .1, 1);
+      let x = p.x + sin(p.h) * go * dt, v = p.v + cos(p.h) * go * dt;
+      if (onR && Own.roadPen(x, v) >= 10) {
+        const directH = atan2(dx, dv), bx = p.x + sin(directH) * go * dt, bv = p.v + cos(directH) * go * dt;
+        x = bx; v = bv; p.h = ang(directH);
+      }
+      const wallCut = !Own.clearLine(p.x, p.v, x, v, p.y + 1.15, .08, .50), inHit = Own.place.hit(p.x, p.v, .18, p.y);
+      if (!wallCut && (!Own.place.hit(x, v, .18, p.y) || inHit) && (!ahead || !Own.place.hit(x, v, .2, p.y))) { p.x = x; p.v = v; } p.gait += go * dt; p.go += (min(1, go / 1.2) - p.go) * min(1, dt * 7); p.y += (Own.place.ground(p.x, p.v, p.y + .05) - p.y) * min(1, dt * 10);
     } else {
       if (p.legs?.[0]?.[4] === 'bio' && p.bioAt) {
         const m = p.bioAt, i = m.q.indexOf(p);
         if (i >= 0) {
           const [bx, bv] = this.bioSlot(m, i);
-          if (hypot(bx - p.x, bv - p.v) > .26) { p.legs[0][0] = bx; p.legs[0][1] = bv; p.job = Own.route(p.x, p.v, bx, bv, {f: 0}); this.jobs.push(p); return; }
+          p.bioRe = max(0, (p.bioRe || 0) - dt);
+          if (hypot(bx - p.x, bv - p.v) > .55 && p.bioRe <= 0) { p.bioRe = 1.2; p.legs[0][0] = bx; p.legs[0][1] = bv; p.job = Own.route(p.x, p.v, bx, bv, {f: 0}); this.jobs.push(p); return; }
           p.go += -p.go * min(1, dt * 7);
           const want = this.with?.g.includes(p) ? atan2(w.x - p.x, w.v - p.v) : m.h;
           p.h = ang(p.h + cl(ang(want - p.h), -5.5 * dt, 5.5 * dt));
@@ -411,7 +627,7 @@ const Folk = {
   },
   busy(p) { return !!p.held || this.with?.g.includes(p); },
   tick(dt, w) {
-    if (!Own.on || Own.L?.base !== 'nielit') return; if (Hostel.fade) Hostel.fading(dt, w); if (!Haunt.on) Night.ears(w); if (this.here) Murmur.near(); /* that's how they talk (mumble.js) */ if (!this.here) { if (!Haunt.her) Loop.move(w); /* the road has no end at night either */ if (this.with || this.now || this.lines.length) this.hush(); if (this.ready) { Ponit.swept(); this.due = true; for (const p of this.all) p.off = true; Own.place.gone = false; } return; } if (!this.ready) this.start(); this.t += dt; this.w = w;
+    if (!Own.on || Own.L?.base !== 'nielit') return; if (typeof Home !== 'undefined' && Home.on) Home.tick(dt, w); if (Hostel.fade) Hostel.fading(dt, w); if (!Haunt.on) Night.ears(w); if (this.here) Murmur.near(); /* that's how they talk (mumble.js) */ if (!this.here) { if (!Haunt.her) Loop.move(w); /* the road has no end at night either */ if (this.with || this.now || this.lines.length) this.hush(); if (this.ready) { Ponit.swept(); this.due = true; for (const p of this.all) p.off = true; Own.place.gone = false; } return; } if (!this.ready) this.start(); this.t += dt; this.w = w;
     const m = Sky.shown(), sweep = performance.now() - Sky.since < Sky.SWEEP; if (!sweep && Math.floor(m) !== this.min || this.due) { this.min = floor(m); const was = this.empty; this.empty = m < this.OPEN + 20 || m > this.CLOSE + 4; Own.place.gone = this.empty; if (was !== this.empty && !this.empty && this.near_(w)) Own.place.gone = true; this.absent = new Set([...this.stood, ...this.dogIds]); for (const q of this.rides) { const off = m < q[1] || m > q[2]; if (off) this.absent.add(q[0].id); for (const b of q.boxes || []) b.off = off; } }
     if (sweep) { this.due = true; return; } if (abs(m - (this.last_ ?? m)) > 4) this.due = true; this.last_ = m; const due = this.due; this.due = false;
     for (const p of this.all) { const k = this.wants(p, m); if (due) { p.sent = ''; this.set(p, this.wants(p, m)); p.was = p.at; } else if (k !== p.at && !this.with?.g.includes(p)) this.send(p, k); if ((!p.off || p.legs?.length) && !p.riding) this.move(p, dt, w); }
@@ -420,7 +636,7 @@ const Folk = {
     for (const p of this.all) if (!p.off && p.sit) { const to = this.with?.g.includes(p) ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye = (p.eye || 0) + cl(cl(to, -.7, .7) - (p.eye || 0), -2.6 * dt, 2.6 * dt); if (p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
     for (const p of this.extras) if (p.on) { const to = this.with?.p === p ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye = (p.eye || 0) + cl(cl(to, -.8, .8) - (p.eye || 0), -2.6 * dt, 2.6 * dt); if (p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
     for (const p of this.olds) { const to = this.with?.p === p ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye += cl((p.sit ? cl(to, -.8, .8) : to) - p.eye, -2.6 * dt, 2.6 * dt); if (!this.empty && p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
-    this.seats(w, m); this.tickBio(dt, w); this.tickDogs(dt, w, m); this.speak(dt); this.follow(dt, w); this.listen(dt, w); this.boss(dt, w); this.school(dt, w, m); Lore.tick(dt, w); Ponit.tick(dt, w); Bus.tick(dt, w); Rides.tick(dt, w); Loop.tick(dt, w); Hostel.tick(dt, w); if (Haunt.frozen) return; if (w.f === 2) { Haunt.w = w; Photos.prepare(w); }
+    this.seats(w, m); this.tickBio(dt, w); if (typeof Bio !== 'undefined') Bio.tick(dt, w); this.tickDogs(dt, w, m); this.speak(dt); this.follow(dt, w); this.listen(dt, w); this.boss(dt, w); this.school(dt, w, m); this.gate(dt, w, m); this.dirEve(dt, w, m); this.passBye(dt, w, m); Lore.tick(dt, w); Ponit.tick(dt, w); Bus.tick(dt, w); Rides.tick(dt, w); Loop.tick(dt, w); Hostel.tick(dt, w); if (Haunt.frozen) return; if (w.f === 2) { Haunt.w = w; Photos.prepare(w); }
     const g = this.with; if (g) { const p = g.p, d = hypot(p.x - w.x, p.v - w.v); g.away = !this.now && !this.lines.length && d > .5 && abs(ang(atan2(p.x - w.x, p.v - w.v) - w.h)) > 1.05 && w.turnTo === undefined ? (g.away || 0) + dt : 0; if (Wheel.on) { g.wait = (g.wait || 0) + dt; g.walk = w.go > .3 && !(w.turnTo !== undefined) ? (g.walk || 0) + dt : 0; } if (d > (g.far || 3.4) || g.walk > (g.asked ? 1.2 : .45) || g.asked && g.wait > 18 || abs(p.y - w.y) > 1.2 || p.off || g.away > .9) /* walked off, or turned away */ this.close(); }
   },
   near_(w) { return Own.L.objects.some(o => Haunt.person(o) && o.f === w.f && hypot(o.x - w.x, o.v - w.v) < .8); },
@@ -428,9 +644,32 @@ const Folk = {
   say(...l) { this.lines.push(...l); },
   el: id => document.getElementById(id),
   hush() { Murmur.stop(); this.lines = []; this.line = 0; this.now = null; if (!Trap.on) this.el('lines').hidden = true; this.close(); },
+  /** Show subtitles only when in the same room, looking directly at the speaker, or actively talking with them. Audio still plays via Murmur. */
+  canRead(who, w) {
+    if (!who || who === 'Me' || !w) return true;
+    if (Hostel.scene || Hostel.fade || (typeof Home !== 'undefined' && Home.on)) return true;
+    if (this.with && (this.with.asked || this.with.g.some(q => q.id === who || q.name === who))) return true;
+    const p = typeof Murmur !== 'undefined' ? Murmur.who(who, w) : null;
+    if (!p) return true;
+    if (abs(p.y - w.y) > 1.2) return false;
+    const d = hypot(p.x - w.x, p.v - w.v);
+    const wIn = Own.place.indoors(w.x, w.v, w.y), pIn = Own.place.indoors(p.x, p.v, p.y);
+    if (!wIn && !pIn) return d < 28;
+    if (wIn && pIn) {
+      const rm = Own.roomAt(w);
+      if (rm?.set?.has(floor(p.x / .25) + ',' + floor(p.v / .25))) return true;
+    }
+    if (d < 11 && abs(ang(atan2(p.x - w.x, p.v - w.v) - w.h)) < .72) {
+      for (let k = .25; k < d - .25; k += .12) {
+        if (Own.place.hit(mix(w.x, p.x, k / d), mix(w.v, p.v, k / d), .03, w.y + 1.45, .20)) return false;
+      }
+      return true;
+    }
+    return false;
+  },
   speak(dt) {
-    if ((this.line -= dt) > 0) return; const e = this.el('lines'), t = this.lines.shift(); if (t === undefined) { if (this.now) { this.now = null; const q = this.said; if (this.with) this.ask(); e.hidden = !(Wheel.on && q); /* what they are to answer stays there */ } this.line = 0; return; } if (typeof t === 'number') { this.now = {}; e.hidden = true; this.line = t; return; } if (typeof t === 'function') { t(); return; }
-    const [who, what] = t; this.now = {who, t: 0}; Wheel.close(); if (who && who !== 'Me') { this.said = what; this.sayer = who; } e.replaceChildren(...(who ? [Object.assign(document.createElement('b'), {textContent: who})] : []), document.createTextNode(what)); e.hidden = false; this.line = 1.5 + what.length * .052; Murmur.say(who, what, this.line, this.w);
+    if ((this.line -= dt) > 0) { if (this.now?.who && !Wheel.on) this.el('lines').hidden = !this.canRead(this.now.who, this.w); return; } const e = this.el('lines'), t = this.lines.shift(); if (t === undefined) { if (this.now) { this.now = null; const q = this.said; if (this.with) this.ask(); e.hidden = !(Wheel.on && q); /* what they are to answer stays there */ } this.line = 0; return; } if (typeof t === 'number') { this.now = {}; e.hidden = true; this.line = t; return; } if (typeof t === 'function') { t(); return; }
+    const [who, what] = t; this.now = {who, t: 0}; Wheel.close(); if (who && who !== 'Me') { this.said = what; this.sayer = who; } e.replaceChildren(...(who ? [Object.assign(document.createElement('b'), {textContent: who})] : []), document.createTextNode(what)); e.hidden = !this.canRead(who, this.w); this.line = 1.5 + what.length * .052; Murmur.say(who, what, this.line, this.w);
   },
   /** On with the next line. */
   skip() { this.line = 0; },
@@ -448,7 +687,10 @@ const Folk = {
   answers(said) { return (Answers[said] || []).map((q, i) => [q, said + i]).filter(q => !this.told.has(q[1])); },
   /** What they can say, on the wheel. */
   ask() {
-    const g = this.with; if (!g) return; const any = AnswersAny, pick = l => l[floor(random() * l.length)], bye = {s: pick(any.leave), do: () => { const s = bye.s; g.over = true; this.words(['Me', s]); this.say(() => this.close()); }};
+    const g = this.with; if (!g) return; const any = AnswersAny, pick = l => l[floor(random() * l.length)], eve = Sky.shown() >= 1065;
+    const bye = eve
+      ? {s: pick(Talk.eveBye), do: () => { const s = bye.s; g.over = true; this.words(['Me', s], .25, [g.p.name, pick(Talk.eveByeReply)]); this.say(() => this.close()); }}
+      : {s: pick(any.leave), do: () => { const s = bye.s; g.over = true; this.words(['Me', s]); this.say(() => this.close()); }};
     if (g.key === 'Woman') { Wheel.open(Fortune.asks().map(([, s, f]) => ({s, do: f}))); return; }
     // An answer to what has just been said, or else something of one's own
     let r = g.next ? g.next.map((q, i) => [q, '']) : this.answers(this.said); g.next = null; if (!r.length && this.said && g.kind && !g.asked && (Talk[g.key]?.any || any[g.kind]) && !Answers[this.said]) { const l = (Talk[g.key]?.any || any[g.kind]).filter(q => !this.told.has(g.key + q[0])).sort(() => random() - .5).slice(0, 2); r = l.map(q => [q, g.key + q[0]]); } const card = this.said === 'Hostel ID card?' && Hostel.card === 'have'; this.said = ''; g.kind = '';
@@ -466,13 +708,24 @@ const Folk = {
     if (isGuard && Hostel.card === 'have') l.unshift(giveGuard());
     if (isDipu && Hostel.card === 'have') l.unshift(giveDipu());
     if (isTuli && Bag.has('coffee')) l.unshift(giveCoffee());
+    if (g.p.act === 'moon' || g.p.act === 'lamp') l.unshift({s: 'Hey, are you okay?', do: () => this.checkAct(g.p)});
+    else if (g.p.act === 'dog') l.unshift({s: 'Friendly dog, huh?', do: () => this.checkAct(g.p)});
     Wheel.open(l);
+  },
+  /** Respond when the player checks on someone staring at a lamp/moon or petting a dog. */
+  checkAct(p) {
+    const act = p.act, pool = act === 'dog' ? Talk.actDog : act === 'lamp' ? Talk.actLamp : Talk.actMoon;
+    const line = pool[floor(random() * pool.length)];
+    p.act = ''; p.actTarget = null; p.pause = undefined;
+    if (p.legs?.[0]?.[4] === 'act') p.legs.shift();
+    this.words(['Me', act === 'dog' ? 'Friendly dog, huh?' : 'Hey, are you okay?'], .25, [p.name, line]);
+    this.say(() => this.close());
   },
   /** Instead of whatever was still to be said. */
   words(...l) { this.lines = []; this.line = 0; this.say(...l); },
   /** One of the answers (answers.js), and what comes back. */
   answer(q, key) {
-    const g = this.with, o = typeof q.at(-1) === 'object' && !Array.isArray(q.at(-1)) ? q.at(-1) : {}, l = q.slice(1).filter(t => t !== o), me = this.sayer || g.p.name, mine = o.me ?? q[0]; if (key) this.told.add(key); g.n++; if (o.k) this.know.add(o.k); if (o.r) g.next = o.r; if (o.deed === 'sorry') for (const p of g.g) { this.cross.delete(p.id); p.cross = 0; } if (o.x && g.p.id && (g.p.cross = (g.p.cross || 0) + 1) > 2) this.cross.add(g.p.id);
+    const g = this.with, o = typeof q.at(-1) === 'object' && !Array.isArray(q.at(-1)) ? q.at(-1) : {}, l = q.slice(1).filter(t => t !== o), me = this.sayer || g.p.name, mine = o.me ?? q[0]; if (key) this.told.add(key); g.n++; if (g.p?.id === 'Guard' && this.gateAsked === 1) this.gateAsked = 2; if (o.k) this.know.add(o.k); if (o.r) g.next = o.r; if (o.deed === 'sorry') for (const p of g.g) { this.cross.delete(p.id); p.cross = 0; } if (o.x && g.p.id && (g.p.cross = (g.p.cross || 0) + 1) > 2) this.cross.add(g.p.id);
     this.words(...(mine ? [['Me', mine], .25] : []), ...l.map(t => Array.isArray(t) && !t[0] ? [me, t[1]] : t)); if (o.end) this.say(() => this.close());
   },
   ritual() { const g = this.with; g.n++; g.kind = 'dark'; this.words(...this.one('mineritual', Talk.mine.ritual), .25, ...this.one('Ponitritual', Talk.Ponit.ritual).map(t => Array.isArray(t) ? [g.p.name, t[1]] : t)); },
@@ -486,8 +739,8 @@ const Folk = {
   choose(kind) {
     const g = this.with; if (!g) return; for (const p of g.g) if (p.id) this.spoken.add(p.id); this.lines = []; this.line = 0; const T = Talk[g.key] || Talk.plain, me = g.p.name, here = all => { const q = all.filter(q => (q.l || q).every(t => !t[0] || !this.by[t[0]] || g.g.some(p => p.id === t[0]))); return q.length ? q : all; }, /* only those who are there say something */ say = (key, all) => this.say(...this.one(g.key + key + g.g.length, here(all)).map(q => typeof q === 'object' && q.length === 2 && !q[0] ? [me, q[1]] : q)), id = g.g.map(p => p.id || 'x'), late = T.late && (Sky.shown() < this.OPEN || Sky.shown() > this.CLOSE); g.n++; if (kind === 'hi') g.hi = true; g.kind = kind === 'ask' ? this.awake ? 'dark' : 'ask' : kind; this.say(...this.one('mine' + kind, kind === 'ask' && this.awake ? Talk.mine.askDark : Talk.mine[kind]), .25);
     if (id.some(q => this.cross.has(q)) && kind !== 'me') { g.kind = 'work'; this.say(...this.one('work', this.awake ? [...Talk.working, ...Talk.warning] : Talk.working).map(q => Array.isArray(q) && !q[0] ? [me, q[1]] : q)); return; }
-    if (late && kind !== 'taunt' && kind !== 'me') say('late', T.late); else if (kind === 'hi') say('hi', T.hi); else if (kind === 'ask' && g.key === 'Tuli' && this.errand === 'done') say('after', T.after); else if (kind === 'ask') say('ask', this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .25 ? T.ask : [])] : T.ask); else if (kind === 'me') { say('me', T.me || Talk.me); this.say(() => { if (!this.answers(this.said).length) this.close(); }); }
-    else { say('taunt', T.taunt || Talk.plain.taunt); const c = g.g.filter(p => p.home || p.g === 2); if (g.g.length > 1 && c.length) { this.say(() => { for (const p of g.g) { this.cross.add(p.id); if (p.home && p.at !== p.home) p.sent = p.home; else if (p.g === 2 && p.id === 'Rana') p.sent = 'hostel'; } this.close(); }); } else if (g.p.id) { g.p.cross = (g.p.cross || 0) + 1; if (g.p.cross > 1) this.cross.add(g.p.id); } }
+    if (late && kind !== 'taunt' && kind !== 'me') say('late', T.late); else if (g.key === 'Director' && g.p.at === 'dirPorch' && kind !== 'taunt' && kind !== 'me' && T.porch) say('porch', T.porch); else if (g.key === 'Ponit' && g.p.at === 'gfCall' && kind !== 'taunt' && kind !== 'me' && T.gf) say('gf', T.gf); else if (kind === 'hi' && Sky.shown() >= 1065 && Talk.eveHi) say('eveHi', Talk.eveHi); else if (kind === 'hi') say('hi', T.hi); else if (kind === 'ask' && g.key === 'Tuli' && this.errand === 'done') say('after', T.after); else if (kind === 'ask' && g.key === 'Ponit') { const pool = Ponit.askPool(g.p); say('ask' + (g.p.at || ''), this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .35 ? pool : [])] : pool); } else if (kind === 'ask') say('ask', this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .25 ? T.ask : [])] : T.ask); else if (kind === 'me') { say('me', T.me || Talk.me); this.say(() => { if (!this.answers(this.said).length) this.close(); }); }
+    else { say('taunt' + (g.key === 'Ponit' ? g.p.at || '' : ''), g.key === 'Ponit' ? Ponit.tauntPool(g.p) : (T.taunt || Talk.plain.taunt)); if (g.key === 'Ponit' && g.p.at === 'myCabin') { this.say(() => { g.p.sent = 'ne'; this.close(); }); return; } const c = g.g.filter(p => p.home || p.g === 2); if (g.g.length > 1 && c.length) { this.say(() => { for (const p of g.g) { this.cross.add(p.id); if (p.home && p.at !== p.home) p.sent = p.home; else if (p.g === 2 && p.id === 'Rana') p.sent = 'hostel'; } this.close(); }); } else if (g.p.id) { g.p.cross = (g.p.cross || 0) + 1; if (g.p.cross > 1) this.cross.add(g.p.id); } }
     if (g.key === 'Tuli' && kind === 'ask' && this.awake && !this.errand) { this.errand = 'coffee'; }
   },
   // ---- What happens without being asked ----
@@ -511,22 +764,124 @@ const Folk = {
   school(dt, w, m) {
     this.class_ = null; if (w.x < 30 || !w.f) return; for (const k of this.classes) if (k.f === w.f && abs(k.x - w.x) + abs(k.v - w.v) < 26 && k.on) { const r = Own.roomAt(w), inn = r?.set?.has(floor(k.key[0] / .25) + ',' + floor(k.key[1] / .25)); k.look = (k.look || 0) + ((inn ? 1 : 0) - (k.look || 0)) * min(1, dt * 3); if (inn && !k.in && this.t - k.seen > 8 && !this.now && !this.with) { const l = this.one('class', this.awake ? [...Talk.class, ...Talk.classDark] : Talk.class), z = l.at(-1); if (k.t && z[0] === 'Teacher' && this.answers(z[1]).length) this.faces(k.t, w, 10, ...l); else this.say(...l); } if (inn) k.seen = this.t; k.in = inn; } else k.in = false;
   },
+  /** At night (10 PM–5 AM, outside haunt hours) the gate guard watches closely and challenges anyone coming in. */
+  gate(dt, w, m) {
+    const p = this.by.Guard; if (!p || p.off || p.path) return;
+    const night = m >= 1320 || m < 300;
+    if (!night) { this.gateAsked = 0; this.gateIn = false; this.gateBack = false; if (!this.with?.g.includes(p)) p.to = undefined; return; }
+    if (w.f === 0 && w.v > -35) this.gateIn = true;
+    const d = w.f === 0 ? hypot(p.x - w.x, p.v - w.v) : 99;
+    if (!this.with?.g.includes(p)) p.to = d < 8.5 ? atan2(w.x - p.x, w.v - p.v) : undefined;
+    if (document.body.classList.contains('title') || document.body.classList.contains('touring') || Desk.on || Lore.reading) return;
+    if (!this.gateAsked && d < 5.2 && !this.with && !this.now && !this.lines.length) {
+      this.gateAsked = 1;
+      if (m < 300) this.faces(p, w, 7.5, ['Guard', 'Oi. Stop there.'], .45, ['Guard', 'It’s past midnight. What are you doing coming in now?']);
+      else this.faces(p, w, 7.5, ['Guard', 'Hold on.'], .35, ['Guard', 'Everybody left hours ago. What brings you back this late?']);
+      return;
+    }
+    if (this.gateAsked === 1 && !this.with && !this.now && !this.lines.length && w.f === 0 && w.v > -49) {
+      this.gateAsked = 2;
+      this.say(['Guard', 'Hey! Don’t just walk in!'], .5, ['Guard', '…Suit yourself. Don’t come running back when the gate shuts.']);
+      return;
+    }
+    if (this.gateIn && !this.gateBack && this.gateAsked === 2 && d < 4.5 && !this.with && !this.now && !this.lines.length) {
+      this.gateBack = true;
+      this.faces(p, w, 6.5, ['Guard', 'Back already? Or did you hear something inside?']);
+    }
+  },
+  /** Around 6 PM the Director chats with staff on the Admin Porch, then his hatchback drives up to take him home. */
+  dirEve(dt, w, m) {
+    if (m < 1078 || m > 1089) { this.dirEv = null; for (const id of ['Director', 'Assistant', 'Officer']) if (this.by[id]) { this.by[id].dirLeave = false; this.by[id].dirGone = false; } return; }
+    const dir = this.by.Director, aid = this.by.Assistant, off = this.by.Officer;
+    if (!dir || dir.off || dir.riding || dir.dirGone) {
+      if (aid && !aid.off && aid.at === 'dirAid' && !aid.path && !aid.legs?.length && !this.with?.g.includes(aid)) { aid.sent = ''; aid.dirGone = true; }
+      if (off && !off.off && off.at === 'dirGuest' && !off.path && !off.legs?.length && !this.with?.g.includes(off)) { off.sent = ''; off.dirGone = true; }
+    }
+    if (!dir || dir.off || dir.riding || dir.dirLeave || dir.dirGone || dir.at !== 'dirPorch' || dir.path || dir.legs?.length) return;
+    const e = this.dirEv ||= {t: 0, seen: false, chatted: false, called: false, boarding: false};
+    const talkTo = off && !off.off && off.at === 'dirGuest' ? off : aid && !aid.off && aid.at === 'dirAid' ? aid : null;
+    if (!this.with?.g.includes(dir) && talkTo) dir.to = atan2(talkTo.x - dir.x, talkTo.v - dir.v);
+    if (aid && !aid.off && aid.at === 'dirAid' && !this.with?.g.includes(aid)) aid.to = atan2(dir.x - aid.x, dir.v - aid.v);
+    if (off && !off.off && off.at === 'dirGuest' && !this.with?.g.includes(off)) off.to = atan2(dir.x - off.x, dir.v - off.v);
+    const quiet = document.body.classList.contains('title') || document.body.classList.contains('touring') || Desk.on;
+    if (!e.seen && !quiet && w.f === 0 && hypot(dir.x - w.x, dir.v - w.v) < 16) e.seen = true;
+    if (!e.seen) return;
+    e.t += dt;
+    if (e.t >= 0.4 && !e.called) {
+      e.called = true;
+      Rides.callDirectorCar();
+    }
+    if (e.t >= 1.0 && !e.chatted && !quiet && !this.with && !this.now && !this.lines.length) {
+      e.chatted = true;
+      if (w.f === 0 && hypot(dir.x - w.x, dir.v - w.v) < 18) {
+        const hasOff = off && !off.off && off.at === 'dirGuest';
+        const chats = [
+          hasOff
+            ? [['Director', 'I’m late for the Secretariat meeting — send the minutes tonight.'], .25, ['Assistant', 'Yes, sir. Your car is pulling up now.']]
+            : [['Director', 'I’m already late — send the minutes tonight.'], .25, ['Assistant', 'Yes, sir. Your car is pulling up now.']],
+          [['Director', 'Wrap up by six, please. I have to run.'], .25, ['Assistant', 'Right away, sir. The car’s here.']],
+          [['Director', 'Tell everyone not to stay late. I’m rushing out.'], .25, ['Assistant', 'I’ll message the group, sir.']],
+        ];
+        this.say(...chats[floor(random() * chats.length)]);
+      }
+    }
+    const hasCompany = (aid && !aid.off && aid.at === 'dirAid' && !aid.path) || (off && !off.off && off.at === 'dirGuest' && !off.path);
+    if (Rides.dirCarReady && (e.t >= 4.5 || !hasCompany && e.t >= 1.8) && !e.boarding && !this.with?.g.includes(dir)) {
+      e.boarding = true;
+      if (!quiet && !this.now && !this.lines.length && w.f === 0 && hypot(dir.x - w.x, dir.v - w.v) < 18) {
+        this.say(['Director', 'Car’s here. Good evening, everyone.']);
+      }
+      setTimeout(() => {
+        if (aid && !aid.off && aid.at === 'dirAid') { aid.sent = ''; aid.dirGone = true; }
+        if (off && !off.off && off.at === 'dirGuest') { off.sent = ''; off.dirGone = true; }
+      }, 2000);
+      const door = Rides.directorDoor();
+      dir.dirLeave = true; dir.at = 'dirBoard'; dir.was = ''; dir.pace = 1.48;
+      dir.legs = [[door.x, door.v, 0]];
+      dir.end = {...door, off: false, k: '', rideDir: true};
+    }
+  },
+  /** Passing evening goodnight greetings as people head out between 5:45 PM and 7:00 PM. */
+  passBye(dt, w, m) {
+    if (m < 1065 || m >= 1140) return;
+    if (this.greetCd > 0) this.greetCd -= dt;
+    if (this.greetCd > 0 || this.with || this.now || this.lines.length || Desk.on || document.body.classList.contains('title') || document.body.classList.contains('touring')) return;
+    for (const p of this.all) {
+      if (p.off || p.greeted || !p.path || !p.end?.off || abs(p.y - w.y) > 1.2) continue;
+      if (hypot(p.x - w.x, p.v - w.v) < 3.2) {
+        p.greeted = true; this.greetCd = 10;
+        this.say([p.name, Talk.passBye[floor(random() * Talk.passBye.length)]]);
+        break;
+      }
+    }
+  },
   // ---- In the way, in the picture ----
   things() { return this.here && this.ready ? this.all.filter(p => !p.off) : []; },
   /** Pushed away: read by main.js. */
   shoved(dt) { const s = this.shove; if (!s) return null; if ((s.t -= dt) <= 0) this.shove = null; return s; },
   offer(w = this.w) {
-    if (!this.here || !this.ready || !w || Desk.on) return null; if (Lore.reading) return {fixed: true, text: 'Close', do: () => Lore.shut()}; if (this.with && this.now) return {fixed: true, mid: true, text: 'Next', do: () => this.skip()}; if (this.with?.asked) return null; const busy = !!this.with; let best = null, least = busy ? .4 : .75; /* whoever looks at something else while nobody speaks can use that */ const try_ = (x, v, y, far, q) => { const d = hypot(x - w.x, v - w.v); if (d > far || abs(y - w.y) > 1.3) return; const a = d < .35 ? 0 : abs(ang(atan2(x - w.x, v - w.v) - w.h)), k = a + d * .1; if (k < least) { least = k; best = q; } };
-    const m = Sky.shown(), folk = [...this.all, ...(this.empty ? [] : [...this.olds, ...Own.place.folk]), ...this.extras.filter(p => p.on && p.f === w.f), ...this.classes.filter(k => k.f === w.f && k.t && k.on).map(k => k.t)]; if (!busy) for (const p of folk) if (p.id === 'Woman') { const q = !p.off && Fortune.offer(p); if (q && this.free(w, p)) try_(p.x, p.v, p.y, 2.6, q); } else if (!p.off && !(p.path && p.runs) && this.free(w, p)) try_(p.x, p.v, p.y, 2.5, {p: [p.x, p.y + (p.sit ? 1.05 : 1.35), p.v], text: 'Talk', do: () => this.open(p, w)}); if (!busy && !w.f) for (const b of this.bio) if (!b.q.length) try_(b.x, b.v, w.y, 1.6, {p: [b.x, w.y + 1.25, b.v], text: 'Biometric', do: () => { this.bioBeep(b.x, b.v, false); this.say(['', (this.awake ? Talk.bioPlayerDark : Talk.bioPlayer)[floor(random() * (this.awake ? Talk.bioPlayerDark : Talk.bioPlayer).length)]]); }}); if (!busy && !w.f && this.dogsOn()) for (const d of this.dogs) try_(d.x, d.v, d.y, 2.0, {p: [d.x, d.y + .65, d.v], text: 'Pet dog', do: () => this.petDog(d)}); Lore.offers(w, try_); Ponit.offers(w, try_); Hostel.offers(w, try_); Home.offers(w, try_); if (best && busy) { const f = best.do; best = {...best, do: () => { this.close(); f(); }}; } return best;
+    if (!this.here || !this.ready || !w || Desk.on) return null; if (Lore.reading) return {fixed: true, text: 'Close', do: () => Lore.shut()}; if (this.with && this.now) return {fixed: true, mid: true, text: 'Next', do: () => this.skip()}; if (this.with?.asked) return null; const busy = !!this.with; let best = null, least = busy ? .4 : .75; /* whoever looks at something else while nobody speaks can use that */ const try_ = (x, v, y, far, q) => { const d = hypot(x - w.x, v - w.v); if (d > far || abs(y - w.y) > 1.3 || this.blocked(w, x, v, y)) return; const a = d < .35 ? 0 : abs(ang(atan2(x - w.x, v - w.v) - w.h)), k = a + d * .1; if (k < least) { least = k; best = q; } };
+    const m = Sky.shown(), folk = [...this.all, ...(this.empty ? [] : [...this.olds, ...Own.place.folk]), ...this.extras.filter(p => p.on && p.f === w.f), ...this.classes.filter(k => k.f === w.f && k.t && k.on).map(k => k.t)]; if (!busy) for (const p of folk) if (p.id === 'Woman') { const q = !p.off && Fortune.offer(p); if (q && this.free(w, p)) try_(p.x, p.v, p.y, 2.6, q); } else if (!p.off && !(p.path && p.runs) && this.free(w, p)) try_(p.x, p.v, p.y, 2.5, {p: [p.x, p.y + (p.sit ? 1.05 : 1.35), p.v], text: 'Talk', do: () => this.open(p, w)}); if (!busy && !w.f && !Sky.powerOff()) for (const b of this.bio) if (!b.q.length) try_(b.x, b.v, w.y, 1.6, {p: [b.x, w.y + 1.25, b.v], text: Bio.label(b), do: () => Bio.press(b, w)}); if (!busy && !w.f && this.dogsOn()) for (const d of this.dogs) try_(d.x, d.v, d.y, 2.0, {p: [d.x, d.y + .65, d.v], text: 'Pet dog', do: () => this.petDog(d)}); Lore.offers(w, try_); Ponit.offers(w, try_); Hostel.offers(w, try_); Home.offers(w, try_); if (best && busy) { const f = best.do; best = {...best, do: () => { this.close(); f(); }}; } return best;
   },
-  /** No wall between them; a desk doesn't count. */
-  free(w, p) { const d = hypot(p.x - w.x, p.v - w.v); if (d > 2.6) return false; for (let k = .3; k < d - .3; k += .12) if (Own.place.hit(mix(w.x, p.x, k / d), mix(w.v, p.v, k / d), .02, w.y + 1.35, .2)) return false; return true; },
+  /** True if a wall, pillar, closed door, or cubicle divider (height > 1.17 m) lies between the player and (x, v). Desks (0.76 m) and counters (1.07 m) do not block. */
+  blocked(w, x, v, y) {
+    const d = hypot(x - w.x, v - w.v);
+    if (d < .48) return false;
+    const y0 = min(w.y, y ?? w.y) + 1.05;
+    for (let k = .22; k < d - .24; k += .10) {
+      if (Own.place.hit(mix(w.x, x, k / d), mix(w.v, v, k / d), .04, y0, .50)) return true;
+    }
+    return false;
+  },
+  /** No wall or cubicle divider between them; a desk doesn't count. */
+  free(w, p) { const d = hypot(p.x - w.x, p.v - w.v); return d <= 2.6 && !this.blocked(w, p.x, p.v, p.y); },
   draw(r) {
     if (!this.here || !this.ready || !this.w) return; const w = this.w, m = Sky.shown(), t = this.t, eye = w, see = (p, far) => { const dx = p.x - eye.x, dv = p.v - eye.v, d = hypot(dx, dv); return d < far && (d < 3 || dx * sin(eye.h) + dv * cos(eye.h) > d * .15); }, fig = (p, how) => Photos.figure(r, p.x, p.y, p.v, p.look, how); Ponit.draw(r, w); r.rise = 0; const talks = p => this.now?.who && (this.now.who === p.id || this.now.who === p.name && (!this.with || this.with.g.includes(p))) ? .5 + .5 * sin(t * 13 + sin(t * 7)) : 0;
     for (const p of this.all) if (!p.off && see(p, w.f || p.f ? 34 : 95)) {
       const talking = this.with?.g.includes(p), to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0, torso = p.sit ? (p.eye || 0) : 0, face = talking && p.id !== 'Woman' ? (p.sit ? cl(to - torso, -1.1, 1.1) : cl(to, -.9, .9)) : undefined;
-      const scanArms = p.bioScan ? q => q > 0 ? [[.14, 1.24, .34], [.22, 1.10, .14]] : [[-.26, .84, .02], [-.27, 1.10, -.02]] : null;
-      fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : 0, shut: p.id === 'Hostel guard' && p.sit, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(scanArms ? {arms: scanArms} : null), sit: p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.id === 'Ponit' ? Ponit.how(p, t) : null), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
+      const scanArms = p.bioScan ? q => q > 0 ? [[.14, 1.24, .34], [.22, 1.10, .14]] : [[-.26, .84, .02], [-.27, 1.10, -.02]] : p.act === 'dog' ? q => q > 0 ? [[.08, .76 + .04 * sin(t * 7), .36], [.18, 1.02, .16]] : [[-.24, .88, .08], [-.26, 1.12, -.02]] : null;
+      const actLean = p.act === 'dog' ? .24 : (p.act === 'lamp' || p.act === 'moon') ? -.09 : 0;
+      fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : actLean, shut: p.id === 'Hostel guard' && p.sit, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(scanArms ? {arms: scanArms} : null), sit: p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.id === 'Ponit' ? Ponit.how(p, t) : null), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
     }
     { const p = this.all.find(q => q.id === 'Woman'); if (p && !p.off) Fortune.draw(r, p); }
     for (const p of this.extras) if (p.on && p.f === w.f && see(p, LIGHT ? 8 : 15)) { const talking = this.with?.p === p, to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0, torso = p.eye || 0; fig(p, {h: p.h + torso, face: talking ? cl(to - torso, -1.1, 1.1) : 0, sit: true, pass: p.pass, mouth: talking ? talks(p) : 0}); }

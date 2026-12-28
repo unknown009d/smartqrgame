@@ -8,7 +8,7 @@ const Stray = {
   gone(w) { const T = Trap; return !T.plugged && w.f === 0 && T.past(w) < -7 && hypot(w.x - T.gate.x, w.v - T.gate.v) < 45 && !!Offering.place(); },
   begin(w) {
     const T = Trap, H = Haunt, had = Glass.dead; Object.assign(this, {on: true, t: 0, m: 0, p: 0, at: [w.x, w.v], still: 0, foot: 0, late: 0, shut: 0, end: 0, drag: null, tried: false, cues: []}); T.release(); T.shut(); Object.assign(T, {opening: false, went: true, gone_: true, turnedBack: true, lines: [], line: 0}); T.hush(9999);
-    Object.assign(H, {chase: false, her: null, safe: 1, grace: 9999, fear: 0, trail: [], next: 9999, small: 9999, extra: null, phantom: null}); Shades.clear(); Kid.clear(); Still.clear(); Stare.clear(); Stare.next = 9999; App.stop(); App.caption = ''; Voice.stop();
+    Object.assign(H, {chase: false, her: null, ambush: null, safe: 1, grace: 9999, fear: 0, trail: [], next: 9999, small: 9999, extra: null, phantom: null}); Shades.clear(); Kid.clear(); Still.clear(); Stare.clear(); Stare.next = 9999; App.stop(); App.caption = ''; Voice.stop();
     if (T.plugged) { T.say(.3, 'Out. I’m out.', 2.4, LEAVE[0]); this.cues.push([6.6, () => Night.callOut(w, T.house ? [0, 4] : [w.x, w.v + 40])]); if (!had) this.cues.push([15, () => { Glass.flat(); T.lamp = false; Night.click(); T.say(.9, 'No. Not now.', .5, 'And the charger is in my pocket.'); }]); }
     else if (had) T.say(.8, 'Out. I’m out.', .8, 'Forget the charger. I’ll buy a new one tomorrow.'); else { T.say(.2, 'Forget it. I’ll buy a new one tomorrow.'); this.cues.push([3.6, () => { Glass.flat(); T.lamp = false; Night.click(); T.say(.9, 'And now it’s dead. Perfect.'); }]); }
     this.cues.push([T.plugged ? 10.5 : had ? 5.5 : 8.6, () => { this.shut = .001; Night.creak(T.gate.x, T.gate.v, 1.1); }]);

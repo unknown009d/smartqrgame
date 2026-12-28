@@ -3,7 +3,7 @@
 // at six it takes them home again. And whoever has had enough of that day may go home too (Home).
 const Bus = {
   // It keeps to the left of the road (campus.js, Road), which is the gate's side
-LANE: 1.9, STOP: 1.5, L: 8.6, W: 2.35, EVE: 1081, FAST: 9, SEATS: 7,
+LANE: 1.9, STOP: 1.5, L: 8.6, W: 2.35, EVE: 1081.2, FAST: 9, SEATS: 7,
   s: null, wait: 0, done: '', folk: [],
   get line() {
     if (this.line_) return this.line_; const {N} = Road.all, from = Road.EXTRA + 10; /* from the middle of one bend to the middle of the other */ const p = Road.beside(this.LANE).slice(from, from + N + 1), m = [0]; for (let i = 1; i < p.length; i++) m.push(m[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
@@ -16,7 +16,7 @@ LANE: 1.9, STOP: 1.5, L: 8.6, W: 2.35, EVE: 1081, FAST: 9, SEATS: 7,
   /** Where its door is, on the left. */
   door(d = 0) { const {x, v, h} = this.where(this.line.stop), a = 3.1, b = -(this.W / 2 + .55 + d); return [x + sin(h) * a + cos(h) * b, v + cos(h) * a - sin(h) * b]; },
   /** Those who come with it. */
-  start() { const [x, v] = this.door(); Folk.AT.bus = [x, v, 180]; Folk.AT.within = [Folk.AT.up[0], Folk.AT.up[1], 0]; this.folk = Array.from({length: this.SEATS}, (_, i) => ({name: i % 3 ? 'Student' : 'Colleague', look: Photos.someone(1700 + i * 9), n: 100 + i, plain: 60 + i, bus: true, x, v, y: 0, f: 0, h: 0, go: 0, gait: 0, off: true, path: null, kind: 'person', day: [[0, ''], [Folk.busAt + 4, 'within'], [this.EVE - 1.3 + i * .15, '']]})); return this.folk; },
+  start() { const [x, v] = this.door(); Folk.AT.bus = [x, v, 180]; Folk.AT.within = [Folk.AT.up[0], Folk.AT.up[1], 0]; const bIds = [0, 0, 1, 1, 1, 2, 2], slots = [-1, 1, -1, 0, 1, -1, 1], outAt = [1080.08, 1080.10, 1080.38, 1080.40, 1080.42, 1080.72, 1080.74]; this.folk = Array.from({length: this.SEATS}, (_, i) => ({name: i % 3 ? 'Student' : 'Colleague', look: Photos.someone(1700 + i * 9), n: 100 + i, plain: 60 + i, bus: true, bunchId: 'bus' + bIds[i], bunchSlot: slots[i], x, v, y: 0, f: 0, h: 0, go: 0, gait: 0, off: true, path: null, kind: 'person', day: [[0, ''], [Folk.busAt + 4, 'within'], [outAt[i], '']]})); return this.folk; },
   tick(dt, w) {
     const m = Sky.shown(), am = m >= 585 && m < 602, pm = m >= this.EVE - 2 && m < this.EVE + 14, when = am ? 'am' : pm ? 'pm' : ''; if (performance.now() - Sky.since < Sky.SWEEP) { this.s = null; this.done = ''; this.wait = 0; return; } if (!when) { if (!this.s) { this.done = ''; this.wait = 0; } } else if (this.done !== when && !this.s) { this.wait += dt; const at = am ? Folk.busAt : this.EVE; if (m >= at - .3 && m < at + 2 || this.wait > (am ? 30 : 14)) { this.s = {at: 9, go: this.FAST, t: 0, when, mode: 'in', left: 0}; this.done = when; this.wait = 0; } }
     const s = this.s; if (!s) return; const {stop, end} = this.line; s.t += dt; let room = s.mode === 'in' ? stop - s.at : 99; const q = this.where(s.at), dx = w.x - q.x, dv = w.v - q.v, a = dx * sin(q.h) + dv * cos(q.h), b = dx * cos(q.h) - dv * sin(q.h);
@@ -37,10 +37,131 @@ LANE: 1.9, STOP: 1.5, L: 8.6, W: 2.35, EVE: 1081, FAST: 9, SEATS: 7,
 };
 /** Home in the evening. And then, ten to three. */
 const Home = {
+  on: false, choosing: false, ended: false, s: null, use: null,
+  init(use) { this.use = use; },
+  el(id) { return document.getElementById(id); },
+  line(t) {
+    const e = this.el('lines'); if (!e) return;
+    if (!t) { e.hidden = true; e.textContent = ''; return; }
+    delete e.dataset.sung;
+    e.textContent = t;
+    e.hidden = false;
+  },
   offers(w, try_) {
-    if (Hostel.fade || w.f || Sky.shown() < Folk.CLOSE || Trap.past(w) > -4) return; const s = Bus.s, d = Bus.door(.3); if (s?.when === 'pm' && s.mode === 'stop') try_(...d, w.y, 2.2, {p: [d[0], w.y + 1.3, d[1]], text: 'Take the bus home', do: () => this.go(w)}); else if (!s && w.x > -30 && w.x < 40) try_(w.x + sin(w.h) * .9, w.v + cos(w.h) * .9, w.y, 2, {p: [w.x + sin(w.h) * 1.6, w.y + 1.15, w.v + cos(w.h) * 1.6], text: 'Go home', do: () => this.go(w)});
+    if (Hostel.fade || this.on || w.f || Sky.shown() < Folk.CLOSE || Trap.past(w) > -4) return;
+    const s = Bus.s, d = Bus.door(.3);
+    if (s?.when === 'pm' && s.mode === 'stop') try_(...d, w.y, 2.2, {p: [d[0], w.y + 1.3, d[1]], text: 'Take the bus home', do: () => this.go(w)});
+    else if (!s && w.x > -30 && w.x < 40) try_(w.x + sin(w.h) * .9, w.v + cos(w.h) * .9, w.y, 2, {p: [w.x + sin(w.h) * 1.6, w.y + 1.15, w.v + cos(w.h) * 1.6], text: 'Go home', do: () => this.go(w)});
   },
   go(w) {
-    Folk.lines = []; Folk.line = 0; Hostel.cut(() => { Folk.hush(); Haunt.stir(); Hostel.go(w, [2.2, -64.4, 4]); Sky.choose('midnight', true); hours(); }, .9, {stay: 9.5, said: () => Folk.say(.7, ['', 'Home. Shoes off. Something to eat. Bed.'], 1.1, ['', 'Four percent.'], .6, ['', 'Where’s my charger?'])});
+    if (this.on) return;
+    this.on = true; this.choosing = false; this.ended = false;
+    Folk.hush(); App.stop?.(); Voice.stop?.(); this.use?.free();
+    document.body.classList.add('going-home');
+    this.s = {stage: 'fadein', t: 0, w};
+  },
+  tick(dt, w) {
+    if (!this.on || !this.s) return;
+    const s = this.s; s.t += dt; w.path = null; w.go = 0;
+    if (s.stage === 'fadein') {
+      Den.dark(cl(s.t / .9));
+      if (s.t >= .9) { Den.dark(1); s.stage = 'intro'; s.t = 0; }
+      return;
+    }
+    if (s.stage === 'intro') {
+      if (s.t >= .35 && s.t < 3.0) this.line('Home. Shoes off. Had dinner.');
+      else if (s.t >= 3.3 && s.t < 4.8) this.line('Four percent…');
+      else if (s.t >= 5.1 && s.t < 7.8) this.line('Oh shit. I forgot my charger at the office.');
+      else this.line('');
+      if (s.t >= 8.0) { this.line(''); s.stage = 'ask'; s.t = 0; this.showChoice(); }
+      return;
+    }
+    if (s.stage === 'ask') {
+      Den.dark(1);
+      return;
+    }
+    if (s.stage === 'yes') {
+      if (s.t >= .15 && s.t < 2.2) this.line('Fine… I’ll head back after dinner and grab it.');
+      else this.line('');
+      if (s.t >= 2.35) {
+        this.line('');
+        Haunt.stir();
+        Hostel.go(s.w, [2.2, -64.4, 4]);
+        Sky.choose('midnight', true);
+        this.use?.hours?.();
+        s.stage = 'fadeout'; s.t = 0;
+      }
+      return;
+    }
+    if (s.stage === 'fadeout') {
+      Den.dark(cl(1 - s.t / .9));
+      if (s.t >= .9) {
+        Den.dark(0);
+        document.body.classList.remove('going-home');
+        this.on = false; this.s = null;
+        this.use?.back?.();
+      }
+      return;
+    }
+    if (s.stage === 'no') {
+      if (s.t >= .25 && s.t < 3.7) this.line('Okay… I’m afraid of the ghost at night. Let’s not go at night.');
+      else if (s.t >= 4.0 && s.t < 6.2) this.line('Goodnight…');
+      else if (s.t >= 6.5 && s.t < 8.4) this.line('zzz…');
+      else this.line('');
+      if (s.t >= 8.7) { this.line(''); Night.drone?.(0); s.stage = 'end'; s.t = 0; this.showEnd(); }
+      return;
+    }
+    if (s.stage === 'end') Den.dark(1);
+  },
+  showChoice() {
+    const ui = this.el('home-ui'); if (!ui) return;
+    const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
+    const card = mk('div', 'home-card');
+    const h = mk('h2', '', 'Go back to campus tonight?');
+    const p = mk('p', '', 'You left your charger at the office. Head back at night after dinner to bring it, or stay home and sleep?');
+    const btns = mk('div', 'home-btns');
+    const yes = mk('button', 'yes', 'Yes, go back tonight');
+    const no = mk('button', 'no', 'No, stay home and sleep');
+    yes.onclick = () => this.pick(true);
+    no.onclick = () => this.pick(false);
+    btns.append(yes, no);
+    card.append(h, p, btns);
+    ui.replaceChildren(card);
+    ui.hidden = false;
+    this.choosing = true;
+    yes.focus?.({preventScroll: true});
+  },
+  pick(yes) {
+    if (!this.choosing || !this.s) return;
+    this.choosing = false;
+    const ui = this.el('home-ui');
+    if (ui) { ui.hidden = true; ui.replaceChildren(); }
+    this.s.stage = yes ? 'yes' : 'no';
+    this.s.t = 0;
+  },
+  showEnd() {
+    const ui = this.el('home-ui'); if (!ui) return;
+    const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
+    const card = mk('div', 'home-end');
+    const b = mk('b', '', 'Dare you to come back at 3:00');
+    const sp = mk('span', '', 'Goodnight. Come back when the clock hits 3:00 AM… if you dare.');
+    const btn = mk('button', '', 'Back to title');
+    btn.onclick = () => location.reload();
+    card.append(b, sp, btn);
+    ui.replaceChildren(card);
+    ui.hidden = false;
+    this.ended = true;
+    btn.focus?.({preventScroll: true});
+  },
+  key(e) {
+    const k = (e.key || '').toLowerCase();
+    if (/^(arrow(left|right|up|down)|tab| |enter|escape|w|a|s|d|e|f|h|i|m|p|q|r|t)$/.test(k)) e.preventDefault?.();
+    if (!this.choosing && !this.ended) return;
+    const ui = this.el('home-ui'); if (!ui) return;
+    const btns = [...ui.querySelectorAll('button')]; if (!btns.length) return;
+    const i = btns.indexOf(document.activeElement);
+    if (k === 'arrowleft' || k === 'arrowup') btns[(i - 1 + btns.length) % btns.length]?.focus?.({preventScroll: true});
+    else if (k === 'arrowright' || k === 'arrowdown' || k === 'tab') btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length]?.focus?.({preventScroll: true});
+    else if ((k === 'enter' || k === ' ') && !e.repeat) (i >= 0 ? btns[i] : btns[0])?.click?.();
   },
 };

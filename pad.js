@@ -53,7 +53,7 @@ const Pad = {
     // One step in a menu, and more of them while it's held
     const way = now[B.up] || ly < -.55 ? 'up' : now[B.down] || ly > .55 ? 'down' : now[B.left] || lx < -.55 ? 'left' : now[B.right] || lx > .55 ? 'right' : ''; let go = ''; if (way !== this.way) { this.way = way; this.next = .38; go = way; } else if (way && (this.next -= dt) <= 0) { this.next = .11; go = way; }
     const dway = now[B.up] ? 'up' : now[B.down] ? 'down' : now[B.left] ? 'left' : now[B.right] ? 'right' : ''; this.dgo = ''; if (dway !== this.dway) { this.dway = dway; this.dnext = .38; this.dgo = dway; } else if (dway && (this.dnext -= dt) <= 0) { this.dnext = .11; this.dgo = dway; }
-    if (Pause.on) { this.drop(); if (Pause.dev) { if (down('close') || down('pause')) Pause.key({key: 'Escape', code: 'Escape', preventDefault() {}}); else this.pick('#menu button', go, down); } else this.paused(go, down); return; } if (typeof Bag !== 'undefined' && Bag.on) { this.drop(); if (down('close') || down('pause') || down('torch')) Bag.close(); else this.pick('#bag button', go, down); return; } if (this.w.titled()) { this.pick('#tours button,#tours a', go, down); return; } if (!this.el('sheet').hidden) { this.drop(); if (down('close') || down('talk')) this.w.talk(); else if (down('pause')) Pause.open(); else this.pick('#phrases button', go, down); return; }
+    if (Pause.on) { this.drop(); if (Pause.dev) { if (down('close') || down('pause')) Pause.key({key: 'Escape', code: 'Escape', preventDefault() {}}); else this.pick('#menu button', go, down); } else this.paused(go, down); return; } if (typeof Bag !== 'undefined' && Bag.on) { this.drop(); if (down('close') || down('pause') || down('torch')) Bag.close(); else this.pick('#bag button', go, down); return; } if (typeof Home !== 'undefined' && Home.on) { this.drop(); if (Home.choosing || Home.ended) this.pick('#home-ui button', go, down); return; } if (this.w.titled()) { this.pick('#tours button,#tours a', go, down); return; } if (!this.el('sheet').hidden) { this.drop(); if (down('close') || down('talk')) this.w.talk(); else if (down('pause')) Pause.open(); else this.pick('#phrases button', go, down); return; }
     if (down('pause')) { this.drop(); Pause.open(); return; } if (typeof Desk !== 'undefined' && Desk.on) { this.drop(); this.desk(dt, go, down, ly, ry); return; } if (typeof Lore !== 'undefined' && Lore.reading || typeof Trap !== 'undefined' && Trap.book) { this.drop(); this.book(dt, ly, ry, now[B.up], now[B.down], down); return; } if (this.w.touring()) { if (lk > .5 && !way.match(/left|right/)) { this.w.roam(); return; } if (down('hurry')) this.w.tour(1); else if (down('behind')) this.w.tour(-1); else this.pick('#steps button', now[B.left] || now[B.right] ? go : '', down); return; }
     this.play(dt, now, down, up, [lx, ly, lk], [rx, ry, rk], go);
   },
@@ -79,13 +79,13 @@ const Pad = {
     for (let i = 0; i < all.length; i++) {
       if (i === idx) continue;
       const r = all[i].getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, dx = x - cx, dy = y - cy;
-      let prim = 0, perp = 0, overlap = 0;
-      if (dir === 'up' && dy < -3) { prim = -dy; perp = abs(dx); overlap = r.right > cr.left && r.left < cr.right; }
-      else if (dir === 'down' && dy > 3) { prim = dy; perp = abs(dx); overlap = r.right > cr.left && r.left < cr.right; }
-      else if (dir === 'left' && dx < -3) { prim = -dx; perp = abs(dy); overlap = r.bottom > cr.top && r.top < cr.bottom; }
-      else if (dir === 'right' && dx > 3) { prim = dx; perp = abs(dy); overlap = r.bottom > cr.top && r.top < cr.bottom; }
+      let prim = 0, gap = 0, centerPerp = 0;
+      if (dir === 'up' && dy < -3) { prim = -dy; centerPerp = abs(dx); gap = max(0, max(cr.left, r.left) > min(cr.right, r.right) ? max(r.left - cr.right, cr.left - r.right) : 0); }
+      else if (dir === 'down' && dy > 3) { prim = dy; centerPerp = abs(dx); gap = max(0, max(cr.left, r.left) > min(cr.right, r.right) ? max(r.left - cr.right, cr.left - r.right) : 0); }
+      else if (dir === 'left' && dx < -3) { prim = -dx; centerPerp = abs(dy); gap = max(0, max(cr.top, r.top) > min(cr.bottom, r.bottom) ? max(r.top - cr.bottom, cr.top - r.bottom) : 0); }
+      else if (dir === 'right' && dx > 3) { prim = dx; centerPerp = abs(dy); gap = max(0, max(cr.top, r.top) > min(cr.bottom, r.bottom) ? max(r.top - cr.bottom, cr.top - r.bottom) : 0); }
       else continue;
-      const s = prim + (overlap ? 0.6 : 2.1) * perp;
+      const s = prim + 2.5 * gap + .05 * centerPerp;
       if (s < bestS) { bestS = s; best = all[i]; }
     }
     const target = best || (wrap && (dir === 'up' || dir === 'down') ? all[(idx + (dir === 'up' ? -1 : 1) + all.length) % all.length] : cur);

@@ -61,7 +61,7 @@ const Hostel = {
   /** Everything goes black, and the next thing they see is dawn.js. */
   faint(w) { this.cut(() => { this.scene = null; this.peeps = null; Folk.hush(); Haunt.stir(); Haunt.reset(); Haunt.k = 1; Haunt.on = true; Own.place.empty = true; Trap.find(); Trap.begin(w); Glass.flat(); Den.s = {t: 0, act: 'dawn', den: null, gift: true}; Haunt.w = w; Haunt.frozen = 1; App.stop(); Voice.stop(); this.fade = null; this.card = 'taken'; Dawn.begin(w, 'hostel'); }, 1.5); },
   /** Held: they can't walk. */
-  get holds() { return !!this.scene || !!this.fade || Loop.stops; },
+  get holds() { return !!this.scene || !!this.fade || Loop.stops || (typeof Home !== 'undefined' && Home.on); },
   light() {
     const s = this.scene; if (!this.inside) return null; if (s?.kind === 'night') return [mix(s.at[0], Folk.w.x, .45), 1.15, -mix(s.at[1], Folk.w.v, .45), -.85 * sm(s.t / .25)]; const [x, v] = this.TABLE; return this.within(Folk.w) || hypot(Folk.w.x - this.LAST[0], Folk.w.v - this.LAST[1]) < 5 ? [x + .35, 1.25, -(v - .1), Haunt.calm ? .8 : .8 + .06 * sin(Folk.t * 9) * sin(Folk.t * 5.3)] : null;
   },

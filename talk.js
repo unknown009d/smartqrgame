@@ -28,6 +28,14 @@ const Talk = {
   bioWait: ['Try wiping your finger.', 'Press it harder.', 'The other one isn’t reading either.', 'We’re going to be marked late.', 'Blow on it. That never works, either.', 'Put it slightly to the left.'],
   bioPlayer: ['“Try again.”', '“Finger not found.”', '“Please wait.” Nothing happens.', 'A little green light blinks, then goes red.'],
   bioPlayerDark: ['“Not recognised.”', '“Time: 03:03.”', 'The screen flickers. “Try again.”'],
+  /** Evening departure greetings and idle activities. */
+  eveHi: [[['', 'Good evening! Heading out—goodnight!']], [['', 'Long day, huh? Bye, goodnight!']], [['', 'Goodnight! Don’t stay back too late.']], [['', 'Heading home too? Goodnight, see you tomorrow!']]],
+  eveBye: ['Bye, goodnight.', 'Goodnight, see you tomorrow.', 'Heading out too—goodnight.'],
+  eveByeReply: ['Goodnight!', 'Bye, goodnight. Get home safe.', 'Goodnight—see you tomorrow.', 'Goodnight! Don’t miss the bus.'],
+  passBye: ['Goodnight!', 'Bye, goodnight!', 'Heading home—goodnight!', 'See you tomorrow, goodnight!'],
+  actMoon: ['Yeah, yeah—just looking at the moon for a second. We’re moving now. Bye, goodnight!', 'Oh! Sorry, zoned out looking up at the sky. Heading out now—goodnight!', 'Yeah, I’m okay! Nice sky tonight. Moving now, bye, goodnight!'],
+  actLamp: ['Yeah, I’m fine—that light keeps flickering, caught my eye. We’re moving now. Bye, goodnight!', 'Oh, didn’t hear you! Just catching my breath under the lamp. Moving now—goodnight!', 'Yeah, all good! Watching the moths around the light. Bye, goodnight!'],
+  actDog: ['He’s the best guard on campus. Okay buddy, gotta go—bye, goodnight!', 'Couldn’t leave without saying bye to him. Heading out now—goodnight!'],
   friends: {
     hi: [[['Joy', 'Oh, hi! Free already?']], [['Mampi', 'Hey. You look like you slept here.']], [['Bikram', 'Morning.'], ['Joy', 'He says that all day.']], [['Joy', 'Hi hi.'], ['Mampi', 'One hi is enough, Joy.']]],
     ask: [[['Joy', 'What are we doing? Working.'], ['Mampi', 'He’s on his second tea.']], [['Bikram', 'Your screen has been blinking since I came. Go and sit down for a moment.']], [['Mampi', 'The orb in your app looks nice. It looked at me first, though.']], [['Joy', 'Lunch is at one. If you’re late, there’s only rice.']], [['Bikram', 'The printer works again. Nobody knows why.'], ['Joy', 'Don’t ask it.']]],
@@ -73,6 +81,12 @@ const Talk = {
   },
   Guard: {
     hi: [[['', 'Good day. Go in, go in.']]], ask: [[['', 'Everybody out by eleven. That’s the rule.']], [['', 'The big gate stays shut. The small one is for people.']], [['', 'That road goes to town. Eight kilometres of trees.']]],
+    late: [
+      [['', 'You shouldn’t be on campus at this hour.'], .5, ['', 'ID card? Or did you forget something inside?']],
+      [['', 'Everybody out by eleven. Look at your phone—what time does it say?']],
+      [['', 'You’re walking very quietly for someone who works here.']],
+      [['', 'Don’t stay till ten to three.'], .7, ['', 'I’m not opening the gate if it locks itself.']],
+    ],
     dark: [{l: [['', 'I count who goes in and who comes out.'], .8, ['', 'It hasn’t matched since the monsoon.']]}, {k: 'walk', l: [['', 'I’ve seen it. From here. I don’t go nearer than here.']]}, {l: [['', 'Don’t walk that road alone at night. If you hear steps, they’re yours. Keep telling yourself that.']]}, {k: 'charger', l: [['', 'They run out, and then they stop there, where you stand. “My charger.” And they turn round.']]}],
     taunt: [[['', 'Move along.']]], me: [[['', 'I only watch the gate.'], 1, ['', 'It’s open. Look, it’s open right now.']]],
   },
@@ -87,6 +101,11 @@ const Talk = {
   Woman: {hi: [[['', 'Hm.']]], ask: [[['', 'I walk here every day. On this side. Not on that one.']]], dark: [{l: [['', 'The trees over there have no birds. Listen.']]}, {l: [['', 'My sister worked in that building. There’s a nice picture of her inside.']]}], taunt: [[['', 'Tch.']]], me: [[['', 'You’re younger than the last one.']]]},
   Director: {
     hi: [[['', 'Yes, good day. Do you need anything?']]], ask: [[['', 'The app. Yes. Very good. Carry on.']], [['', 'Whatever it is, please give it to my assistant.']]],
+    porch: [
+      [['', 'Still here? My car is just coming round. You should head home too.']],
+      [['', 'Good work on SmartQrNav today. Don’t stay back after six.']],
+      [['', 'Waiting for the bus? Don’t miss it tonight.']],
+    ],
     dark: [{k: 'chair', l: [['', 'The… the chair? Which chair?'], .7, ['', 'That’s… that is not your matter of concern.'], ['Assistant', 'I’ll show you the door.'], ['Director', 'Leave. Right now.']]}, {k: 'glasses', l: [['', 'They’re… old photographs. People come and go.'], ['Assistant', 'Sir, the time.'], ['Director', 'Please leave now. I’m working.']]}, {k: 'four', l: [['', 'Who told you four o’clock?'], 1, ['', 'There is some ritual every year. A tradition. Nothing for you.'], ['Assistant', 'Sir.']]}],
     taunt: [[['Assistant', 'I’ll write that down.'], ['Director', 'Please leave now.']]], me: [[['', 'Because…'], 1.3, ['', 'You… you have worked very well this year. That’s all.'], ['Assistant', 'Please go. Now.']]],
   },

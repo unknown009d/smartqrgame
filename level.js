@@ -24,6 +24,12 @@ const GROUNDS = {
   tile: ['Floor tiles', [.80, .81, .78], 2], wood: ['Wooden floor', [.62, .42, .28], 12], carpet: ['Carpet', [.36, .46, .50], 17], concrete: ['Concrete', [.66, .66, .63], 30], paver: ['Paving stones', [.82, .56, .48], 14], path: ['Footpath', [.78, .70, .60], 30],
   road: ['Road', [.34, .335, .33], 16], parking: ['Gravel', [.62, .58, .52], 16], lawn: ['Lawn', [.38, .52, .20], 3], earth: ['Bare earth', [.62, .44, .32], 3], water: ['Water', [.24, .50, .58], 18], forest: ['Trees', [.24, .42, .34], 3],
 };
+const DEV_MODELS = new Set([
+  'computer', 'station', 'labpair', 'laptop', 'tower', 'server',
+  'printer', 'copier', 'projector', 'tv', 'tvstand', 'kiosk', 'bigtv',
+  'ups', 'ac', 'wifi', 'punch', 'facepad', 'roundcam', 'touchpad',
+  'rofilter', 'smoke', 'epodium', 'lift',
+]);
 const LEVEL_Y = {forest: -.024, lawn: -.02, earth: -.018, water: -.012, parking: -.016, road: -.014, path: -.010, paver: -.008, concrete: -.005};
 
 const newLevel = (name = 'New campus') => ({v: 1, id: 'l' + Date.now().toString(36) + floor(random() * 1e4).toString(36), name, floors: [{name: 'Ground floor', h: 3.2}], walls: [], areas: [], objects: [], points: [], paths: [], models: {}, files: {}, start: {x: 0, v: -4, h: 0, f: 0}, next: 1});
@@ -205,15 +211,17 @@ class Place {
   tick(dt, w) {
     const g = this.ground(w.x, w.v, w.y); if (g > w.y) w.y = min(g, w.y + dt * 2.2); else if (g < w.y) { w.fall = w.y - g > .5 ? (w.fall || 0) + 9.8 * dt : 2.2; w.y = max(g, w.y - w.fall * dt); if (w.y === g) w.fall = 0; }
     for (const d of this.doors) { const near = !d.shut && abs(d.y - w.y) < 1.5 && hypot(d.o.x - w.x, d.o.v - w.v) < this.reach, slow = d.slow = max(0, (d.slow || 0) - dt), to = d.push ?? (d.open || near || d.by ? 1 : slow ? .55 : 0), was = this.swing.get(d.o.id); if (was !== to) { if (to && d.side === undefined) { const [, b] = this.inLift({o: d.o, c: cos(d.o.r * RAD), s: sin(d.o.r * RAD)}, w.x, w.v); d.side = b > 0 ? -1 : 1; } const q = was + cl(to - was, -dt * (d.slow ? .16 : 1.6), dt * (d.slow && !near ? .15 : 2.4)); this.swing.set(d.o.id, q); if (!q) d.side = undefined; } }
+    const pwrOff = typeof Sky !== 'undefined' && Sky.powerOff();
     this.ride = null; for (const t of this.lifts) {
       const [a, b] = this.inLift(t, w.x, w.v), inn = abs(a) < .8 * t.z[0] && b > -.85 * t.z[2] && b < .74 * t.z[2] && abs(w.y - t.y) < .6, k = t.ys.findIndex(y => abs(y - t.y) < .01), front = abs(a) < 1.2 && b > .7 * t.z[2] && b < 2.4 ? t.ys.findIndex(y => abs(y - w.y) < .5) : -1;
+      if (pwrOff) { t.to = null; t.open = inn ? min(1, t.open + dt * 1.2) : max(0, t.open - dt * .8); continue; }
       if (inn) this.ride = {t, at: k, moving: t.to !== null};
       if (t.to !== null) { if (t.open > 0) t.open = max(0, t.open - dt * 1.3); else { const d = t.ys[t.to] - t.y, far = min(abs(d), dt * min(1.4, .35 + abs(d) * 1.6)); t.y += sign(d) * far; if (inn) w.y = t.y; if (abs(d) < .004) { t.y = t.ys[t.to]; if (inn) w.y = t.y; t.to = null; t.rang = true; } } }
       else if (inn || front >= 0 && front === k || b > .6 * t.z[2] && b < 1.15 && abs(a) < .6) t.open = min(1, t.open + dt * 1.2); else if (front >= 0) t.to = front; else t.open = max(0, t.open - dt * .8);
     }
   }
   /** Go on to another floor, from inside the lift. */
-  send(k) { const r = this.ride; if (r && !r.moving && k !== r.at) r.t.to = k; }
+  send(k) { if (typeof Sky !== 'undefined' && Sky.powerOff()) return; const r = this.ride; if (r && !r.moving && k !== r.at) r.t.to = k; }
 }
 
 /** Writing in which the letter after the mark \uE000 stands the wrong way round. */
@@ -253,7 +261,7 @@ layout(location=0) out vec4 O; layout(location=1) out vec4 G; uniform vec3 look;
 out vec4 O;
 #endif
 uniform sampler2D sheet, leafy; uniform sampler2DShadow shade; uniform sampler2DArray plan; uniform vec3 eye, glow; uniform vec4 area; uniform float ys[10]; uniform int count;
-uniform vec3 wind; uniform vec2 deep; uniform float facet, mist, only, clip, cap, open, through, night, grid, gridY;
+uniform vec3 wind; uniform vec2 deep; uniform float facet, mist, only, clip, cap, open, through, night, grid, gridY, devOff;
 AIR
 float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }
@@ -327,15 +335,17 @@ void main(){
 #ifdef DRAWN
   if (m != 11) G.z = mix(G.z, .92 - .12 * below, cov);
 #endif
-  float spark = dread.x > 0. && (pool > .003 || m == 5) ? loose(P) * dread.x : 0., lamp_ = pool * spark; pool *= 1. - dread.x;
+  bool dead = devOff > .5 && m == 5;
+  if (dead) b = vec3(.04, .045, .055);
+  float spark = dread.x > 0. && (pool > .003 || m == 5 && !dead) ? loose(P) * dread.x : 0., lamp_ = pool * spark; pool *= 1. - dread.x;
   vec3 lit; float w = .82 + .12 * f.x * f.x + (f.y > 0. ? .18 : -.10) * f.y; float base = P.y - ys[k]; if (base < .3 && !up) w *= .84 + .53 * max(base, 0.);
   vec3 inside = (mix(vec3(.31, .36, .42), vec3(.55, .65, .67), hour.x) + vec3(.50, .37, .23) * min(pool, 1.25) * mix(1.35, 1., hour.x) + open * vec3(.20, .16, .11)) * w + (1. - open) * SK[5] * vec3(2.19, 1.67, 1.21) * t * s;
   float r = m == 11 ? .55 : m == 36 ? .34 + .66 * t : t; vec3 out_ = mix(SK[6], SK[7], f.y * .5 + .5) + SK[5] * r * s + pow(1. - abs(dot(f, d)), 3.) * .22 * SK[5] * max(dot(d, sun), 0.) + vec3(1., .66, .34) * min(pool, 1.4) * mix(.06, .80, hour.y);
-  lit = m == 5 ? vec3(mix(mix(.86, 1.18, hour.y), 1.12, in_)) : mix(out_, inside, in_); 
+  lit = m == 5 && !dead ? vec3(mix(mix(.86, 1.18, hour.y), 1.12, in_)) : mix(out_, inside, in_); 
 #ifdef DRAWN
-  if (m == 1) { lit = max(lit * .9, vec3(.70, .69, .66) * mix(.58, 1., max(hour.x, in_))); b *= 1. + look.y * (st - .5) * .12; } // writing lies in the same light and paint as what it's on
+  if (m == 1 && devOff < .5) { lit = max(lit * .9, vec3(.70, .69, .66) * mix(.58, 1., max(hour.x, in_))); b *= 1. + look.y * (st - .5) * .12; } // writing lies in the same light and paint as what it's on
 #else
-  if (m == 1) lit = max(lit, vec3(.86, .84, .80));
+  if (m == 1 && devOff < .5) lit = max(lit, vec3(.86, .84, .80));
 #endif
 #ifdef DRAWN
   if (m != 1 && m != 5) lit *= mix(vec3(1.), mix(vec3(.91, .96, 1.02), vec3(1.07, 1.01, .92), max(band * (1. - .8 * wx.x * wx.x), in_ * (.52 + .4 * min(pool, 1.)))), look.z) * mix(.92, .93, in_);
@@ -346,7 +356,7 @@ void main(){
 #else
     float edge = 0.;
 #endif
-    if (m == 31) lit = vec3(1.); else { if (m == 5) lit = mix(lit, vec3(.07 + 1.1 * spark), dread.x); else lit = lit * mix(1., mix(.44, .06, in_), dread.x) + vec3(1., .78, .50) * min(lamp_, 1.25) * .8; lit += torch(P, f, edge) + blaze(P, f); }
+    if (m == 31) lit = vec3(1.); else { if (m == 5 && !dead) lit = mix(lit, vec3(.07 + 1.1 * spark), dread.x); else lit = lit * mix(1., mix(.44, .06, in_), dread.x) + vec3(1., .78, .50) * min(lamp_, 1.25) * .8; lit += torch(P, f, edge) + blaze(P, f); }
   } else if (m == 31) lit = vec3(1.); else lit += blaze(P, f); // the fire in the evening
   if (pane) {
     // Is one looking in from outside? By day one hardly sees through then
@@ -435,8 +445,23 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
     const m = matrixOf(o.x, y, o.v, r, (o.p || 0) * RAD, (o.q || 0) * RAD, s); p = {ys: this.ys, d, e, m, s2: s.map(q => q * q), s, y, r: e.r * max(...s), tint: colour(o.c || d.c), stuff: STUFF[o.k || '']?.[1] || 0}; p.glassy = p.stuff >= 20 && p.stuff <= 24; p.pane = p.glassy ? p.stuff : 20; p.inner = this.within(o.x, o.v, o.f); if (p.glassy && e.see) p.stuff = 0; this.pose.set(o, p); return p;
   }
   /** Words or a picture, as a texture. */
-  wording(t, o, d, ratio) {
-    if (t.live) return typeof Cctv === 'undefined' ? {} : Cctv.screen(this);
+  wording(t, o, d, ratio, off = false) {
+    if (t.live) return typeof Cctv === 'undefined' ? {} : Cctv.screen(this, off);
+    if (t.bio && typeof Bio !== 'undefined') return Bio.screen(this, o, off);
+    if (off && t.glow) {
+      const key = 'off_screen';
+      let w = this.words.get(key);
+      if (!w) {
+        const gl = this.gl, c = document.createElement('canvas'); c.width = 16; c.height = 16;
+        const g = c.getContext('2d'); g.fillStyle = '#080a0c'; g.fillRect(0, 0, 16, 16);
+        w = {tex: gl.createTexture(), ratio: 1, ground: [.03, .035, .04]};
+        gl.bindTexture(gl.TEXTURE_2D, w.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+        this.words.set(key, w);
+      }
+      return w;
+    }
     if (t.paint) { const key = 'paint ' + t.paint; let w = this.words.get(key); if (!w) { const gl = this.gl, c = document.createElement('canvas'), W = c.width = ratio > 1 ? 768 : 512, H = c.height = round(W / ratio); Pictures[t.paint](c.getContext('2d'), W, H); w = {tex: gl.createTexture(), ratio, ground: [.9, .88, .82]}; gl.bindTexture(gl.TEXTURE_2D, w.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); this.words.set(key, w); } return w; } // pictures.js
     const img = t.img ?? (d.image ? o.img : null), plain = t.text ?? (t.line === undefined ? o.t ?? d.text ?? '' : (o.t ?? d.text).split('\n')[t.line] ?? ''), text = this.twist ? this.twist(plain) : plain, arrow = t.arrow ?? o.o?.arrow, ground = t.ground ?? hex(o.c || d.c), light = colour(ground).reduce((a, q, i) => a + q * [.3, .59, .11][i], 0) > .56, ink = t.ink || (o.ink ?? (!o.c && d.ink)) || (light ? '#1b2a30' : '#ffffff'), key = [text, arrow, ground, ink, t.fit ? 'fit' : ratio.toFixed(2), t.bare, t.plain, img, t.mirror, t.raised].join('|');
     let w = this.words.get(key); if (w) return w; if (!text && !img && !t.always && !d.image && (!arrow || t.line !== undefined)) { this.words.set(key, w = {}); return w; }
@@ -480,7 +505,8 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
     gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     if (bare) { gl.clearColor(...bare, 1); gl.clear(gl.COLOR_BUFFER_BIT); } else { const d = this.dome; gl.useProgram(d.p); Sky.give(gl, d.u, sky, false, this.time); gl.uniform2fv(d.u.deep, deep); gl.uniform3fv(d.u.f, cam.f); gl.uniform3fv(d.u.r, cam.r); gl.uniform3fv(d.u.u, cam.u); gl.uniform4f(d.u.lens, cam.t, cam.aspect, cam.ox, cam.oy); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     ink && ink.shapes(true); gl.enable(gl.DEPTH_TEST); gl.useProgram(prog); if (LOOK) gl.uniform3f(u.look, LOOK.bands, LOOK.stroke, LOOK.cool); const ys = [...this.ys, ...Array(10).fill(1e6)].slice(0, 10), topY = upTo < L.floors.length ? this.ys[upTo] + min(cut, L.floors[upTo].h - (open ? SLAB + .02 : -.01)) : 1e6, roofY = upTo < L.floors.length && open ? this.ys[upTo + 1] - SLAB + .19 : 1e6;
-    gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniformMatrix4fv(u.light, false, this.light); gl.uniform3fv(u.eye, cam.eye); Sky.give(gl, u, sky); gl.uniform1f(u.mist, mist); gl.uniform2fv(u.deep, deep); gl.uniform1f(u.only, 1); gl.uniform3fv(u.wind, wind); gl.uniform4fv(u.area, this.area); gl.uniform1fv(u.ys, ys); gl.uniform1i(u.count, L.floors.length); gl.uniform1f(u.open, open ? 1 : 0); gl.uniform1f(u.night, this.time * 1.4); gl.uniform1f(u.facet, 0); gl.uniform1f(u.cap, 0); gl.uniform1f(u.through, 0); gl.uniform3f(u.glow, 0, 0, 0); gl.uniform4f(u.paint, 0, 0, 0, 0); gl.uniform1f(u.pane, 20); gl.uniform1f(u.tie, this.tie ?? TIE); gl.uniform1f(u.stuff, 0); gl.uniform3f(u.tint, .7, .7, .7);
+    gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniformMatrix4fv(u.light, false, this.light); gl.uniform3fv(u.eye, cam.eye); Sky.give(gl, u, sky); gl.uniform1f(u.mist, mist); gl.uniform2fv(u.deep, deep); gl.uniform1f(u.only, 1); gl.uniform3fv(u.wind, wind); gl.uniform4fv(u.area, this.area); gl.uniform1fv(u.ys, ys); gl.uniform1i(u.count, L.floors.length); gl.uniform1f(u.open, open ? 1 : 0); gl.uniform1f(u.night, this.time * 1.4); gl.uniform1f(u.facet, 0); gl.uniform1f(u.cap, 0); gl.uniform1f(u.through, 0); gl.uniform3f(u.glow, 0, 0, 0); gl.uniform4f(u.paint, 0, 0, 0, 0); gl.uniform1f(u.pane, 20); gl.uniform1f(u.tie, this.tie ?? TIE); gl.uniform1f(u.stuff, 0); gl.uniform3f(u.tint, .7, .7, .7); if (u.devOff) gl.uniform1f(u.devOff, 0);
+    const pwrOff = !bare && !day && typeof Sky !== 'undefined' && Sky.powerOff();
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.plan); gl.uniform1i(u.plan, 2); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shade); gl.uniform1i(u.shade, 1); Leaves.bind(gl, u.leafy); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.sheet); gl.uniform1i(u.sheet, 0);
     const m = cam.vp, planes = [[1, 0], [-1, 0], [1, 1], [-1, 1]].map(([k, r]) => { const q = [0, 1, 2, 3].map(j => m[j * 4 + 3] + k * m[j * 4 + r]), l = hypot(q[0], q[1], q[2]); return q.map(z => z / l); });
     const still = (p, most) => { if (!p?.n) return; gl.uniformMatrix4fv(u.model, false, ONE); gl.uniform3f(u.stretch, 1, 1, 1); gl.bindVertexArray(p.vao); if (p.cells) for (const c of this.sight(p.cells, planes, cam.eye, most)) gl.drawArrays(gl.TRIANGLES, c.at, c.n); else gl.drawArrays(gl.TRIANGLES, 0, p.n); }, part = (q, m, s2) => { if (!q?.n) return; gl.uniformMatrix4fv(u.model, false, m); gl.uniform3fv(u.stretch, s2); gl.bindVertexArray(q.vao); gl.drawArrays(gl.TRIANGLES, 0, q.n); };
@@ -491,14 +517,16 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
     let storey = 0; while (storey + 1 < this.ys.length - 1 && cam.eye[1] > this.ys[storey + 1] + .3) storey++; const inside = !open && !bare && this.within(cam.eye[0], -cam.eye[2], storey); // what stands indoors is mostly hidden from outside and from other storeys
     const list = ghost ? [...L.objects, ...ghost] : L.objects; for (const o of list) { if (o.f > upTo || o === skip || o.hidden || hide?.(o)) continue; const q = this.at(o); if (!q || q.d.walks && people || q.d.plan && !open && !bare) continue; const x = o.x, y = q.y, z = -o.v; if (planes.some(k => k[0] * x + k[1] * y + k[2] * z + k[3] < -q.r)) continue; const far = hypot(x - cam.eye[0], y - cam.eye[1], z - cam.eye[2]); if (!open && q.r / far < (!q.inner || bare || q.d.tall || q.d.on === 'opening' ? .0035 : inside && o.f === storey ? .012 : .035) * less) continue; q.far = far; seen.push([o, q]); } if (LIGHT) seen.sort((a, b) => a[1].far - b[1].far);
     const swung = (o, q, k) => { const at = q.e.parts[k].at, name = k.split('.')[0]; let t; if (name === 'spin') { const a = o.o?.off ? .4 : (this.fans ?? this.time) * (at[3] ? 14 : 7); t = at[3] ? matrixOf(at[0], at[1], at[2], 0, 0, a) : matrixOf(at[0], at[1], at[2], a); } else if (name === 'swivel') { t = matrixOf(at[0], at[1], at[2], this.swivel?.get(o.id) ?? 0); } else if (q.d.door) { const w = o.o?.way, g = sel?.has(o) && !o.o?.locked ? .85 : this.swing.get(o.id) ?? (o.o?.open ? 1 : 0), a = g * 1.45 * (w === 'back' ? -1 : w === 'front' ? 1 : this.side?.(o.id) ?? 1), over = name === 'leaf' && !q.e.parts.leaf2 && o.o?.hinge; if (w === 'slide') t = matrixOf(at[0] + (name === 'leaf' ? 1 : -1) * (over ? 1 : -1) * g * abs(at[0]) * (q.e.parts.leaf2 ? .94 : 1.9), at[1], at[2] + (g ? .15 : 0), 0); else t = over ? matrixOf(-at[0], at[1], at[2], PI + a) : matrixOf(at[0], at[1], at[2], name === 'leaf' ? -a : a); } else if (q.d.gate && (name === 'bigL' || name === 'bigR')) { const g = this.bigSwing?.get(o.id) ?? (o.o?.closed ? 0 : 1); t = matrixOf(at[0], at[1], at[2], (name === 'bigL' ? 1.42 : -1.42) * g); } else t = matrixOf(at[0], at[1], at[2], q.d.gate ? this.gate(o) : 0); return times(q.m, t); };
-    const own = (o, q) => { gl.uniform3fv(u.tint, q.tint); gl.uniform1f(u.stuff, q.stuff); gl.uniform1f(u.pane, q.pane); const s = sel?.has(o); gl.uniform3f(u.glow, s ? .10 : 0, s ? .05 : 0, 0); gl.uniform1f(u.clip, o.f < upTo ? 1e6 : q.d.tall || q.d.on === 'opening' ? (cut < 9 && (q.d.on === 'opening' || q.d.lift || /pillar/.test(q.d.id)) ? topY : roofY) : 1e6); };
+    const own = (o, q) => { gl.uniform3fv(u.tint, q.tint); gl.uniform1f(u.stuff, q.stuff); gl.uniform1f(u.pane, q.pane); if (u.devOff) gl.uniform1f(u.devOff, pwrOff && DEV_MODELS.has(o.m) ? 1 : 0); const s = sel?.has(o); gl.uniform3f(u.glow, s ? .10 : 0, s ? .05 : 0, 0); gl.uniform1f(u.clip, o.f < upTo ? 1e6 : q.d.tall || q.d.on === 'opening' ? (cut < 9 && (q.d.on === 'opening' || q.d.lift || /pillar/.test(q.d.id)) ? topY : roofY) : 1e6); };
     const lifts = (o, q, see) => { const t = this.lifts.get(o.id), base = q.y, y = (t?.y ?? base) - base; if (!see) part(q.e.parts.cabin.gpu, times(q.m, matrixOf(0, y, 0, 0)), q.s2); if (see) return; for (let f = o.f; f <= topOf(L, o) && f <= upTo; f++) { const k = f === o.f ? 0 : this.ys[f] - base, d = t && abs(t.y - base - k) < .05 ? sm(t.open) * .46 : 0; gl.uniform1f(u.clip, f === upTo && open ? topY : 1e6); part(q.e.parts.leaf.gpu, times(q.m, matrixOf(-d, k, 0, 0)), q.s2); part(q.e.parts.leaf2.gpu, times(q.m, matrixOf(d, k, 0, 0)), q.s2); } };
     for (const [o, q] of seen) { own(o, q); part(q.e.gpu, q.m, q.s2); if (q.d.lift) { lifts(o, q); continue; } for (const k in q.e.parts) if (!/glass/.test(k)) part(q.e.parts[k].gpu, swung(o, q, k), q.s2); }
     gl.uniform1f(u.clip, 1e6); gl.uniform1f(u.stuff, 0); gl.uniform3f(u.glow, 0, 0, 0);
-    for (const [o, q] of seen) if (q.e.tags.length && q.far < 90) for (const t of q.e.tags) { if (q.d.lift && o.f + t.of > upTo || cut < 9 && o.f === upTo && (q.d.on === 'opening' || q.d.lift) && q.y + t.y * q.s[1] > topY) continue; const s = q.s, txt = q.d.lift ? {...t, text: String(o.f + t.of || 'G')} : t, y = q.d.lift ? {...t, y: t.y} : t, wd = this.wording(txt, o, q.d, t.w * s[0] / (t.h * s[1])); if (!wd.tex) continue; const hh = t.h, ww = t.fit ? min(t.w, hh * s[1] * wd.ratio / s[0]) : t.w, k = (t.v < 0 ? -1 : 1);
+    for (const [o, q] of seen) if (q.e.tags.length && q.far < 90) for (const t of q.e.tags) { if (q.d.lift && o.f + t.of > upTo || cut < 9 && o.f === upTo && (q.d.on === 'opening' || q.d.lift) && q.y + t.y * q.s[1] > topY) continue; const s = q.s, txt = q.d.lift ? {...t, text: String(o.f + t.of || 'G')} : t, y = q.d.lift ? {...t, y: t.y} : t, scrOff = pwrOff && (t.live || t.bio || t.glow), wd = this.wording(txt, o, q.d, t.w * s[0] / (t.h * s[1]), scrOff); if (!wd.tex) continue; const hh = t.h, ww = t.fit ? min(t.w, hh * s[1] * wd.ratio / s[0]) : t.w, k = (t.v < 0 ? -1 : 1);
+      if (u.devOff) gl.uniform1f(u.devOff, scrOff ? 1 : 0);
       if (t.thick) { gl.uniform4f(u.paint, ...wd.ground.map(z => z * .7), 1); part(this.block, times(q.m, times(matrixOf(y.x, y.y - hh / 2 - .012, y.v - .012 * cos(t.r || 0), t.r || 0, t.p || 0), matrixOf(0, 0, 0, 0, 0, 0, [ww + .024, hh + .024, .02]))), q.s2); gl.uniform4f(u.paint, 0, 0, 0, 0); }
       gl.bindTexture(gl.TEXTURE_2D, wd.tex); if (t.raised) for (let k = q.far < 40 ? 6 : 2, i = 1; i <= k; i++) part(this.quad, times(q.m, matrixOf(y.x, y.y, y.v - t.raised * i / k * cos(t.r || 0), t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]);
-      if (t.live) gl.uniform3f(u.glow, -1, 0, 0); /* it shines by itself */ part(this.quad, times(q.m, matrixOf(y.x, y.y, y.v, t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]); if (t.live) gl.uniform3f(u.glow, 0, 0, 0); }
+      if ((t.live || t.bio) && !scrOff) gl.uniform3f(u.glow, -1, 0, 0); /* it shines by itself */ part(this.quad, times(q.m, matrixOf(y.x, y.y, y.v, t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]); if ((t.live || t.bio) && !scrOff) gl.uniform3f(u.glow, 0, 0, 0); }
+    if (u.devOff) gl.uniform1f(u.devOff, 0);
     gl.bindTexture(gl.TEXTURE_2D, this.sheet); if (codes && this.qr) { gl.bindTexture(gl.TEXTURE_2D, this.qr); for (const p of L.points) if (p.code && p.f <= upTo) part(this.code, matrixOf(p.code[0], this.ys[p.f] + .014 + upAt(L, p.f, ...p.code), p.code[1], 0), [1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, this.sheet); }
     if (people) { gl.uniform2f(u.snow, 0, 0); gl.uniform1f(u.facet, LOOK ? 0 : 1); people(this); gl.uniform1f(u.facet, 0); gl.uniform4f(u.paint, 0, 0, 0, 0); }
     // What's see-through comes last, from the back to the front

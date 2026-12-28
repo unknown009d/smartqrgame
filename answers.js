@@ -19,6 +19,19 @@ const Answers = {
   'Please leave now. I’m working.': [['Sorry.', ['', 'Yes. So am I.'], {end: 1}], ['Why does one of them always wear dark glasses?', ['', 'The flash. It was a strong flash.'], ['Assistant', 'Every year, sir?'], .5, ['Director', 'Every year.'], {k: 'glasses'}], ['You’re sweating.', ['', 'It’s warm in here.'], ['Assistant', 'It’s nineteen degrees, sir.']]],
   'Sir.': [['What kind of ritual?', ['', 'A small one. With flowers.'], .8, ['', 'You like flowers?'], {k: 'ritual', r: [['I do.', ['', 'Good. That’s good. There’ll be many.']], ['Not really.', ['', 'You won’t have to look at them.']]]}], ['At four in the morning?', ['', 'It’s quieter then.']], ['Can I come?', ['', '…'], 1.4, ['Assistant', 'That was a question, sir. If one can come.'], {end: 1}]],
   'Please go. Now.': [['What did I do?', ['', 'Nothing. That’s what’s so hard about it.'], {end: 1}], ['I’m going.', ['', 'By daylight. Promise me that.'], {end: 1}]],
+  'Still here? My car is just coming round. You should head home too.': [
+    ['Just wrapping up.', ['', 'Don’t wrap up too long. The gate closes at eleven.'], {end: 1}],
+    ['Nice car, sir.', ['', 'Thank you. It knows the road home better than I do.'], {end: 1}],
+    ['Could I get a drop to the gate?', ['', 'Walk with the others. It’s only fifty metres.'], {end: 1}],
+  ],
+  'Good work on SmartQrNav today. Don’t stay back after six.': [
+    ['Thank you, sir. Heading out now.', ['', 'Good. See you tomorrow morning.'], {end: 1}],
+    ['I left my charger inside.', ['', 'Pick it up quickly. Not after dark.'], {k: 'charger', end: 1}],
+  ],
+  'Waiting for the bus? Don’t miss it tonight.': [
+    ['I’ll catch it.', ['', 'Good. Don’t walk the road alone.'], {end: 1}],
+    ['I might stay a bit longer.', ['', 'I wouldn’t advise that.'], {end: 1}],
+  ],
   // ---- Students outside and in the Library ----
   'Oh, hi. Are you the one with the app?': [['That’s me.', ['', 'It told me good morning. At four in the afternoon.']], ['Did it help you?', ['', 'It found the toilet. That’s more than the teachers do.']]],
   'My phone says turn right. It has said that since the gate.': [['Then you’ve been round four times.', ['', 'Five. I thought it knew something.']], ['Scan a code on the floor.', ['', 'Oh. I thought those were tiles.']]],
@@ -120,6 +133,43 @@ const Answers = {
   'The clock over the door stops at three past three. I set it every morning.': [['Get a new one.', ['', 'That is the new one.'], {k: '303'}], ['Why don’t you leave it?', ['', 'Because then it goes on. Backwards.']]],
   'No. Don’t sit down. Go home.': [['You’re the third who says that.', ['', 'Then why are you still counting?'], {end: 1}], ['What’s in that diary?', ['', 'You. A little. Near the end.'], {end: 1, k: 'ritual'}]],
   // ---- The guards ----
+  'It’s past midnight. What are you doing coming in now?': [
+    ['I left my charger at my desk.', ['', 'Your charger.'], .6, ['', 'Everybody says the charger.'], .5, ['', 'Go in if you must. Get out before ten to three.'], {k: 'charger', end: 1}],
+    ['I work here. Just finishing something.', ['', 'At twelve in the night?'], .5, ['', 'Your Startup Centre has been dark since six. Show me your badge, then.'], {r: [
+      ['I left my badge inside.', ['', 'Of course you did.'], .6, ['', 'Go on, then. I’m writing your name down.'], {end: 1}],
+      ['It’s right here.', ['', 'Hm. All right.'], .5, ['', 'Don’t take the lift to the second floor. Not after twelve.'], {end: 1}],
+      ['None of your business.', ['', 'It’s my gate. Remember that when you want back out.'], {x: 1, end: 1}],
+    ]}],
+    ['Just walking around.', ['', 'Walking around an empty campus at midnight?'], .6, ['', 'You’re either brave or stupid.'], .4, ['', 'Stay on the main road. Don’t go upstairs.'], {end: 1}],
+    ['Why are you still awake?', ['', 'Because the last guard who slept at twelve didn’t wake up here.'], .7, ['', 'Now go home before I lock the small gate.'], {k: 'walk', end: 1}],
+  ],
+  'Everybody left hours ago. What brings you back this late?': [
+    ['Forgot my charger inside.', ['', 'Go fast, then.'], .5, ['', 'Don’t still be in there when the clock turns.'], {k: 'charger', end: 1}],
+    ['Checking the server.', ['', 'You IT people never sleep.'], .5, ['', 'If the lights flicker in the corridor, come straight back out.'], {end: 1}],
+    ['Just passing by.', ['', 'Then keep passing. Nothing good stays open after ten.'], {end: 1}],
+  ],
+  'Back already? Or did you hear something inside?': [
+    ['I heard knocking in the corridor.', ['', 'Told you.'], .6, ['', 'Don’t answer any door that knocks from the inside.'], {k: 'walk', end: 1}],
+    ['Nothing. Just leaving.', ['', 'Good. Don’t look back until you pass the trees.'], {end: 1}],
+    ['Is the gate still open?', ['', 'For now.'], .6, ['', 'Until ten to three. After that it’s not up to me.'], {end: 1}],
+  ],
+  'ID card? Or did you forget something inside?': [
+    ['Forgot my charger.', ['', 'Always the charger.'], .6, ['', 'Take it and leave. Don’t sit down at your desk.'], {k: 'charger'}],
+    ['I’m staff. You saw me this morning.', ['', 'I see a lot of people in the morning.'], .6, ['', 'Not all of them are the same people at night.']],
+    ['Just checking the campus.', ['', 'Nobody checks a campus at this hour except me.'], .5, ['', 'Keep your phone light ready.']],
+  ],
+  'Everybody out by eleven. Look at your phone—what time does it say?': [
+    ['I lost track of time.', ['', 'People lose more than time in that building.'], .5, ['', 'Go home.']],
+    ['I’ll only be five minutes.', ['', 'That’s what the last one said at twelve.'], .7, ['', 'I found his shoes at four.'], {k: 'four'}],
+  ],
+  'You’re walking very quietly for someone who works here.': [
+    ['I didn’t want to wake anyone.', ['', 'Nobody sleeps here.'], .5, ['', 'And the ones who don’t sleep already heard you at the gate.']],
+    ['Just tired.', ['', 'Then go home and sleep. Not here.']],
+  ],
+  'I’m not opening the gate if it locks itself.': [
+    ['Locks itself?', ['', 'Chains and all.'], .6, ['', 'I don’t even keep a key for that chain.'], {k: '303'}],
+    ['I’ll be out before then.', ['', 'Make sure you are.']],
+  ],
   'Good day. Go in, go in.': [['Busy day?', ['', 'Many in. Many will stay long today.']], ['Is the gate always open?', ['', 'By day. At night it does what it wants.']]],
   'Everybody out by eleven. That’s the rule.': [['And whoever isn’t?', ['', 'I lock up at eleven. I don’t look back.']], ['Who made the rule?', ['', 'Somebody who had stayed.']]],
   'The big gate stays shut. The small one is for people.': [['And the big one?', ['', 'For the bus. For flowers, once a year.']], ['Makes sense.', ['', 'It does until you hear it move.']]],

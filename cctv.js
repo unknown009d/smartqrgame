@@ -14,7 +14,20 @@ const Cctv = {
   /** The screen, if this campus has one. */
   find() { if (this.of !== Own.L) { this.of = Own.L; this.tv = Own.L.base === 'nielit' && Own.L.floors.length > 2 ? Own.L.objects.find(o => o.o?.cctv && o.f === 2) || null : null; } return this.tv; },
   /** What level.js puts on it. */
-  screen(s) { const gl = s.gl; if (this.gl === gl) return this.page; this.gl = gl; const c = this.c = document.createElement('canvas'); c.width = this.W; c.height = this.H; this.g = c.getContext('2d'); for (let i = 0; i < 4; i++) this.tile(i, null); this.page = {tex: gl.createTexture(), ratio: this.W / this.H, ground: [0, 0, 0]}; this.send(); return this.page; },
+  screen(s, off = false) {
+    const gl = s.gl, dead = off || (typeof Sky !== 'undefined' && Sky.powerOff());
+    if (this.gl !== gl) {
+      this.gl = gl; const c = this.c = document.createElement('canvas'); c.width = this.W; c.height = this.H; this.g = c.getContext('2d');
+      this.page = {tex: gl.createTexture(), ratio: this.W / this.H, ground: [0, 0, 0]};
+      this.wasOff = null;
+    }
+    if (dead) {
+      if (this.wasOff !== true) { this.g.fillStyle = '#07090b'; this.g.fillRect(0, 0, this.W, this.H); this.send(); this.wasOff = true; }
+      return this.page;
+    }
+    if (this.wasOff !== false) { for (let i = 0; i < 4; i++) this.tile(i, null); this.send(); this.wasOff = false; }
+    return this.page;
+  },
   send() { const gl = this.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.page.tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); },
   get grain() { if (this.grain_) return this.grain_; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 384; c.height = 256; const d = g.createImageData(384, 256); for (let i = 0; i < d.data.length; i += 4) { const q = random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return this.grain_ = c; },
   stamp() { const d = Sky.date(), two = n => String(n).padStart(2, '0'), s = Haunt.on ? 59 - floor(this.t) % 60 : floor(this.t) % 60; return `${two(d.getDate())}-${two(d.getMonth() + 1)}-${d.getFullYear()}  ${two(d.getHours())}:${two(d.getMinutes())}:${two(s)}`; }, // at night its seconds run backwards
@@ -49,6 +62,7 @@ const Cctv = {
   watched(w) { const o = this.find(); if (!o || w.f !== 2 || hypot(o.x - w.x, o.v - w.v) > 8) return false; const r = o.r * RAD; return (w.x - o.x) * sin(r) + (w.v - o.v) * cos(r) > .2 && abs(ang(atan2(o.x - w.x, o.v - w.v) - w.h)) < 1.15; },
   clear() { this.n = [0, 0, 0, 0]; this.seen = 0; this.lost = 0; },
   tick(dt, w, crowd) {
+    if (typeof Sky !== 'undefined' && Sky.powerOff()) return;
     this.t += dt; if (!this.page || Haunt.frozen || !this.watched(w)) { this.away = (this.away || 0) + dt; if (this.away > 1.2) { this.with = false; if (this.n[3] > 5) this.n[3] = 0; } return; } // looking round: nobody's there, and then not on the screen either
     if (this.away > 25) this.clear(); this.away = 0; const night = Haunt.on && Her.ready; if (night !== this.night_) { this.night_ = night; this.clear(); } this.seen += dt; if ((this.due -= dt) > 0) return; this.due = (night ? .30 : .24) * (LIGHT ? 2 : 1) * (Haunt.calm ? 2 : 1);
     const i = this.next; this.next = (i + 1) % 4; if (!night) { this.shoot(i, (r, y) => { r.rise = y; crowd(r); }); this.send(); return; }

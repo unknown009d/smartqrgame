@@ -4,12 +4,14 @@
 // or out along the campus driveway and main road.
 const Rides = {
   DIR_COLOR: '#34475a', DIR_AT: [-12.8, -8.8, 170], DIR_SCALE: [.92, .94, .92],
-  GATE: [6.2, -59.1], ready: false, by: new Map(), live: [], car: null, gateOpen: 0, hum: 0,
+  DIR_PICKUP: [-2.6, -10.8],
+  DRIVER: {hair: 'short', skin: '#9c6238', c: '#d8dadf', wear: 'shirt', legs: '#2b323b', tall: .5},
+  GATE: [6.2, -59.1], ready: false, by: new Map(), live: [], car: null, gateOpen: 0, hum: 0, dirCarReady: false,
 
   /** Assign parked vehicles to people who commute on wheels, and create the Director's hatchback. */
   start() {
     if (this.ready || !Own.on || !Own.L) return; this.ready = true;
-    this.by.clear(); this.live = []; this.gateOpen = 0;
+    this.by.clear(); this.live = []; this.gateOpen = 0; this.dirCarReady = false;
     const L = Own.L, P = Own.place;
     // Director's dark blue-slate small hatchback parked by the Admin Block west forecourt
     this.car = {
@@ -20,21 +22,43 @@ const Rides = {
     const dir = Folk.by.Director;
     if (dir) { dir.ride = this.car; this.by.set(dir, this.car); }
 
+    // Existing parked cars/SUVs on the west forecourt/lawn
+    const cars = L.objects.filter(o => /^(car|suv)$/.test(o.m) && o.x < -15 && o.v < -5);
+    const carById = new Map(cars.map(o => [o.id, []]));
+    for (const q of new Set([...P.cells.values()].flat())) if (carById.has(q.id)) carById.get(q.id).push(q);
+    const carDrivers = [Folk.by.Officer, Folk.by['Officer 2'], ...Folk.all.filter(p => p.roam !== undefined && !p.bus).slice(2, 3)].filter(Boolean);
+    const freeCars = cars.slice().sort((a, b) => hypot(a.x + 21.6, a.v + 8.6) - hypot(b.x + 21.6, b.v + 8.6));
+    for (const p of carDrivers) {
+      if (!freeCars.length || p.ride) continue;
+      const o = freeCars.shift();
+      const s = scaleOf(o);
+      const rec = {
+        kind: o.m, id: o.id, m: o.m, c: o.c || MODELS[o.m]?.c || '#5c6670', s,
+        o, boxes: carById.get(o.id) || [],
+        park: {x: o.x, v: o.v, h: o.r * RAD},
+        half: o.m === 'suv' ? [0.89 * s[0], 2.1 * s[2]] : [0.81 * s[0], 1.85 * s[2]], shown: true,
+      };
+      p.ride = rec; this.by.set(p, rec);
+    }
+    // Officer 3 carpools with Officer 2 if Officer 2 has a car
+    const o2 = Folk.by['Officer 2'], o3 = Folk.by['Officer 3'];
+    if (o2?.ride && /^(car|suv)$/.test(o2.ride.kind) && o3 && !o3.ride) o3.carpool = o2;
+
     // Existing parked motorbikes & scooters along the lawn (-26 < x < -14, v < -45)
     const bikes = L.objects.filter(o => /motorbike|scooter/.test(o.m) && o.x > -26 && o.x < -14 && o.v < -45);
     const byId = new Map(bikes.map(o => [o.id, []]));
     for (const q of new Set([...P.cells.values()].flat())) if (byId.has(q.id)) byId.get(q.id).push(q);
-    // Rider preference order: officers, Ponit, Mampi, Rupa, then roaming colleagues
+    // Rider preference order: Ponit, Mampi, Rupa, then officers/colleagues who don't already have a car
     const riders = [
-      'Officer', 'Officer 2', 'Ponit', 'Mampi', 'Rupa', 'Officer 3',
-      ...Folk.all.filter(p => p.roam !== undefined && !p.bus).slice(0, 2).map(p => p),
+      'Ponit', 'Mampi', 'Rupa', 'Officer', 'Officer 2', 'Officer 3',
+      ...Folk.all.filter(p => p.roam !== undefined && !p.bus).slice(0, 2),
     ].map(x => typeof x === 'string' ? Folk.by[x] : x).filter(Boolean);
 
     // Pair riders to motorbike/scooter matching preference when available
     const wantType = {Mampi: 'scooter', Rupa: 'scooter', 'Officer 3': 'scooter', Ponit: 'motorbike', Officer: 'motorbike', 'Officer 2': 'motorbike'};
     const free = bikes.slice();
     for (const p of riders) {
-      if (!free.length || p.ride) continue;
+      if (!free.length || p.ride || p.carpool) continue;
       const pref = wantType[p.id];
       let idx = pref ? free.findIndex(o => o.m === pref) : -1;
       if (idx < 0) idx = 0;
@@ -55,7 +79,7 @@ const Rides = {
   has(p) { return !!p?.ride; },
   /** Where a rider walks to board their parked vehicle. */
   spot(p) {
-    const r = p.ride, d = r.kind === 'car' ? 1.15 : 0.72, h = r.park.h;
+    const r = p.ride, d = r.kind === 'car' || r.kind === 'suv' ? 1.15 : 0.72, h = r.park.h;
     // Left side of the car/bike
     return {x: r.park.x + cos(h) * d, v: r.park.v - sin(h) * d, h: h + PI / 2, f: 0};
   },
@@ -66,18 +90,23 @@ const Rides = {
     if (on) Folk.absent.delete(r.o.id); else Folk.absent.add(r.o.id);
     for (const b of r.boxes || []) b.off = !on;
   },
-  /** Build a campus driveway path from the parking spot out through the big gate onto the main road. */
-  wayOut(r, dir = 1) {
-    const {x, v} = r.park;
-    const pts = r.kind === 'car'
-      ? [[x, v], [-8.5, -10.4], [-2.8, -16.8], [3.6, -29.2], [6.4, -39.5], [6.2, -50.5], [6.2, -59.1], [6.2, -68.5]]
-      : [[x, v], [x + 4, v - 2.4], [-6, -51.5], [5.4, -52.8], [6.2, -59.1], [6.2, -68.5]];
-    // Continue along the road outside, east or west
+  /** Build a campus driveway path from any starting point out through the big gate onto the main road. */
+  wayOutFrom(x, v, kind, dir = 1) {
+    const isCar = kind === 'car' || kind === 'suv';
+    let pts;
+    if (isCar && v > -30) {
+      pts = [[x, v], ...(x < -16 ? [[x + 5, min(v - 1.5, -10.5)]] : []), [-8.5, -10.4], [-3.2, -16.5], [4.2, -29.1], [7.2, -38.5], [6.8, -50.3], [6.2, -59.1], [6.2, -68.5]];
+    } else if (isCar) {
+      pts = [[x, v], [x + 6, v + 1.5], [-6, -51.5], [5.4, -52.8], [6.2, -59.1], [6.2, -68.5]];
+    } else {
+      pts = [[x, v], [x + 4, v - 2.4], [-6, -51.5], [5.4, -52.8], [6.2, -59.1], [6.2, -68.5]];
+    }
     const road = dir > 0
       ? [[16, -73.8], [38, -76.5], [66, -81.8], [94, -86.5]]
       : [[-6, -72.2], [-28, -71.5], [-52, -72.2], [-72, -76.5]];
     return this.smooth([...pts, ...road]);
   },
+  wayOut(r, dir = 1) { return this.wayOutFrom(r.park.x, r.park.v, r.kind, dir); },
   wayIn(r, dir = -1) {
     const out = this.wayOut(r, dir);
     return this.smooth(out.p.slice().reverse());
@@ -103,16 +132,72 @@ const Rides = {
     return {x: (a[0] + b[0]) / 2, v: (a[1] + b[1]) / 2, h: atan2(b[0] - a[0], b[1] - a[1])};
   },
 
-  /** Called when a rider arrives at their parked vehicle to leave campus. */
+  /** Chauffeur drives the Director's dark blue-slate hatchback round to the Admin Porch. */
+  callDirectorCar() {
+    const dir = Folk.by.Director;
+    if (!dir || !this.car || this.live.some(l => l.r === this.car)) return false;
+    this.dirCarReady = false; this.car.shown = false;
+    const line = this.smooth([[this.DIR_AT[0], this.DIR_AT[1]], [-8.2, -10.4], this.DIR_PICKUP]);
+    this.live.push({p: dir, driver: this.DRIVER, passengers: [], r: this.car, mode: 'pickup', line, s: 0, go: 0, max: 4.5, t: 0, horn: 0, hum: 0, hold: 0, x: this.DIR_AT[0], v: this.DIR_AT[1], h: this.DIR_AT[2] * RAD});
+    return true;
+  },
+  /** Porch-side boarding spot beside the waiting Director car. */
+  directorDoor() {
+    const l = this.live.find(q => q.r === this.car);
+    if (l) return {x: l.x + cos(l.h) * 1.15, v: l.v - sin(l.h) * 1.15, h: l.h, f: 0, y: 0};
+    return {x: -1.5, v: -9.8, h: PI, f: 0, y: 0};
+  },
+  /** Director gets into the waiting hatchback and his driver takes him out through the big gate. */
+  boardDirector() {
+    const dir = Folk.by.Director;
+    const l = this.live.find(q => q.r === this.car);
+    if (!l) { if (dir) { dir.dirLeave = false; this.board(dir); } return; }
+    if (!l.passengers.includes(l.p)) l.passengers.push(l.p);
+    l.p.dirLeave = false; l.p.dirGone = true; l.p.at = ''; l.p.off = true; l.p.riding = true; l.p.path = null; l.p.legs = null;
+    this.dirCarReady = false;
+    l.mode = 'out'; l.hold = 0.6;
+    l.line = this.wayOutFrom(l.x, l.v, 'car', 1);
+    l.s = 0; l.go = 0; l.max = 7.4;
+  },
+  /** Called when a rider (or carpool passenger) arrives at their parked vehicle to leave campus. */
   board(p) {
+    if (p.carpool) {
+      const driver = p.carpool, l = driver.ride && this.live.find(q => q.r === driver.ride);
+      if (l && l.mode === 'carpool') {
+        if (!l.passengers.includes(p)) l.passengers.push(p);
+        p.off = true; p.riding = true; p.path = null; p.legs = null; p.carpoolReady = false;
+        l.mode = 'out'; l.hold = 0.9;
+      } else if (!driver.off && !driver.riding) {
+        p.carpoolReady = true; p.off = false; p.path = null; p.legs = null; p.waitCar = 8;
+      } else {
+        // Driver already left: passenger walks out normally
+        p.carpool = null; p.carpoolReady = false;
+        Folk.send(p, '');
+      }
+      return;
+    }
     const r = p.ride; if (!r || p.riding) return;
     if (this.live.some(l => l.r === r)) return;
     p.off = true; p.riding = true; p.path = null; p.legs = null;
     this.setStatic(r, false);
     const dir = p.n % 2 ? 1 : -1;
     const line = this.wayOut(r, dir);
-    const speed = r.kind === 'car' ? 6.2 : 7.0;
-    this.live.push({p, r, mode: 'out', line, s: 0, go: 0, max: speed, t: 0, horn: 0, hum: 0, x: r.park.x, v: r.park.v, h: r.park.h});
+    const isCar = r.kind === 'car' || r.kind === 'suv';
+    const speed = isCar ? 6.0 : 7.0;
+    const passengers = [];
+    let mode = 'out', wait = 0, hold = 0;
+    if (isCar) {
+      const mate = Folk.all.find(q => q.carpool === p && !q.riding);
+      if (mate) {
+        if (mate.carpoolReady) {
+          passengers.push(mate); mate.off = true; mate.riding = true; mate.carpoolReady = false;
+          hold = 0.8;
+        } else if (!mate.off && hypot(mate.x - r.park.x, mate.v - r.park.v) < 28) {
+          mode = 'carpool'; wait = 7;
+        }
+      }
+    }
+    this.live.push({p, passengers, r, mode, wait, hold, line, s: 0, go: 0, max: speed, t: 0, horn: 0, hum: 0, x: r.park.x, v: r.park.v, h: r.park.h});
   },
   /** Spawn a rider driving IN from the road to park and walk into campus. */
   arrive(p, target) {
@@ -122,9 +207,9 @@ const Rides = {
     this.setStatic(r, false);
     const dir = p.n % 2 ? -1 : 1;
     const line = this.wayIn(r, dir);
-    const speed = r.kind === 'car' ? 6.2 : 7.0;
+    const speed = r.kind === 'car' || r.kind === 'suv' ? 6.0 : 7.0;
     const st = this.pose(line, 0, r.half[1]);
-    this.live.push({p, r, mode: 'in', target, line, s: 0, go: speed * .6, max: speed, t: 0, horn: 0, hum: 0, ...st});
+    this.live.push({p, passengers: [], r, mode: 'in', target, line, s: 0, go: speed * .6, max: speed, t: 0, horn: 0, hum: 0, hold: 0, ...st});
     return true;
   },
 
@@ -148,10 +233,15 @@ const Rides = {
   tick(dt, w) {
     if (!this.ready || !Folk.here) return;
     const m = Sky.shown(), dir = Folk.by.Director;
+    if (m < 1075 || m > 1090) this.dirCarReady = false;
+    // If a waiting carpool passenger waits too long, walk out instead
+    for (const p of Folk.all) if (p.carpoolReady && (p.waitCar = (p.waitCar || 0) - dt) <= 0) {
+      p.carpoolReady = false; p.carpool = null; Folk.send(p, '');
+    }
     // Sync static visibility on time jumps / steady state
     for (const [p, r] of this.by) {
       if (this.live.some(l => l.r === r)) continue;
-      if (r.kind === 'car') {
+      if (r === this.car) {
         const here = dir && !dir.off && !dir.riding;
         r.shown = !!here;
       } else {
@@ -167,6 +257,24 @@ const Rides = {
     let needGate = false;
     for (let i = this.live.length - 1; i >= 0; i--) {
       const l = this.live[i], r = l.r; l.t += dt;
+      const dx = w.x - l.x, dv = w.v - l.v;
+      if (l.mode === 'wait') {
+        l.go = 0; this.pushOut(w, l.x, l.v, l.h, r.half[0], r.half[1]);
+        if ((l.hum -= dt) < 0 && hypot(dx, dv) < 20 && Night.c && Voice.on) {
+          l.hum = .52;
+          Night.tone(Night.from(l.x, l.v, .25), 42, 43, .45, .022, {type: 'sawtooth', cut: 180, soft: .1});
+        }
+        continue;
+      }
+      if (l.mode === 'carpool') {
+        l.go = 0; this.pushOut(w, l.x, l.v, l.h, r.half[0], r.half[1]);
+        if ((l.wait -= dt) <= 0) l.mode = 'out';
+        continue;
+      }
+      if (l.hold > 0) {
+        l.hold -= dt; l.go = 0; this.pushOut(w, l.x, l.v, l.h, r.half[0], r.half[1]);
+        continue;
+      }
       const distGate = hypot(l.x - this.GATE[0], l.v - this.GATE[1]);
       if (distGate < 12.5) needGate = true;
       // Wait smoothly if big gate isn't open enough yet
@@ -176,13 +284,13 @@ const Rides = {
         if (before) room = min(room, max(0, distGate - 3.6));
       }
       // Brake for the player on the road
-      const dx = w.x - l.x, dv = w.v - l.v, fwd = dx * sin(l.h) + dv * cos(l.h), lat = dx * cos(l.h) - dv * sin(l.h);
+      const fwd = dx * sin(l.h) + dv * cos(l.h), lat = dx * cos(l.h) - dv * sin(l.h);
       if (!w.f && abs(lat) < r.half[0] + 1.0 && fwd > 0 && fwd < 14) {
         room = min(room, max(0, fwd - r.half[1] - 1.7));
         if (room < 1 && !l.horn && Night.c && Voice.on) {
           l.horn = 1;
           const o = Night.from(l.x, l.v, .25);
-          Night.tone(o, r.kind === 'car' ? 420 : 510, r.kind === 'car' ? 415 : 500, .18, .09, {type: 'sawtooth', cut: 1400, soft: .01});
+          Night.tone(o, r.kind === 'car' || r.kind === 'suv' ? 420 : 510, r.kind === 'car' || r.kind === 'suv' ? 415 : 500, .18, .09, {type: 'sawtooth', cut: 1400, soft: .01});
         }
       }
       const want = min(l.max, sqrt(2 * 2.2 * max(0, room)));
@@ -194,13 +302,18 @@ const Rides = {
       // Subtle low engine hum when near (respects silent mode)
       if ((l.hum -= dt) < 0 && hypot(dx, dv) < 28 && l.go > .4 && Night.c && Voice.on) {
         l.hum = .36;
-        const o = Night.from(l.x, l.v, .35), f = (r.kind === 'car' ? 48 : r.kind === 'motorbike' ? 76 : 92) + l.go * 5;
-        Night.tone(o, f, f * 1.02, .4, r.kind === 'car' ? .045 : .035, {type: 'sawtooth', cut: r.kind === 'car' ? 210 : 310, soft: .08});
+        const o = Night.from(l.x, l.v, .35), f = (r.kind === 'car' || r.kind === 'suv' ? 48 : r.kind === 'motorbike' ? 76 : 92) + l.go * 5;
+        Night.tone(o, f, f * 1.02, .4, r.kind === 'car' || r.kind === 'suv' ? .045 : .035, {type: 'sawtooth', cut: r.kind === 'car' || r.kind === 'suv' ? 210 : 310, soft: .08});
       }
       // Finished driving
       if (l.s >= l.line.end - .15) {
+        if (l.mode === 'pickup') {
+          l.mode = 'wait'; l.go = 0; this.dirCarReady = true;
+          continue;
+        }
         this.live.splice(i, 1);
         l.p.riding = false;
+        for (const q of l.passengers || []) { q.riding = false; q.off = true; }
         if (l.mode === 'out') {
           l.p.off = true;
           this.setStatic(r, false);
@@ -251,10 +364,10 @@ const Rides = {
     const drawPart = q => { if (!q?.n) return; gl.uniformMatrix4fv(u.model, false, m); gl.uniform3fv(u.stretch, s2); gl.bindVertexArray(q.vao); gl.drawArrays(gl.TRIANGLES, 0, q.n); };
     drawPart(e.gpu);
     for (const k in e.parts) if (!/glass/.test(k)) drawPart(e.parts[k]);
-    if (lit && modelName === 'car') {
-      const c = cos(h), z = sin(h);
+    if (lit && (modelName === 'car' || modelName === 'suv' || modelName === 'van')) {
+      const c = cos(h), z = sin(h), zOff = modelName === 'suv' ? 1.92 : 1.66;
       for (const sd of [-1, 1]) {
-        const fx = x + sd * .58 * c + 1.66 * z, fv = v - sd * .58 * z + 1.66 * c;
+        const fx = x + sd * .58 * c + zOff * z, fv = v - sd * .58 * z + zOff * c;
         r.cube(fx, .54, fv, .22, .09, .05, h, [1.5, 1.45, 1.1]);
       }
     }
@@ -274,10 +387,9 @@ const Rides = {
       if (hypot(l.x - w.x, l.v - w.v) > 125) continue;
       this.mesh(r, l.r.m, l.x, 0, l.v, l.h, l.r.s, l.r.c, lit);
       gl.uniform3f(u.tint, 1, 1, 1);
-      if (l.r.kind === 'car') {
-        // Seated driver inside the hatchback
+      if (l.r.kind === 'car' || l.r.kind === 'suv') {
+        // Closed-cabin cars/SUVs use opaque tinted glass (like bus.js) so figures don't clip through the roof.
         gl.uniform1f(u.facet, LOOK ? 0 : 1);
-        Photos.figure(r, l.x + cos(l.h) * -.30 - sin(l.h) * .12, .22, l.v - sin(l.h) * -.30 - cos(l.h) * .12, l.p.look, {h: l.h, sit: true});
       } else {
         // Seated rider leaning slightly forward holding the handlebars
         gl.uniform1f(u.facet, LOOK ? 0 : 1);

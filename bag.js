@@ -308,7 +308,7 @@ const Bag = {
   },
   pickBack(id) {
     if (id === 'card' && typeof Hostel !== 'undefined') Hostel.card = 'have';
-    if (id === 'coffee') this.coffee = true;
+    if (id === 'coffee') { this.coffee = true; if (typeof Folk !== 'undefined' && Folk.errand === 'coffee') Folk.errand = 'carry'; }
     if (id === 'key' && typeof Trap !== 'undefined') Trap.has = true;
     if (id === 'charger' && typeof Trap !== 'undefined') Trap.plugged = true;
     this.take(id);

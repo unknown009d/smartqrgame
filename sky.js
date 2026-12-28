@@ -24,6 +24,12 @@ const Sky = {
   /** Minute of the day shown now. After another choice the time runs there in a few seconds. */
   shown() { const k = min(1, (performance.now() - this.since) / this.SWEEP), to = this.goal(this.pick); return k < 1 ? (this.from + ((to - this.from + 1440) % 1440) * sm(k)) % 1440 : to; },
   date() { const d = this.today(); if (this.pick === 'now' && performance.now() - this.since > this.SWEEP) return d; const m = this.shown(); d.setHours(0, floor(m), floor(m % 1 * 60), 0); return d; },
+  /** After midnight (00:00–04:59) or during the haunt/dawn: all campus electronics lose power; only the player's phone works. */
+  powerOff() {
+    return (typeof Haunt !== 'undefined' && (Haunt.on || Haunt.k > .1))
+      || (typeof Dawn !== 'undefined' && Dawn.on)
+      || this.shown() < 300;
+  },
   choose(p, quick, save = true) { const at = this.shown(); this.pick = p; this.from = at; this.since = quick || matchMedia('(prefers-reduced-motion:reduce)').matches ? -1e9 : performance.now(); this.keptAt = -1e9; this.began = this.pickAt = performance.now(); if (save && /^(now|morning|noon|evening|night|midnight)$/.test(p)) try { localStorage.setItem('time-of-day', p === 'midnight' ? 'now' : p); } catch {} },
   /** Height of the sun and where it stands (from north, clockwise), in degrees, at a minute of today by the campus's clock. */
   sun(m) {

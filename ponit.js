@@ -1,171 +1,376 @@
 'use strict';
-// Ponit, at the desk beside the player's: a friend, and the friendliest person of the campus. He talks to everybody, about everything, all day long: food, the
-// match, his weekend, somebody's cousin. What matters most in life is maths, and right after it comes cricket. He is very good at the logic behind the app and full
-// of good ideas; what he can't do is get any of it onto the server, that and the black window are the player's part (backend.js). The player is the quiet one:
-// few words, and those about how a thing looks, reads and feels in the hand. Neither ever says what the player does for a living. He is never harsh, only a lot.
-// Whatever one shows him, he doesn't know where to look, even if it's this whole place on a screen (show). He doesn't like looking for mistakes unless they are in his
-// own code, and tests next to nothing: the logic at most, the rest is the player's. If he can't do a thing, he isn't capable, or the application is useless.
-// He knows nothing of what goes on at night. He is also the only one who notices that this place repeats itself, but he never says what that means. Now and then
-// he gets up and, in passing, steps on the code inside the room's door, that one and no other; it can be wiped clean.
+// Ponit: a warm, overfriendly colleague who speaks plain everyday Indian English. He mostly comes and sits on the red
+// visitor chair right inside the player's cubicle (never the player's own chair), sometimes scrolling his phone there,
+// checking in if everything is fine even when you say you are fine, never wanting to go for tea or lunch alone, and
+// roaming around campus more than staying at his desk. He is humble and completely un-self-aware about his habits — he
+// never announces his own traits directly; his dialogues come naturally from his mindset.
 Talk.Ponit = {
-  hi: [[['', 'Heyyy! There you are! How are you? Did you eat?']], [['', 'Hi hi hi! Sit, sit! I was just telling the plant about prime numbers.']], [['', 'Oh good, it’s you! I have three ideas. No, four! Do you have a minute?'], .4, ['', 'It’s eleven minutes.']], [['', 'Hello! I’ve said hello to everybody today, and now you. Now it’s complete!']], [['', 'You’re back! I counted. Fourteen minutes!']]],
-  // What he starts with by himself. The first is always the first
-  own: [[['', 'Hey! Did you finish the project?']], [['', 'So what’s the update? Are you done with your blind vision work, doing it blindly?'], .5, ['', 'I’m joking! Tell me everything!']], [['', 'Hey! Let’s go play cricket!']], [['', 'I built the A* algorithm!']],
-    [['', 'Everything is maths, you know. This chair. Your tea. Love.'], .4, ['', 'Love is a graph.']], [['', 'What did you do at the weekend? I met eleven people! Do you want to hear about them? In order?']], [['', 'I had an idea in the night! What if the app learns how long somebody’s steps are?'], ['', 'Then “thirteen steps” is really thirteen!']],
-    [['', 'What if the phone buzzed on the side you have to turn to? Left pocket, left buzz!']], [['', 'Did you know the guard has two daughters? And one of them does statistics! Go and say hello!']], [['', 'Cricket! Now! Bring nothing, I have the bat!']], [['', 'I brought you samosas! Then I shared them. Fairly. There were eleven of us.'], .4, ['', 'It was a very small number for you.']],
-    [['', 'You’re so quiet! Are you sad? You’re always quiet. Are you always sad?']], [['', 'Did you see the match? Don’t say it. You didn’t see the match.']], [['', 'I fixed it! It runs on my machine! Only…'], .6, ['', 'How does it get out of my machine?']], [['', 'You know that black window you always type in? I closed it. Was it doing something?']],
-    [['', 'Something’s broken! I looked for a whole minute. It isn’t in my code, so I stopped looking!']], [['', 'I tested it! Well. I tested the one function I like.']], [['', 'I tried to open your file. It’s useless, that program! There’s nothing in it!'], .6, ['', 'Or I’m not capable. One of the two.']],
-    [['', 'My aunt asked what you do. I said, you make the numbers look friendly!']], [['', 'I’ve worked out how many words you say in a day. Do you want to know? It’s a two-digit number!']], [['', 'So? Finished?']]],
-  ask: [[['', 'I put a binary heap under the open list last night! With lazy deletion!'], .4, ['', 'It was beautiful.']], [['', 'The answer takes eleven milliseconds now! It was fourteen! Both are lovely, but one is prime!']], [['', 'The heuristic is admissible. But is it consistent? I asked the bus driver. He thinks so, too.']], [['', 'If you’re ever stuck, draw the graph! It works for routes. It worked for my cousin’s wedding.']], [['', 'I do the logic, you do the putting-it-on-the-server. I pressed a button there once.'], .5, ['', 'Do you remember March?']],
-    [['', 'I’d fight anybody who says your app is bad!'], .4, ['', 'And then we’d all have tea.']], [['', 'Everybody says maths is hard. It’s the only thing that never changes its mind!']], [['', 'Cricket is maths with a sunburn!']], [['', 'I told the printer man about your orb. He cried! He also has an allergy.']], [['', 'People come first, you always say. I agree! I’ve met all of them!']]],
-  // Shown something, he doesn't know where to look
-  show: [
-    [['Me', 'Look at this.'], .5, ['', 'Where?'], ['Me', 'There.'], .8, ['', 'It’s very… violet! Is it on?']],
-    [['Me', 'Look. It’s our campus. You can walk around in it.'], 1, ['', 'Where am I looking? Is that a wall?'], ['Me', 'You’re walking into it.'], .6, ['', 'How do I stop walking?']],
-    [['Me', 'I’ve put you into it as well. That one there.'], 1.1, ['', 'Who’s that?'], ['Me', 'You.'], .8, ['', 'Why does he look so confused?']],
-    [['Me', 'Here’s the new start. Try it.'], 1.2, ['', 'What do I press?'], ['Me', 'What would you press?'], .8, ['', 'Nothing! I wouldn’t want to break it!']],
-    [['Me', 'Which one is better? Left or right?'], 1.2, ['', 'They’re the same picture!']],
-    [['Me', 'I changed something since yesterday. Do you see it?'], 1.4, ['', 'You got a haircut?']],
-    [['Me', 'Shut your eyes and follow the voice.'], .8, ['', 'It says turn left. Whose left?']],
-    [['Me', 'Can you scan this code for me?'], 1, ['', 'I’m scanning! I’m looking right at it!'], ['Me', 'With the phone.'], .6, ['', 'It doesn’t do anything! This app is so useless, there’s nothing in it!']],
-    [['Me', 'Can you find the settings?'], 1.6, ['', 'I’m not capable of this. I’m sorry. I’m just not made for it.']],
-    [['Me', 'This is what it’s all about. In one picture.'], 1.3, ['', 'I see a dot.'], .7, ['', 'Is the dot the point?']],
+  hi: [
+    [['', 'Hey bro, everything fine na? Did you eat?']],
+    [['', 'Hi hi. You okay? Anything needed, just tell me.']],
+    [['', 'Hello bro. Good you came. Going anywhere now? Tell me, I will come too.']],
+    [['', 'Hey, all good? You look little quiet today.']],
+    [['', 'Oh nice, you are here. I was just checking on you only.']],
   ],
-  // What he has noticed
-  odd: [[['', 'Have you ever seen anybody here open a door?'], ['', 'They walk up to it, and it’s open!']], [['', 'There are always five people walking about upstairs. One goes, one comes.'], .4, ['', 'It’s such a tidy number.']], [['', 'What did you have for breakfast?']], [['', 'I walked to town once. Straight on. I came out at our gate!']], [['', 'Sometimes everything stops for a moment. Nobody moves. Then it goes on, and nobody mentions it.']], [['', 'The trees get paler the further away they are. I’d have done the same. Saves half the work!']], [['', 'I asked Joy how the weekend was.'], ['', '“Is it already one?” That’s what I got. Twice!']], [['', 'If this were mine, I wouldn’t have spent it all on the light.']], [['', 'I tried to remember how I got this job.'], .7, ['', 'I remember sitting here. That’s where it starts.']], [['', 'It’s the 27th again!']],
-    [['', 'Think of a number! Don’t tell me.'], 1, ['', 'It’s 27. It’s always 27 here.']], [['', 'I talk to everybody, you know that. Some of them only have about nine sentences.'], .6, ['', 'I don’t mind. They’re good sentences.']], [['', 'I counted the clouds today. Then I counted them again after they’d gone round.']]],
-  /** Somebody else's stories: he makes of them what he can. */
-  on: {walk: [['', 'Every night, at the same minute? That’s not a ghost, that’s periodic! Do you know how rare that is?']], 303: [['', 'Three hundred and three! That’s three times a hundred and one. Two primes! Somebody has taste!']], charger: [['', 'I never take mine home. Look, it’s still here!'], .8, ['', 'So am I, come to think of it.']], chair: [['', 'Ten chairs and nine people? Then one of them is for somebody. That’s a proof!'], .8, ['', 'It’s a nice proof. Why do you look like that?']], phone: [['', 'It doesn’t like phones? Maybe nobody ever called. Poor thing!']], glasses: [['', 'Dark glasses indoors! An opening batsman!']], four: [['', 'Four is the first number that isn’t prime. I wouldn’t get up for it.']]},
-  ritual: [[['', 'What ritual? Is there food?']], [['', 'I don’t know anything about that! And I know everybody!'], .5, ['', 'Who’d come here at night? It’s so useless. There’s nobody to talk to!']], [['', 'Is this from your simulation? You test the project in there, and now you believe it!'], .5, ['', 'That’s so weird! And a little bad. I say that as your friend.']], [['', 'I asked eleven people for you! They all looked at their shoes.'], .5, ['', 'Nice shoes, some of them.']], [['', 'Still nothing! Nobody has invited me. And I get invited to everything!']]],
-  taunt: [[['', 'Ha! Good one! Do another!']], [['', 'You’re hungry. I know that face. I have biscuits!']], [['', 'You say that, and then you say nothing for three hours. I like it when you talk!']]],
-  me: [[['', 'About you? It should be! You’re my favourite!'], .8, ['', 'Why do you look like that?']], [['', 'Wait, I’ll work it out.'], 1.4, ['', 'Hm. That can’t be right.'], .8, ['', 'I’ll do it again later. Tea?']]],
-  /** Whatever he said, the quiet one's way to look at it. */
-  any: [['That needs more empty space.', ['', 'Empty space! I love it! It’s like zero!']], ['What should one notice first?', ['', 'The answer! It’s forty-two metres!']], ['Too much at once. Pick one.', ['', 'One? I have nine! All right. The third. No, the fourth!']], ['The contrast is wrong.', ['', 'Between what and what? Give me two numbers, I’ll tell you!']], ['Say it in five words.', ['', 'I can’t!'], .7, ['', 'Oh! That was two!']], ['Where does the thumb go?', ['', 'Everywhere! Thumbs are wonderful!']], ['I need a little quiet to look at this.', ['', 'Of course! I’ll be quiet!'], 1.3, ['', 'Did you see the match?']], ['I’d line that up on the left.', ['', 'You line up, I add up! That’s why we’re a good team!']], ['Mm.', ['', 'See? You always know what to say!']]],
+  // Sitting on the red visitor chair beside the player in myCabin
+  ownCabin: [
+    [['', 'Hey bro, I am unable to understand these git commands properly. Can you help me out once?']],
+    [['', 'Bro, earlier when I opened that routing file, two blocks of code were showing with arrows. I cleaned out the extra lines I did not recognize and saved… wait, was that your code?']],
+    [['', 'Nothing much, just scrolling on phone here. Sitting alone on that side gets quiet.']],
+    [['', 'Bro, everything fine na? You are very quiet since morning.']],
+    [['', 'Are you going for tea in a bit? Tell me when you get up, I don’t feel like going alone.']],
+    [['', 'Hey, on my laptop the app page just stopped opening on localhost. I restarted twice also, still saying site cannot be reached.']],
+    [['', 'When you get two minutes, open my portfolio link once na? Just see if the animations feel smooth on your screen too.']],
+    [['', 'Bro, Gitea signed me out again. I typed the same 1-2-3-4 only, still saying invalid. Can you check once?']],
+    [['', 'Wait for me at lunch today okay? I have to take one quick call, five minutes only. Don’t go without me.']],
+    [['', 'I worked out the turn penalty formula on paper, looks clean. If we put that in the app, can you wire up the API side?']],
+    [['', 'Bro, I got cream biscuits from outside. Take two na, don’t say no.']],
+    [['', 'How is that docker file looking? Mine shows some yellow warnings every time I open the terminal.']],
+    [['', 'You sit with this black screen too long yaar. Come outside for five minutes later, fresh air.']],
+    [['', 'Did you see that cricket highlight last night? Evening maybe we can play one over near the lawn?']],
+  ],
+  // Sitting at his own desk (ne)
+  ownDesk: [
+    [['', 'Hey, come this side once? This terminal is still not accepting my push.']],
+    [['', 'I typed git status like you showed, now twenty files are showing red. Did I break something?']],
+    [['', 'Wait, are you getting up? Let me know if you go for tea, I will also come.']],
+    [['', 'Everything okay on your side? You have so many windows open at once.']],
+    [['', 'Bro, I saved the folder and zipped a backup on desktop just in case. Should I send it to you?']],
+  ],
+  // Roaming lobby / porch / tea area
+  ownRoam: [
+    [['', 'Oh nice, bumped into you here! Everything fine na?']],
+    [['', 'Just stretching my legs a little, sitting at the screen too long gives headache. Want tea?']],
+    [['', 'I was looking for you only. Come, let us walk back inside together.']],
+    [['', 'Just spoke to Joy and Dipu for two minutes. All good on your side?']],
+  ],
+  // What he says when the player presses "Ask something." — split by where he is
+  askCabin: [
+    [['', 'For the shortest way, just add a small penalty every time the user turns. I drew it on my notebook if you want to see.']],
+    [['', 'I just like sitting this side while you work. If I get stuck on anything I can ask straight away.']],
+    [['', 'Honestly those terminal commands all look same to me. Once you show me, I forget by next morning.']],
+    [['', 'Did you check my portfolio link? I stayed up till midnight fixing the colours on that page.']],
+    [['', 'Next time we take lunch together okay? Going down alone feels boring.']],
+    [['', 'If any error comes on my PC, I just try restarting first. Half the time that solves it.']],
+  ],
+  askDesk: [
+    [['', 'Just trying to follow the steps you told me. Still stuck on the push error though.']],
+    [['', 'I pulled the folder, then some CONFLICT text came in red. Not sure which line to keep.']],
+    [['', 'Almost done reading this page. Give me two minutes, I will come sit beside you.']],
+    [['', 'Everything okay over at your desk? Call me if you want to walk outside.']],
+  ],
+  askRoam: [
+    [['', 'Just roaming a little before coming back to the room. Everything fine na?']],
+    [['', 'Was checking if canteen samosas came out fresh. Should I pick two?']],
+    [['', 'I like walking around once in a while. Gives my mind fresh ideas for the project.']],
+  ],
+  // Shown something: polite, curious, checks in
+  show: [
+    [['Me', 'Look at this.'], .5, ['', 'Wait, where should I see? Oh, this screen. Looks really neat bro.']],
+    [['Me', 'Look. It’s our campus. You can walk around in it.'], .9, ['', 'Arre, you built the whole campus? How do you even have patience for all this? Looks amazing though.']],
+    [['Me', 'I’ve put you into it as well. That one there.'], 1.0, ['', 'That is me? Oh nice shirt. Wait, why he is standing near the wall like that?']],
+    [['Me', 'Here’s the new start. Try it.'], 1.1, ['', 'Wait, which key I should press first? You show once na.']],
+    [['Me', 'Which one is better? Left or right?'], 1.1, ['', 'Both are looking nice to me bro. Whichever feels smoother to you.']],
+    [['Me', 'I changed something since yesterday. Do you see it?'], 1.2, ['', 'Looks cleaner. Wait, did you move that button or change the colour?']],
+    [['Me', 'Can you test this with eyes shut?'], .8, ['', 'Bro it said turn left, I got little confused. Everything okay with the sensor?']],
+    [['Me', 'Can you check the Docker logs?'], 1.0, ['', 'Oh that scrolling text? Better you look once bro, I can’t read half of those lines.']],
+  ],
+  // Casual, grounded observations (no poetic lore-narrator voice)
+  odd: [
+    [['', 'Funny thing, I saw Joy near reception and then again upstairs in two minutes.']],
+    [['', 'Did you notice calendar is showing same date? Maybe office PC clock is wrong.']],
+    [['', 'I walked past the main gate road yesterday, felt like it kept going same way.']],
+    [['', 'Guard was asking who stays late here. I told him nobody stays after six, right?']],
+    [['', 'Sometimes everyone here just stands quietly for few seconds. Maybe network is slow.']],
+    [['', 'Wait, do you know who started that container 303 on the server? Was it you?']],
+  ],
+  // Lunch phone call with his girlfriend
+  gf: [
+    [['', 'One minute bro, just finishing call with her. Wait for me for lunch, don’t go without me.']],
+    [['', 'Arre sorry yaar, two minutes more. She is telling something important. Stay here only, okay?']],
+    [['', 'Bro I am almost done with the call. You didn’t leave already na? Wait na.']],
+  ],
+  on: {
+    walk: [['', 'Steps on second floor at night? Maybe watchman or network guy only. Everything fine na?']],
+    303: [['', '303 is some old port maybe. I didn’t touch Docker, promise.']],
+    charger: [['', 'Keep your charger in bag bro, otherwise again you have to come back.']],
+    chair: [['', 'One empty chair in the photo? Maybe someone was late, happens in office.']],
+    phone: [['', 'Why it has problem with phones? Maybe signal is weak inside.']],
+    glasses: [['', 'Dark glasses inside? Maybe eye power issue or dust.']],
+    four: [['', 'Four in the morning? No bro, I am sleeping properly at four.']],
+  },
+  ritual: [
+    [['', 'What ritual bro? You okay? You sound little stressed today.']],
+    [['', 'I don’t know about any meeting at night. Office closes at six only.']],
+    [['', 'Don’t worry about all this yaar. Come have tea, everything will be fine.']],
+  ],
+  tauntCabin: [
+    [['', 'Arre okay bro, I will go back to my chair. Wait — you are fine na? Not upset?']],
+    [['', 'Sorry if I disturbed you. I will sit my side only. Call me if you need anything.']],
+    [['', 'Haha okay okay, moving back. Two minutes later tell me if you want tea though.']],
+  ],
+  tauntDesk: [
+    [['', 'Sorry bro, I was just asking. Let me know if anything is there.']],
+    [['', 'Okay okay, I will keep quiet and check my screen. Everything fine na?']],
+  ],
+  me: [
+    [['', 'You? No bro, you are fine only. You just sit with code too much, take little break.']],
+    [['', 'Everything okay na? Tell me honestly if any problem is there, I will listen.']],
+  ],
+  any: [
+    ['Everything is fine, Ponit.', ['', 'Pakka na? Tell me properly if anything is bothering you.']],
+    ['I need to focus on this.', ['', 'Yes yes, focus properly. I will just scroll on phone here quietly.']],
+    ['Did you try pulling first?', ['', 'Wait I tried that, still showing some red text. Can you glance once when free?']],
+    ['Let’s go for tea later.', ['', 'Done! Tell me when you get up, I will not go without you.']],
+    ['Mm.', ['', 'Okay good. Tell me if you need anything.']],
+  ],
 };
-Talk.Ponit.dark = [...Talk.Ponit.ask, ...Talk.Ponit.odd]; Talk.mine.ritual = [[['Me', 'Do you know anything about a ritual?']], [['Me', 'Somebody is doing something here at night. Do you know what?']], [['Me', 'Really nothing about four in the morning?']], [['Me', 'I’m asking you again. The ritual.']]];
-Talk.chats.push({id: 30, who: ['Ponit', 'Mampi'], l: [['Ponit', 'Your button is six kilobytes!'], ['Mampi', 'Is that bad?'], ['Ponit', 'It’s the first perfect number!']]}, {id: 31, who: ['Joy', 'Ponit'], l: [['Joy', 'How do I put this on the server?'], ['Ponit', 'No idea! Ask the quiet one!']]}, {id: 32, who: ['Ponit', 'Mampi'], l: [['Ponit', 'Who are you writing to?'], ['Mampi', 'Nobody.'], ['Ponit', 'Say hello from me!']]});
+Talk.Ponit.own = Talk.Ponit.ownCabin;
+Talk.Ponit.ask = Talk.Ponit.askCabin;
+Talk.Ponit.taunt = Talk.Ponit.tauntDesk;
+Talk.Ponit.dark = [...Talk.Ponit.askCabin, ...Talk.Ponit.odd];
+Talk.mine.ritual = [[['Me', 'Do you know anything about a ritual?']], [['Me', 'Somebody is doing something here at night. Do you know what?']], [['Me', 'Really nothing about four in the morning?']], [['Me', 'I’m asking you again. The ritual.']]];
+Talk.chats.push(
+  {id: 30, who: ['Ponit', 'Mampi'], l: [['Ponit', 'Mampi, everything fine na?'], ['Mampi', 'Yes, Ponit.'], ['Ponit', 'Okay good, tell me if you want tea in ten minutes.']]},
+  {id: 31, who: ['Joy', 'Ponit'], l: [['Joy', 'How do I push this to Gitea?'], ['Ponit', 'Let us ask him together, I also get stuck on those commands.']]},
+  {id: 32, who: ['Ponit', 'Mampi'], l: [['Ponit', 'Did you get time to open my portfolio link?'], ['Mampi', 'Saw it, Ponit. Looks clean.'], ['Ponit', 'Thanks! Took me full Sunday to arrange everything.']]},
+);
 Object.assign(Answers, {
-  // To these the answer is always no
-  'Hey! Did you finish the project?': [['No.', ['', 'Me neither! I finished it, and then I had an idea.']], ['No. The spacing isn’t right yet.', ['', 'How much is it off?'], ['Me', 'Four pixels.'], ['', 'Four! Oh no! That’s two squared!']], ['No. It still talks too much.', ['', 'Who does?'], 1, ['', 'Ohh. The app!']], ['No, I’m watching how somebody holds it.', ['', 'Who? Can I meet them? What’s their name?']]],
-  'So? Finished?': [['No.', ['', 'That’s fine! Infinity isn’t finished either!']], ['No. The turn feels late.', ['', 'By how much? I can shift it. Give me a number and it’s done!']], ['No. And please breathe out, Ponit.', ['', 'I did! While you were talking! It was very short!']]],
-  'Hey! Let’s go play cricket!': [['No.', ['', 'Tomorrow, then! I’ll ask you tomorrow! And later today!']], ['No. There are people there.', ['', 'Eleven! That’s the best part!']], ['No. The ball has bad contrast.', ['', 'It’s red!'], ['Me', 'On green. A lot of people can’t tell them apart.'], .7, ['', 'Oh.'], .7, ['', 'That’s… that’s really interesting. I’ll tell everybody!']]],
-  'Cricket! Now! Bring nothing, I have the bat!': [['No.', ['', 'You’re very consistent! I respect that in a function!']], ['No. I’m aligning something.', ['', 'Align it with the wicket!']], ['No. Ask me tomorrow.', ['', 'I’ve put it in both our calendars!']]],
-  'I’m joking! Tell me everything!': [['I walked the corridor with my eyes shut.', ['', 'And? And?'], ['Me', 'I walked into you.'], ['', 'That was YOU? I said sorry to you for five minutes!']], ['It says “turn left” when they’ve already passed it.', ['', 'Then I send it earlier! Speed times two seconds! See? Maths!']], ['It’s too loud. All of it at once.', ['', 'So we rank them! One thing at a time, the most important first. That’s a priority queue!'], .5, ['Me', '…That’s good, actually.'], ['', 'I KNOW!']], ['Try it with your eyes shut. One minute.', ['', 'Yes! Now? Hold my tea!'], 1, ['', 'I can hear the fridge upstairs. Is it always so sad?']]],
-  'I built the A* algorithm!': [
-    ['OK. But why is it needed?', ['', 'Why is it…'], 1, ['', 'Why is blood needed?!'], {r: [['What does it do for somebody who can’t see?', ['', 'It finds the shortest way!'], ['Me', 'Past the open stairs?'], .7, ['', 'I’ll make the stairs cost more. Wait. How much is a fall?'], ['Me', 'Everything.'], ['', 'Infinity. I can do infinity.']], ['Shortest isn’t the calmest.', ['', 'Can calm be a number?'], ['Me', 'Fewer turns.'], ['', 'That IS a number! You’re doing maths! Everybody, look!']]]}],
-    ['Nice. Who have you shown it to?', ['', 'Everybody! The guard, the bus driver, my aunt! She asked if I’m eating enough.']],
-    ['Somebody else built that in 1968.', ['', 'And I’d love to meet them! Do you have a number?']],
-    ['It looks good. Clean.', ['', 'You said three nice words! I’m writing down the date!']]],
-  // Shown something
-  'It’s very… violet! Is it on?': [['It’s been on the whole time.', ['', 'Then it’s very calm! Is that on purpose?'], ['Me', 'Yes.'], ['', 'I’d have put a number on it!']], ['Where did your eye go first?', ['', 'To you! You looked so hopeful!']], ['Tap the ball.', ['', 'It’s talking to me! What do I say? WHAT DO I SAY?']]],
-  'How do I stop walking?': [['Let go of the key.', ['', 'Which key? I’m holding eleven!']], ['That’s the campus. That’s our building.', ['', 'But we’re IN our building.'], 1, ['', 'Then who’s holding the building?']], ['Give it back, Ponit.', ['', 'I’m in the sky now! Is that good?']]],
-  'Why does he look so confused?': [['He’s looking at a screen.', ['', 'Poor man! Can somebody help him?']], ['It’s only a drawing.', ['', 'He just waved!'], 1.1, ['', 'I didn’t wave. Did I wave?']], ['He says the same things as you.', ['', 'Then he’s very clever!'], .9, ['', 'What does he say when you’re not here?']]],
-  'Nothing! I wouldn’t want to break it!': [['You can’t break it.', ['', 'I broke the kettle! With one finger!']], ['So the button doesn’t look like a button.', ['', 'That’s a button? I thought it was the title!'], .6, ['Me', 'That helps. Really.'], ['', 'I helped? How?']], ['Then watch me.', ['', 'You’re so fast! I saw a hand and then it was over!']]],
-  'They’re the same picture!': [['The left one breathes.', ['', 'It BREATHES?'], ['Me', 'More space.'], ['', 'Oh! I was about to call somebody!']], ['Look at the edges.', ['', 'They both have four! I counted!']], ['Thank you. That’s an answer, too.', ['', 'I passed?']]],
-  'You got a haircut?': [['On the screen, Ponit.', ['', 'The screen got a haircut?']], ['The whole thing is new.', ['', 'Really? It’s lovely!'], .7, ['', 'What was the old thing?']], ['No.', ['', 'Then give me a hint! Is it a number?']]],
-  'It says turn left. Whose left?': [['Yours.', ['', 'My left, or left from the map?'], ['Me', 'Yours.'], .7, ['', 'I’ve arrived at the fridge!']], ['That’s a good question, actually.', ['', 'Is it? I’m only lost!']], ['Open your eyes, Ponit.', ['', 'They were open. I cheated. I still don’t know.']]],
-  'It doesn’t do anything! This app is so useless, there’s nothing in it!': [['You’re holding it upside down.', ['', 'Then it’s useless upside down!'], .8, ['', 'Oh! It said “Library”! What a brilliant app!']], ['You wrote half of it.', ['', 'The half you can’t see! That half is excellent!']], ['That’s the calculator.', ['', 'I KNEW I liked it!']]],
-  'I’m not capable of this. I’m sorry. I’m just not made for it.': [['It’s not you. I’ve hidden it too well.', ['', 'So it’s your fault?'], ['Me', 'Yes.'], ['', 'That’s so nice of you!']], ['You wrote a route finder.', ['', 'Yes, but that one has no buttons!']], ['Top right.', ['', 'That’s the battery! …Oh. Beside the battery!']]],
-  'Is the dot the point?': [['Yes.', ['', 'A point has no size, you know. I’m not surprised I didn’t see it!']], ['Follow the dot.', ['', 'It’s going somewhere! Where’s it going? Should I run?']], ['Never mind.', ['', 'I liked it! I didn’t get it! Both!']]],
-  // Mistakes, his and other people's
-  'Something’s broken! I looked for a whole minute. It isn’t in my code, so I stopped looking!': [['Are you sure it isn’t?', ['', 'I’m sure!'], 1.2, ['', 'Don’t look at line forty. Give me two minutes.']], ['I’ll look.', ['', 'You’re the best! I hate looking! It’s like a match where nobody scores!']], ['What’s broken?', ['', 'The thing! With the thing! It’s on the screen!'], ['Me', 'Which one?'], ['', 'The big one!']]],
-  'I tested it! Well. I tested the one function I like.': [['And the other three hundred?', ['', 'You’ll do those! You always do! You have so much patience!']], ['With your eyes shut?', ['', 'It’s a function! It hasn’t got eyes either!']], ['I walked it four times yesterday.', ['', 'Four! And it was right every time?'], ['Me', 'Once.'], ['', 'Then the logic is right! The rest is walking!']]],
-  'Or I’m not capable. One of the two.': [['It has to load, Ponit.', ['', 'It LOADS? I closed it after a second!']], ['It isn’t you.', ['', 'Really? Then it’s useless! Thank you, I feel much better!']], ['You opened the picture in the calculator.', ['', 'And it gave me zero! It was very sure!']]],
-  // His ideas, and what becomes of them
-  'Then “thirteen steps” is really thirteen!': [['That’s really good.', ['', 'It’s only a mean! You walk ten steps, it divides!'], .4, ['', 'You can keep it. I have more.']], ['Steps get shorter when one is unsure.', ['', 'So the length tells us how they feel?'], .8, ['', 'That’s the best thing anybody has said to me this week. And I talk to a lot of people!']], ['Keep the sentence short, though.', ['', '“Thirteen.” Is that short enough?']]],
-  'What if the phone buzzed on the side you have to turn to? Left pocket, left buzz!': [['It only has one motor.', ['', 'Then two phones!'], .6, ['', 'Or one buzz for left and two for right?'], ['Me', 'That one. Yes.']], ['One can feel that without listening.', ['', 'So the ears are free for people! I love that! More talking!']], ['I’ll draw it.', ['', 'You draw, I count!']]],
-  'How does it get out of my machine?': [['I’ll do it. Don’t touch anything.', ['', 'I’m touching nothing! Look! Hands!']], ['One command. I’ve shown you.', ['', 'You have! It was lovely. I remember none of it.']], ['Did you run the tests?', ['', 'I ran them in my head! They were very fast!']]],
-  'You know that black window you always type in? I closed it. Was it doing something?': [['That was the server.', ['', 'Oh.'], 1, ['', 'Is that why it’s so quiet?'], ['Me', 'I’ll start it again.'], ['', 'You’re a magician!']], ['…', ['', 'Was that a yes? That looked like a yes.']], ['Never close the black window.', ['', 'I’ll put a note on it! With a triangle! Triangles mean danger, and they’re also very stable!']]],
-  'It was a very small number for you.': [['How small?', ['', 'It starts with a zero. And then it’s over.']], ['Thanks for thinking of me.', ['', 'Always! I think of you in base ten!']]],
-  // Small talk, and somebody who isn't made for it
-  'Love is a graph.': [['It needs fewer labels.', ['', 'That’s what my cousin said! Before the wedding!']], ['Is tea a graph, too?', ['', 'Tea is a gradient! Hot, warm, forgotten!'], ['Me', 'You mean the colour.'], ['', 'I mean the temperature! But yes! Both!']], ['I’m working, Ponit.', ['', 'Me too! That’s what this is!']]],
-  'What did you do at the weekend? I met eleven people! Do you want to hear about them? In order?': [['I tidied my icons.', ['', 'All weekend?'], ['Me', 'There were many.'], ['', 'That sounds so peaceful. I’d explode!']], ['One of them. The shortest.', ['', 'Bittu! He’s four! He can count to six, and he skips five! We talked for an hour!']], ['Do you have it as a list?', ['', 'I have it as a TREE!']]],
-  'Did you know the guard has two daughters? And one of them does statistics! Go and say hello!': [['I nod at him.', ['', 'He told me! He likes your nod! He says it’s a very clean nod!']], ['Maybe later.', ['', 'I’ll come with you! I’ll do the talking!']]],
-  'You’re so quiet! Are you sad? You’re always quiet. Are you always sad?': [['This is my normal state.', ['', 'Like a ground state! The lowest energy! Physics agrees with you!']], ['I’m listening.', ['', 'You are! You’re the best listener here! Yesterday I talked for forty minutes!']], ['Silence is empty space for the ears.', ['', '…'], 1.2, ['', 'I liked that.'], 1, ['', 'Was that long enough?']]],
-  'Did you see the match? Don’t say it. You didn’t see the match.': [['I saw the new scoreboard. Bad font.', ['', 'It was the last over!'], ['Me', 'Nobody could read it.'], ['', 'Six runs off one ball! In a BAD FONT!']], ['Who won?', ['', 'You care!'], .7, ['', 'Everybody, there’s hope!']], ['What’s a match?', ['', 'I’m going to sit down for a moment.']]],
-  'My aunt asked what you do. I said, you make the numbers look friendly!': [['That’s nice, actually.', ['', 'She wants to know if you’re married! I said you’re left-aligned!']], ['And what do you do?', ['', 'I make them true!']]],
-  'I’ve worked out how many words you say in a day. Do you want to know? It’s a two-digit number!': [['No.', ['', 'One more!']], ['Less is more.', ['', 'Less is less! That’s the definition!'], .5, ['', 'But I see what you mean. A little.']]],
-  // When asked
-  'It was beautiful.': [['What does it change for somebody at the door?', ['', 'They hear “left” before they’ve finished wondering!']], ['What does it look like?', ['', 'A triangle! Everything good is a triangle!']], ['I believe you.', ['', 'You don’t have to! I can prove it!']]],
-  'The answer takes eleven milliseconds now! It was fourteen! Both are lovely, but one is prime!': [['Then the voice can wait a moment.', ['', 'Wait? On purpose?'], ['Me', 'So that it doesn’t startle them.'], ['', 'A pause, on purpose. You’re so strange! I’ll put it in!']], ['Nice. Fast feels safe.', ['', 'Can I put that on a mug?']]],
-  'Do you remember March?': [['Everybody remembers March.', ['', 'The whole town got the test message! “Hello Ponit”! People still greet me!']], ['That’s why you have no password.', ['', 'It’s better like that! I’d tell it to somebody nice!']]],
-  'And then we’d all have tea.': [['That’s kind.', ['', 'It’s easy! It IS good!'], .5, ['', 'I use it to find the canteen, and I know where the canteen is!']], ['How many have you fought?', ['', 'None! Nobody says it’s bad! They only say it’s “very violet”!']]],
-  'People come first, you always say. I agree! I’ve met all of them!': [['It’s about the ones you haven’t met.', ['', 'There are some I haven’t MET?']], ['One of them can’t see the button.', ['', 'Who? I’ll go and describe it to them! Personally!']]],
-  // What he has noticed
-  'They walk up to it, and it’s open!': [['A good door knows when to open.', ['', 'It’s two metres! I measured! It opens at exactly two metres!']], ['That’s how a door should be.', ['', 'Somebody thought of us! I’d like to shake their hand!']]],
-  'It’s such a tidy number.': [['You counted them?', ['', 'I say hello to all of them! That’s how I noticed.'], .7, ['', 'They never ask me anything back.']], ['Five is nice to look at.', ['', 'Isn’t it? Like on a dice!']]],
-  'What did you have for breakfast?': [['Tea… I think?', ['', 'You don’t know either!'], 1, ['', 'I asked eleven people. Nobody here does.']], ['Why?', ['', 'I always ask! It’s small talk!'], .8, ['', 'Only… for me it’s empty, too.']]],
-  'I walked to town once. Straight on. I came out at our gate!': [['You must have turned round.', ['', 'I was looking forward to it so much! I didn’t turn at all!']], ['And what did you do?', ['', 'I said hello to the guard! He said, “Hello. Again.”']]],
-  'Sometimes everything stops for a moment. Nobody moves. Then it goes on, and nobody mentions it.': [['When?', ['', 'When you go quiet.'], 1, ['', 'It’s always when you go quiet.']], ['You need sleep.', ['', 'I love sleep! I just don’t remember any.']]],
-  'The trees get paler the further away they are. I’d have done the same. Saves half the work!': [['That’s mist, Ponit.', ['', 'That’s a beautiful word for it!']], ['Paler means further. It helps the eye.', ['', 'So somebody did it for our eyes?'], .8, ['', 'Who?']]],
-  '“Is it already one?” That’s what I got. Twice!': [['Joy was hungry.', ['', 'In the same words? With the same hand in the air?']], ['Did you ask a third time?', ['', 'The third time it was something new! I was so happy!'], .5, ['', 'Then it began again.']]],
-  'If this were mine, I wouldn’t have spent it all on the light.': [['If what were yours?', ['', 'Nothing!'], .7, ['', 'The building.']], ['I like the light.', ['', 'Of course you do! It’s very you!'], .9, ['', 'It’s SO you, actually.']]],
-  'I remember sitting here. That’s where it starts.': [['It’ll come back to you.', ['', 'From where?']], ['You told me you came in March.', ['', 'Did I? And what did I tell you about before that?'], 1, ['', 'Never mind! Tea!']]],
-  'It’s the 27th again!': [['Again?', ['', 'It says 27 in the corner. It said 27 before!'], .6, ['', 'I like 27. It’s three times three times three. But every day?']], ['It’s once a month.', ['', 'Is it?'], .7, ['', 'That’s what the calendar says, too.']]],
-  'It’s 27. It’s always 27 here.': [['It was four.', ['', 'Was it? Say it out loud again.'], .8, ['', 'Funny. You said it like twenty-seven.']], ['…How?', ['', 'I don’t know! I ask everybody! It’s the only trick where I’m the one who’s surprised!']]],
-  'I don’t mind. They’re good sentences.': [['How many do I have?', ['', 'You? You always have three or four, and then you pick one.'], 1, ['', 'It’s funny how you do that. You look at them first.']], ['And you?', ['', 'Me? Hundreds!'], .8, ['', '…I think.']]],
-  'I counted the clouds today. Then I counted them again after they’d gone round.': [['Clouds don’t go round.', ['', 'That’s what I told them!']], ['They have nice edges.', ['', 'They do, don’t they? Like somebody went over them with a pen!']]],
-  // The nights
-  'What ritual? Is there food?': [['Every year, at four in the morning. Upstairs.', ['', 'And nobody TOLD me? I’d have brought samosas!']], ['People go up and don’t come down.', ['', 'Then it’s a one-way edge. That’s allowed!'], .8, ['', 'For edges. Not for people. Are you all right?']], ['Forget it.', ['', 'I forget nothing! But I’ll put it at the back!']]],
-  'Who’d come here at night? It’s so useless. There’s nobody to talk to!': [['Everybody whispers when I come in.', ['', 'I’ve never whispered in my life! Ask anybody!']], ['I’m a little scared.', ['', 'Then I’ll come with you! I’ll talk the whole way!'], .9, ['', 'Only at night I’ve got… I don’t know what I’ve got at night.']]],
-  'That’s so weird! And a little bad. I say that as your friend.': [['It isn’t in the simulation.', ['', 'How would you know?']], ['It helps people, Ponit.', ['', 'Then it’s good! I take it back! Weird and good!']], ['And if this is one?', ['', 'Then whoever made it draws like you do.'], 1.2, ['', 'Same orange. Same empty spaces.'], .8, ['', 'Ha! Imagine!']]],
-  'Nice shoes, some of them.': [['Who looked away first?', ['', 'Joy! And Bikram went for tea. And he doesn’t like tea at that time.']], ['Please don’t ask any more people.', ['', 'I’ve asked twelve since you started that sentence!']]],
-  'Still nothing! Nobody has invited me. And I get invited to everything!': [['Be glad.', ['', 'I’m always glad! It’s a constant!']], ['I’d invite you.', ['', 'YES! To what?'], .8, ['', 'Doesn’t matter! Yes!']]],
-  'Ha! Good one! Do another!': [['No.', ['', 'That was also good!']], ['You’re impossible.', ['', 'Improbable! There’s a big difference! I can show you!']]],
-  'Why do you look like that?': [['It’s nothing.', ['', 'It’s something. Your eyebrows went up two degrees.'], .6, ['', 'I’m here, you know. All day. Every day, it seems.']], ['Everybody else goes quiet when I ask.', ['', 'Really? Then I’ll be loud for you!']]],
-  // The code on the floor
-  'Oh no, I stepped on it! Now see, you can’t even read it. What kind of system did you make?': [
-    ['One that people step on. So it has to survive that.', ['', 'Then I’m helping! I’m a test!']],
-    ['Best test of the whole week. Thank you.', ['', 'Really? Shall I do it again? With the other foot?']],
-    ['Then the phone has to say where the next one is.', ['', 'I can do that! It’s only the second nearest!'], .5, ['', 'We’re so good at this!']],
-    ['Somebody needs that to find the door.', ['', 'Oh.'], .7, ['', 'Then I’ll stand here and tell them! All day!']]],
-  'Oh! Is that still lying here?': [
-    ['It lives there, Ponit.', ['', 'Hello, little one!']],
-    ['You step on it every time.', ['', 'It’s on the shortest path to everybody! I can’t help it!']],
-    ['It needs a bigger margin.', ['', 'Or I need smaller feet!']]],
-  'Something’s stuck to my shoe! Was that important?': [
-    ['Only for whoever can’t see the door.', ['', 'Then it’s the most important thing in this room! Where’s a cloth?'], .8, ['', 'You have the cloth. You always have the cloth.']],
-    ['Yes.', ['', 'Sorry! I was telling Joy about triangles!']],
-    ['So I’ll put a second one on the wall.', ['', 'A spare! Redundancy! That’s the nicest word there is!']]],
+  'Hey bro, I am unable to understand these git commands properly. Can you help me out once?': [
+    ['Try git pull first, then commit and push.', ['', 'Okay wait, let me try that on my laptop…'], .6, ['', 'Wait bro, I typed the exact same command only, still showing red error lines. Come look once na?'], {r: [
+      ['Let me check your terminal.', ['', 'Thank you bro! I don’t know why yours works every single time.']],
+      ['Did you run git add before commit?', ['', 'Oh… maybe I skipped that line. Let me check again.']],
+    ]}],
+    ['Just zip the folder and send it.', ['', 'Arre thank you yaar! Sending right now. One day I will learn properly.']],
+  ],
+  'Bro, earlier when I opened that routing file, two blocks of code were showing with arrows. I cleaned out the extra lines I did not recognize and saved… wait, was that your code?': [
+    ['Yes. That was my fix from yesterday.', ['', 'Arre sorry bro! I saw lines I didn’t remember writing, so I thought some duplicate came.']],
+    ['Always ask before clearing conflict lines.', ['', 'Okay okay, next time I will leave it open and call you first.']],
+    ['I can restore it from Gitea.', ['', 'Good thing you set up that Gitea server. Sorry again yaar.']],
+  ],
+  'Bro, everything fine na? You are very quiet since morning.': [
+    ['I’m fine, Ponit.', ['', 'Pakka na? Usually you talk little bit. Tell me freely if anything is there.']],
+    ['Just tired, focusing on code.', ['', 'Oh okay. Take small break also bro, drink water.']],
+    ['Please let me work.', ['', 'Yes yes, sorry. I will just sit quietly here.']],
+  ],
+  'Are you going for tea in a bit? Tell me when you get up, I don’t feel like going alone.': [
+    ['Go ahead, I’m busy.', ['', 'No yaar, alone going is boring. I will wait five minutes here only.']],
+    ['Okay, five minutes.', ['', 'Nice! Finish that line, I am sitting right here.']],
+  ],
+  'Hey, on my laptop the app page just stopped opening on localhost. I restarted twice also, still saying site cannot be reached.': [
+    ['Is the Docker container running?', ['', 'Oh, I have to start that separately? I thought restarting Windows opens it.']],
+    ['I’ll check it in a minute.', ['', 'Thanks bro. You always catch it in two seconds.']],
+  ],
+  'When you get two minutes, open my portfolio link once na? Just see if the animations feel smooth on your screen too.': [
+    ['The footer still says TemplateCraft.', ['', 'Arre good you caught that! I missed that bottom line while changing the colours.']],
+    ['Looks smooth and clean.', ['', 'Thank you! I spent full Sunday arranging the sections properly.']],
+  ],
+  'Bro, Gitea signed me out again. I typed the same 1-2-3-4 only, still saying invalid. Can you check once?': [
+    ['Maybe try a stronger password after we reset it.', ['', 'Okay okay, I will keep something else next time. I only kept easy one so I don’t forget.']],
+    ['Check if Caps Lock is on.', ['', 'Wait… oh, Caps Lock light is on. Haha, silly me.']],
+  ],
+  'Wait for me at lunch today okay? I have to take one quick call, five minutes only. Don’t go without me.': [
+    ['Your “five minutes” becomes half an hour.', ['', 'No no, today quick call only. Please wait na, don’t go alone.']],
+    ['I’ll eat first if it’s long.', ['', 'Arre no yaar, wait na. I will finish fast and come.']],
+  ],
+  'I worked out the turn penalty formula on paper, looks clean. If we put that in the app, can you wire up the API side?': [
+    ['Sure, leave the notebook on my desk.', ['', 'Nice! I will explain it step by step whenever you are free.']],
+    ['Let’s test it together.', ['', 'Sounds good bro. I will write out the numbers cleanly for you.']],
+  ],
+  'Bro, I got cream biscuits from outside. Take two na, don’t say no.': [
+    ['Thanks, Ponit.', ['', 'Anytime bro!']],
+    ['Maybe after tea.', ['', 'I will keep two aside on your corner then.']],
+  ],
+  'I typed git status like you showed, now twenty files are showing red. Did I break something?': [
+    ['No, those are just untracked or modified.', ['', 'Oh thank god. Seeing all that red scared me for a second.']],
+    ['Come, let’s check together.', ['', 'Yes please, pulling my chair over.']],
+  ],
+  'Hey, come this side once? This terminal is still not accepting my push.': [
+    ['What error does it show?', ['', 'Something about “rejected, non-fast-forward”. Very confusing word.']],
+    ['Coming in a minute.', ['', 'Okay waiting here only.']],
+  ],
+  'Nothing much, just scrolling on phone here. Sitting alone on that side gets quiet.': [
+    ['Fair enough, just keep volume low.', ['', 'Yes yes, silent only.']],
+    ['Need anything?', ['', 'No bro, just giving you company.']],
+  ],
+  'One minute bro, just finishing call with her. Wait for me for lunch, don’t go without me.': [
+    ['I’m already hungry.', ['', 'Two minutes only bro, promise. She gets upset if I cut suddenly.']],
+    ['Take your time.', ['', 'Thanks yaar! Really appreciate it. I will come right after.']],
+  ],
+  'Arre sorry yaar, two minutes more. She is telling something important. Stay here only, okay?': [
+    ['You’ve been talking for 20 minutes.', ['', 'No bro, just started! Okay okay, hanging up in one minute.']],
+    ['Fine, I’ll wait.', ['', 'Nice! You are the best bro.']],
+  ],
+  'Arre sorry bro, my shoe went on your QR sticker. Still scanning fine na?': [
+    ['I’ll wipe it.', ['', 'Sorry yaar, I was walking and looking at phone.']],
+    ['You always step on this one.', ['', 'Right in front of the door na, that is why. I will be careful next time.']],
+  ],
+  'Oops, again I stepped on the code. Everything fine na?': [
+    ['It’s fine, just a mark.', ['', 'Good, good. Still let me wipe with tissue once.']],
+    ['Try looking down once.', ['', 'Haha okay bro, noted.']],
+  ],
+  'Sorry bro, dirt came on the QR sticker from my shoe.': [
+    ['No problem.', ['', 'You always stay calm, yaar. I would panic.']],
+    ['Needs a tougher cover.', ['', 'True, laminate it properly once.']],
+  ],
 });
 const Ponit = {
-  wait: 6, n: 0, act: '', t: 0, hits: 0, dirt: new Map(), kick: 0, HIT: .7, next: rnd(100, 260), DOOR: [-12.4, 5.5],
-  SAYS: ['Oh no, I stepped on it! Now see, you can’t even read it. What kind of system did you make?', 'Oh! Is that still lying here?', 'Something’s stuck to my shoe! Was that important?'],
+  wait: 8, n: 0, act: '', t: 0, hits: 0, dirt: new Map(), kick: 0, HIT: .7, next: rnd(120, 280), DOOR: [-12.4, 5.5],
+  awayNext: rnd(58, 92), awayBack: 0, ROAM_SPOTS: ['lobbyB', 'tea', 'porch', 'lobbyA', 'ne'],
+  SAYS: [
+    'Arre sorry bro, my shoe went on your QR sticker. Still scanning fine na?',
+    'Oops, again I stepped on the code. Everything fine na?',
+    'Sorry bro, dirt came on the QR sticker from my shoe.',
+  ],
   get p() { return Folk.by.Ponit; },
   /** The only one he ever steps on: inside the door of their room. */
   get code() { return CODES.find(c => c.f === 0 && hypot(c.x - this.DOOR[0], c.v - this.DOOR[1]) < 1.2); },
   /** With his shoe on it no camera reads it (main.js, phone.js). */
   dirty(c) { return (this.dirt.get(c.node) || 0) > .5; },
-  /** [f]: at once he says something of his own. Everything once, then it begins again: it's a loop. */
-  own() {
-    const T = Talk.Ponit, odd = this.n > 2 && random() < (Folk.awake ? .45 : .25), all = odd ? T.odd : T.own, key = odd ? 'Ponitodd' : 'Ponitown', left = all.map((q, i) => i).filter(i => !Folk.told.has(key + i)); if (!left.length) { for (const [i, q] of all.entries()) { Folk.told.delete(key + i); const s = q.at(-1)[1]; (Answers[s] || []).forEach((_, k) => Folk.told.delete(s + k)); } return null; }
-    const i = odd ? left[floor(random() * left.length)] : this.n < 3 ? left[0] : left[floor(random() * left.length)]; Folk.told.add(key + i); this.n++; return all[i].map(t => Array.isArray(t) ? ['Ponit', t[1]] : t);
+  askPool(p) {
+    const T = Talk.Ponit;
+    if (p?.at === 'ne') return T.askDesk;
+    if (p?.at === 'myCabin') return T.askCabin;
+    return T.askRoam;
+  },
+  tauntPool(p) {
+    const T = Talk.Ponit;
+    return p?.at === 'myCabin' ? T.tauntCabin : T.tauntDesk;
+  },
+  own(p = this.p) {
+    const T = Talk.Ponit, at = p?.at || 'myCabin';
+    const odd = this.n > 3 && random() < (Folk.awake ? .36 : .16);
+    const kind = odd ? 'odd' : at === 'myCabin' ? 'ownCabin' : at === 'ne' ? 'ownDesk' : 'ownRoam';
+    const all = T[kind], key = 'Ponit' + kind;
+    const left = all.map((_, i) => i).filter(i => !Folk.told.has(key + i));
+    if (!left.length) {
+      for (const [i, q] of all.entries()) {
+        Folk.told.delete(key + i);
+        const s = q.at(-1)[1];
+        (Answers[s] || []).forEach((_, k) => Folk.told.delete(s + k));
+      }
+      return null;
+    }
+    const i = !odd && kind === 'ownCabin' && this.n < 2 ? left[0] : left[floor(random() * left.length)];
+    Folk.told.add(key + i); this.n++;
+    return all[i].map(t => Array.isArray(t) ? ['Ponit', t[1]] : t);
   },
   tick(dt, w) {
-    const p = this.p, F = Folk; if (!p) return; if (p.off) { this.act = ''; return; } const d = hypot(p.x - w.x, p.v - w.v), level = w.f === p.f && abs(w.y - p.y) < 1, quiet = !F.now && !F.with && !F.lines.length && !Desk.on; this.kick = 0;
+    const p = this.p, F = Folk; if (!p) return; if (p.off) { this.act = ''; return; }
+    const d = hypot(p.x - w.x, p.v - w.v), level = w.f === p.f && abs(w.y - p.y) < 1, quiet = !F.now && !F.with && !F.lines.length && !Desk.on;
+    this.kick = 0;
     if (this.act) { this.step(dt, w, p, d, level, quiet); return; }
-    // Some time or other he gets up, whether anybody is looking or not
-    if (p.at === 'ne' && !p.path && !p.legs?.length && quiet && (this.next -= dt) <= 0) { const c = this.code; this.next = rnd(150, 420); if (c && !this.dirt.has(c.node) && hypot(c.x - w.x, c.v - w.v) > .8) { const a = atan2(p.x - c.x, p.v - c.v); this.act = 'goes'; this.t = 0; F.AT.stamp = [c.x + sin(a) * .2, c.v + cos(a) * .2, (a + PI) / RAD, c.f]; p.sent = 'stamp'; return; } }
-    const inn = q => q.x > -16.4 && q.x < -7.2 && q.v > 2 && q.v < 6.9; if (!quiet || !level || p.path || p.legs?.length || !(d < 3.4 || d < 8 && inn(w) && inn(p))) { this.wait = max(this.wait, 1.6); return; } if ((this.wait -= dt) > 0) return;
-    this.wait = 26 + 30 * random(); const l = this.own(); if (l) F.faces(p, w, 9, ...l); else this.wait = 2;
+
+    // During work hours he spends most of his time sitting on the red chair beside the player (myCabin),
+    // occasionally roaming or briefly checking his own desk (ne), then coming back to myCabin.
+    const m = Sky.shown(), workHrs = (m >= 590 && m < 772) || (m >= 830 && m < 1012);
+    if (!workHrs) {
+      if (this.ROAM_SPOTS.includes(p.sent)) p.sent = '';
+    } else if (!p.path && !p.legs?.length && !F.with?.g.includes(p)) {
+      if (p.at === 'myCabin' && !p.sent) {
+        if ((this.awayNext -= dt) <= 0) {
+          p.sent = random() < .32 ? 'ne' : this.ROAM_SPOTS[floor(random() * this.ROAM_SPOTS.length)];
+          this.awayBack = p.sent === 'ne' ? rnd(26, 42) : rnd(22, 38);
+          this.awayNext = rnd(58, 92);
+        }
+      } else if (this.ROAM_SPOTS.includes(p.sent)) {
+        if ((this.awayBack -= dt) <= 0) p.sent = '';
+      }
+    }
+
+    // Some time or other he gets up and steps on the code inside the room door
+    if ((p.at === 'myCabin' || p.at === 'ne') && !p.path && !p.legs?.length && quiet && (this.next -= dt) <= 0) {
+      const c = this.code; this.next = rnd(160, 420);
+      if (c && !this.dirt.has(c.node) && hypot(c.x - w.x, c.v - w.v) > .8) {
+        const a = atan2(p.x - c.x, p.v - c.v); this.act = 'goes'; this.t = 0;
+        F.AT.stamp = [c.x + sin(a) * .2, c.v + cos(a) * .2, (a + PI) / RAD, c.f]; p.sent = 'stamp'; return;
+      }
+    }
+    const inn = q => q.x > -16.4 && q.x < -7.2 && q.v > 2 && q.v < 6.9;
+    if (!quiet || !level || p.path || p.legs?.length || !(d < 3.4 || d < 8 && inn(w) && inn(p)) || F.blocked(w, p.x, p.v, p.y)) { this.wait = max(this.wait, 1.8); return; }
+    if ((this.wait -= dt) > 0) return;
+    this.wait = 28 + 30 * random();
+    const l = this.own(p); if (l) F.faces(p, w, 9, ...l); else this.wait = 2;
   },
-  /** One step in passing, no more; then he sees what he stands on, and goes back to his desk. */
   step(dt, w, p, d, level, quiet) {
-    const F = Folk, c = this.code; this.t += dt; if (!c) { this.done(p); return; } if (this.act === 'goes') { if (p.at === 'stamp' && !p.path && !p.job && !p.legs?.length) { this.act = 'steps'; this.t = 0; } else if (this.t > 60 || !p.sent) this.done(p); return; }
-    if (this.act === 'steps') { const k = (this.t - this.HIT) / .3; if (k > -2 && k <= 0) this.kick = .32 * sin(-k / 2 * PI); if (this.t - dt < this.HIT && this.t >= this.HIT) { this.dirt.set(c.node, .6); delete App.seen[c.node]; if (level) Night.step(c.x, c.v); }
-      if (this.t > 1.7) { this.act = 'says'; this.t = 0; if (quiet && level && d < 7 && F.free(w, p)) F.faces(p, w, 9, ['Ponit', this.SAYS[this.hits++ % 3]]); } return; }
+    const F = Folk, c = this.code; this.t += dt; if (!c) { this.done(p); return; }
+    if (this.act === 'goes') {
+      if (p.at === 'stamp' && !p.path && !p.job && !p.legs?.length) { this.act = 'steps'; this.t = 0; }
+      else if (this.t > 60 || !p.sent) this.done(p);
+      return;
+    }
+    if (this.act === 'steps') {
+      const k = (this.t - this.HIT) / .3;
+      if (k > -2 && k <= 0) this.kick = .32 * sin(-k / 2 * PI);
+      if (this.t - dt < this.HIT && this.t >= this.HIT) { this.dirt.set(c.node, .6); delete App.seen[c.node]; if (level) Night.step(c.x, c.v); }
+      if (this.t > 1.7) { this.act = 'says'; this.t = 0; if (quiet && level && d < 7 && F.free(w, p)) F.faces(p, w, 9, ['Ponit', this.SAYS[this.hits++ % 3]]); }
+      return;
+    }
     if (quiet && this.t > 2) this.done(p);
   },
   done(p) { this.act = ''; this.t = 0; this.wait = max(this.wait, 30); if (p.sent === 'stamp') p.sent = ''; },
-  /** By night nothing is left of it: somebody sweeps. */
   swept() { if (this.dirt.size) this.dirt.clear(); this.act = ''; if (this.p?.sent === 'stamp') this.p.sent = ''; },
-  offers(w, try_) { for (const n of this.dirt.keys()) { const c = CODES.find(c => c.node === n); if (c && c.f === w.f && !this.act) try_(c.x, c.v, w.y, 1.6, {p: [c.x, w.y + .1, c.v], text: 'Wipe it clean', do: () => { if (Night.c) { const o = Night.from(c.x, c.v, .1); for (const at of [0, .19, .37]) Night.rush(o, 1500, 900, .16, .05, {q: .7, at, soft: .05}); } this.dirt.delete(n); delete App.seen[n]; Folk.say(['', ['Good as new. It has to stand more than that.', 'It should be harder than a shoe.', 'Next time under glass.'][this.wiped = ((this.wiped ?? -1) + 1) % 3]]); }}); } },
-  /** At the pitch he holds his bat; at a code he lifts his foot. */
-  how(p, t) { if (this.kick) return {stamp: this.kick}; if (p.at !== 'pitch' || p.path || p.legs?.length) return null; const k = Haunt.calm ? 0 : max(0, sin(t * .9)) ** 6; return {arms: s => [[.10 + .02 * s, .98 + .22 * k, .24 + .10 * k], [.27 * s, 1.14, .08]]}; },
-  /** What his shoes leave on it. */
+  offers(w, try_) {
+    for (const n of this.dirt.keys()) {
+      const c = CODES.find(c => c.node === n);
+      if (c && c.f === w.f && !this.act) try_(c.x, c.v, w.y, 1.6, {p: [c.x, w.y + .1, c.v], text: 'Wipe it clean', do: () => {
+        if (Night.c) { const o = Night.from(c.x, c.v, .1); for (const at of [0, .19, .37]) Night.rush(o, 1500, 900, .16, .05, {q: .7, at, soft: .05}); }
+        this.dirt.delete(n); delete App.seen[n];
+        Folk.say(['', ['Good as new. It has to stand more than that.', 'It should be harder than a shoe.', 'Next time under glass.'][this.wiped = ((this.wiped ?? -1) + 1) % 3]]);
+      }});
+    }
+  },
+  /** At the pitch he holds his bat; at lunch he talks on the phone; in myCabin he scrolls his phone casually; at a code he lifts his foot. */
+  how(p, t) {
+    if (this.kick) return {stamp: this.kick};
+    if (p.path || p.legs?.length) return null;
+    if (p.at === 'gfCall') {
+      return {
+        arms: s => s > 0 ? [[.16, 1.56, .14], [.28, 1.30, .10]] : null,
+        mouth: .25 + .25 * max(0, sin(t * 7.5)),
+      };
+    }
+    if (p.at === 'myCabin' && !Folk.with?.g.includes(p)) {
+      const scroll = Haunt.calm ? 0 : .012 * sin(t * 2.1);
+      return {
+        arms: s => s > 0
+          ? [[.042, 1.155 + scroll, .295], [.21, 1.14, .08]]
+          : [[-.042, 1.148, .295], [-.21, 1.14, .08]],
+      };
+    }
+    if (p.at !== 'pitch') return null;
+    const k = Haunt.calm ? 0 : max(0, sin(t * .9)) ** 6;
+    return {arms: s => [[.10 + .02 * s, .98 + .22 * k, .24 + .10 * k], [.27 * s, 1.14, .08]]};
+  },
   draw(r, w) {
-    { const p = this.p; if (p && !p.off && p.at === 'pitch' && !p.path && !p.legs?.length && w.f === 0) { const k = Haunt.calm ? 0 : max(0, sin(Folk.t * .9)) ** 6, s = sin(p.h), c = cos(p.h), at = (a, b, f) => [p.x + a * c + f * s, p.y + b, p.v - a * s + f * c]; r.rise = 0; r.bar(at(.10, 1.04 + .22 * k, .23 + .1 * k), at(.13, .80 + .30 * k, .30 + .22 * k), .017, [.16, .13, .12]); r.bar(at(.13, .80 + .30 * k, .30 + .22 * k), at(.20, .14 + .62 * k, .42 + .58 * k), .052, [.80, .62, .38]); } }
-    for (const [n, k] of this.dirt) { const c = CODES.find(c => c.node === n); if (!c || c.f !== w.f || hypot(c.x - w.x, c.v - w.v) > 14) continue; const y = Own.place.ground(c.x, c.v, Own.place.ys[c.f] + .3) + .017, mud = [[.24, .18, .13], [.30, .23, .17], [.20, .15, .11]]; r.rise = 0;
-      [[-.05, .02, .5], [.07, -.04, -.35], [0, .05, 1.5]].slice(0, Math.ceil(k * 3)).forEach(([a, b, h], i) => { const s = sin(h), q = cos(h); r.orb(c.x + a + s * .055, y + i * .0015, c.v + b + q * .055, .060, .004, mud[i], .085, h); r.orb(c.x + a - s * .085, y + i * .0015, c.v + b - q * .085, .047, .004, mud[i], .050, h); }); }
+    {
+      const p = this.p;
+      if (p && !p.off && !p.path && !p.legs?.length && w.f === 0) {
+        const s = sin(p.h), c = cos(p.h), at = (a, b, f) => [p.x + a * c + f * s, p.y + b, p.v - a * s + f * c];
+        if (p.at === 'pitch') {
+          const k = Haunt.calm ? 0 : max(0, sin(Folk.t * .9)) ** 6;
+          r.rise = 0; r.bar(at(.10, 1.04 + .22 * k, .23 + .1 * k), at(.13, .80 + .30 * k, .30 + .22 * k), .017, [.16, .13, .12]);
+          r.bar(at(.13, .80 + .30 * k, .30 + .22 * k), at(.20, .14 + .62 * k, .42 + .58 * k), .052, [.80, .62, .38]);
+        } else if (p.at === 'gfCall') {
+          r.rise = 0;
+          r.cube(...at(.18, 1.56, .10), .028, .125, .062, p.h, [.10, .11, .14]);
+        } else if (p.at === 'myCabin' && !Folk.with?.g.includes(p)) {
+          r.rise = 0;
+          r.cube(...at(0, .71, .305), .072, .115, .016, p.h, [.08, .09, .12]);
+          r.cube(...at(0, .722, .295), .056, .092, .005, p.h, [.26, .42, .62]);
+        }
+      }
+    }
+    for (const [n, k] of this.dirt) {
+      const c = CODES.find(c => c.node === n);
+      if (!c || c.f !== w.f || hypot(c.x - w.x, c.v - w.v) > 14) continue;
+      const y = Own.place.ground(c.x, c.v, Own.place.ys[c.f] + .3) + .017, mud = [[.24, .18, .13], [.30, .23, .17], [.20, .15, .11]];
+      r.rise = 0;
+      [[-.05, .02, .5], [.07, -.04, -.35], [0, .05, 1.5]].slice(0, Math.ceil(k * 3)).forEach(([a, b, h], i) => {
+        const s = sin(h), q = cos(h);
+        r.orb(c.x + a + s * .055, y + i * .0015, c.v + b + q * .055, .060, .004, mud[i], .085, h);
+        r.orb(c.x + a - s * .085, y + i * .0015, c.v + b - q * .085, .047, .004, mud[i], .050, h);
+      });
+    }
   },
 };

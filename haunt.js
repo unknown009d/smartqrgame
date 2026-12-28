@@ -1,12 +1,12 @@
 'use strict';
-// Between midnight and half past three nobody is about. Nobody normal. Mostly nothing happens, and that's the point: a
+// Between ten to three and half past three nobody is about. Nobody normal. Mostly nothing happens, and that's the point: a
 // lamp that fails, a step too many, a door. And her (her.js), those only the phone sees (shades.js), and a
 // child and a figure only the eyes see (kid.js): one of them at a time. Whom she
 // catches she drags to her den (den.js). A joke for whoever opens the simulator that late; the real
 // app has nothing of it. "Night" in the menu shows a quiet night instead, and tours stay quiet too.
 const Haunt = {
   k: 0, on: false, t: 0, torch: 1, alive: 1, her: null, frozen: 0, smear: [0, 0, 0], nod: 0, calm: matchMedia('(prefers-reduced-motion:reduce)').matches,
-  beam: [0, 0, -1], beamAt: [0, 0, 0], END: 210, BELL: 183, CHASE: 193, // minutes after midnight
+  beam: [0, 0, -1], beamAt: [0, 0, 0], START: 170, END: 210, BELL: 183, CHASE: 193, // minutes after midnight (2:50 to 3:30)
   /** For the drawing: how dark it is, how many of the lamps still live, the phone's torch, and where she is: lamps near her go out. */
   give(gl, u) { if (!u.dread) return; const g = this.her; gl.uniform4f(u.dread, this.k * (Dawn.on ? Dawn.deep() : Den.ride?.lies ? .70 : 1 - (Trap.hide ? .42 : Trap.on && Glass.dead ? .36 : .16) * Trap.dark), Dawn.on || Den.ride?.lies ? 0 : this.alive, (Trap.hide ? max(this.torch, (Trap.hide.kind === 'in' ? .34 : .15) * Trap.dark) : this.torch) * this.k, this.t); if (u.fire) { const [b, r] = Offering.lamps(); gl.uniform4f(u.fire, ...Rite.fire()); if (u.blue) gl.uniform4f(u.blue, ...b); if (u.red) gl.uniform4f(u.red, ...r); } if (u.beam) { gl.uniform3fv(u.beam, this.beam); gl.uniform3fv(u.beamAt, this.beamAt); } if (u.guide) { const q = Trap.on && !Trap.has && Trap.guide; gl.uniform4f(u.guide, ...(q || [0, 0, 0]), q ? (.85 + .22 * Gust.level) * (Gust.level > 1 && !this.calm ? .78 + .22 * sin(this.t * 1.7) : 1) * sm((Trap.t - 12) / 8) : 0); } if (u.her) gl.uniform4f(u.her, g?.x ?? 0, g?.y ?? 0, -(g?.v ?? 0), g && this.on ? 1 : 0); },
   /** For the finished picture: which way it smears, how much towards its middle, and how far gone it all is. */
@@ -16,7 +16,7 @@ const Haunt = {
   stir() { Her.wake('her.js?v=1757'); Blood.wake('blood.js?v=1757'); Den.ready(); Choir.near(); },
   /** [w]: the walker; [quiet]: nothing of this just now; [back]: puts them back to where they start; [hint]: writes a line at the top. */
   tick(dt, w, {quiet, back, hint}) {
-    const m = Sky.shown(), want = !quiet && (m < this.END || Dawn.on); if (want || !quiet && m >= 1410) Choir.near(); if (!want) Glass.heal(); else Glass.tick(dt); if (Den.rooms && !this.on) Den.tidy(w); if (!want && !this.k && !(Own.on && Own.place.empty)) return; if (want) { Her.wake('her.js?v=1757'); Blood.wake('blood.js?v=1757'); Den.ready(); if (!this.warm && Night.c && Night.w) { this.warm = true; Night.rush(Night.from(undefined, undefined, .5), 400, 300, .05, 1e-4); } } this.t += dt; this.k = cl(this.k + (want ? dt / 3.5 : -dt / 2)); this.w = w; const was = this.on; this.on = this.k > .5;
+    const m = Sky.shown(), want = !quiet && ((m >= this.START && m < this.END) || Dawn.on); if (want || !quiet && m >= this.START - 20 && m < this.END) Choir.near(); if (!want) Glass.heal(); else Glass.tick(dt); if (Den.rooms && !this.on) Den.tidy(w); if (!want && !this.k && !(Own.on && Own.place.empty)) return; if (want) { Her.wake('her.js?v=1757'); Blood.wake('blood.js?v=1757'); Den.ready(); if (!this.warm && Night.c && Night.w) { this.warm = true; Night.rush(Night.from(undefined, undefined, .5), 400, 300, .05, 1e-4); } } this.t += dt; this.k = cl(this.k + (want ? dt / 3.5 : -dt / 2)); this.w = w; const was = this.on; this.on = this.k > .5;
     if (Own.on && this.on !== Own.place.empty) { Own.place.empty = this.on; if (!this.on && Own.place.hit(w.x, w.v, .24, w.y)) Own.place.empty = true; } if (this.on !== was) { if (!this.on) { Den.free(); Wreck.heal(); } this.reset(); if (!this.on && m >= this.END && m < 230 && !quiet && !Trap.over) { hint('Half past three. The lights are back.'); if (!App.quiet) Voice.say('Good morning. Nothing happened here.'); } }
     Waves.tick(dt); Trap.tick(dt, w, want); Splinter.tick(dt); if (Splinter.on && !Trap.hide && !Den.s?.seat) Splinter.clear(); Den.move(dt); Wreck.tick(dt); if (this.on) Blood.tick(dt, w); else if (Blood.on || Blood.passed) Blood.clear(); this.nod = this.calm || !this.on ? 0 : .0035 * sin(this.t * 1.15) + (this.chase ? .006 * sin(this.t * 7.3) : 0); if (!this.on) { Night.drone(0); return; } if (!this.trail) this.reset(); Night.ears(w);
     { const s = this.pos_, a = min(1, dt * 6); this.run = s ? (this.run || [0, 0]).map((q, i) => q + (cl(((i ? w.v : w.x) - s[i]) / max(dt, 1e-3), -4, 4) - q) * a) : [0, 0]; this.pos_ = [w.x, w.v]; } // how they move just now
@@ -29,7 +29,7 @@ const Haunt = {
     { const l = this.trail[this.trail.length - 1]; if (!l || hypot(l[0] - w.x, l[1] - w.v, l[2] - w.y) > .3) { this.trail.push([w.x, w.v, w.y]); if (this.trail.length > 400) { this.trail.shift(); if (this.her?.at) this.her.at--; Kid.i--; } } } // the way they came, for whoever follows
     this.grace = max(0, this.grace - dt); this.ambushCd = max(0, (this.ambushCd || 0) - dt); this.corridorKnock(dt, w); this.howlTick(dt, w); this.light(dt); this.fear += ((this.her?.fear ?? 0) - this.fear) * min(1, dt * 2); Night.drone(this.chase ? 1.5 : this.hold > 0 ? 0 : .55 + .45 * sin(this.t * .07), this.chase && this.her ? cl(1.3 - hypot(this.her.x - w.x, this.her.v - w.v) / 16, .35, 1) : 0); this.hold = max(0, (this.hold || 0) - dt); const out = this.outside(w);
     if (this.ambush) { this.ambushStep(dt, w); return; }
-    if (this.chase) { if (out) { this.chase = false; this.her = null; this.safe = 1; this.gone(.9); hint('You made it out.'); Voice.say('Okay. We never talk about this again.'); } else { if (!this.checkAmbush(dt, w) && !this.checkTail(dt, w)) this.follow(dt, w); } return; }
+    if (this.chase) { if (out) { this.chase = false; this.her = null; this.safe = 1; if (!Trap.on) { this.gone(.9); hint('You made it out.'); Voice.say('Okay. We never talk about this again.'); } } else { if (!this.checkAmbush(dt, w) && !this.checkTail(dt, w)) this.follow(dt, w); } return; }
     if (this.safe) { this.safe = out ? 1 : this.safe + dt; if (this.safe > 14) this.safe = 0; }
     // With every stroke of it fewer lamps
     if (this.bells > 0) { this.bells -= dt; this.alive = max(0, this.alive - dt / 9); if (this.bells <= 0) { this.next = max(this.next, 9); this.small = 5; } if (!this.her) return; } else this.alive = min(1, this.alive + dt / 25);
@@ -102,14 +102,15 @@ const Haunt = {
       const spd = (late ? 4.4 : 3.2) * this.surge(dt, g, d);
       const want = atan2(w.x - g.x, w.v - g.v), step = min(d, spd * dt);
       g.x += sin(want) * step; g.v += cos(want) * step;
+      const dNow = hypot(g.x - w.x, g.v - w.v);
       g.h += cl(ang(want + (g.b > .4 ? 0 : PI) - g.h), -5 * dt, 5 * dt);
       const was = g.gait || 0; g.gait = was + step / .62;
       g.how.go = min(1, (g.how.go || 0) + dt * 2); g.how.gait = g.gait;
-      if (d < 16) this.dim = max(this.dim, .38);
+      if (dNow < 16) this.dim = max(this.dim, .38);
       if (floor(was * 2) !== floor(g.gait * 2)) Night.hand(g.x, g.v);
       this.show(dt);
-      if (this.reach_(w, d, 1.65)) return true;
-      if (this.sees(w, g) && d < 4.2) {
+      if (dNow < 1.35 && abs(g.y - w.y) < .9 && !Trap.hide) { this.grab(w); return true; }
+      if (this.sees(w, g) && dNow < 4.2) {
         g.phase = 0; g.phaseCd = late ? 7 + 5 * random() : 11 + 7 * random();
         Night.sting(); this.torch = 1.55;
       } else if (g.phase <= 0) {
@@ -158,6 +159,7 @@ const Haunt = {
   checkAmbush(dt, w) {
     const g = this.her;
     if (!g || g.hidden || Trap.hide || this.frozen || this.ambush || this.ambushCd > 0) return false;
+    if (Stray.on || Trap.opening || Trap.free || Trap.on && Trap.gate && hypot(w.x - Trap.gate.x, w.v - Trap.gate.v) < 5) return false;
     if (!/^(follow|dash|crawl)$/.test(g.state)) return false;
     const d = hypot(g.x - w.x, g.v - w.v);
     if (d < 2.8 || d > 16 || abs((g.y ?? w.y) - w.y) > 1.2) return false;
@@ -203,10 +205,10 @@ const Haunt = {
     g.how.wave = this.calm ? .8 : sin(a.t * 16);
     g.how.bow = .04 + (this.calm ? 0 : .04 * sin(a.t * 21));
     this.show(dt);
-    if (a.t > 1.45) {
+    if (a.t > 1.8) {
       const d = hypot(g.x - w.x, g.v - w.v);
-      const stillDown = typeof Sprint !== 'undefined' && Sprint.down > 0 && Sprint.rise < .25;
-      if (stillDown && d < 2.2) { this.ambush = null; this.grab(w); return; }
+      const stillDown = typeof Sprint !== 'undefined' && Sprint.down > 0;
+      if (stillDown && d < 2.4) { this.ambush = null; this.grab(w); return; }
       // Flicker out, relocate down the hall behind the player, resume chase
       this.gone(.35);
       const bh = w.h + PI, bd = min(4.2, max(1.8, room(w.x, w.v, bh, 4.5) - .3));
@@ -226,7 +228,7 @@ const Haunt = {
     g.h += cl(ang(want - g.h), -2.6 * dt, 2.6 * dt); const v = min(5.4, (g.to ? 2.6 : 3.9) * mul) * sm(g.age / .9) * max(.15, cos(ang(want - g.h))) * dt; this.go(g, g.x + sin(want) * v, g.v + cos(want) * v, v, w, g.to ? 0 : g.y); if (to && hypot(to[0] - g.x, to[1] - g.v) < .25) g.to.shift(); this.show(dt);
   },
   /** Whoever she reaches is hers, every time and at any hour; so is whoever steps up to her. */
-  reach_(w, d, far = 1.6) { if (this.her?.hidden || d > far || abs(this.her.y - w.y) > .9 || Own.on && !this.sees(w, this.her)) return false; this.grab(w); return true; },
+  reach_(w, d, far = 1.6) { if (this.her?.hidden || d > far || abs(this.her.y - w.y) > .9 || Own.on && (d > .85 || Trap.held.length) && !this.sees(w, this.her)) return false; this.grab(w); return true; },
   grab(w) { this.ambush = null; if (typeof Sprint !== 'undefined') Sprint.reset(); Trap.release(); const g = this.her; g.hidden = false; g.up = g.fw = undefined; g.ly = 0; g.over = 0; Voice.stop(); g.b = 0; if (g.wrong) g.wrong = this.calm ? undefined : {arms: {}, tip: cl(g.wrong.tip || 0, -.8, .8), k2: cl(g.wrong.k2 || 0, -.3, .3)}; const a = w.h - (innerWidth > 900 ? .10 : 0); Object.assign(g, {x: w.x + sin(a) * 1.15, v: w.v + cos(a) * 1.15, y: w.y, h: a, age: 0}); g.how = {b: 0, hair: 'open', bow: .22, reach: .25, wave: 0}; this.show(0, true); Den.take(w); },
   go(g, x, v, far, w) { g.x = x; g.v = v; const y = this.floorY(x, v, {y: g.y}); g.y += cl(y - g.y, -.03, .03); const was = g.gait || 0; g.gait = was + far / .62; if (floor(was * 2) !== floor(g.gait * 2)) Night.hand(g.x, g.v); Object.assign(g.how, {b: 1, gait: g.gait, go: min(1, (g.how.go || 0) + .05), hair: 'back', tip: .30 + .12 * sin(this.t * .9)}); },
   away(w) { const g = this.her; let best = null, far = 0; for (let i = 0; i < 40; i++) { const h = random() * 6.28, r = 4 + 7 * random(), x = g.x + sin(h) * r, v = g.v + cos(h) * r; if (!roomFor(x, v, .4)) continue; const d = hypot(x - w.x, v - w.v) + (this.sees(w, {x, v}) ? 0 : 5); if (d > far) { far = d; best = [x, v]; } } return best ? (findWalk(g.x, g.v, ...best) || []).slice() : []; },
@@ -280,12 +282,14 @@ const Haunt = {
     if (Trap.barred(dt, w)) return;
     g.pace = min(3.15, g.pace + dt * .038); const mul = this.surge(dt, g, d); let go = min(5.4, g.pace * mul) * dt; const straight = d < 3 && same && this.sees(w, g), x0 = g.x, v0 = g.v; if (straight) { g.x += (w.x - g.x) / d * go; g.v += (w.v - g.v) / d * go; g.at = max(0, this.trail.length - 1); } else for (let n = 0; n < 60 && go > 1e-4; n++) { const p = this.trail[g.at]; if (!p) break; const l = hypot(p[0] - g.x, p[1] - g.v, p[2] - g.y); if (l < .02) { g.at++; continue; } const s = min(l, go) / l; g.x += (p[0] - g.x) * s; g.v += (p[1] - g.v) * s; g.y += (p[2] - g.y) * s; go -= s * l; }
     const far = hypot(g.x - x0, g.v - v0); if (far > 1e-4) g.h += cl(ang(atan2(g.x - x0, g.v - v0) - g.h), -4 * dt, 4 * dt); const y = g.y; this.go(g, g.x, g.v, far, w); if (!straight) g.y = y; this.over(dt, g, d); this.show(dt); if ((this.beat -= dt) <= 0) { this.beat = cl(d / 9, .45, 1.25); Night.heart(cl(1.3 - d / 14, .3, 1)); } if (d < 4 && random() < dt * .4) this.dim = .9;
-    if (d < .95 && same && (!Trap.held.length || this.sees(w, g))) this.grab(w);
+    const dNow = hypot(g.x - w.x, g.v - w.v);
+    if (dNow < 1.05 && same && (!Trap.held.length || this.sees(w, g))) this.grab(w);
   },
   /** She has them. */
   lunge(dt, w) { const g = this.her; if (!g) return; g.age += dt; const k = this.calm ? 0 : sm(g.age / .55), a = g.h; if (g.under) { const q = g.under, m = mix(q.d, .98, k); g.x = w.x - sin(a) * m; g.v = w.v - cos(a) * m; Object.assign(g.how, {gait: g.gait + 1.4 * k, go: k, lift: q.lift, tip: .3 + .5 * k}); this.show(dt); return; } const m = mix(g.off ?? 1.15, .62, k); g.x = w.x + sin(a) * m; g.v = w.v + cos(a) * m; g.y = w.y - .13 * k; if (g.from) { const q = g.from; g.how.raise = q.raise * (1 - k); g.how.tip = q.tip; Object.assign(g.how, {reach: mix(q.reach, .85, k), bow: mix(q.bow, .02, k)}); this.show(dt); return; } Object.assign(g.how, {reach: mix(.25, .85, k), bow: mix(.22, .02, k), tip: .32 * sm((g.age - .5) / 2.5)}); this.show(dt); },
   /** Past the gate, seen from the middle of the campus. */
   outside(w) {
+    if (Trap.on) return Stray.on || (!!Trap.free && Trap.past(w) < -.25 && w.f === 0);
     if ((w.f ?? 0) || indoors(w.x, w.v)) return false; const all = this.points ??= Object.values(NODES).filter(n => !n.f), gates = all.filter(n => n.type === 'GATE'), mx = all.reduce((t, n) => t + n.x, 0) / all.length, mv = all.reduce((t, n) => t + n.v, 0) / all.length;
     if (!gates.length) return min(...all.map(n => hypot(n.x - w.x, n.v - w.v))) > 22; return gates.some(g => { const a = g.x - mx, b = g.v - mv, l = hypot(a, b) || 1, dx = w.x - g.x, dv = w.v - g.v; return hypot(dx, dv) < 25 && (dx * a + dv * b) / l > .7; });
   },

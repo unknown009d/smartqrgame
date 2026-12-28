@@ -56,13 +56,33 @@ fun routeHome(from: Node): Route? {
     // Returns null between midnight and six. The graph is fine.
     // The gate is fine. There just isn't a way.
 }`,
-    'commits.log': `a91f  fix wording at the lift
-7c02  orb: softer wind
+    'commits.log': `9d12  feat(sim): walkable campus prototype
+8c04  fix(route): restore checks after merge
+4f21  feat(docker): self-hosted gitea + api compose
+p002  fix merge (Ponit)
+p001  update (Ponit)
+a91f  fix(lift): announce floor before door opens
+7c02  feat(orb): softer wind feedback
 303a  "help"                     (03:03, from this computer, nobody in the building)
 303b  "it's me"                  (03:03)
 303c  "check the last picture"   (03:03)
 e5d1  revert 303a to 303c. Not funny, whoever it was.
 0b77  I wasn't logged in. Neither was B.`,
+    'docker-compose.yml': `services:
+  gitea:
+    image: gitea/gitea:1.22
+    ports: ["3000:3000", "2222:22"]
+    restart: unless-stopped
+    # Note: reset temporary onboarding passwords before external access
+
+  smartqrnav-api:
+    build: ./server
+    depends_on: [postgres]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped`,
     'README.md': `# SmartQrNav
 
 A guide that talks, for people who can't see.
@@ -97,7 +117,7 @@ Before you go home: charger!`,
   behind(late) { const [x, v] = Lore.mine; return {x: x + .55, v: v + (v > 4.5 ? .85 : -.9), y: 2.35 + .45, h: atan2(-1.1, v > 4.5 ? -.9 : .9), p: .62, fov: 1.25, who: r => { Photos.figure(r, x, Own.place.ground(x + .9, v, .6), v, Desk.YOU, {h: -PI / 2, sit: true}); if (late) Photos.figure(r, x - 2.6, .45, v + (v > 4.5 ? -1.2 : 1.2), Photos.LEAD, {h: atan2(2.6, v > 4.5 ? 1.2 : -1.2)}); }}; },
   /** Called with every picture of the game, before it is drawn. */
   frame(dt) {
-    if (!Own.scene || !Folk.ready) return; this.t += dt; if (this.on) this.sits(dt); if (this.clock) { const d = Sky.date(), t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; if (this.clock.textContent !== t) this.clock.textContent = t; } if (this.orb?.isConnected) this.spin();
+    if (!Own.scene || !Folk.ready) return; this.t += dt; if (this.on) { if (typeof Sky !== 'undefined' && Sky.powerOff()) this.close(); else this.sits(dt); } if (this.clock) { const d = Sky.date(), t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; if (this.clock.textContent !== t) this.clock.textContent = t; } if (this.orb?.isConnected) this.spin();
     this.calls(dt); this.chatting(dt); const q = this.wait.shift(); if (q) { const [k, c] = q; let had = this.shots.get(k); if (!had) { if (/frame$/.test(k)) { had = Photos.paint(Photos.FROM + Photos.N - 1); } else { const big = /^(wall|big_)/.test(k) ? 8 / 3 : 1, z = big * min(1, Own.scene.gl.canvas.width / 480 / big, Own.scene.gl.canvas.height / 270 / big), s = h_('canvas', {width: 480 * z | 0, height: 270 * z | 0}); if (!this.shoot(this.STILLS[k.replace('big_', '')](), s)) { this.wait.push(q); return; } had = s; } this.shots.set(k, had); } this.copy(had, c); if (/frame$/.test(k)) c.classList.add('whole'); return; }
     const v = this.vid; if (!v) return; if (!v.c.isConnected) { this.vid = null; return; } if (!v.play) return; v.t += dt; if ((v.due -= dt) > 0) return; v.due = 1 / 18; const L = v.long; if (v.t >= L) { v.t = 0; v.play = v.k !== 'corridor'; if (!v.play) { v.c.parentNode.classList.add('stopped'); this.watched.add(v.k); return; } } const s = this['clip_' + v.k](v.t, v); if (s) this.shoot(s, v.c); v.done.style.width = `${v.t / L * 100}%`; if (v.t > L * .6) this.watched.add(v.k); const w = (v.words || []).findLast(q => v.t > q[0]); v.sub.textContent = w && v.t < w[0] + 2.6 ? w[1] : '';
   },
@@ -117,9 +137,11 @@ Before you go home: charger!`,
   leave() { this.hang(); if (this.vid?.of === this.small) this.vid = null; this.small = null; this.app = ''; this.apps.hidden = true; this.apps.replaceChildren(); this.log_ = null; this.activeChat = null; this.headSub = null; this.chipBox = null; },
   head(t, back, sub) { return h_('header', {class: 'head'}, h_('button', {'aria-label': 'Back', on: back}, icon('back')), h_('div', {}, h_('b', {}, t), sub ? h_('small', {}, sub) : null)); },
   /** A line at the top of the phone's screen. */
-  ping(who, t) { const e = document.getElementById('ping'); e.replaceChildren(h_('b', {}, who), h_('span', {}, t)); e.hidden = false; e.classList.add('on'); clearTimeout(this.pinged); this.pinged = setTimeout(() => { e.lastChild.textContent = 'This message was deleted'; this.pinged = setTimeout(() => { e.classList.remove('on'); e.hidden = true; }, 3500); }, 4200); if (!this.on) this.use.hint(Touch.on ? 'A message on your phone.' : 'A message on your phone. H opens its home screen.', 6); e.onclick = () => { e.hidden = true; clearTimeout(this.pinged); this.start('chats'); }; },
+  ping(who, t) { const e = document.getElementById('ping'); e.replaceChildren(h_('b', {}, who), h_('span', {}, t)); e.hidden = false; e.classList.remove('rem'); e.classList.add('on'); clearTimeout(this.pinged); this.pinged = setTimeout(() => { e.lastChild.textContent = 'This message was deleted'; this.pinged = setTimeout(() => { e.classList.remove('on'); e.hidden = true; }, 3500); }, 4200); if (!this.on) this.use.hint(Touch.on ? 'A message on your phone.' : 'A message on your phone. H opens its home screen.', 6); e.onclick = () => { e.hidden = true; clearTimeout(this.pinged); this.start('chats'); }; },
+  clearPing() { clearTimeout(this.pinged); const e = document.getElementById('ping'); if (e) { e.classList.remove('on', 'rem'); e.hidden = true; } },
+  remind(title, body, meta = 'now', ms = 9500) { if ((typeof Glass !== 'undefined' && Glass.dead) || (typeof Haunt !== 'undefined' && Haunt.frozen)) return; const e = document.getElementById('ping'); if (!e) return; const head = h_('div', {class: 'rem-h'}, h_('i', {class: 'rem-ic', 'aria-hidden': 'true'}, icon('bell', 12)), h_('b', {}, title), meta ? h_('small', {}, meta) : null); e.replaceChildren(head, h_('span', {}, body)); e.hidden = false; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on', 'rem'); this.msgSound(true); e.onclick = () => this.clearPing(); clearTimeout(this.pinged); this.pinged = setTimeout(() => this.clearPing(), ms); },
   // Calls: fun daytime answers plus the eerie ones
-  PEOPLE: [['Unknown', '3 missed calls, 03:03', ['Calling…', 'Ringing…', 'You can hear it ring. It’s in this building.', 'No answer.']], ['Second floor', 'You called today, 03:58', ['Calling…', 'Engaged.', 'The number you’ve dialled is your own.']], ['Ma', 'Mobile', ['Calling…', 'Ringing…', 'Ma: Did you eat? Call me after reaching home.', 'Call ended.']], ['Bikram', 'Office', ['Calling…', 'Ringing…', 'Declined. (Text: in a meeting. maybe.)']], ['Ponit', 'Desk beside mine', ['Calling…', 'Ringing…', 'Ponit: HEY! I’m right beside you! Wait why is my phone buzzing?']], ['Joy', 'Mobile', ['Calling…', 'Ringing…', 'Joy: If this is about the biscuits I was framed.', 'Call ended.']], ['Mampi', 'Mobile', ['Calling…', 'Mampi: Please say you like violet #41.', 'Call ended.']], ['Dipu', 'Mobile', ['Calling…', 'Ringing…', 'Dipu: Bro I am NOT going up there with Rana.', 'Call ended.']], ['Canteen', 'Snacks & tea', ['Calling…', 'Ringing…', 'Fresh samosas in 5 minutes! (Probably 20.)']], ['Reception', 'Office', ['Calling…', 'Ringing…', 'Ringing…', 'Zero seconds. Call ended.']], ['Director', 'Office', ['Calling…', 'This number can’t be reached from your line.']], ['Security, gate', 'Main gate', ['Calling…', 'Ringing…', 'Guard: Park properly or walk home. Oh, it’s you.']], ['Hostel', 'Office', ['Calling…', 'Busy.']], ['Sujit (old developer)', 'Last seen a year ago', ['Calling…', 'Ringing…', 'Somewhere near you a drawer hums.', 'No answer.']], ['Me', 'This phone', ['Calling…', 'Busy. You’re already on a call.']]],
+  PEOPLE: [['Unknown', '3 missed calls, 03:03', ['Calling…', 'Ringing…', 'You can hear it ring. It’s in this building.', 'No answer.']], ['Second floor', 'You called today, 03:58', ['Calling…', 'Engaged.', 'The number you’ve dialled is your own.']], ['Ma', 'Mobile', ['Calling…', 'Ringing…', 'Ma: Did you eat? Call me after reaching home.', 'Call ended.']], ['Bikram', 'Office', ['Calling…', 'Ringing…', 'Declined. (Text: in a meeting. maybe.)']], ['Ponit', 'Desk beside mine', ['Calling…', 'Ringing…', 'Ponit: Hello bro! Wait I am right beside you only, why are you calling?']], ['Joy', 'Mobile', ['Calling…', 'Ringing…', 'Joy: If this is about the biscuits I was framed.', 'Call ended.']], ['Mampi', 'Mobile', ['Calling…', 'Mampi: Please say you like violet #41.', 'Call ended.']], ['Dipu', 'Mobile', ['Calling…', 'Ringing…', 'Dipu: Bro I am NOT going up there with Rana.', 'Call ended.']], ['Canteen', 'Snacks & tea', ['Calling…', 'Ringing…', 'Fresh samosas in 5 minutes! (Probably 20.)']], ['Reception', 'Office', ['Calling…', 'Ringing…', 'Ringing…', 'Zero seconds. Call ended.']], ['Director', 'Office', ['Calling…', 'This number can’t be reached from your line.']], ['Security, gate', 'Main gate', ['Calling…', 'Ringing…', 'Guard: Park properly or walk home. Oh, it’s you.']], ['Hostel', 'Office', ['Calling…', 'Busy.']], ['Sujit (old developer)', 'Last seen a year ago', ['Calling…', 'Ringing…', 'Somewhere near you a drawer hums.', 'No answer.']], ['Me', 'This phone', ['Calling…', 'Busy. You’re already on a call.']]],
   callList(box) { const list = h_('div', {class: 'list'}, this.PEOPLE.map(p => h_('button', {class: p[0] === 'Unknown' ? 'missed' : '', on: () => this.dial(p, box)}, h_('i', {style: `background:hsl(${p[0].length * 61 % 360} 38% 44%)`}, p[0][0]), h_('div', {}, h_('b', {}, p[0]), h_('small', {}, p[1])), icon('phone', 20)))); box.replaceChildren(this.head('Phone', () => this.leave()), list); },
   dial(p, box) { const what = h_('p', {}, p[2][0]); box.replaceChildren(h_('div', {class: 'dial'}, h_('i', {}, p[0][0]), h_('h2', {}, p[0]), what, h_('button', {'aria-label': 'Hang up', on: () => { this.hang(); this.callList(box); }}, icon('phone', 28)))); this.call = {p, what, i: 0, t: 0, tone: 0, box}; },
   hang() { this.call = null; },
@@ -139,12 +161,12 @@ Before you go home: charger!`,
     if (this.chats) return this.chats;
     return this.chats = {
       ponit: {name: 'Ponit', status: 'online', canSend: true, unread: 2, typing: false, pending: null, replyIdx: 0,
-        log: [['Ponit', '09:44', 'good morning!!'], ['Ponit', '09:45', 'I met a man at the bus stop who counts pigeons. FOR A LIVING'], ['You', '09:50', 'two people couldn’t find the start button'], ['Ponit', '09:53', 'how different does it have to be? give me a number'], ['You', '09:53', '4.5 to 1'], ['Ponit', '09:54', 'there’s a NUMBER for that???'], ['Ponit', '10:15', 'logic is done! can you do the server thing'], ['You', '10:16', 'done'], ['Ponit', '10:31', 'what if everybody could wave at the phone and it waves back'], ['Ponit', '10:32', 'cricket?'], ['You', '10:32', 'no']],
-        chips: ['Fine, 1 over of cricket', 'Did the biometric work for you?', 'How is the server?'],
+        log: [['Ponit', '09:44', 'hi bro everything fine na?'], ['Ponit', '09:45', 'did you eat?'], ['You', '09:50', 'yes, fine'], ['Ponit', '09:52', 'pakka na? tell me if any issue is there'], ['Ponit', '10:12', 'bro I typed git push, still showing red error. can you see once when free?'], ['You', '10:14', 'pull first'], ['Ponit', '10:15', 'some arrows came in the file so I cleaned out the extra lines… wait was that yours?'], ['You', '10:16', 'yeah, my fix from yesterday'], ['Ponit', '10:16', 'arre sorry bro haha'], ['Ponit', '12:58', 'wait for me for lunch, 2 mins finishing call with her. don’t go alone']],
+        chips: ['Checked your portfolio', 'Did pull work?', 'Everything is fine, Ponit'],
         replies: [
-          ['YES!! I already put Joy down as the stump!', ['Tell Joy good luck', 'Don’t break the solar lamp']],
-          ['The server is happy! I fed it 17 prime numbers!', ['Please stop talking to it', 'Any bugs?']],
-          ['Wait did you see the gate dog walk a triangle?! I named him Pythagoras!', ['Guard calls him Hey', 'Classic Ponit']],
+          ['Pakka everything is fine na? Tell me freely if any problem is there.', ['I’m fine, really', 'Back to Docker']],
+          ['Wait for me at lunch, don’t go without me okay? Two minutes only.', ['It’s been 20 mins', 'Okay waiting']],
+          ['Oh nice, animations looked smooth on your phone too?', ['Footer says TemplateCraft', 'Looks clean']],
         ]},
       joy: {name: 'Joy', status: 'in the pantry', canSend: true, unread: 1, typing: false, pending: null, replyIdx: 0,
         log: [['Joy', '10:02', 'is it tonight'], ['Joy', '10:02', null], ['Joy', '10:03', 'sorry wrong chat'], ['You', '10:04', 'what’s tonight?'], ['Joy', '10:09', 'cricket'], ['You', '10:09', 'there’s no cricket'], ['Joy', '10:31', null]],
@@ -188,13 +210,14 @@ Before you go home: charger!`,
     const c = this.ensureChats()[k], s = text.toLowerCase();
     if (k === 'self') return [`You: ${text}`, null];
     if (k === 'ponit') {
-      if (/cricket|over|bat|ball/.test(s)) return ['BRING THE BAT. I’ll calculate the exact launch angle for a six!!', ['No solar lamps this time', 'Count me in']];
-      if (/math|prime|number/.test(s)) return ['FUN FACT: 1030 is divisible by 103! That’s basically fate!', ['I didn’t ask', 'Genius']];
-      if (/dog|pythagoras|hey/.test(s)) return ['He trotted a 3-4-5 right triangle by the gate!! I have tears in my eyes!!', ['That’s a good boy', 'Guard disagrees']];
-      if (/samosa|biscuit|food|tea|coffee/.test(s)) return ['Only if Joy doesn’t reach the canteen first!', ['Too late', 'Run!']];
-      if (/bio|scanner|thumb|machine/.test(s)) return ['I wiped my thumb three times and it beeped at me in disappointment.', ['Same here', 'It hates everyone']];
-      if (/server|bug/.test(s)) return ['Zero errors! (One warning I hid with a comment.)', ['Don’t do that', 'Classic']];
-      if (/cane|stick/.test(s)) return ['Oh yeah! The office one! Looks fancy. Can I swing it like a bat?', ['NO', 'It’s for testing']];
+      if (/portfolio|template|site|animat/.test(s)) return ['Arre good you noticed that footer line, I missed it while changing colours. Thanks bro!', ['No worries', 'Looks neat']];
+      if (/password|1234|gitea|git|commit|merge|conflict|docker|pull|push/.test(s)) return ['Still showing red text on my terminal yaar. When you get one minute come see my screen na?', ['Try git add first', 'Coming in a bit']];
+      if (/lunch|call|wait|alone|gf/.test(s)) return ['Two minutes bro promise, don’t go without me okay?', ['Hurry up', 'I’m hungry']];
+      if (/fine|ok|okay|leave|go away|stop/.test(s)) return ['Okay okay bro, but you are pakka fine na? Tell me freely if anything.', ['Yes, really', 'I’m working']];
+      if (/cricket|over|bat|ball/.test(s)) return ['Nice bro, evening we can play one over together. Wait for me okay?', ['Maybe', 'Don’t break the lamp']];
+      if (/samosa|biscuit|food|tea|coffee/.test(s)) return ['Wait for me na, I will come with you for tea. Don’t go alone.', ['Come fast', 'Okay']];
+      if (/bio|scanner|thumb|machine/.test(s)) return ['Mine also failed twice and showed server error. Everything okay with yours?', ['Same error', 'Got through']];
+      if (/server|bug/.test(s)) return ['I checked the notebook formula, looks okay there. Can you see the server logs once?', ['Send the files', 'Checking now']];
     }
     if (k === 'joy') {
       if (/tonight|3:03|ritual|secret/.test(s)) return ['…haha look at the time. Want a biscuit?', ['Don’t dodge it', 'Okay fine']];
@@ -243,7 +266,7 @@ Before you go home: charger!`,
   },
   /** Other gossip on every visit, always the same end. */
   group() {
-    if (this.chat) return this.chat; const pick = (a, n) => a.map(q => [random(), q]).sort((x, y) => x[0] - y[0]).slice(0, n).map(q => q[1]), day = [['Rupa', '09:41', 'Good morning all. Bus is late.'], ['Officer', '09:58', 'Whoever took my stapler.'], ['Mr. Saha', '10:12', 'Yearbook 2019 is overdue. Since 2019.'], ['Joy', '10:20', 'who’s bringing biscuits'], ['Mampi', '10:21', 'you ate them'], ['Dipu', '10:44', 'biometric machine rejected me 4 times. I am officially a ghost now'], ['Guard', '10:46', 'Who parked sideways behind the blue hatchback? Move it.'], ['Ponit', '10:52', 'Update: gate dog walked a PERFECT isosceles triangle'], ['Rupa', '11:05', 'Please don’t write in the register after six.'], ['Assistant', '11:30', 'Meeting. Please be quiet on the second floor.'], ['Tuli', '12:10', 'coffee. anyone. please'], ['Joy', '12:18', 'samosa vs kachori: reply below (wrong answers removed)'], ['Officer', '12:31', 'The blue lamp is broken again. We need it.'], ['Bikram', '12:32', 'wrong group'], ['Officer', '12:32', null]], odd = [['Assistant', 'Yesterday', 'Measurements received. Jacket fits.'], ['Assistant', 'Yesterday', null], ['Officer', 'Yesterday', 'does he know?'], ['Joy', 'Yesterday', null], ['Mr. Saha', 'Yesterday', 'It was a good year. It’s always a good year.'], ['~ unknown', 'Yesterday', '03:03'], ['Guard', 'Yesterday', 'one came in, nobody went out'], ['Rupa', 'Yesterday', null]];
+    if (this.chat) return this.chat; const pick = (a, n) => a.map(q => [random(), q]).sort((x, y) => x[0] - y[0]).slice(0, n).map(q => q[1]), day = [['Rupa', '09:41', 'Good morning all. Bus is late.'], ['Officer', '09:58', 'Whoever took my stapler.'], ['Mr. Saha', '10:12', 'Yearbook 2019 is overdue. Since 2019.'], ['Joy', '10:20', 'who’s bringing biscuits'], ['Mampi', '10:21', 'you ate them'], ['Dipu', '10:44', 'biometric machine rejected me 4 times. I am officially a ghost now'], ['Guard', '10:46', 'Who parked sideways behind the blue hatchback? Move it.'], ['Ponit', '10:52', 'Morning all, everything fine na? Anyone going for tea in ten mins?'], ['Rupa', '11:05', 'Please don’t write in the register after six.'], ['Assistant', '11:30', 'Meeting. Please be quiet on the second floor.'], ['Tuli', '12:10', 'coffee. anyone. please'], ['Joy', '12:18', 'samosa vs kachori: reply below (wrong answers removed)'], ['Officer', '12:31', 'The blue lamp is broken again. We need it.'], ['Bikram', '12:32', 'wrong group'], ['Officer', '12:32', null]], odd = [['Assistant', 'Yesterday', 'Measurements received. Jacket fits.'], ['Assistant', 'Yesterday', null], ['Officer', 'Yesterday', 'does he know?'], ['Joy', 'Yesterday', null], ['Mr. Saha', 'Yesterday', 'It was a good year. It’s always a good year.'], ['~ unknown', 'Yesterday', '03:03'], ['Guard', 'Yesterday', 'one came in, nobody went out'], ['Rupa', 'Yesterday', null]];
     return this.chat = {out: false, i: 0, t: 0, log: [['', 'Yesterday', 'Assistant changed the group’s picture'], ...pick(odd, 4), ['Assistant', 'Yesterday', '#frame'], ['Assistant', 'Yesterday', 'This year’s. One seat to go.'], ['Joy', 'Yesterday', null], ...pick(day, 6).sort((a, b) => a[1] < b[1] ? -1 : 1)], next: [[3.5, 'Officer 2', 'when is the ritual?'], [4.2, 'Officer 2', null, true], [2.4, 'Rupa', 'This is the big group!!'], [3, 'Rupa', null, true], [2.6, 'Bikram', 'they’re online'], [2.4, 'Bikram', null, true], [2.2, '', pick(['Assistant removed you', 'Officer removed you', 'Joy removed you', 'Rupa removed you'], 1)[0]]]};
   },
   chatting(dt) {

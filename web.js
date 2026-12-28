@@ -28,6 +28,8 @@ const Web = {
     ['news/biometric', 'Campus biometric scanner achieves 0% accuracy before 6 PM | The Evening Lamp', 'Staff report pressing their thumbs until losing feeling. The scanner only accepts the Director and vibes.', 'biometric scanner thumb machine login queue attendance fail xielit'],
     ['page/canteen', 'XIELIT Canteen Unofficial Review', 'Samosa temperature scale, Joy’s biscuit monopoly, and why the 1st-floor coffee tastes free.', 'canteen samosa tea biscuit coffee food snack review xielit'],
     ['page/cricket', 'How to survive Ponit’s 5 PM cricket', 'A four-step guide. Step 1: do not become the stump.', 'cricket ponit lawn stump rules survive fun'],
+    ['gitea/ponit/smartqrnav', 'ponit / smartqrnav — Gitea', 'A navigation system based on QR. Self-hosted campus Git server (git.xielitagt.in).', 'git gitea git.xielitagt.in xielitagt smartqrnav repo repository code commits docker'],
+    ['page/portfolio', 'Ponit — Developer Portfolio', 'Projects, skills, and Lorem ipsum dolor sit amet.', 'ponit portfolio website template developer projects resume'],
     ['page/smartqrnav', 'SmartQrNav | a guide that talks', 'A startup project from the NGIN group. Two people mainly developed it. Names on request. Requests are not answered.', 'smartqrnav developer who made ngin startup app names'],
     ['page/jacket', 'How to get wax out of a blue jacket', 'Step 1: ask yourself whose jacket it is.', 'jacket blue wax candle how to clean'],
     ['page/leave', 'how to resign so that they really let you go – Xoogle Answers', 'Top answer: “Do it by phone. From far away. In daylight.”', 'leave resign quit job letter how to go home'],
@@ -62,6 +64,73 @@ const Web = {
     ['Believers & Sceptics', '1 d', 'Poll: what walks on the second floor?\nA drunk man 41%\nA thief 12%\nThe wind 9%\nA ghost 37%\nMy boss 1%', null, 214, [['sceptic_84', 'drunk man. obviously'], ['jhuma', 'you voted 41 times'], ['old_colleague', 'you’re all asking WHAT. ask WHO FOR']]], ['Dipu', '1 d', 'Whoever texts me “come up” from my own number: funny. Stop.', null, 45, [['Rana Films', 'your number called me too'], ['Dipu', 'my phone was empty since six']]],
     ['Old Colleague', '27 Dec last year', 'They’ve taken this year’s photo. I was asked to sit in the front row. I said my back hurts.', null, 2, [['Old Colleague', 'My back is fine.']]], ['Evening Lamp', '2 d', 'Lights on the campus road: “next year”.', 'road', 12, [['raju', 'lol']]],
   ],
+  /** Self-hosted Gitea repository (strictly fictional authors/host). */
+  GITEA: {
+    owner: 'ponit',
+    repo: 'smartqrnav',
+    desc: 'A navigation system based on QR',
+    size: '90 MiB',
+    branch: 'main',
+    branches: 3,
+    tags: 0,
+    totalCommits: 68,
+    head: ['you', '0beafb3aa3', 'feat(sim): walkable campus prototype and evening routines', '2 hours ago'],
+    FILES: [
+      ['dir', 'admin-web', 'feat(admin): Reports page for the hazards people tell of', '4 days ago'],
+      ['dir', 'android-app', 'fix(nav): voice turn cadence and QR checkpoint fallback', '7 hours ago'],
+      ['dir', 'backend', 'feat(api): PostGIS graph closure endpoints', '7 hours ago'],
+      ['dir', 'docs', 'feat(android): reply cards, notices read aloud, calls', 'last week'],
+      ['dir', 'simulator', 'feat(sim): walkable campus prototype and evening routines', '2 hours ago'],
+      ['file', '.env.example', 'feat: survey walks, graph editor tools and admin rework', '2 weeks ago'],
+      ['file', '.gitignore', 'chore: keep local test APKs on this computer', 'last week'],
+      ['file', 'docker-compose.yml', 'feat(docker): self-hosted gitea, backend and postgis', 'last week'],
+      ['file', 'Makefile', 'feat: workspace setup for backend, PostGIS and admin web', '4 months ago'],
+      ['file', 'README.md', 'docs: hazards people report by voice', '4 days ago'],
+    ],
+    COMMITS: [
+      ['0beafb3aa3', 'you', 'feat(sim): walkable campus prototype and evening routines', '2 hours ago'],
+      ['9d124e8c01', 'you', 'fix(route): restore obstacle checks after merge', '7 hours ago'],
+      ['p0029a1f10', 'ponit', 'fix merge', '8 hours ago'],
+      ['p0013d7b04', 'ponit', 'update', 'yesterday'],
+      ['4f21c8e2aa', 'you', 'feat(docker): self-hosted gitea + api compose', '3 days ago'],
+      ['a91f0b238c', 'you', 'fix(lift): announce floor before door opens', '4 days ago'],
+      ['7c02e4185d', 'you', 'feat(orb): softer wind feedback', 'last week'],
+      ['e5d198a303', 'you', 'revert 303a..303c. Not funny, whoever it was.', 'last week'],
+      ['303c000303', 'unknown', 'check the last picture', '03:03'],
+      ['303a000303', 'unknown', 'help', '03:03'],
+      ['0b77f2d9c1', 'sujit', 'chore: initial QR checkpoint schema', '4 months ago'],
+    ],
+    ISSUES: [
+      [14, 'open', 'ObstacleDetector reports PERSON in empty rooms at night', 'you', 'bug', '2 days ago', 'Reports a person standing 1.6 m behind the phone in empty corridors after midnight. Cannot reproduce during daylight hours.'],
+      [11, 'open', 'RouteHome returns null between 00:00 and 06:00', 'you', 'bug', '5 days ago', 'The campus graph is valid and Main Gate is reachable from every floor, yet aStar(from, gate) returns null past midnight.'],
+      [9, 'open', 'Biometric kiosk API times out before 18:00', 'ponit', 'infra', 'last week', 'Bro it keeps showing server unreachable on the first try. Second try says Goodbye. Everything okay with Docker?'],
+    ],
+    PULLS: [
+      [12, 'open', 'update routing math', 'ponit', 'math-draft', 'main', '1 day ago', true, 'Bro git is showing conflict arrows here, I tried pulling twice. Can you check once when free?'],
+    ],
+    LANGS: [
+      ['JavaScript', 75.3, '#f1e05a'],
+      ['Kotlin', 14.0, '#a97bff'],
+      ['Python', 5.6, '#3572a5'],
+      ['TypeScript', 3.3, '#3178c6'],
+      ['HTML', 1.0, '#e34c26'],
+      ['Other', 0.7, '#9ba3af'],
+    ],
+    DIRS: {
+      'admin-web': ['src/', 'package.json', 'vite.config.ts', 'ReportsPage.tsx'],
+      'android-app': ['app/src/main/java/com/smartqrnav/sos/SosDetector.kt', 'app/src/main/java/com/smartqrnav/ui/AuraOrb.kt', 'app/src/main/java/com/smartqrnav/nav/ObstacleDetector.kt', 'app/src/main/java/com/smartqrnav/nav/RouteHome.kt'],
+      'backend': ['app/main.py', 'app/graph.py', 'app/routes/hazards.py', 'requirements.txt'],
+      'docs': ['ARCHITECTURE.md', 'SURVEY_GUIDE.md', 'QR_PLACEMENT.md'],
+      'simulator': ['index.html', 'main.js', 'own.js', 'folk.js', 'ponit.js', 'web.js', 'pc.js'],
+    },
+    PREVIEWS: {
+      '.env.example': 'DATABASE_URL=postgres://smartqrnav:change_me@postgres:5432/smartqrnav\nAPI_PORT=8000\nGITEA_HOST=git.xielitagt.in\nJWT_SECRET=replace_with_random_bytes\n# Do not reuse short onboarding passwords in production.',
+      '.gitignore': 'node_modules/\n__pycache__/\n*.apk\n*.keystore\n.env\nsimulator/levels/.edit-key\n',
+      'Makefile': '.PHONY: up down logs migrate\n\nup:\n\tdocker compose up -d --build\n\ndown:\n\tdocker compose down\n\nlogs:\n\tdocker compose logs -f --tail=100\n\nmigrate:\n\tdocker compose exec backend python -m app.migrate\n',
+      'README.md': '# SmartQrNav — QR-Based Campus Navigation Platform\n\nA multi-institute indoor/outdoor campus navigation system designed primarily for visually impaired users.\nNavigation is driven by a graph of nodes and edges (the single source of truth) with QR checkpoints for reliable indoor positioning and voice guidance.\n\n## Services\n- backend/     FastAPI + PostGIS graph routing\n- admin-web/   Floor editor, QR generator and hazard reports\n- android-app/ Hands-free voice assistant with SOS detection\n- simulator/   Walkable 3D campus testbed\n',
+      'docker-compose.yml': 'services:\n  gitea:\n    image: gitea/gitea:1.22\n    ports: ["3000:3000", "2222:22"]\n    restart: unless-stopped\n\n  smartqrnav-api:\n    build: ./backend\n    depends_on: [postgres]\n    restart: unless-stopped\n\n  postgres:\n    image: postgres:16-alpine\n    restart: unless-stopped\n',
+    },
+  },
   /** Which pages fit what they typed. */
   find(q) { const w = q.toLowerCase().replace(/[^a-z0-9: ]/g, ' ').split(/\s+/).filter(s => s.length > 1 && !/^(the|of|in|at|a|is|to|and|about|for|on|me|my)$/.test(s)), hits = this.INDEX.map(p => [w.reduce((n, s) => n + (p[3].includes(s) ? 2 : p[1].toLowerCase().includes(s) || s.length > 4 && p[3].includes(s.slice(0, 5)) ? 1 : 0), 0), p]).filter(p => p[0]).sort((a, b) => b[0] - a[0]).map(p => p[1]); return hits.slice(0, 9); },
 };
@@ -72,16 +141,26 @@ class Browser {
     this.on = on; this.log = []; this.page = h_('div', {class: 'page'}); this.bar = h_('input', {'aria-label': 'Address or search', autocomplete: 'off', spellcheck: 'false'}); const form = h_('form', {class: 'bar'}, h_('button', {type: 'button', 'aria-label': 'Back', on: () => this.back()}, icon('back')), h_('button', {type: 'button', 'aria-label': 'Xoogle', on: () => this.go('xoogle')}, icon('home')), this.bar); form.onsubmit = e => { e.preventDefault(); this.search(this.bar.value); };
     this.box = h_('div', {class: 'web' + (on.phone ? ' small' : '') + (on.only ? ' only' : '')}, form, this.page); this.page.onclick = e => { const a = e.target.closest('[data-go]'); if (a) this.go(a.dataset.go); }; box.replaceChildren(this.box); this.go(on.at || 'xoogle');
   }
-  search(q) { q = q.trim(); if (!q) return; const s = q.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, ''); if (/^(xoogle|xoutube|xocial|xikipedia)(\.\w+)*\/?$/.test(s)) this.go(s.split(/[./]/)[0]); else this.go('xoogle/' + q); }
+  search(q) {
+    q = q.trim(); if (!q) return;
+    const s = q.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
+    if (/^(git\.xielitagt(\.in)?|gitea(\.\w+)?)(\/.*)?$/.test(s)) {
+      const sub = s.replace(/^[^/]+\/?/, '');
+      this.go('gitea/' + (sub || 'ponit/smartqrnav'));
+      return;
+    }
+    if (/^(xoogle|xoutube|xocial|xikipedia)(\.\w+)*\/?$/.test(s)) this.go(s.split(/[./]/)[0]);
+    else this.go('xoogle/' + q);
+  }
   back() { if (this.log.length > 1) { this.log.pop(); this.show(this.log.at(-1)); } else this.on.leave?.(); }
   go(at) { this.log.push(at); if (this.log.length > 40) this.log.shift(); this.show(at); }
   show(at) {
-    const i = at.indexOf('/'), site = i < 0 ? at : at.slice(0, i), rest = i < 0 ? '' : at.slice(i + 1), f = this['at_' + site]; this.at = at; Desk.stopVideo(this); this.page.replaceChildren(...[f ? f.call(this, rest) : this.at_xoogle(at)].flat(9).filter(Boolean)); this.page.scrollTop = 0; this.bar.value = {xoogle: rest ? rest : '', news: `eveninglamp.example/${rest}`, xikipedia: `xikipedia.example/${rest.replace(/ /g, '_')}`, xoutube: `xoutube.example/${rest}`, xocial: `xocial.example/${rest}`, page: `${rest}.example`}[site] ?? at; this.box.dataset.site = site;
+    const i = at.indexOf('/'), site = i < 0 ? at : at.slice(0, i), rest = i < 0 ? '' : at.slice(i + 1), f = this['at_' + site]; this.at = at; Desk.stopVideo(this); this.page.replaceChildren(...[f ? f.call(this, rest) : this.at_xoogle(at)].flat(9).filter(Boolean)); this.page.scrollTop = 0; this.bar.value = {xoogle: rest ? rest : '', gitea: `https://git.xielitagt.in/${rest || 'ponit/smartqrnav'}`, news: `eveninglamp.example/${rest}`, xikipedia: `xikipedia.example/${rest.replace(/ /g, '_')}`, xoutube: `xoutube.example/${rest}`, xocial: `xocial.example/${rest}`, page: `${rest}.example`}[site] ?? at; this.box.dataset.site = site;
   }
   logo(big) { return h_('div', {class: 'xoogle' + (big ? ' big' : '')}, ...[...'Xoogle'].map((c, i) => h_('span', {style: `color:${['#3f7fe0', '#d8483a', '#e2a92a', '#3f7fe0', '#3c9b55', '#d8483a'][i]}`}, c))); }
   field(v = '') { const i = h_('input', {'aria-label': 'Search', placeholder: 'Search the web', autocomplete: 'off'}); i.value = v; const f = h_('form', {class: 'field'}, icon('search'), i); f.onsubmit = e => { e.preventDefault(); this.search(i.value); }; return f; }
   at_xoogle(q) {
-    const ask = t => h_('button', {class: 'try', go: 'xoogle/' + t}, t); if (!q) return [h_('div', {class: 'mid'}, this.logo(true), this.field(), h_('div', {class: 'tries'}, ['biometric scanner fail', 'canteen samosa review', 'xielit ghost at night', 'corridor 3 am video'].map(ask)), h_('p', {class: 'faint'}, 'Searched here most this week: “how to leave quietly”'))];
+    const ask = t => h_('button', {class: 'try', on: () => this.search(t)}, t); if (!q) return [h_('div', {class: 'mid'}, this.logo(true), this.field(), h_('div', {class: 'tries'}, ['git.xielitagt.in', 'biometric scanner fail', 'canteen samosa review', 'xielit ghost at night'].map(ask)), h_('p', {class: 'faint'}, 'Searched here most this week: “how to leave quietly”'))];
     const hits = Web.find(q), me = /\b(me|my name|chosen|ritual|sacrifice|who is next|director)\b/i.test(q); return [h_('div', {class: 'top'}, this.logo(), this.field(q)), h_('p', {class: 'faint'}, me ? 'About 1 result. It knows you’re looking.' : hits.length ? `About ${hits.length * 303} results` : 'No results. Not even one. That’s unusual.'), me ? h_('article', {class: 'hit'}, h_('small', {}, 'xielit.example › internal'), h_('h3', {}, 'This page has been removed by the office'), h_('p', {}, 'Last seen: today. By: you.')) : null, hits.map(([to, t, d]) => h_('article', {class: 'hit', go: to}, h_('small', {}, to.replace(/\/.*/, '') + '.example › ' + to.replace(/^[^/]*\/?/, '')), h_('h3', {}, t), h_('p', {}, d))), h_('div', {class: 'tries more'}, h_('span', {}, 'People also ask'), Web.MORE.slice(1).filter((_, i) => (i + q.length) % 2).slice(0, 4).map(ask))];
   }
   at_news(k) { const [t, shot, ...p] = Web.NEWS[k] || Web.NEWS.ghost, talk = p.pop(); return [h_('header', {class: 'lamp'}, 'The Evening Lamp'), h_('article', {class: 'text'}, h_('h1', {}, t), Desk.photo(shot), p.filter(Boolean).map(s => h_('p', {}, s)), h_('h2', {}, 'Comments'), this.talk(talk), h_('h2', {}, 'More from this paper'), Object.entries(Web.NEWS).filter(([q]) => q !== k).slice(0, 4).map(([q, n]) => h_('p', {}, h_('a', {go: 'news/' + q, href: '#', onclick: 'return false'}, n[0]))))]; }
@@ -92,5 +171,148 @@ class Browser {
     const v = V[k]; return [head, h_('div', {class: 'watch'}, h_('div', {}, Desk.video(k, this), h_('h1', {}, v.t), h_('small', {}, `${v.by} · ${v.n}`), v.d ? h_('p', {}, v.d) : null, h_('h2', {}, v.live ? 'Live chat' : `${v.c.length} comments`), this.talk(v.c)), h_('aside', {}, shown.map(card)))];
   }
   at_xocial(k) { return [h_('header', {class: 'xocial'}, icon('users', 18), 'Xocial'), h_('div', {class: 'feed'}, Web.POSTS.filter(p => !k || k !== 'believers' || /Believers/.test(p[0])).map(([who, when, t, shot, n, c]) => h_('article', {}, h_('div', {class: 'who'}, h_('i', {style: `background:hsl(${who.length * 47 % 360} 42% 46%)`}, who[0]), h_('div', {}, h_('b', {}, who), h_('small', {}, when))), h_('p', {}, t), shot ? Desk.photo(shot) : null, h_('div', {class: 'likes'}, icon('heart', 16), String(n)), this.talk(c))), k ? h_('p', {}, h_('a', {go: 'xocial'}, 'All posts')) : null)]; }
-  at_page(k) { return {canteen: () => h_('article', {class: 'text'}, h_('h1', {}, 'XIELIT Canteen Unofficial Review'), h_('p', {}, 'Samosas: 9/10 when fresh, 4/10 after Dipu leaves one in his bag. Tea: surprisingly good after 4 PM.'), h_('p', {}, 'Biscuits: currently monopolised by Joy. Please guard your desk.'), h_('p', {}, 'First-floor pantry coffee: technically free, spiritually expensive.')), cricket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to survive Ponit’s 5 PM cricket'), h_('p', {}, '1. Do not make eye contact at 16:55.'), h_('p', {}, '2. Never agree to be the stump. You will be the stump twice.'), h_('p', {}, '3. If the ball hits the solar lamp, blame physics.'), h_('p', {}, '4. The black dog is already on the team. His name is Hey (or Pythagoras).')), smartqrnav: () => h_('article', {class: 'text'}, h_('h1', {}, 'SmartQrNav'), h_('p', {}, 'A guide that talks. You hold the phone, it tells you where to go. For everybody, and first of all for people who can’t see.'), h_('p', {}, 'A startup project from the NGIN group. Two people mainly developed it.'), h_('h2', {}, 'Questions'), h_('p', {}, h_('b', {}, 'Who are they? '), 'Sorry, we can’t disclose that.'), h_('p', {}, h_('b', {}, 'Why does the detector find people in empty rooms? '), 'It is a prototype.'), h_('p', {}, h_('b', {}, 'Is it a prototype? '), 'No.')), jacket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to get wax out of a blue jacket'), h_('p', {}, 'Step 1: ask yourself whose jacket it is.'), h_('p', {}, 'Step 2: brown paper and a warm iron.'), h_('p', {}, 'Step 3: if there is a name in the collar, and it is yours, stop here and leave the building.')), leave: () => h_('article', {class: 'text'}, h_('h1', {}, 'how to resign so that they really let you go'), this.talk([['asker', 'they say “of course” and then nothing happens. third time now'], ['best answer', 'Do it by phone. From far away. In daylight.'], ['asker', 'they asked me to stay for one photo'], ['best answer', 'are you still there?'], ['best answer', 'hello?']]))}[k]?.() || this.at_xoogle(k); }
+  at_gitea(rest) {
+    const G = Web.GITEA, base = `gitea/${G.owner}/${G.repo}`;
+    const clean = (rest || `${G.owner}/${G.repo}`).replace(/^\/+|\/+$/g, '');
+    const m = clean.match(/^([^/]+)\/([^/]+)(?:\/(.*))?$/);
+    const sub = m ? (m[3] || '') : '';
+    const tab = sub.startsWith('commits') ? 'commits' : sub.startsWith('issues') ? 'issues' : sub.startsWith('pulls') ? 'pulls' : 'code';
+    const srcPath = sub.startsWith('src/') ? sub.slice(4) : '';
+    const cup = h_('span', {class: 'gt-logo', 'aria-hidden': 'true'});
+    cup.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="8" width="13" height="10" rx="2.5" fill="#609926"/><path d="M16 10h2.2a2.2 2.2 0 0 1 0 4.4H16" fill="none" stroke="#609926" stroke-width="2"/><path d="M7.5 11.5v3M10.5 11.5v3M7.5 13h3" stroke="#1d2026" stroke-width="1.3" stroke-linecap="round"/><path d="M8 5.2c0-1 .8-1.4.8-2.2M11.5 5.2c0-1 .8-1.4.8-2.2" fill="none" stroke="#85bf48" stroke-width="1.3" stroke-linecap="round"/></svg>';
+
+    const topbar = h_('header', {class: 'gt-top'},
+      h_('button', {class: 'gt-brand', go: base}, cup),
+      h_('nav', {class: 'gt-nav'},
+        h_('button', {go: `${base}/issues`}, 'Issues'),
+        h_('button', {go: `${base}/pulls`}, 'Pull Requests'),
+        h_('button', {go: `${base}/commits`}, 'Commits'),
+        h_('button', {go: base}, 'Explore'),
+      ),
+      h_('div', {class: 'gt-me'}, h_('span', {class: 'gt-av'}, 'Y')),
+    );
+
+    const starCount = this.gtStar ? 1 : 0;
+    const head = h_('div', {class: 'gt-head'},
+      h_('div', {class: 'gt-title'},
+        h_('span', {class: 'gt-repo-ic'}, icon('code', 15)),
+        h_('a', {go: base}, G.owner),
+        h_('span', {class: 'gt-slash'}, '/'),
+        h_('a', {class: 'gt-bold', go: base}, G.repo),
+      ),
+      h_('div', {class: 'gt-stats'},
+        h_('button', {class: 'gt-stat'}, h_('span', {}, 'Watch'), h_('b', {}, '1')),
+        h_('button', {class: 'gt-stat' + (this.gtStar ? ' on' : ''), on: () => { this.gtStar = !this.gtStar; this.show(this.at); }}, h_('span', {}, this.gtStar ? 'Starred' : 'Star'), h_('b', {}, String(starCount))),
+        h_('button', {class: 'gt-stat'}, h_('span', {}, 'Fork'), h_('b', {}, '0')),
+      ),
+    );
+
+    const tabs = h_('div', {class: 'gt-tabs'},
+      h_('button', {class: tab === 'code' ? 'on' : '', go: base}, icon('code', 14), 'Code'),
+      h_('button', {class: tab === 'issues' ? 'on' : '', go: `${base}/issues`}, 'Issues', h_('em', {}, String(G.ISSUES.length))),
+      h_('button', {class: tab === 'pulls' ? 'on' : '', go: `${base}/pulls`}, 'Pull Requests', h_('em', {}, String(G.PULLS.length))),
+      h_('button', {class: tab === 'commits' ? 'on' : '', go: `${base}/commits`}, 'Commits', h_('em', {}, String(G.totalCommits))),
+    );
+
+    const avatar = who => h_('i', {class: 'gt-who', style: `background:${who === 'you' ? '#2f5f9e' : who === 'ponit' ? '#4b5f86' : who === 'unknown' ? '#5c1919' : '#3d6e5e'}`}, who[0].toUpperCase());
+
+    let main;
+    if (tab === 'commits') {
+      main = h_('div', {class: 'gt-box'},
+        h_('div', {class: 'gt-box-h'}, h_('b', {}, `${G.totalCommits} Commits`), h_('span', {}, `branch: ${G.branch}`)),
+        ...G.COMMITS.map(([sha, who, msg, age]) => h_('div', {class: 'gt-row gt-cmt'},
+          avatar(who),
+          h_('div', {class: 'gt-cmt-m'}, h_('b', {}, msg), h_('small', {}, `${who} committed ${age}`)),
+          h_('code', {class: 'gt-sha'}, sha.slice(0, 10)),
+        )),
+      );
+    } else if (tab === 'issues') {
+      main = h_('div', {class: 'gt-box'},
+        h_('div', {class: 'gt-box-h'}, h_('b', {}, `${G.ISSUES.length} Open Issues`)),
+        ...G.ISSUES.map(([num, state, title, who, label, age, body]) => h_('div', {class: 'gt-item'},
+          h_('div', {class: 'gt-item-h'}, h_('span', {class: 'gt-badge open'}, state), h_('b', {}, `#${num} ${title}`), h_('span', {class: 'gt-lbl'}, label)),
+          h_('p', {}, body),
+          h_('small', {}, `opened ${age} by ${who}`),
+        )),
+      );
+    } else if (tab === 'pulls') {
+      main = h_('div', {class: 'gt-box'},
+        h_('div', {class: 'gt-box-h'}, h_('b', {}, `${G.PULLS.length} Open Pull Request`)),
+        ...G.PULLS.map(([num, state, title, who, from, to, age, conflict, body]) => h_('div', {class: 'gt-item'},
+          h_('div', {class: 'gt-item-h'},
+            h_('span', {class: 'gt-badge open'}, state),
+            h_('b', {}, `#${num} ${title}`),
+            conflict ? h_('span', {class: 'gt-lbl warn'}, 'Merge conflict') : null,
+          ),
+          h_('small', {}, `${from} → ${to} · opened ${age} by ${who}`),
+          h_('p', {}, body),
+        )),
+      );
+    } else if (srcPath) {
+      const codeText = (typeof Desk !== 'undefined' && Desk.CODE?.[srcPath]) || G.PREVIEWS[srcPath];
+      const dirList = G.DIRS[srcPath];
+      main = h_('div', {class: 'gt-box'},
+        h_('div', {class: 'gt-box-h'},
+          h_('button', {class: 'gt-back', go: base}, '← smartqrnav'),
+          h_('span', {class: 'gt-crumb'}, `/ ${srcPath}`),
+        ),
+        dirList
+          ? dirList.map(name => h_('div', {class: 'gt-row'}, h_('span', {class: 'gt-ic'}, icon('file', 14)), h_('span', {class: 'gt-name'}, name)))
+          : h_('pre', {class: 'gt-code'}, codeText || '// Preview unavailable in offline mirror.'),
+      );
+    } else {
+      const [headWho, headSha, headMsg, headAge] = G.head;
+      const side = h_('aside', {class: 'gt-side'},
+        h_('h4', {}, 'Description'),
+        h_('p', {}, G.desc),
+        h_('div', {class: 'gt-meta'}, h_('button', {class: 'gt-link', go: `${base}/src/README.md`}, icon('file', 13), 'Readme'), h_('span', {}, G.size)),
+        h_('h4', {}, 'Languages'),
+        h_('div', {class: 'gt-lbar'}, G.LANGS.map(([, pct, col]) => h_('i', {style: `width:${pct}%;background:${col}`}))),
+        h_('div', {class: 'gt-lgd'}, G.LANGS.map(([name, pct, col]) => h_('span', {}, h_('i', {style: `background:${col}`}), `${name} ${pct}%`))),
+      );
+      const tree = h_('div', {class: 'gt-main'},
+        h_('div', {class: 'gt-sum'},
+          h_('button', {go: `${base}/commits`}, h_('b', {}, String(G.totalCommits)), ' Commits'),
+          h_('span', {}, h_('b', {}, String(G.branches)), ' Branches'),
+          h_('span', {}, h_('b', {}, String(G.tags)), ' Tags'),
+        ),
+        h_('div', {class: 'gt-bar'},
+          h_('span', {class: 'gt-pill'}, G.branch),
+          h_('span', {class: 'gt-bar-r'}, h_('button', {class: 'gt-btn blue', go: `${base}/commits`}, 'Code')),
+        ),
+        h_('div', {class: 'gt-box'},
+          h_('div', {class: 'gt-headcmt'},
+            avatar(headWho),
+            h_('b', {}, headWho),
+            h_('code', {class: 'gt-sha'}, headSha),
+            h_('span', {class: 'gt-hmsg'}, headMsg),
+            h_('small', {}, headAge),
+          ),
+          ...G.FILES.map(([type, name, msg, age]) => h_('button', {class: 'gt-row', go: `${base}/src/${name}`},
+            h_('span', {class: 'gt-ic ' + type}, icon(type === 'dir' ? 'folder' : 'file', 14)),
+            h_('span', {class: 'gt-name'}, name),
+            h_('span', {class: 'gt-msg'}, msg),
+            h_('small', {class: 'gt-age'}, age),
+          )),
+        ),
+        h_('article', {class: 'gt-readme'},
+          h_('div', {class: 'gt-box-h'}, icon('file', 14), h_('b', {}, 'README.md')),
+          h_('div', {class: 'gt-rm-b'},
+            h_('h1', {}, 'SmartQrNav — QR-Based Campus Navigation Platform'),
+            h_('p', {}, 'A multi-institute indoor/outdoor campus navigation system designed primarily for visually impaired users. Navigation is driven by a graph of nodes and edges (the single source of truth) with QR checkpoints for reliable indoor positioning and voice guidance.'),
+            h_('h3', {}, 'Modules'),
+            h_('ul', {},
+              h_('li', {}, h_('code', {}, 'backend/'), ' — FastAPI + PostGIS graph routing API'),
+              h_('li', {}, h_('code', {}, 'admin-web/'), ' — Floor editor, QR generator and hazard reports'),
+              h_('li', {}, h_('code', {}, 'android-app/'), ' — Hands-free voice assistant with SOS detection'),
+              h_('li', {}, h_('code', {}, 'simulator/'), ' — Walkable 3D campus testbed'),
+            ),
+          ),
+        ),
+      );
+      return [topbar, head, tabs, h_('div', {class: 'gt-grid'}, tree, side)];
+    }
+    return [topbar, head, tabs, h_('div', {class: 'gt-wrap'}, main)];
+  }
+  at_page(k) { return {canteen: () => h_('article', {class: 'text'}, h_('h1', {}, 'XIELIT Canteen Unofficial Review'), h_('p', {}, 'Samosas: 9/10 when fresh, 4/10 after Dipu leaves one in his bag. Tea: surprisingly good after 4 PM.'), h_('p', {}, 'Biscuits: currently monopolised by Joy. Please guard your desk.'), h_('p', {}, 'First-floor pantry coffee: technically free, spiritually expensive.')), cricket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to survive Ponit’s 5 PM cricket'), h_('p', {}, '1. Do not make eye contact at 16:55.'), h_('p', {}, '2. Never agree to be the stump. You will be the stump twice.'), h_('p', {}, '3. If the ball hits the solar lamp, blame physics.'), h_('p', {}, '4. The black dog is already on the team. His name is Hey.')), portfolio: () => h_('article', {class: 'text'}, h_('h1', {}, 'Ponit — Developer Portfolio'), h_('h2', {}, 'About Me'), h_('p', {}, 'Passionate problem solver building clean web and mobile solutions. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.'), h_('h2', {}, 'Featured Project'), h_('p', {}, h_('b', {}, 'SmartQrNav — Campus Navigation. '), 'Worked on routing logic and graph math for indoor navigation.'), h_('h2', {}, 'Contact'), h_('p', {}, 'Email: hello@example.com  |  Git: ', h_('a', {go: 'gitea/ponit/smartqrnav', href: '#', onclick: 'return false'}, 'git.xielitagt.in/ponit/smartqrnav')), h_('p', {class: 'dim'}, '© 2023 TemplateCraft — Replace this text with your name')), smartqrnav: () => h_('article', {class: 'text'}, h_('h1', {}, 'SmartQrNav'), h_('p', {}, 'A guide that talks. You hold the phone, it tells you where to go. For everybody, and first of all for people who can’t see.'), h_('p', {}, 'A startup project from the NGIN group. Two people mainly developed it.'), h_('h2', {}, 'Questions'), h_('p', {}, h_('b', {}, 'Who are they? '), 'Sorry, we can’t disclose that.'), h_('p', {}, h_('b', {}, 'Why does the detector find people in empty rooms? '), 'It is a prototype.'), h_('p', {}, h_('b', {}, 'Is it a prototype? '), 'No.')), jacket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to get wax out of a blue jacket'), h_('p', {}, 'Step 1: ask yourself whose jacket it is.'), h_('p', {}, 'Step 2: brown paper and a warm iron.'), h_('p', {}, 'Step 3: if there is a name in the collar, and it is yours, stop here and leave the building.')), leave: () => h_('article', {class: 'text'}, h_('h1', {}, 'how to resign so that they really let you go'), this.talk([['asker', 'they say “of course” and then nothing happens. third time now'], ['best answer', 'Do it by phone. From far away. In daylight.'], ['asker', 'they asked me to stay for one photo'], ['best answer', 'are you still there?'], ['best answer', 'hello?']]))}[k]?.() || this.at_xoogle(k); }
 }
