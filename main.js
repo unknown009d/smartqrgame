@@ -5,15 +5,70 @@ const Sprint = {
   val: 1, wait: 0, down: 0, rise: 0, drop: 0, winded: 0, forced: false, hit: 0, daze: 0, swayT: 0, dir: 1,
   pace: 0, tired: 0, surge: 0, phase: 0, pulseT: 0, zoomBlur: 0, sprintHop: 0, sprintRoll: 0, sprintPitch: 0, sprintYaw: 0, sprintFov: 0,
   dropped: {phone: null, cane: null, item: null}, dropItems: null,
+  falls: 0, bleed: 0, bleedT: 0, bleedDrips: [], bloodSpots: [], noSprintT: 0, strikeWarnT: 0, roastIdx: 0, pendingSayT: 0, pendingSay: '', npcReacted: new Set(),
   reset() {
     this.val = 1; this.wait = 0; this.down = 0; this.rise = 0; this.drop = 0; this.winded = 0; this.forced = false;
     this.hit = 0; this.daze = 0; this.swayT = 0; this.dir = 1;
     this.pace = 0; this.tired = 0; this.surge = 0; this.phase = 0; this.pulseT = 0; this.zoomBlur = 0;
     this.sprintHop = 0; this.sprintRoll = 0; this.sprintPitch = 0; this.sprintYaw = 0; this.sprintFov = 0;
     this.dropped.phone = null; this.dropped.cane = null; this.dropped.item = null;
+    this.falls = 0; this.bleed = 0; this.bleedT = 0; this.bleedDrips = []; this.bloodSpots = [];
+    this.noSprintT = 0; this.strikeWarnT = 0; this.roastIdx = 0; this.pendingSayT = 0; this.pendingSay = '';
+    this.npcReacted.clear();
+    const nb = document.getElementById('nosebleed'); if (nb) nb.style.opacity = '0';
     if (App.you) { App.you.cane = true; App.you.phone = true; }
     if (typeof Cane !== 'undefined') Cane.reset();
     document.body.classList.remove('nophone');
+  },
+  noseCrackSound() {
+    const c = Voice.ctx; if (!Voice.on || !c || c.state !== 'running') return;
+    const t0 = c.currentTime;
+    const n = max(1, floor(c.sampleRate * .09)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (random() * 2 - 1) * (1 - i / n) ** 2.6;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b; f.type = 'bandpass'; f.Q.value = 2.4;
+    f.frequency.setValueAtTime(1450, t0); f.frequency.exponentialRampToValueAtTime(320, t0 + .085);
+    g.gain.setValueAtTime(.14, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .09);
+    s.connect(f).connect(g).connect(c.destination); s.start(t0);
+    const o = c.createOscillator(), og = c.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(180, t0); o.frequency.exponentialRampToValueAtTime(52, t0 + .12);
+    og.gain.setValueAtTime(.12, t0); og.gain.exponentialRampToValueAtTime(.001, t0 + .13);
+    o.connect(og).connect(c.destination); o.start(t0); o.stop(t0 + .14);
+  },
+  washSound() {
+    const c = Voice.ctx; if (!Voice.on || !c || c.state !== 'running') return;
+    const t0 = c.currentTime;
+    for (const [at, len, f1, f2, gain] of [[0, .28, 2200, 900, .10], [.18, .22, 1600, 720, .075]]) {
+      const n = max(1, floor(c.sampleRate * len)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (random() * 2 - 1) * Math.sin((i / n) * Math.PI);
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(f1, t0 + at); f.frequency.exponentialRampToValueAtTime(f2, t0 + at + len);
+      g.gain.setValueAtTime(gain, t0 + at); g.gain.exponentialRampToValueAtTime(.001, t0 + at + len);
+      s.connect(f).connect(g).connect(c.destination); s.start(t0 + at);
+    }
+  },
+  spawnDrips(n) {
+    for (let i = 0; i < n; i++) {
+      this.bleedDrips.push({
+        x: .43 + random() * .14,
+        y: .80 + random() * .09,
+        vy: .012 + random() * .018,
+        r: 4 + random() * 5.5,
+        tail: 10 + random() * 16,
+      });
+    }
+    if (this.bleedDrips.length > 14) this.bleedDrips.splice(0, this.bleedDrips.length - 14);
+  },
+  washFace() {
+    this.washSound();
+    this.bleed = 0; this.bleedT = 0; this.bleedDrips = [];
+    this.noSprintT = 0; this.falls = min(this.falls, 2);
+    this.npcReacted.clear();
+    const nb = document.getElementById('nosebleed'); if (nb) nb.style.opacity = '0';
+    if (typeof Talk !== 'undefined' && Talk.stumbleRoast && typeof Folk !== 'undefined' && !Folk.with && !Folk.now) {
+      Folk.say(['Me', Talk.stumbleRoast.washed]);
+    }
   },
   /** Realistic multi-layered fall foley (obeys silent mode Q). */
   fallSound(inn, hadPhone, hadCane, hadItem) {
@@ -88,6 +143,31 @@ const Sprint = {
     const got = this.dropItems ? this.dropItems() : {inn: false, phone: false, cane: false, item: ''};
     this.fallSound(got.inn, got.phone, got.cane, got.item);
     if (Haunt.on && Night.c && Voice.on) Night.heart(.9);
+    if (!fromScare && !Haunt.on && typeof Talk !== 'undefined' && Talk.stumbleRoast) {
+      this.falls++;
+      const R = Talk.stumbleRoast;
+      const addSpot = () => {
+        if (!App.you) return;
+        const fx = App.you.x + sin(App.you.h) * .32, fv = App.you.v + cos(App.you.h) * .32;
+        this.bloodSpots.push({x: fx, y: App.you.y, v: fv, f: App.you.f || 0, r: .05 + random() * .035, h: random() * PI * 2});
+        if (this.bloodSpots.length > 18) this.bloodSpots.shift();
+      };
+      if (this.falls === 3) {
+        this.pendingSay = R.fall3; this.pendingSayT = .65;
+      } else if (this.falls === 4) {
+        this.noseCrackSound(); this.bleed = max(this.bleed, .45); this.bleedT = 75;
+        this.spawnDrips(2); addSpot();
+        this.pendingSay = R.fall4; this.pendingSayT = .65;
+      } else if (this.falls === 5) {
+        this.noseCrackSound(); this.bleed = max(this.bleed, .80); this.bleedT = 75;
+        this.spawnDrips(3); addSpot();
+        this.pendingSay = R.fall5; this.pendingSayT = .65;
+      } else if (this.falls >= 6) {
+        this.noseCrackSound(); this.bleed = 1; this.bleedT = 75;
+        this.spawnDrips(4); addSpot(); this.noSprintT = 20;
+        this.pendingSay = R.more[this.roastIdx++ % R.more.length]; this.pendingSayT = .65;
+      }
+    }
   },
   push() {
     if (this.down <= 0) return false;
@@ -107,6 +187,15 @@ const Sprint = {
         const a = abs(ang(atan2(it.x - w.x, it.v - w.v) - w.h));
         if (d < 1.2 || a < 1.15) cands.push({kind, it, score: d + a * .25});
       }
+    }
+    if (!cands.length && (this.bleed > .05 || this.noSprintT > 0) && Own.on && Own.L?.objects) {
+      let bestB = null, bestD = 2.2;
+      for (const o of Own.L.objects) {
+        if ((o.m !== 'basin' && o.m !== 'basins') || o.f !== w.f) continue;
+        const d = hypot(o.x - w.x, o.v - w.v);
+        if (d < bestD && abs(ang(atan2(o.x - w.x, o.v - w.v) - w.h)) < 1.25) { bestD = d; bestB = o; }
+      }
+      if (bestB) return {p: [bestB.x, w.y + .96, bestB.v], text: 'Wash face', do: () => this.washFace()};
     }
     if (!cands.length) return null;
     cands.sort((a, b) => a.score - b.score);
@@ -144,8 +233,59 @@ const Sprint = {
     }
     const it = this.dropped.item;
     if (it && it.f === w.f && hypot(it.x - w.x, it.v - w.v) < 35 && (!(it.id === 'key' || it.id === 'charger') || Trap.on)) Bag.drawDropped(r, it);
+    for (const s of this.bloodSpots) {
+      if (s.f !== w.f || hypot(s.x - w.x, s.v - w.v) > 28) continue;
+      r.orb(s.x, s.y + .012, s.v, s.r, .004, [.36, .05, .06], s.r * .82, s.h);
+      r.orb(s.x + cos(s.h) * s.r * 1.4, s.y + .012, s.v + sin(s.h) * s.r * 1.4, s.r * .38, .004, [.32, .04, .05], s.r * .34, s.h);
+    }
+  },
+  drawBleed(dt) {
+    const c = document.getElementById('nosebleed');
+    if (!c) return;
+    if (this.bleed <= .01 || Haunt.on) { c.style.opacity = '0'; return; }
+    const w = innerWidth, h = innerHeight;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    const calm = typeof Haunt !== 'undefined' && Haunt.calm;
+    // Subtle ink-and-paint watercolor crimson wash at lower screen edge
+    const gr = g.createRadialGradient(w * .5, h * 1.02, h * .04, w * .5, h * 1.02, h * (.24 + .10 * this.bleed));
+    gr.addColorStop(0, `rgba(118,16,22,${(.42 * this.bleed).toFixed(3)})`);
+    gr.addColorStop(.55, `rgba(92,14,18,${(.20 * this.bleed).toFixed(3)})`);
+    gr.addColorStop(1, 'rgba(92,14,18,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, h * .65, w, h * .35);
+    // Slow dripping droplets
+    for (const d of this.bleedDrips) {
+      if (!calm) d.y = d.y > 1.04 ? .80 + random() * .05 : d.y + d.vy * dt;
+      const px = d.x * w, py = d.y * h;
+      g.save();
+      g.globalAlpha = cl(this.bleed * .88, 0, .88);
+      g.fillStyle = 'rgba(112,15,20,0.86)';
+      g.strokeStyle = 'rgba(28,8,10,0.65)';
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(px, py - d.tail);
+      g.quadraticCurveTo(px + d.r, py - d.r * .4, px, py + d.r);
+      g.quadraticCurveTo(px - d.r, py - d.r * .4, px, py - d.tail);
+      g.fill(); g.stroke();
+      g.restore();
+    }
+    c.style.opacity = '1';
   },
   tick(dt, sprinting, moving) {
+    if (this.pendingSayT > 0 && (this.pendingSayT -= dt) <= 0) {
+      const msg = this.pendingSay; this.pendingSay = '';
+      if (msg && !Haunt.on && typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say(['Me', msg]);
+    }
+    if (Haunt.on) this.noSprintT = 0;
+    else if (this.noSprintT > 0) this.noSprintT = max(0, this.noSprintT - dt);
+    if (this.strikeWarnT > 0) this.strikeWarnT = max(0, this.strikeWarnT - dt);
+    if (this.bleedT > 0) {
+      this.bleedT = max(0, this.bleedT - dt);
+      if (this.bleedT < 12) this.bleed = min(this.bleed, this.bleedT / 12);
+      if (this.bleedT <= 0) { this.bleed = 0; this.bleedDrips = []; this.npcReacted.clear(); }
+    }
     if (this.winded > 0) this.winded = max(0, this.winded - dt);
     if (this.hit > 0) this.hit = max(0, this.hit - dt * 1.85);
     if (this.daze > 0) this.swayT += dt;
@@ -199,6 +339,7 @@ const Sprint = {
 const $ = i => document.getElementById(i);
 const stage = $('stage'), glass = $('glass'), g = glass.getContext('2d'), mapC = $('map'), mg = mapC.getContext('2d');
 const you = {x: 6.2, v: -60.2, h: 0, gait: 0, go: 0, path: null, pace: 1.25, cane: true, phone: true, shirt: [.96, .66, .22], legs: [.15, .24, .29], y: 0, f: 0};
+const activeSport = () => (typeof Badminton !== 'undefined' && Badminton.play) ? Badminton : (typeof Volleyball !== 'undefined' && Volleyball.play) ? Volleyball : null;
 App.you = you; App.reset();
 
 // ---- Others on the campus ----
@@ -227,7 +368,9 @@ const vel = {x: 0, v: 0}, mouse = {x: 0, y: 0};
 /** Looking back over a shoulder while the feet go on: [held] the key, [k] how far the head is round, [s] over which shoulder, [off] what the mouse adds. */
 const back = {held: false, k: 0, s: 1, off: 0, told: false, FAR: 2.62, get e() { return sm(this.k); }, get turn() { return this.e * (this.s * this.FAR + this.off); }};
 function lookBack(dt) {
-  const on = (back.held || Touch.back || Pad.back) && asEyes() && !tour && !titled() && !Haunt.frozen && !Trap.still() && !Wash.on && !Trap.book; if (Haunt.frozen || !asEyes()) back.k = 0; if (on && !back.k) { const g = Haunt.her, a = g && hypot(g.x - you.x, g.v - you.v) < 14 ? ang(atan2(g.x - you.x, g.v - you.v) - you.h) : 0; back.off = 0; back.s = abs(a) > 1 && PI - abs(a) > .15 ? sign(a) : held.has('a') || Pad.x < -.4 ? -1 : 1; } // over the side she's on
+  const inSport = !!activeSport();
+  if (inSport) { back.held = false; back.k = 0; }
+  const on = !inSport && (back.held || Touch.back || Pad.back) && asEyes() && !tour && !titled() && !Haunt.frozen && !Trap.still() && !Wash.on && !Trap.book; if (Haunt.frozen || !asEyes()) back.k = 0; if (on && !back.k) { const g = Haunt.her, a = g && hypot(g.x - you.x, g.v - you.v) < 14 ? ang(atan2(g.x - you.x, g.v - you.v) - you.h) : 0; back.off = 0; back.s = abs(a) > 1 && PI - abs(a) > .15 ? sign(a) : held.has('a') || Pad.x < -.4 ? -1 : 1; } // over the side she's on
   back.k = cl(back.k + (on ? dt / .30 : -dt / .26)); if (on) { you.path = null; you.turnTo = undefined; back.off = cl(back.off + mouse.x, -.75, .75); mouse.x = 0; }
   if (!back.told && (!Touch.on || Pad.on) && Haunt.on && !Haunt.frozen && you.go > .6 && (Haunt.chase || Haunt.her?.state === 'follow')) { back.told = true; hint('Hold R to look back while you run.', 5); }
 }
@@ -239,13 +382,20 @@ function walk(dt) {
   if (f || r || turn || mouse.x || soft && edge) { you.path = null; you.turnTo = undefined; }
   const round_ = turn + (soft && !Inspect.on ? edge * 1.3 : 0); spin += (round_ * 1.8 - spin) * min(1, dt * (round_ ? 7 : 12)); const by = Gyro.take(dt); if (you.path || you.turnTo !== undefined) by.x = 0; you.h = ang(you.h + spin * dt + mouse.x + by.x); eyeTilt = cl(eyeTilt + mouse.y + by.y, -1, 1.15); mouse.x = mouse.y = 0;
   let wx = 0, wv = 0, quick = f || r ? 8 : 10;
-  const wantFast = (fast || Touch.fast || Pad.fast) && Sprint.down <= 0 && !raised();
+  const inSport = !!activeSport();
+  const struck = !Haunt.on && !inSport && Sprint.noSprintT > 0;
+  const wantFast = !struck && (fast || Touch.fast || Pad.fast) && Sprint.down <= 0 && !raised();
+  if (struck && (fast || Touch.fast || Pad.fast) && (f || r) && Sprint.strikeWarnT <= 0 && !Folk.with && !Folk.now && typeof Talk !== 'undefined' && Talk.stumbleRoast) {
+    Sprint.strikeWarnT = 5.5;
+    const arr = Talk.stumbleRoast.strike;
+    Folk.say(['Me', arr[floor(random() * arr.length)]]);
+  }
   if (you.path) {
     const [tx, tv, slow = 1] = you.path[0], dx = tx - you.x, dv = tv - you.v, d = hypot(dx, dv), e = ang(atan2(dx, dv) - you.h);
     if (d < (you.path.length > 1 ? .3 : .12)) { you.path.shift(); if (!you.path.length) { you.path = null; if (you.face !== undefined) { you.turnTo = you.face; you.face = undefined; } } }
     else { you.h = ang(you.h + cl(e * 3.4, -2, 2) * dt); const s = you.pace * slow * (tour && App.camera && App.visit ? .4 : 1) * cl(1.25 - abs(e) * 1.5, abs(e) > 1 ? 0 : .12) * min(1, .35 + d); wx = sin(you.h) * s; wv = cos(you.h) * s; quick = 30; }
   } else if (you.turnTo !== undefined) { const e = ang(you.turnTo - you.h); you.h = ang(you.h + cl(e * 3, -1.8, 1.8) * dt); if (abs(e) < .02) you.turnTo = undefined; }
-  else if (f || r) { const top = Sprint.winded > 0 ? 1.85 : 2.7 + .85 * Sprint.surge, s = (wantFast ? top : raised() ? 1.2 : 1.45) * (f < 0 ? .7 : 1) / max(1, hypot(f, r)), a = sin(you.h), b = cos(you.h); wx = (a * f + b * r) * s; wv = (b * f - a * r) * s; }
+  else if (f || r) { const top = Sprint.winded > 0 ? 1.85 : 2.7 + .85 * Sprint.surge, s = (wantFast ? top : inSport ? 1.85 : raised() ? 1.2 : 1.45) * (f < 0 ? .7 : 1) / max(1, hypot(f, r)), a = sin(you.h), b = cos(you.h); wx = (a * f + b * r) * s; wv = (b * f - a * r) * s; }
   { const q = 1 - exp(-dt * quick); vel.x += (wx - vel.x) * q; vel.v += (wv - vel.v) * q; }
   { const q = Folk.shoved(dt); if (q) { vel.x = q.x; vel.v = q.v; } } if (typeof SportDive !== 'undefined') { const dv = SportDive.vel(); if (dv) { vel.x = dv.x; vel.v = dv.v; } } const want = hypot(vel.x, vel.v) * dt; let gone = 0;
   if (want > 2e-5) {
@@ -370,22 +520,22 @@ function middle() { return Touch.on ? 0 : view === 'eyes' ? (raised() || away ||
 let mid = 0;
 /** Everybody is drawn the same way (photos.js), whoever put them there. */
 const drawn = (r, p) => { p.look ||= {...Photos.someone(p.gait * 31 + (p.shirt?.[0] || 0) * 90 | 0), c: p.shirt, ...(p.skin ? {skin: p.skin} : null)}; r.rise = 0; Photos.figure(r, p.x, p.y ?? 0, p.v, p.look, {h: p.h, face: Folk.busy(p) ? cl(ang(atan2(you.x - p.x, you.v - p.v) - p.h), -.9, .9) : 0, gait: p.gait, go: p.go, mouth: Folk.busy(p) && Folk.now?.who === p.name ? .5 + .5 * sin(Folk.t * 13) : 0}); };
-function crowd(r, withYou) { const on = q => { r.rise = q.y ?? 0; return r; }; if (Haunt.on) { guard(() => Haunt.draw(r)); guard(() => Trap.draw(r)); } else { if (!Own.place?.gone) for (const p of people) drawn(r, p); guard(() => Folk.draw(r)); } guard(() => Sprint.draw(r, you)); for (const p of props) if (p.kind === 'person' && !Haunt.on) drawn(r, p); else on(p)[p.kind](p); for (const f of fences) on(f).barricade(f); if (withYou) on(you).person(you); on(you); }
+function crowd(r, withYou) { const on = q => { r.rise = q.y ?? 0; return r; }; const endOn = typeof Endings !== 'undefined' && Endings.on; if (endOn) guard(() => Endings.draw(r)); if (Haunt.on) { guard(() => Haunt.draw(r)); guard(() => Trap.draw(r)); } else if (!endOn) { if (!Own.place?.gone) for (const p of people) drawn(r, p); guard(() => Folk.draw(r)); } guard(() => Sprint.draw(r, you)); for (const p of props) if (p.kind === 'person' && !Haunt.on && !endOn) drawn(r, p); else if (p.kind !== 'person' || !endOn) on(p)[p.kind](p); for (const f of fences) on(f).barricade(f); if (withYou) on(you).person(you); on(you); }
 const titled = () => document.body.classList.contains('title'), asEyes = () => view === 'eyes' && !titled();
 /** What they see. When a code has just been read on a tour, they look at it for a moment. */
-let dip = 0, near_ = 0, leaning = null, sprintBlur = false; const peep = () => { const q = Trap.eyes(eyeTilt); return Renderer.camera(q.x, q.y, q.v, you.h, q.pitch, 62 * RAD, W / H, 0, 0, .05, Own.on ? 420 : 260); }, eyes = () => { const bounce = Haunt.calm ? 0 : sin(Sprint.hit * PI) * .12 + Sprint.sprintHop, wp = Haunt.calm ? 0 : .34 * Sprint.hit + .045 * Sprint.daze * cos(Sprint.swayT * 1.9) + Sprint.sprintPitch, wy = Haunt.calm ? 0 : Sprint.sprintYaw, wf = Haunt.calm ? 0 : -7 * Sprint.hit + 5 * Sprint.daze * sin(Sprint.swayT * 1.7) + Sprint.sprintFov; return Trap.hide ? peep() : Den.ride ? Renderer.camera(you.x, Den.ride.y, you.v, you.h + (Den.ride.turn || 0), Den.ride.pitch, (Den.ride.fov || 70) * RAD, W / H, Den.ride.ox || 0, 0, .05, Own.on ? 420 : 260) : Renderer.camera(you.x + sin(you.h) * .08 + cos(you.h) * .07 * back.e * back.s, 1.62 - .05 * back.e - (Haunt.calm ? .75 : 1.14) * Sprint.drop + bounce + (leaning?.y || 0) + .018 * abs(cos(you.gait * PI / .72)) * you.go, you.v + cos(you.h) * .08 - sin(you.h) * .07 * back.e * back.s, you.h + (asWindow() ? aim : 0) + back.turn + wy, mix(mix(.13, .06, near_) + eyeTilt, .12 + .5 * eyeTilt, back.e) + dip + Haunt.nod + (leaning?.nod || 0) + .28 * Sprint.drop + wp, (mix(mix(66, 58, near_), 72, back.e) + wf + (typeof Badminton !== 'undefined' && !Haunt.calm ? (Badminton.play?.slowFxVal || 0) * 10 : 0)) * RAD, W / H, mid, 0, .06, Own.on ? 420 : 260); };
+let dip = 0, near_ = 0, leaning = null, sprintBlur = false; const peep = () => { const q = Trap.eyes(eyeTilt); return Renderer.camera(q.x, q.y, q.v, you.h, q.pitch, 62 * RAD, W / H, 0, 0, .05, Own.on ? 420 : 260); }, eyes = () => { const bounce = Haunt.calm ? 0 : sin(Sprint.hit * PI) * .12 + Sprint.sprintHop, wp = Haunt.calm ? 0 : .34 * Sprint.hit + .045 * Sprint.daze * cos(Sprint.swayT * 1.9) + Sprint.sprintPitch, wy = Haunt.calm ? 0 : Sprint.sprintYaw, wf = Haunt.calm ? 0 : -7 * Sprint.hit + 5 * Sprint.daze * sin(Sprint.swayT * 1.7) + Sprint.sprintFov; return Trap.hide ? peep() : Den.ride ? Renderer.camera(you.x, Den.ride.y, you.v, you.h + (Den.ride.turn || 0), Den.ride.pitch, (Den.ride.fov || 70) * RAD, W / H, Den.ride.ox || 0, 0, .05, Own.on ? 420 : 260) : Renderer.camera(you.x + sin(you.h) * .08 + cos(you.h) * .07 * back.e * back.s, 1.62 - .05 * back.e - (Haunt.calm ? .75 : 1.14) * Sprint.drop + bounce + (leaning?.y || 0) + .018 * abs(cos(you.gait * PI / .72)) * you.go, you.v + cos(you.h) * .08 - sin(you.h) * .07 * back.e * back.s, you.h + (asWindow() ? aim : 0) + back.turn + wy, mix(mix(.13, .06, near_) + eyeTilt, .12 + .5 * eyeTilt, back.e) + dip + Haunt.nod + (leaning?.nod || 0) + .28 * Sprint.drop + wp, (mix(mix(66, 58, near_), 72, back.e) + wf + (!Haunt.calm ? (activeSport()?.play?.slowFxVal || 0) * 10 : 0)) * RAD, W / H, mid, 0, .06, Own.on ? 420 : 260); };
 /** The phone is a window on what's behind it: its screen's corners, in the stage's picture. */
 let pane = null; const asWindow = () => asEyes() && pane && back.k < .02 && !Inspect.on, corners = [...document.querySelectorAll('#screen>u')];
 /** Before anything is drawn, so that both pictures are of the same moment. */
 function settle(dt) { mid += (middle() - mid) * min(1, dt * 9); near_ += ((raised() && asEyes() ? 1 : 0) - near_) * min(1, dt * 9); }
 function measure() { const s = stage.getBoundingClientRect(); pane = corners.map(c => { const r = c.getBoundingClientRect(); return [(r.left - s.left) / s.width * 2 - 1, 1 - (r.top - s.top) / s.height * 2]; }); }
-const caneShown = () => you.cane && !Folk.with && !document.body.classList.contains('talking') && !Wash.on && !Home.on && !(typeof Badminton !== 'undefined' && Badminton.play);
+const caneShown = () => you.cane && !Folk.with && !document.body.classList.contains('talking') && !Wash.on && !Home.on && !(typeof Endings !== 'undefined' && Endings.on && !Endings.freeWalk) && !activeSport();
 function drawStage(dt) {
   Haunt.view = asEyes() ? 'eyes' : '';
   Haunt.aim(asEyes() ? eyes() : Renderer.camera(you.x, 1.3, you.v, you.h, .15, 1, 1), you.y, dt);
   const near = min(1, dt * 5); at.x += (you.x - at.x) * near; at.v += (you.v - at.v) * near;  const aspect = W / H;
   if (!Own.on) { const d = max(-14.4 - at.x, at.x - 16, -at.v, at.v - 18.5); roof = cl(roof + (view === 'follow' && d > 12 ? dt : -dt) / .7); }
-  ambientAt = view === 'eyes' ? 9 : 16; if (Own.on) { guard(() => Desk.frame(dt)); guard(() => Hostel.prepare()); } if (Own.on && asEyes()) guard(() => Cctv.tick(dt, you, r => crowd(r, false))); if (Trap.on && asEyes()) guard(() => Wash.look(you, eyes())); if (Dawn.on) guard(() => Gouge.ready(R)); if (asEyes()) { stageCam = eyes(); if (Desk.on || Desk.k) stageCam = Desk.cam(stageCam, W / H, you.y, dt); R.draw(stageCam, W, H, {inside: true, full: true, names: false, people: r => { crowd(r, false); if (!Haunt.frozen && !Trap.hide && !Desk.k) { if (caneShown()) r.ownCane(you); if (typeof Badminton !== 'undefined' && Badminton.play) Badminton.drawFirstPerson(r, you, stageCam); if (Bag.is3d?.()) Bag.draw3d(r, you, stageCam); } }, hide: Folk.hide, dots: ambient([]), wind, mist, lift: you.y, over: Gouge.on || Gouge.warm ? (...a) => Gouge.over(...a) : null}); return; }
+  ambientAt = view === 'eyes' ? 9 : 16; if (Own.on) { guard(() => Desk.frame(dt)); guard(() => Hostel.prepare()); } if (Own.on && asEyes()) guard(() => Cctv.tick(dt, you, r => crowd(r, false))); if (Trap.on && asEyes()) guard(() => Wash.look(you, eyes())); if (Dawn.on) guard(() => Gouge.ready(R)); if (asEyes()) { const endOn = typeof Endings !== 'undefined' && Endings.on; stageCam = endOn && Endings.camFn ? Endings.camFn(W / H) : eyes(); if (Desk.on || Desk.k) stageCam = Desk.cam(stageCam, W / H, you.y, dt); R.draw(stageCam, W, H, {inside: true, full: true, names: false, people: r => { crowd(r, false); if (!Haunt.frozen && !Trap.hide && !Desk.k) { if (caneShown()) r.ownCane(you); const sp = activeSport(); if (sp) sp.drawFirstPerson(r, you, stageCam); if (Bag.is3d?.()) Bag.draw3d(r, you, stageCam); } }, hide: Folk.hide, dots: ambient([]), wind, mist, lift: endOn && Endings.lift !== undefined ? Endings.lift : you.y, over: Gouge.on || Gouge.warm ? (...a) => Gouge.over(...a) : null}); return; }
   if (titled() && Own.on) {
     syncTitleMeta();
     const t = performance.now() / 1000, swayA = Haunt.calm ? 0 : .09 * sin(t * .06), bobY = Haunt.calm ? 0 : .12 * sin(t * .08);
@@ -455,6 +605,7 @@ const lift = () => {
 };
 function raise(on) {
   if (on && !Bag.held && (away || Sprint.dropped.phone)) return;
+  if (!on && typeof Desk !== 'undefined' && Desk.vidFs?.mode === 'phone') Desk.closeVideoFs();
   kept = on && (!!Bag.held || (!away && !Sprint.dropped.phone)); lift();
   if (kept) { for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']) held.delete(k); if (!Bag.held) setTimeout(() => raised() && !Bag.held && PhoneNav.ensure(), 30); }
   else PhoneNav.clear();
@@ -513,9 +664,10 @@ const PhoneNav = {
   back() {
     if (!$('apps').hidden) {
       const apps = $('apps'), big = apps.querySelector('.xo-big'), notes = apps.querySelector('.xo-notes');
+      if (Desk.vidFs) { Desk.closeVideoFs(); return true; }
       if (big) { const shut = big.querySelector('.shut'); if (shut) shut.click(); else if (typeof Xocial !== 'undefined') Xocial.shut(); }
       else if (notes) notes.remove();
-      else if ((apps.dataset.app === 'web' || apps.dataset.app === 'xocial') && Desk.small) Desk.small.back();
+      else if ((apps.dataset.app === 'web' || apps.dataset.app === 'xocial' || apps.dataset.app === 'xoutube') && Desk.small) Desk.small.back();
       else { const b = apps.querySelector('header.head button, header button, .back'); if (b) b.click(); else Desk.leave(); }
       setTimeout(() => raised() && this.ensure(), 30);
       return true;
@@ -560,7 +712,7 @@ function pocket(on, start = true) {
   if (!on && Sprint.dropped.phone) return;
   if (!on) document.body.classList.remove('holstered');
   if (away === on) return; away = on; you.phone = !on; document.body.classList.toggle('away', on); const b = $('pocket'), name = on ? 'Open the phone' : 'Put the phone away'; b.ariaLabel = b.title = `${name} (P)`; b.setAttribute('aria-expanded', !on);
-  if (on) { if (!$('sheet').hidden) listen(false); const {sos, sosAt} = App; App.reset(); Object.assign(App, {sos, sosAt}); kept = false; lift(); PhoneNav.clear(); if (!Inspect.on) hint(AWAY, 6); } else { lift(); if (start) { Voice.unlock(); $('keys').classList.add('gone'); App.open(); } }
+  if (on) { if (typeof Desk !== 'undefined' && Desk.vidFs?.mode === 'phone') Desk.closeVideoFs(); if (!$('sheet').hidden) listen(false); const {sos, sosAt} = App; App.reset(); Object.assign(App, {sos, sosAt}); kept = false; lift(); PhoneNav.clear(); if (!Inspect.on) hint(AWAY, 6); } else { lift(); if (start) { Voice.unlock(); $('keys').classList.add('gone'); App.open(); } }
 }
 App.mustTalk = () => !!tour || Led.on; /** The app says nothing at all any more, or talks as always. The phone and its light stay as they are. */ App.told_ = on => hint(on ? 'The app is silent now. Q lets it talk again.' : 'The app talks again.', 4); function hushApp(on = !App.quietly) { App.setQuiet(on); App.told_(on); }
 App.putAway = () => pocket(true); const AWAY = 'The phone is off. Press P or the button at the top right to open it.';
@@ -568,14 +720,16 @@ const show = (k, el, val, f = v => { el.textContent = v; }) => { if (shown[k] !=
 /** The hand is held in the same light as everything else. */
 function handLight() { const q = Sky.now(), out = !indoors(you.x, you.v); show('hand', $('sway'), ((out ? mix(.60, 1, q.f[0]) : mix(.82, .97, q.f[0])) * (1 - .3 * Haunt.k) * (out ? 1 - .12 * Weather.v[0] ** 2 : 1)).toFixed(2), v => document.body.style.setProperty('--day', v)); }
 /** Beside the handle of the door that locks them in: which key, and what it does. */
-function doorWord() { const e = $('smash'), q = !stageCam || Pause.on || Inspect.on || (Bag.raised && Sprint.down <= 0) || titled() || tour ? null : (typeof Badminton !== 'undefined' && Badminton.play) ? Badminton.handoverOffer(you) : Sprint.down > 0 ? {fixed: true, mid: true, text: 'Get up', do: () => Sprint.push()} : Sprint.offer(you) || liftOffer() || (!Haunt.on ? Folk.offer(you) : Den.locked ? {p: Den.spot(R), text: 'Break open'} : Trap.offer()), p = q?.p, l = $('lamp'), lit = Haunt.on && !Haunt.frozen && !away && !Sprint.dropped.phone && !Glass.dead && (!!Trap.hide || Touch.on) && !(Trap.hide && Haunt.her?.pry > .5) && !titled(); if (l.hidden === lit) l.hidden = !lit; show('lamp', l.lastChild, Trap.lamp ? 'Light off' : 'Light on'); $('peep').style.setProperty('--at', Trap.hide ? `${(-ang(you.h - Trap.hide.h) * 26).toFixed(2)}vw` : '0'); if (Touch.on) { Touch.offers(q ? q.text : '', !!q && (Den.locked?.jolt > .55 || !!q.down), lit, Trap.lamp); e.hidden = true; return; } if (q) show('word', e.lastChild, q.text); if (q?.fixed) { e.hidden = false; e.classList.remove('down'); e.style.transform = `translate(${(innerWidth / 2 - (q.mid ? e.offsetWidth / 2 : e.offsetWidth + 10)).toFixed(1)}px,${(innerHeight * .9 - 44).toFixed(1)}px)`; return; } const n = p && Renderer.project(stageCam, p[0], p[1] - you.y, p[2]), on = !!n && n[2] > .1 && abs(n[0]) < .94 && abs(n[1]) < .9; if (e.hidden === on) e.hidden = !on; if (!on) return; const s = stage.getBoundingClientRect(); e.style.transform = `translate(${(s.left + (n[0] + 1) / 2 * s.width + 10).toFixed(1)}px,${(s.top + (1 - n[1]) / 2 * s.height - 22).toFixed(1)}px)`; e.classList.toggle('down', Den.locked?.jolt > .55 || !!q.down); }
+function doorWord() { const e = $('smash'), endOffer = typeof Endings !== 'undefined' && Endings.on && Endings.freeWalk ? Endings.offer(you) : null, q = !stageCam || Pause.on || Inspect.on || (Bag.raised && Sprint.down <= 0) || titled() || tour ? null : endOffer ? endOffer : activeSport() ? activeSport().handoverOffer(you) : Sprint.down > 0 ? {fixed: true, mid: true, text: 'Get up', do: () => Sprint.push()} : Sprint.offer(you) || liftOffer() || (!Haunt.on ? Folk.offer(you) : Den.locked ? {p: Den.spot(R), text: 'Break open'} : Trap.offer()), p = q?.p, l = $('lamp'), lit = Haunt.on && !Haunt.frozen && !away && !Sprint.dropped.phone && !Glass.dead && (!!Trap.hide || Touch.on) && !(Trap.hide && Haunt.her?.pry > .5) && !titled(); if (l.hidden === lit) l.hidden = !lit; show('lamp', l.lastChild, Trap.lamp ? 'Light off' : 'Light on'); $('peep').style.setProperty('--at', Trap.hide ? `${(-ang(you.h - Trap.hide.h) * 26).toFixed(2)}vw` : '0'); if (Touch.on) { Touch.offers(q ? q.text : '', !!q && (Den.locked?.jolt > .55 || !!q.down), lit, Trap.lamp); e.hidden = true; return; } if (q) show('word', e.lastChild, q.text); if (q?.fixed) { e.hidden = false; e.classList.remove('down'); e.style.transform = `translate(${(innerWidth / 2 - (q.mid ? e.offsetWidth / 2 : e.offsetWidth + 10)).toFixed(1)}px,${(innerHeight * .9 - 44).toFixed(1)}px)`; return; } const n = p && Renderer.project(stageCam, p[0], p[1] - you.y, p[2]), on = !!n && n[2] > .1 && abs(n[0]) < .94 && abs(n[1]) < .9; if (e.hidden === on) e.hidden = !on; if (!on) return; const s = stage.getBoundingClientRect(); e.style.transform = `translate(${(s.left + (n[0] + 1) / 2 * s.width + 10).toFixed(1)}px,${(s.top + (1 - n[1]) / 2 * s.height - 22).toFixed(1)}px)`; e.classList.toggle('down', Den.locked?.jolt > .55 || !!q.down); }
 let goalLast = '', goalFresh = 0;
 function objective() {
   const e = $('goal'); if (!e) return;
   let text = '';
   if (!titled() && !tour && !Haunt.frozen && !Desk.on) {
     const dropItem = Sprint.dropped.item && (!(Sprint.dropped.item.id === 'key' || Sprint.dropped.item.id === 'charger') || Trap.on) ? Sprint.dropped.item : null;
-    if (Sprint.down <= 0 && !Den.locked && !Trap.hide && (Sprint.dropped.phone || Sprint.dropped.cane || dropItem)) {
+    if (typeof Endings !== 'undefined' && Endings.on && Endings.freeWalk) {
+      text = Endings.goalText();
+    } else if (Sprint.down <= 0 && !Den.locked && !Trap.hide && (Sprint.dropped.phone || Sprint.dropped.cane || dropItem)) {
       const lost = [Sprint.dropped.phone && 'phone', Sprint.dropped.cane && 'cane', dropItem && (Bag.LABEL[dropItem.id] || dropItem.id)].filter(Boolean);
       text = `Pick up your ${lost.join(' and ')}`;
     } else if (Trap.on) {
@@ -605,6 +759,7 @@ function objective() {
       if (Folk.errand === 'coffee') text = 'Bring Tuli a coffee · Pantry, 1st floor';
       else if (Folk.errand === 'carry') text = 'Take the coffee to Tuli · Reception';
       else if (Hostel.card === 'have') text = 'Return Dipu’s hostel ID card';
+      else if (typeof Endings !== 'undefined' && Endings.isPintuTaken() && Endings.mysticKnown) text = 'Find the old man under the far west trees';
       else if (Folk.awake && Sky.shown() >= Folk.CLOSE) text = 'Leave through the gate to go home';
     }
   }
@@ -772,8 +927,8 @@ if (!Own.on) $('tours').append(el('a', 'Build your own campus', null, {href: 'ed
 for (const [k, n] of [['person', 'Person'], ['bag', 'Bag'], ['sign', 'Sign']]) $('put').append(el('button', n, () => put(k))); $('put').append(el('button', 'Clear', clear));
 // The pause menu (pause.js); on a screen without keys a button opens it.
 $('pause-button').innerHTML = ICON.pause; $('pause-button').onclick = () => { $('pause-button').blur(); Pause.open(); };
-Pause.init({you, dark, may: () => !titled() && !Haunt.frozen && !Home.on && $('fail').hidden,
-  stop() { free_(); if (!$('sheet').hidden) listen(false); if (big()) enlarge(false); held.clear(); Touch.drop(); fast = held2 = false; lift(); Voice.ctx?.suspend(); window.speechSynthesis?.pause(); },
+Pause.init({you, dark, may: () => !titled() && !Haunt.frozen && !Home.on && !(typeof Endings !== 'undefined' && Endings.on && !Endings.freeWalk) && $('fail').hidden,
+  stop() { if (typeof Desk !== 'undefined' && Desk.vidFs?.mode === 'phone') Desk.closeVideoFs(); free_(); if (!$('sheet').hidden) listen(false); if (big()) enlarge(false); held.clear(); Touch.drop(); fast = held2 = false; lift(); Voice.ctx?.suspend(); window.speechSynthesis?.pause(); },
   go(look) { if (!paused) { Voice.ctx?.resume(); window.speechSynthesis?.resume(); } if (look) { grab(); setTimeout(() => { if (!Pause.on && !caught() && $('sheet').hidden) grab(); }, 1400); } }, // right after Esc the browser won't hand the mouse over yet
   sound() { $('sound').click(); Voice.ctx?.suspend(); },
   /** The haunted hours: no jumping. */
@@ -809,7 +964,7 @@ function grab() {
 }
 document.addEventListener('pointerlockchange', () => { if (locked()) { given = true; soft = false; if (Desk.on) { free_(); return; } hint(CONTROLS, 7); } else { if (!let_) Pause.open(); let_ = false; } shownCaught(); }); // Esc never arrives as a key while the browser holds the mouse
 document.addEventListener('mousemove', e => {
-  if (Home.on) return;
+  if (Home.on || (typeof Endings !== 'undefined' && Endings.on && !Endings.freeWalk)) return;
   if (Bag.on && !paused) { Bag.pointerMove(e.movementX || 0, e.movementY || 0, locked(), e.clientX, e.clientY); return; }
   if (Wheel.on && !paused && !raised()) { if (locked()) { if (abs(e.movementX) < 400) Wheel.move(e.movementX * .0021, e.movementY * .0018); } else if (caught()) { if (px_) Wheel.move((e.clientX - px_[0]) * .0034, (e.clientY - px_[1]) * .0024); px_ = [e.clientX, e.clientY]; edge = 0; } else Wheel.over(e.clientX, e.clientY); return; }
   if (!caught() || paused) return; if (locked()) { if (abs(e.movementX) < 400) { mouse.x += e.movementX * .0021; mouse.y += e.movementY * .0018; } return; }
@@ -828,14 +983,14 @@ let taps = 0, tapWait = 0; function tap() { if (Desk.on || Glass.dead && !away) 
 { // The stage: drag to look, wheel to come closer, click to go there
   let from = null, press = 0; const TURN_ = .0032;
   // Right button: the phone up in front of the eyes. With the mouse caught, the left one is a finger on its screen.
-  document.addEventListener('mousedown', e => { if (Home.on || Pause.on || Desk.on || Bag.on) return; if (typeof Badminton !== 'undefined' && Badminton.play && !Folk.with && !titled() && (e.button === 3 || e.button === 4)) { e.preventDefault(); Badminton.onDive(you, e.button === 3 ? -1 : 1, 0); return; } if (e.button === 1 && !titled() && !tour && !Haunt.frozen && !Trap.hide) { e.preventDefault(); Cane.pulse(); Cane.setHold(true); return; } if (Inspect.on) { if (e.button === 2) Inspect.end(); else if (!e.button && caught()) Inspect.push(); return; } if (typeof Badminton !== 'undefined' && Badminton.play && caught() && !Folk.with && !titled()) { if (e.button === 0) { Badminton.onSmashPress(you); return; } if (e.button === 2) { Badminton.onTrick(you); return; } } if (e.button === 2 && !titled() && (!!Bag.held || (!away && !Sprint.dropped.phone))) { held2 = true; lift(); for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']) held.delete(k); if (!Bag.held) setTimeout(() => raised() && !Bag.held && PhoneNav.ensure(), 30); } else if (e.button === 0 && Wheel.on && caught() && !raised()) Wheel.pick(); else if (e.button === 0 && caught() && !raised() && liftOffer()) { liftOffer().do(); return; } else if (e.button === 0 && !Bag.held && caught() && (locked() || e.target === stage)) press = setTimeout(() => { press = 0; talk(); }, 450); });
-  document.addEventListener('mouseup', e => { if (typeof Badminton !== 'undefined' && Badminton.play && (e.button === 3 || e.button === 4)) { e.preventDefault(); return; } if (e.button === 1) { Cane.setHold(false); return; } if (e.button === 2) { held2 = false; lift(); if (!raised()) PhoneNav.clear(); } else if (e.button === 0 && press) { clearTimeout(press); press = 0; tap(); } });
+  document.addEventListener('mousedown', e => { if (Home.on || (typeof Endings !== 'undefined' && Endings.on && !Endings.freeWalk) || Pause.on || Desk.on || Bag.on) return; const sport = activeSport(); if (sport && !Folk.with && !titled() && (e.button === 3 || e.button === 4)) { e.preventDefault(); sport.onDive(you, e.button === 3 ? -1 : 1, 0); return; } if (e.button === 1 && !titled() && !tour && !Haunt.frozen && !Trap.hide) { e.preventDefault(); Cane.pulse(); Cane.setHold(true); return; } if (Inspect.on) { if (e.button === 2) Inspect.end(); else if (!e.button && caught()) Inspect.push(); return; } if (sport && caught() && !Folk.with && !titled()) { if (e.button === 0) { sport.onSmashPress(you); return; } if (e.button === 2) { sport.onTrick(you); return; } } if (e.button === 2 && !titled() && (!!Bag.held || (!away && !Sprint.dropped.phone))) { held2 = true; lift(); for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']) held.delete(k); if (!Bag.held) setTimeout(() => raised() && !Bag.held && PhoneNav.ensure(), 30); } else if (e.button === 0 && Wheel.on && caught() && !raised()) Wheel.pick(); else if (e.button === 0 && caught() && !raised() && liftOffer()) { liftOffer().do(); return; } else if (e.button === 0 && !Bag.held && caught() && (locked() || e.target === stage)) press = setTimeout(() => { press = 0; talk(); }, 450); });
+  document.addEventListener('mouseup', e => { if (activeSport() && (e.button === 3 || e.button === 4)) { e.preventDefault(); return; } if (e.button === 1) { Cane.setHold(false); return; } if (e.button === 2) { held2 = false; lift(); if (!raised()) PhoneNav.clear(); } else if (e.button === 0 && press) { clearTimeout(press); press = 0; tap(); } });
   document.addEventListener('contextmenu', e => { if (!titled() && e.target.tagName !== 'INPUT') e.preventDefault(); });
-  stage.onpointerdown = e => { if (Home.on) return; if (Pause.on) { Pause.close(); return; } if (Wheel.on && e.pointerType !== 'mouse') { e.preventDefault(); Wheel.touchStart(e); return; } if (caught()) return; from = {x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, yaw: orbit.yaw, tilt: orbit.tilt, far: 0, id: e.pointerId, t: e.pointerType !== 'mouse'}; stage.setPointerCapture(e.pointerId); };
+  stage.onpointerdown = e => { if (Home.on || (typeof Endings !== 'undefined' && Endings.on && !Endings.freeWalk)) return; if (Pause.on) { Pause.close(); return; } if (Wheel.on && e.pointerType !== 'mouse') { e.preventDefault(); Wheel.touchStart(e); return; } if (caught()) return; from = {x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY, yaw: orbit.yaw, tilt: orbit.tilt, far: 0, id: e.pointerId, t: e.pointerType !== 'mouse'}; stage.setPointerCapture(e.pointerId); };
   stage.onpointermove = e => { if (!from || from.id !== e.pointerId || caught()) return; const dx = e.clientX - from.x, dy = e.clientY - from.y; from.far = max(from.far, hypot(dx, dy)); if (from.far < 6) return; if (view === 'eyes') { if (Bag.is3d?.() && raised()) { mouse.x += (e.clientX - from.px) * .0055; mouse.y -= (e.clientY - from.py) * .0055; } else { const by = from.t ? -.0056 : TURN_; /* a thumb pushes the view, a mouse pulls the picture */ if (!tour) mouse.x -= (e.clientX - from.px) * by; mouse.y -= (e.clientY - from.py) * by; } from.px = e.clientX; from.py = e.clientY; } else { orbit.yaw = from.yaw - dx * .006; orbit.tilt = want.tilt = cl(from.tilt + dy * .005, .22, 1.45); } };
   stage.onpointerup = e => { const f = from; from = null; if (!f || f.far >= 6 || !stageCam || tour || e.button) return; if (asEyes()) { if (Inspect.on) Inspect.end(); else if (Touch.on && kept) raise(false); else if (e.pointerType === 'mouse') grab(); return; } const r = stage.getBoundingClientRect(), p = Renderer.ground(stageCam, (e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (p && hypot(p[0] - you.x, p[1] - you.v) < 60) goHere(...p); };
   stage.onwheel = e => {
-    if (Home.on) return;
+    if (Home.on || (typeof Endings !== 'undefined' && Endings.on && !Endings.freeWalk)) return;
     e.preventDefault();
     const apps = $('apps');
     if (raised() && !away && apps && !apps.hidden) {
@@ -846,11 +1001,16 @@ let taps = 0, tapWait = 0; function tap() { if (Desk.on || Glass.dead && !away) 
   };
 }
 const KEYS = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
-const tapDir = {k: '', at: 0};
 onkeydown = e => {
+  if (typeof Desk !== 'undefined' && Desk.vidFs) {
+    const vk = e.key.toLowerCase();
+    if (vk === 'escape' || vk === 'backspace' || (vk === 'f' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey)) { e.preventDefault(); Desk.closeVideoFs(); return; }
+    if (vk === ' ' && !e.repeat) { e.preventDefault(); Desk.toggleVideoPlay(); return; }
+  }
   if (Desk.on) { Desk.key(e); return; } if (Pause.on) { Pause.key(e); return; }
   if (Bag.on) { Bag.key(e); return; }
   if (Home.on) { Home.key(e); return; }
+  if (typeof Endings !== 'undefined' && Endings.on && !Endings.freeWalk) { Endings.key(e); return; }
   const k = e.key.toLowerCase(); fast = e.shiftKey;
   if (k === 'tab' && !titled() && !tour && !Haunt.frozen && $('fail').hidden) { e.preventDefault(); if (!e.repeat) Bag.tabDown(); return; }
   if (e.target.tagName === 'INPUT') {
@@ -878,29 +1038,31 @@ onkeydown = e => {
   }
   if (k === 'i' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!Bag.held) Inspect.begin(); return; }
   if (Folk.with && Folk.key(k)) { e.preventDefault(); return; }
-  if (typeof Badminton !== 'undefined' && Badminton.play && !titled() && !tour && !Haunt.frozen) {
-    if (k === ' ') { e.preventDefault(); if (!e.repeat) Badminton.onSpaceDown(you); return; }
-    if (k === 'f') { e.preventDefault(); if (!e.repeat) Badminton.onSmashPress(you); return; }
-    if (k === 'v') { e.preventDefault(); if (!e.repeat) Badminton.onTrick(you); return; }
-    if (k === 'e') { e.preventDefault(); if (!e.repeat) Badminton.onFocus(you); return; }
-    if (k === 'b' || k === 'escape') { e.preventDefault(); Badminton.handOver(you, null); return; }
-    if (KEYS.has(k) && !e.repeat && !e.ctrlKey && !e.metaKey) {
-      const now_ = performance.now();
-      if (tapDir.k === k && now_ - tapDir.at < 260) {
-        tapDir.k = ''; tapDir.at = 0;
-        const side = (k === 'a' || k === 'arrowleft') ? -1 : (k === 'd' || k === 'arrowright') ? 1 : 0;
-        const fwd = (k === 'w' || k === 'arrowup') ? 1 : (k === 's' || k === 'arrowdown') ? -1 : 0;
-        Badminton.onDive(you, side, fwd);
-      } else { tapDir.k = k; tapDir.at = now_; }
+  { const sport = activeSport(); if (sport && !titled() && !tour && !Haunt.frozen) {
+    if (k === ' ') {
+      e.preventDefault();
+      if (!e.repeat) {
+        const side = (held.has('d') || held.has('arrowright') ? 1 : 0) - (held.has('a') || held.has('arrowleft') ? 1 : 0);
+        const fwd = (held.has('w') || held.has('arrowup') ? 1 : 0) - (held.has('s') || held.has('arrowdown') ? 1 : 0);
+        sport.onSpaceDown(you, fast, side, fwd);
+      }
+      return;
     }
-  }
+    if (k === 'f') { e.preventDefault(); if (!e.repeat) sport.onSmashPress(you); return; }
+    if (k === 'v') { e.preventDefault(); if (!e.repeat) sport.onTrick(you); return; }
+    if (k === 'e') { e.preventDefault(); if (!e.repeat) sport.onFocus(you); return; }
+    if (k === 'b' || k === 'escape') { e.preventDefault(); sport.handOver(you, null); return; }
+    if (k === 'r') { e.preventDefault(); return; }
+  } }
   if (k === 'h' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!tour && !titled()) { if (Bag.held && !Sprint.dropped.phone) Bag.equipPhone(); homeScreen(); } return; }
   if (k === 'b' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!tour && !titled()) Bag.stow(); return; }
   if (k === 'v' && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat && !tour && !titled()) { Cane.pulse(); Cane.setHold(true); } return; }
+  if ((k === ' ' || k === 'enter') && typeof Endings !== 'undefined' && Endings.on && Endings.freeWalk && Endings.offer(you)) { e.preventDefault(); document.activeElement?.blur?.(); if (!e.repeat) Endings.offer(you).do(); return; }
   if ((k === ' ' || k === 'enter') && liftOffer()) { e.preventDefault(); document.activeElement?.blur?.(); if (!e.repeat) liftOffer().do(); return; }
   if ((k === ' ' || k === 'enter') && !Haunt.on && Folk.offer(you)) { e.preventDefault(); document.activeElement?.blur?.(); if (!e.repeat) Folk.offer(you).do(); }
   else if ((k === ' ' || k === 'enter') && (Den.locked || Trap.on)) { e.preventDefault(); document.activeElement?.blur?.(); if (!e.repeat) Den.locked ? Den.hit() : Trap.act(); }
   else if (k === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat && !tour && !titled()) back.held = true; }
+  else if (k === 'f' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && typeof Desk !== 'undefined' && Desk.vid?.c?.isConnected && !Desk.on && !$('apps').hidden && !away && !Bag.held && (raised() || !Haunt.on)) { e.preventDefault(); Desk.toggleVideoFs(); return; }
   else if (k === 'f' && Haunt.on) { if (!e.repeat) Trap.light(); }
   else if (KEYS.has(k) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (tour || titled()) roam(); if (!caught() && !held.size && asEyes()) hint(); held.add(k); }
   else if (Own.on && /^[0-9]$/.test(k)) Own.place?.send(+k);
@@ -914,20 +1076,21 @@ onkeydown = e => {
   else if (k === 't') { e.preventDefault(); if (Bag.held && !Sprint.dropped.phone) Bag.equipPhone(); talk(); }
   else if (k === 'escape') { if (!$('sheet').hidden) listen(false); else if (big()) enlarge(false); else if (kept && !Touch.on) raise(false); else Pause.open(); }
 };
-onkeyup = e => { const k = e.key.toLowerCase(); if (k === 'tab') Bag.tabUp(); if (k === 'r') back.held = false; if (k === 'v') Cane.setHold(false); if (k === ' ' && typeof Badminton !== 'undefined' && Badminton.play) Badminton.onSpaceUp(you); if (e.key === ' ' || e.key === 'Enter') Trap.let(); fast = e.shiftKey; held.delete(k); }; onblur = () => { if (Bag.on) Bag.close(false); if (typeof Badminton !== 'undefined') Badminton.cancelCharge?.(); back.held = false; Cane.setHold(false); Trap.let(); held.clear(); fast = held2 = false; lift(); };
+onkeyup = e => { const k = e.key.toLowerCase(); if (k === 'tab') Bag.tabUp(); if (k === 'r') back.held = false; if (k === 'v') Cane.setHold(false); if (k === ' ' && activeSport()) activeSport().onSpaceUp(you); if (e.key === ' ' || e.key === 'Enter') Trap.let(); fast = e.shiftKey; held.delete(k); }; onblur = () => { if (Bag.on) Bag.close(false); if (typeof Badminton !== 'undefined') Badminton.cancelCharge?.(); if (typeof Volleyball !== 'undefined') Volleyball.cancelCharge?.(); back.held = false; Cane.setHold(false); Trap.let(); held.clear(); fast = held2 = false; lift(); };
 App.sees = (x, v, still) => { if (tour || !asWindow() || !phoneCam?.win) return true; const p = Renderer.project(phoneCam.win, x, 0, v); return p[2] > .2 && abs(p[0]) < (still ? 1.25 : 1) && abs(p[1]) < (still ? 1.05 : .9); }; // [still]: it's there already, so not to and fro at the edge
 Gyro.init(() => Touch.on && asEyes() && !tour && !paused && !Pause.on && !big()); Inspect.init({can: still => asEyes() && !tour && !Haunt.frozen && !Den.locked && !Trap.hide && !Trap.book && !Wash.on && !document.body.matches('.washing, .leaving') && $('sheet').hidden && !big() && (still || !Pause.on), lift() { if (Inspect.on) { held.clear(); $('keys').classList.add('gone'); } lift(); }, away: () => away, pocket: () => pocket(!away), sound() { $('sound').click(); }, charger: () => Trap.plugged});
 /** The phone's own home screen, up before their eyes (arrows + Enter to use, keeps look-around intact); once more, and it's gone again. */
-function homeScreen() { if (Home.on || Haunt.frozen || Den.locked || Glass.dead || Desk.on || Sprint.dropped.phone) return; if (away) pocket(false, false); if (kept && App.phase === 'home') { Desk.leave(); raise(false); return; } if (App.phase !== 'home') App.reset(); raise(true); for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']) held.delete(k); $('keys').classList.add('gone'); }
+function homeScreen() { if (Home.on || (typeof Endings !== 'undefined' && Endings.on) || Haunt.frozen || Den.locked || Glass.dead || Desk.on || Sprint.dropped.phone) return; if (away) pocket(false, false); if (kept && App.phase === 'home') { Desk.leave(); raise(false); return; } if (App.phase !== 'home') App.reset(); raise(true); for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']) held.delete(k); $('keys').classList.add('gone'); }
 function sitAt(x, v, h) { place(x, v, h / RAD); you.y = Own.place.ground(x, v, Own.ys[0] + .6); you.f = 0; eyeTilt = 0; }
-Folk.put = sitAt; Desk.init({free: () => { free_(); held.clear(); vel.x = vel.v = 0; }, back: () => grab(), hint}); Bag.init({free: () => { free_(); held.clear(); vel.x = vel.v = 0; }, back: () => grab(), hint, raise, pocket: on => pocket(on, !on), unpocket: () => { if (away) pocket(false, false); }, isAway: () => away}); Home.init({free: () => { free_(); if (!$('sheet').hidden) listen(false); if (big()) enlarge(false); held.clear(); Touch.drop(); fast = held2 = false; lift(); vel.x = vel.v = mouse.x = mouse.y = 0; you.path = null; you.turnTo = undefined; you.go = 0; Murmur.stop?.(); Choir.hush?.(); Voice.hush?.(); Voice.stop?.(); if (air) air.g.gain.value = 0; if (drops) for (const d of drops) d.g.gain.value = 0; window.speechSynthesis?.cancel?.(); for (const id of ['spot', 'goal', 'item-tip', 'smash', 'lamp', 'walkbar']) { const e = $(id); if (e) e.hidden = true; } }, back: () => grab(), hours}); $('nav-pill').onpointerdown = e => { e.stopPropagation(); if (!tour && !titled()) { if (App.phase !== 'home') { App.reset(); raise(true); } else Desk.leave(); } };
+Folk.put = sitAt; Desk.init({free: () => { free_(); held.clear(); vel.x = vel.v = 0; }, back: () => grab(), hint, raise}); Bag.init({free: () => { free_(); held.clear(); vel.x = vel.v = 0; }, back: () => grab(), hint, raise, pocket: on => pocket(on, !on), unpocket: () => { if (away) pocket(false, false); }, isAway: () => away}); Home.init({free: () => { free_(); if (!$('sheet').hidden) listen(false); if (big()) enlarge(false); held.clear(); Touch.drop(); fast = held2 = false; lift(); vel.x = vel.v = mouse.x = mouse.y = 0; you.path = null; you.turnTo = undefined; you.go = 0; Murmur.stop?.(); Choir.hush?.(); Voice.hush?.(); Voice.stop?.(); if (air) air.g.gain.value = 0; if (drops) for (const d of drops) d.g.gain.value = 0; window.speechSynthesis?.cancel?.(); for (const id of ['spot', 'goal', 'item-tip', 'smash', 'lamp', 'walkbar']) { const e = $(id); if (e) e.hidden = true; } }, back: () => grab(), hours});
+if (typeof Endings !== 'undefined') Endings.init({free: () => { free_(); if (!$('sheet').hidden) listen(false); if (big()) enlarge(false); held.clear(); Touch.drop(); fast = held2 = false; lift(); vel.x = vel.v = mouse.x = mouse.y = 0; you.path = null; you.turnTo = undefined; you.go = 0; }, back: () => grab(), hours, startAgain, sitAt}); $('nav-pill').onpointerdown = e => { e.stopPropagation(); if (!tour && !titled()) { if (App.phase !== 'home') { App.reset(); raise(true); } else Desk.leave(); } };
 /** On the page's own button and on the one under the thumb: pressed at once, and held where a door is held. */
-function grip(b) { let took = false; b.onpointerdown = e => { if (Sprint.down > 0) { took = true; Sprint.push(); return; } const sp = Sprint.offer(you); if (sp) { took = true; sp.do(); return; } const lo = liftOffer(); if (lo) { took = true; lo.do(); return; } took = !Den.locked && !!Trap.offer()?.grip; if (took) { try { b.setPointerCapture(e.pointerId); } catch {} const id = e.pointerId, up = q => { if (q.pointerId !== id) return; for (const k of ['pointerup', 'pointercancel']) removeEventListener(k, up, true); Trap.let(); }; for (const k of ['pointerup', 'pointercancel']) addEventListener(k, up, true); /* the button may be hidden by then */ Trap.act(); } else if (Dawn.on) { took = true; Trap.act(); } }; b.onclick = () => { b.blur(); if (took) { took = false; return; } if (Sprint.down > 0) { Sprint.push(); return; } const sp = Sprint.offer(you); if (sp) { sp.do(); return; } const lo = liftOffer(); if (lo) { lo.do(); return; } if (!Haunt.on && !Haunt.frozen) { Folk.offer(you)?.do(); return; } Den.locked ? Den.hit() : Trap.act(); }; b.oncontextmenu = e => e.preventDefault(); }
+function grip(b) { let took = false; b.onpointerdown = e => { const eo = typeof Endings !== 'undefined' && Endings.on && Endings.freeWalk ? Endings.offer(you) : null; if (eo) { took = true; eo.do(); return; } if (Sprint.down > 0) { took = true; Sprint.push(); return; } const sp = Sprint.offer(you); if (sp) { took = true; sp.do(); return; } const lo = liftOffer(); if (lo) { took = true; lo.do(); return; } took = !Den.locked && !!Trap.offer()?.grip; if (took) { try { b.setPointerCapture(e.pointerId); } catch {} const id = e.pointerId, up = q => { if (q.pointerId !== id) return; for (const k of ['pointerup', 'pointercancel']) removeEventListener(k, up, true); Trap.let(); }; for (const k of ['pointerup', 'pointercancel']) addEventListener(k, up, true); /* the button may be hidden by then */ Trap.act(); } else if (Dawn.on) { took = true; Trap.act(); } }; b.onclick = () => { b.blur(); if (took) { took = false; return; } const eo = typeof Endings !== 'undefined' && Endings.on && Endings.freeWalk ? Endings.offer(you) : null; if (eo) { eo.do(); return; } if (Sprint.down > 0) { Sprint.push(); return; } const sp = Sprint.offer(you); if (sp) { sp.do(); return; } const lo = liftOffer(); if (lo) { lo.do(); return; } if (!Haunt.on && !Haunt.frozen) { Folk.offer(you)?.do(); return; } Den.locked ? Den.hit() : Trap.act(); }; b.oncontextmenu = e => e.preventDefault(); }
 Touch.init({raise(on) { Inspect.end(); raise(on); }, talk: () => talk(), light: () => Trap.light(), turn: () => Inspect.begin(), sweep: on => { if (on) { Cane.pulse(); Cane.setHold(true); } else Cane.setHold(false); }, grip, walk() { Inspect.end(); if (tour || titled()) roam(); },
-  sportHit: down => { if (typeof Badminton !== 'undefined' && Badminton.play) down ? Badminton.onSpaceDown(you) : Badminton.onSpaceUp(you); },
-  sportSmash: () => { if (typeof Badminton !== 'undefined' && Badminton.play) Badminton.onSmashPress(you); },
-  sportDive: () => { if (typeof Badminton !== 'undefined' && Badminton.play) Badminton.onDive(you, Touch.x, Touch.y); },
-  sportTrick: () => { if (typeof Badminton !== 'undefined' && Badminton.play) Badminton.onTrick(you); },
+  sportHit: down => { const sp = activeSport(); if (sp) down ? sp.onSpaceDown(you, Touch.fast, Touch.x, Touch.y) : sp.onSpaceUp(you); },
+  sportSmash: () => { const sp = activeSport(); if (sp) sp.onSmashPress(you); },
+  sportDive: () => { const sp = activeSport(); if (sp) sp.onDive(you, Touch.x, Touch.y); },
+  sportTrick: () => { const sp = activeSport(); if (sp) sp.onTrick(you); },
   bring() { Voice.unlock(); if (away) { pocket(false); return; } raise(true); if (App.phase === 'home' && !tour) { App.open(); App.camera = true; } }}); // A controller (pad.js) does what the keys do
 Pad.init({titled, raised, hint, talk: () => talk(), tap: () => tap(), roam: () => roam(), touring: () => !!tour, tour: d => d > 0 ? next() : play(tour, max(0, at_ - 1), true), look(x, y) { if (tour) return; mouse.x += x; mouse.y += y; }, lift(on) { held2 = on; lift(); if (on) setTimeout(() => raised() && PhoneNav.ensure(), 30); else if (!raised()) PhoneNav.clear(); }, still() { edge = 0; }, keep: () => raise(!kept), map: () => { if (tour) enlarge(!big()); else Pause.open('map'); }, close() { if (big()) { enlarge(false); return true; } if (Trap.book) { Trap.shut(); return true; } if (Lore.reading) { Lore.stepNote(); return true; } return false; }, sweep: () => Cane.pulse(),
   phoneNav: d => PhoneNav.move(d), phonePress: () => PhoneNav.press(), phoneBack: () => PhoneNav.back(),
@@ -964,7 +1127,9 @@ function advance(dt) {
   if (Pause.on) { if (Pause.dev) { Weather.tick(dt, !indoors(you.x, you.v), wind); blow(dt); } return; }
   if (paused) return;
   if (Home.on) { Home.tick(dt, you); return; }
-  Weather.tick(dt, !indoors(you.x, you.v), wind); Haunt.lookBack = back.k > .55; { const a = back.turn; /* what they see and hear goes by their head */ if (a) you.h = ang(you.h + a); guard(() => Haunt.tick(dt, you, {quiet: !!tour || titled(), hint, back: startAgain})); if (Haunt.frozen) { back.k = 0; back.held = false; } else if (a) you.h = ang(you.h - a); } guard(() => Led.tick(dt, you, {hint, noise, people})); if (Haunt.frozen) { if (Sprint.dropped.phone || Sprint.dropped.cane || Sprint.dropped.item) Sprint.reset(); Inspect.end(); pocket(false, false); torch = 1; held.clear(); { const by = Gyro.take(dt); mouse.x += by.x; mouse.y += by.y; } if (Loose.on && !Loose.c) Loose.turn(mouse); else Dawn.turn(mouse); mouse.x = mouse.y = 0; eyeTilt = 0; blow(dt); if (Trap.leaving) foley(dt); if (Own.on) Own.tick(dt, you); return; } torch += (((away || Sprint.dropped.phone) ? 0 : 1) - torch) * min(1, dt * 6); Haunt.torch = min(Haunt.torch, torch); time += dt; since += dt; Inspect.tick(dt, mouse); Bag.turn(dt, mouse); lookBack(dt); walk(dt); Trap.turn(you); if (Own.on) { Own.tick(dt, you); guard(() => Folk.tick(dt, you)); riding(); } guard(() => Cane.tick(dt, you, {people, props, fences})); App.moved(moved); readCodes(); App.look(things(), you.go > .3); App.tick(dt); App.staff(); Voice.tick(dt); blow(dt); foley(dt); lookPhone(dt); Aura.update(dt, phoneCam, moved, turned);
+  if (typeof Endings !== 'undefined' && Endings.on) { Endings.tick(dt, you); if (!Endings.freeWalk) return; }
+  const endFree = typeof Endings !== 'undefined' && Endings.on && Endings.freeWalk;
+  Weather.tick(dt, !indoors(you.x, you.v), wind); Haunt.lookBack = back.k > .55; { const a = back.turn; /* what they see and hear goes by their head */ if (a) you.h = ang(you.h + a); if (!endFree) guard(() => Haunt.tick(dt, you, {quiet: !!tour || titled(), hint, back: startAgain})); if (Haunt.frozen) { back.k = 0; back.held = false; } else if (a) you.h = ang(you.h - a); } guard(() => Led.tick(dt, you, {hint, noise, people})); if (Haunt.frozen) { if (Sprint.dropped.phone || Sprint.dropped.cane || Sprint.dropped.item) Sprint.reset(); Inspect.end(); pocket(false, false); torch = 1; held.clear(); { const by = Gyro.take(dt); mouse.x += by.x; mouse.y += by.y; } if (Loose.on && !Loose.c) Loose.turn(mouse); else Dawn.turn(mouse); mouse.x = mouse.y = 0; eyeTilt = 0; blow(dt); if (Trap.leaving) foley(dt); if (Own.on) Own.tick(dt, you); return; } torch += (((away || Sprint.dropped.phone) ? 0 : 1) - torch) * min(1, dt * 6); Haunt.torch = min(Haunt.torch, torch); time += dt; since += dt; Inspect.tick(dt, mouse); Bag.turn(dt, mouse); lookBack(dt); walk(dt); Trap.turn(you); if (Own.on) { Own.tick(dt, you); if (!endFree) guard(() => Folk.tick(dt, you)); riding(); } guard(() => Cane.tick(dt, you, {people, props, fences})); App.moved(moved); readCodes(); App.look(things(), you.go > .3); App.tick(dt); App.staff(); Voice.tick(dt); blow(dt); foley(dt); lookPhone(dt); Aura.update(dt, phoneCam, moved, turned);
   orbit.far += (want.far - orbit.far) * min(1, dt * 3); orbit.tilt += ((want.tilt ?? (at.v < -9 || at.v > 21 || at.x < -17 || at.x > 19 ? .42 : .8)) - orbit.tilt) * min(1, dt * 2); if (tour && !ended && done()) next();
 }
 /** Back to where the walk began; the small campus begins at its gate, so there it's the lobby. */
@@ -975,12 +1140,55 @@ function pressLift(t, k) {
   if (Voice.on && Voice.ctx) { const n = noise(.025, 1800, .06, 2); n.s.start(); }
   Own.place.send(k);
 }
+function callLift(t, k) {
+  if (Voice.on && Voice.ctx) { const n = noise(.025, 1800, .06, 2); n.s.start(); }
+  Own.place.call(t, k);
+}
+function liftChime() {
+  if (!Voice.on || !Voice.ctx) return;
+  const c = Voice.ctx, now = c.currentTime;
+  for (const [f, at, len] of [[880, 0, .28], [1320, .14, .42]]) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, now + at);
+    g.gain.linearRampToValueAtTime(.09, now + at + .012);
+    g.gain.exponentialRampToValueAtTime(.001, now + at + len);
+    o.connect(g).connect(c.destination);
+    o.start(now + at); o.stop(now + at + len + .02);
+  }
+}
 function liftOffer() {
   if (!Own.on || !Own.place?.lifts) return null;
-  for (const l of Own.place.lifts) l.hover = -1;
-  const r = Own.place.ride;
-  if (!r || !stageCam || !asEyes() || Pause.on || Inspect.on || Desk.on || titled() || tour || (Bag.raised && Sprint.down <= 0)) return null;
+  for (const l of Own.place.lifts) { l.hover = -1; l.callHover = -1; }
+  if (!stageCam || !asEyes() || Pause.on || Inspect.on || Desk.on || titled() || tour || (Bag.raised && Sprint.down <= 0)) return null;
   if (typeof Sky !== 'undefined' && Sky.powerOff()) return null;
+  const r = Own.place.ride;
+  if (!r) {
+    // Standing outside on any floor: aim at the exterior hall call button
+    let bestOffer = null, bestD = 9;
+    for (const t of Own.place.lifts) {
+      const o = t.o, s = scaleOf(o);
+      const k = t.ys.findIndex(y => abs(y - you.y) < .65);
+      if (k < 0) continue;
+      const [bx, bv] = local(o, .70 * s[0], .884 * s[2]);
+      const by = t.ys[k] + 1.116 * s[1];
+      const dx = bx - stageCam.eye[0], dy = (by - you.y) - stageCam.eye[1], dz = -bv - stageCam.eye[2];
+      const along = dx * stageCam.f[0] + dy * stageCam.f[1] + dz * stageCam.f[2];
+      if (along > .10 && along < 2.5) {
+        const hx = stageCam.eye[0] + stageCam.f[0] * along, hy = stageCam.eye[1] + stageCam.f[1] * along, hz = stageCam.eye[2] + stageCam.f[2] * along;
+        const vy = abs(hy - (by - you.y)), vh = hypot(hx - bx, hz + bv);
+        if (vh < .24 && vy < .14 * s[1] && along < bestD) {
+          bestD = along;
+          const isCalled = t.to === k || t.called === k;
+          const isHere = t.to === null && abs(t.ys[k] - t.y) < .05;
+          bestOffer = {t, k, p: [bx, by, bv], text: isCalled ? 'Lift called · Coming' : isHere ? 'Open lift' : 'Call lift', lift: true, do: () => callLift(t, k)};
+        }
+      }
+    }
+    if (!bestOffer) return null;
+    bestOffer.t.callHover = bestOffer.k;
+    return bestOffer;
+  }
   const t = r.t, o = t.o, s = scaleOf(o);
   const [bx, bv] = local(o, -.695 * s[0], .35 * s[2]);
   let best = -1, bestD = 9, bestP = null;
@@ -999,7 +1207,13 @@ function liftOffer() {
   const fl = o.f + best || 'G', nm = t.names[best] || `Floor ${fl}`;
   return {p: bestP, text: r.moving ? (t.to === best ? `Going to ${nm}` : nm) : best === r.at ? `${fl} · ${nm}` : `Press ${fl} · ${nm}`, lift: true, do: () => pressLift(t, best)};
 }
-function riding() { const q = Own.place.ride, id = q ? `${q.t.o.id} ${q.at} ${q.moving}` : ''; you.riding = !!q?.moving; if (!q && Own.place?.lifts) for (const l of Own.place.lifts) l.hover = -1; if (id === rode) return; rode = id; if (q) Folk.close(); $('walkbar').hidden = true; }
+function riding() {
+  if (Own.place?.lifts) for (const t of Own.place.lifts) {
+    if (t.autoClicked) { t.autoClicked = false; if (Voice.on && Voice.ctx) { const n = noise(.025, 1800, .06, 2); n.s.start(); } }
+    if (t.rang) { t.rang = false; if (hypot(t.o.x - you.x, t.o.v - you.v) < 15 && abs(t.y - you.y) < 3.5) liftChime(); }
+  }
+  const q = Own.place.ride, id = q ? `${q.t.o.id} ${q.at} ${q.moving}` : ''; you.riding = !!q?.moving; if (!q && Own.place?.lifts) for (const l of Own.place.lifts) l.hover = -1; if (id === rode) return; rode = id; if (q) Folk.close(); $('walkbar').hidden = true;
+}
 let mapDue = 0, turn_ = 0, tall_ = null;
 function draw(dt = .016) {
   if (LIGHT && tall_ !== raised()) { tall_ = raised(); fit(); }
@@ -1010,6 +1224,10 @@ function draw(dt = .016) {
   if (typeof SportDive !== 'undefined') {
     const dl = SportDive.lean(calm);
     if (dl) leaning = {nod: (leaning?.nod || 0) + dl.nod, y: (leaning?.y || 0) + dl.y, roll: (leaning?.roll || 0) + dl.roll};
+  }
+  {
+    const sl = activeSport()?.camLift?.(calm);
+    if (sl) leaning = {nod: (leaning?.nod || 0) + (sl.nod || 0), y: (leaning?.y || 0) + (sl.y || 0), roll: (leaning?.roll || 0) + (sl.roll || 0)};
   }
   if (!Haunt.frozen && !document.body.matches('.wasted,.unseeing,.dragged,.waking,.given')) {
     const dz = $('daze');
@@ -1028,7 +1246,7 @@ function draw(dt = .016) {
       sprintBlur = false;
     }
   }
-  if (back.k && !calm) leaning = {nod: leaning?.nod || 0, y: leaning?.y || 0, roll: (leaning?.roll || 0) + back.s * back.e * (8 + 1.6 * you.go * sin(you.gait * PI / .72))}; { const r = leaning ? `rotate(${leaning.roll.toFixed(2)}deg) scale(${(1 + min(.01, .02 * abs(leaning.roll)) + abs(sin(leaning.roll * RAD)) * max(W / H, H / W)).toFixed(3)})` : Den.ride ? `rotate(${Den.ride.roll.toFixed(2)}deg) scale(${(1.01 + abs(sin(Den.ride.roll * RAD)) * max(W / H, H / W)).toFixed(3)})` : ''; if (stage.style.transform !== r) stage.style.transform = r; } settle(dt); sway(dt); if (!LIGHT || raised() ? !LIGHT || camK === 0 || ++turn_ % 2 : ++turn_ % (typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? 4 : 3) === 0) guard(drawPhone); guard(() => drawStage(dt)); guard(() => Cane.render(stageCam, you)); labels(); if (tour && (mapDue -= dt) <= 0) { mapDue = .1; drawMap(); } }
+  if (back.k && !calm) leaning = {nod: leaning?.nod || 0, y: leaning?.y || 0, roll: (leaning?.roll || 0) + back.s * back.e * (8 + 1.6 * you.go * sin(you.gait * PI / .72))}; { const r = leaning ? `rotate(${leaning.roll.toFixed(2)}deg) scale(${(1 + min(.01, .02 * abs(leaning.roll)) + abs(sin(leaning.roll * RAD)) * max(W / H, H / W)).toFixed(3)})` : Den.ride ? `rotate(${Den.ride.roll.toFixed(2)}deg) scale(${(1.01 + abs(sin(Den.ride.roll * RAD)) * max(W / H, H / W)).toFixed(3)})` : ''; if (stage.style.transform !== r) stage.style.transform = r; } settle(dt); sway(dt); Sprint.drawBleed(dt); if (!LIGHT || raised() ? !LIGHT || camK === 0 || ++turn_ % 2 : ++turn_ % (typeof SOFT_GPU !== 'undefined' && SOFT_GPU ? 4 : 3) === 0) guard(drawPhone); guard(() => drawStage(dt)); guard(() => Cane.render(stageCam, you)); labels(); if (tour && (mapDue -= dt) <= 0) { mapDue = .1; drawMap(); } }
 let last = 0, stopped = false;
 function frame(now) { const dt = min(.1, (now - last) / 1000 || 0); if (!stopped) ease(now - last); last = now; if (!stopped) { const n = Math.ceil(dt / .02) || 1; guard(() => { for (let i = 0; i < n; i++) advance(dt / n); }); if (!Pause.still) guard(() => draw(dt)); } requestAnimationFrame(frame); }
 async function begin() {
@@ -1043,5 +1261,5 @@ async function begin() {
 begin();
 // For checking it: stop the clock, step it, and see one moment.
 grip($('smash')); $('lamp').onclick = () => { $('lamp').blur(); Trap.light(); }; $('quiet').onclick = () => { $('quiet').blur(); hushApp(); }; $('pocket').onclick = () => { $('pocket').blur(); pocket(!away); }; $('screen').addEventListener('click', () => { if (away) pocket(false); });
-window.sim = {Bag, Bio, Cane, Sprint, PhoneNav, Rides, Murmur, Wheel, Ponit, Loop, Road: typeof Road === 'undefined' ? null : Road, Hostel, Bus, Home, Folk, Lore, Desk, Web, Pad, Inspect, Ear, Touch, back, Gouge, Dawn, Led, Blind, Offering, Photos, Haunt, Trap, Den, Rite, Glass, Stare, Stray, Shades, Kid, Still, Far, Lurk, Blood, Own, people, get R() { return R; }, hold: on => { stopped = on; }, draw: s => draw(s), mouse, held, dark, get stageCam() { return stageCam; }, get phoneCam() { return phoneCam; }, run(s, draws = true) { for (let i = 0; i < s * 50; i++) advance(.02); if (draws) { for (let i = 0; i < 30; i++) { settle(.1); drawStage(.1); } mapDue = 0; draw(.02); } }, play: (t, i = 0) => play(TOURS[t], i, true), tours: TOURS, you, put, goHere, speak, roam, App, Aura, Voice, setView, setDim, everyLine, pocket, get away() { return away; }, get step() { return tour ? [TOURS.indexOf(tour), at_, ended] : null; }, state: () => ({x: +you.x.toFixed(2), v: +you.v.toFixed(2), h: round(you.h / RAD), phase: App.phase, at: App.at, walked: +App.walked.toFixed(1), caption: App.caption, err: round(App.err / RAD), t: +time.toFixed(1)})};
+window.sim = {Bag, Bio, Cane, Sprint, PhoneNav, Rides, Murmur, Wheel, Ponit, Loop, Road: typeof Road === 'undefined' ? null : Road, Hostel, Bus, Home, Endings: typeof Endings === 'undefined' ? null : Endings, Folk, Lore, Desk, Web, Pad, Inspect, Ear, Touch, back, Gouge, Dawn, Led, Blind, Offering, Photos, Haunt, Trap, Den, Rite, Glass, Stare, Stray, Shades, Kid, Still, Far, Lurk, Blood, Own, people, get R() { return R; }, hold: on => { stopped = on; }, draw: s => draw(s), mouse, held, dark, get stageCam() { return stageCam; }, get phoneCam() { return phoneCam; }, run(s, draws = true) { for (let i = 0; i < s * 50; i++) advance(.02); if (draws) { for (let i = 0; i < 30; i++) { settle(.1); drawStage(.1); } mapDue = 0; draw(.02); } }, play: (t, i = 0) => play(TOURS[t], i, true), tours: TOURS, you, put, goHere, speak, roam, App, Aura, Voice, setView, setDim, everyLine, pocket, get away() { return away; }, get step() { return tour ? [TOURS.indexOf(tour), at_, ended] : null; }, state: () => ({x: +you.x.toFixed(2), v: +you.v.toFixed(2), h: round(you.h / RAD), phase: App.phase, at: App.at, walked: +App.walked.toFixed(1), caption: App.caption, err: round(App.err / RAD), t: +time.toFixed(1)})};
 }

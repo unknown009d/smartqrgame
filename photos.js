@@ -82,14 +82,15 @@ const Photos = {
   },
   chair(r, x, y, v) { const wood = [.42, .22, .12], dark = [.27, .14, .08]; r.cube(x, y + .40, v - .03, .46, .05, .46, 0, wood); r.cube(x, y + .62, v + .20, .44, .34, .035, 0, wood); for (const a of [-1, 1]) { r.cube(x + a * .20, y, v - .23, .04, .40, .04, 0, dark); r.cube(x + a * .20, y, v + .20, .04, .96, .04, 0, dark); } },
   /** All of them: ten on chairs with a red carpet before them, behind them three rows, each a step higher. */
+  pintuTaken() { return typeof Endings !== 'undefined' && Endings.isPintuTaken(); },
   group(r, year, now) {
     const i = year - this.FROM, last = i === this.N - 1, luck = n => this.luck(year * 1.7 + n), [X, V] = this.AT, lead = this.LEAD; r.rise = 0; const side = (a, b) => a.slot - b.slot, W = .68;
     const here = this.all().filter(p => p.from <= year && p.to >= year && p.taken !== year).slice(0, 38), tall = here.slice().sort((a, b) => b.tall - a.tall), rows = [tall.slice(0, 9), tall.slice(9, 20), tall.slice(20, 29)].map(q => q.sort(side)), sit = tall.slice(29).sort(side), badge = p => ({pass: p.slot < .62});
     r.cube(X, .012, V - .52, 7.5, .012, 1.05, 0, [.70, .10, .12]); r.cube(X, 0, V + 1.52, 7.6, .30, .62, 0, [.36, .38, .37]); r.cube(X, 0, V + 2.16, 7.6, .58, .66, 0, [.32, .34, .33]);
     rows[0].forEach((p, j) => this.figure(r, X + (j - 4) * .66 + .10 * (luck(j) - .5), .58, V + 2.12, p, badge(p))); rows[1].forEach((p, j) => this.figure(r, X + (j - 5) * .64 + .08 * (luck(j + 30) - .5), .30, V + 1.46, p, badge(p)));
     const cx = X + W / 2, seat = j => X + (j - 4.5) * W; [-4, -3, -2, -1, 0, 2, 3, 4, 5].forEach((k, j) => rows[2][j] && this.figure(r, X + (k - .5) * W + .06 * (luck(j + 20) - .5), 0, V + .82, rows[2][j], badge(rows[2][j]))); let n = 0; for (let j = 0; j < 10; j++) { this.chair(r, seat(j), 0, V); if (j !== 5 && sit[n]) this.figure(r, seat(j), 0, V, sit[n++], {sit: true}); }
-    const empty = last && !now; this.figure(r, cx - .30, 0, V + .47, lead, {hand: empty ? [cx - .10, .975, V + .20, -1] : [cx - .135, 1.105, V - .045, -1]}); // he is in every one of them, and no year older
-    const one = i === this.SHOW[0] /* her, in the first one that hangs there */ ? {hair: 'hers', skin: '#cfa27c', c: '#dedbd2', wear: 'kurta', she: true, wide: .84} : last ? {hair: 'yours', skin: '#b87a4c', c: this.YOU, wear: 'shirt', legs: '#34405a'} : this.all().find(p => p.taken === year); if (!empty) this.figure(r, cx, 0, V, one, {sit: true, dark: !last || now > 3}); this.head = [cx, 1.24, V - .06];
+    const pt = last && this.pintuTaken(), empty = last && !now && !pt; this.figure(r, cx - .30, 0, V + .47, lead, {hand: empty ? [cx - .10, .975, V + .20, -1] : [cx - .135, 1.105, V - .045, -1]}); // he is in every one of them, and no year older
+    const one = i === this.SHOW[0] /* her, in the first one that hangs there */ ? {hair: 'hers', skin: '#cfa27c', c: '#dedbd2', wear: 'kurta', she: true, wide: .84} : pt ? {hair: 'short', skin: '#b87a4c', c: '#4b5f86', wear: 'shirt', beard: true, legs: '#3a3a3e', tall: .6} : last ? {hair: 'yours', skin: '#b87a4c', c: this.YOU, wear: 'shirt', legs: '#34405a'} : this.all().find(p => p.taken === year); if (!empty) this.figure(r, cx, 0, V, one, {sit: true, dark: pt || !last || now > 3}); this.head = [cx, 1.24, V - .06];
   },
   /** The picture itself. It is drawn where the game is about to be drawn, and taken from there at once. */
   shoot(year, now) {
@@ -99,7 +100,7 @@ const Photos = {
   },
   /** On its card, with what is printed below, and as old as it is. */
   paint(year) {
-    const {W, H} = this, i = year - this.FROM, last = i === this.N - 1, now = last ? this.now : 0, take = n => { const key = `${year}-${n}`, q = this.shots.get(key) || this.shoot(year, n); this.shots.set(key, q); return q; }, shot = take(now > 2 ? now : 0), c = document.createElement('canvas'), g = c.getContext('2d'), M = 30, h = (W - 2 * M) / this.RATIO, k = (W - 2 * M) / shot.width; c.width = W; c.height = H; g.fillStyle = '#e6dcc4'; g.fillRect(0, 0, W, H); g.filter = 'saturate(.82) brightness(.90)'; g.drawImage(shot, M, M, W - 2 * M, h); if (now && now < 3) { g.globalAlpha = this.SHOWN[now]; g.drawImage(take(3), M, M, W - 2 * M, h); g.globalAlpha = 1; } g.filter = 'none';
+    const {W, H} = this, i = year - this.FROM, last = i === this.N - 1, now = last ? (this.pintuTaken() ? 4 : this.now) : 0, take = n => { const key = `${year}-${n}`, q = this.shots.get(key) || this.shoot(year, n); this.shots.set(key, q); return q; }, shot = take(now > 2 ? now : 0), c = document.createElement('canvas'), g = c.getContext('2d'), M = 30, h = (W - 2 * M) / this.RATIO, k = (W - 2 * M) / shot.width; c.width = W; c.height = H; g.fillStyle = '#e6dcc4'; g.fillRect(0, 0, W, H); g.filter = 'saturate(.82) brightness(.90)'; g.drawImage(shot, M, M, W - 2 * M, h); if (now && now < 3) { g.globalAlpha = this.SHOWN[now]; g.drawImage(take(3), M, M, W - 2 * M, h); g.globalAlpha = 1; } g.filter = 'none';
     if (now && now < 3) { // who it is can't be made out yet: the face is only a few soft spots of colour
       const [a, b, r] = take(3).head, x = M + a * k, y = M + b * k, z = r * k * 1.5, few = document.createElement('canvas'), f = few.getContext('2d'), n = document.createElement('canvas'), q = n.getContext('2d'); few.width = few.height = now > 1 ? 5 : 4; f.imageSmoothingQuality = 'high'; f.drawImage(c, x - z, y - z, 2 * z, 2 * z, 0, 0, few.width, few.height); n.width = n.height = 128; q.imageSmoothingQuality = 'high'; q.drawImage(few, 0, 0, 128, 128);
       const m = q.createRadialGradient(64, 64, 34, 64, 64, 63); m.addColorStop(0, '#000'); m.addColorStop(1, 'transparent'); q.globalCompositeOperation = 'destination-in'; q.fillStyle = m; q.fillRect(0, 0, 128, 128); g.drawImage(n, x - z, y - z, 2 * z, 2 * z);
@@ -115,7 +116,7 @@ const Photos = {
       const t = this.tex.get(this.key(q)) || this.tex.get(q.shown) || this.tex.get(`${q.year}`); if (!t) continue; if (this.tex.has(this.key(q))) q.shown = this.key(q); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniformMatrix4fv(u.model, false, matrixOf(x, q.y, v, q.r, 0, 0, [wide, high, 1])); gl.uniform3f(u.stretch, 1, 1, 1); gl.uniform4f(u.paint, 0, 0, 0, 0); gl.bindVertexArray(r.quad.vao); gl.drawArrays(gl.TRIANGLES, 0, r.quad.n); gl.bindTexture(gl.TEXTURE_2D, r.sheet);
     }
   },
-  key(q) { return `${q.year}${q.i === this.N - 1 ? this.now : ''}${Glass.dead ? 'x' : ''}`; },
+  key(q) { return `${q.year}${q.i === this.N - 1 ? this.now : ''}${Glass.dead ? 'x' : ''}${q.i === this.N - 1 && this.pintuTaken() ? 'P' : ''}`; },
   /** One after the other, from the floor below on, so that nothing stutters and all hang there when they come in. */
   prepare(w) {
     if (!w.f || Haunt.frozen || performance.now() - (this.last_ || 0) < (w.f === 2 ? 30 : 400)) return; const gl = Own.scene?.gl; if (!gl || !gl.canvas.width) return; if (this.gl !== gl) { this.gl = gl; this.tex.clear(); } const q = this.place().find(q => !this.tex.has(this.key(q))); if (!q) return; this.last_ = performance.now();

@@ -186,7 +186,7 @@ class Place {
       for (const [x1, v1, x2, v2, y1, y2, step] of e.solid) this.add({...base, x1: x1 * s[0], x2: x2 * s[0], v1: v1 * s[2], v2: v2 * s[2], y1: y + y1 * (d.tall ? 1 : s[1]), y2: y + y2 * (d.tall ? 1 : s[1]), step, id: o.id, who: d.seen === 'Person', see: d.on === 'opening', mat: oMat, kind: d.seen ? d.seen.toLowerCase() : ''});
       if (d.door) { const w = d.cut[0] / 2 * s[0], shut = o.o?.locked || d.rolls && !o.o?.open; this.doors.push({o, y, f: o.f, shut, open: o.o?.open}); this.swing.set(o.id, o.o?.open ? 1 : 0); if (shut || o.m === 'irongate') this.add(this.doors[this.doors.length - 1].bar = {...base, x1: -w, x2: w, v1: -.06, v2: .06, y1: y, y2: y + d.cut[2] * s[1], step: false, mat: o.m === 'irongate' ? 'metal' : 'door', door: true, off: !shut}); }
       if (d.gate && o.o?.side) { const box = (x1, v1, x2, v2) => { const q = {...base, x1: x1 * s[0], x2: x2 * s[0], v1: v1 * s[2], v2: v2 * s[2], y1: y, y2: y + 2.2 * s[1], step: false, mat: 'metal'}; this.add(q); return q; }; this.gates.push({o, y, wing: box(4.86, -1.9, 5.3, -.26), bar: Object.assign(box(3.3, -.05, 5.4, .05), {off: true}), mainBar: Object.assign(box(-2.9, -.05, 2.9, .05), {off: !o.o?.closed})}); this.swing.set(o.id, 1); this.bigSwing.set(o.id, o.o?.closed ? 0 : 1); }
-      if (d.lift) this.lifts.push({o, ...base, z: s, ys: ys.slice(o.f, topOf(L, o) + 1).map((q, i) => i ? q : y), names: L.floors.slice(o.f, topOf(L, o) + 1).map(q => q.name), y, open: 0, to: null, ask: null, hover: -1});
+      if (d.lift) this.lifts.push({o, ...base, z: s, ys: ys.slice(o.f, topOf(L, o) + 1).map((q, i) => i ? q : y), names: L.floors.slice(o.f, topOf(L, o) + 1).map(q => q.name), y, open: 0, to: null, ask: null, hover: -1, callHover: -1, called: -1, autoClicked: false});
     }
   }
   reach = 1.7; // how near a door opens by itself
@@ -230,14 +230,36 @@ class Place {
     const pwrOff = typeof Sky !== 'undefined' && Sky.powerOff();
     this.ride = null; for (const t of this.lifts) {
       const [a, b] = this.inLift(t, w.x, w.v), inn = abs(a) < .8 * t.z[0] && b > -.85 * t.z[2] && b < .74 * t.z[2] && abs(w.y - t.y) < .6, k = t.ys.findIndex(y => abs(y - t.y) < .01), front = abs(a) < 1.2 && b > .7 * t.z[2] && b < 2.4 ? t.ys.findIndex(y => abs(y - w.y) < .5) : -1;
-      if (pwrOff) { t.to = null; t.open = inn ? min(1, t.open + dt * 1.2) : max(0, t.open - dt * .8); continue; }
+      if (pwrOff) { t.to = null; t.called = -1; t.open = inn ? min(1, t.open + dt * 1.2) : max(0, t.open - dt * .8); continue; }
       if (inn) this.ride = {t, at: k, moving: t.to !== null};
-      if (t.to !== null) { if (t.open > 0) t.open = max(0, t.open - dt * 1.3); else { const d = t.ys[t.to] - t.y, far = min(abs(d), dt * min(1.4, .35 + abs(d) * 1.6)); t.y += sign(d) * far; if (inn) w.y = t.y; if (abs(d) < .004) { t.y = t.ys[t.to]; if (inn) w.y = t.y; t.to = null; t.rang = true; } } }
-      else if (inn || front >= 0 && front === k || b > .6 * t.z[2] && b < 1.15 && abs(a) < .6) t.open = min(1, t.open + dt * 1.2); else if (front >= 0) t.to = front; else t.open = max(0, t.open - dt * .8);
+      if (t.to !== null) {
+        if (front >= 0 && t.called !== front && t.to !== front) { t.called = front; t.autoClicked = true; }
+        if (t.open > 0) t.open = max(0, t.open - dt * 1.3);
+        else { const d = t.ys[t.to] - t.y, far = min(abs(d), dt * min(1.4, .35 + abs(d) * 1.6)); t.y += sign(d) * far; if (inn) w.y = t.y; if (abs(d) < .004) { t.y = t.ys[t.to]; if (inn) w.y = t.y; if (t.called === t.to) t.called = -1; t.to = null; t.rang = true; } }
+      } else if (t.called >= 0 && t.called !== k) {
+        t.to = t.called;
+      } else if (inn || front >= 0 && front === k || b > .6 * t.z[2] && b < 1.15 && abs(a) < .6) {
+        if (front >= 0 && front === k && t.open < .15 && t.called !== front) { t.called = front; t.autoClicked = true; }
+        t.open = min(1, t.open + dt * 1.2);
+        if (t.open > .85 && t.called === k) t.called = -1;
+      } else if (front >= 0) {
+        t.to = front; t.called = front; t.autoClicked = true;
+      } else t.open = max(0, t.open - dt * .8);
     }
   }
   /** Go on to another floor, from inside the lift. */
   send(k) { if (typeof Sky !== 'undefined' && Sky.powerOff()) return; const r = this.ride; if (r && !r.moving && k !== r.at) r.t.to = k; }
+  /** Call a lift from the exterior hall button on floor index [k]. */
+  call(t, k) {
+    if ((typeof Sky !== 'undefined' && Sky.powerOff()) || !t || k < 0 || k >= t.ys.length) return false;
+    const at = t.ys.findIndex(y => abs(y - t.y) < .05);
+    t.called = k;
+    if (t.to === null) {
+      if (at === k) t.open = max(t.open, .05);
+      else t.to = k;
+    } else if (!this.ride || this.ride.t !== t) t.to = k;
+    return true;
+  }
 }
 
 /** Writing in which the letter after the mark \uE000 stands the wrong way round. */
@@ -480,6 +502,31 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
       }
       return w;
     }
+    if (t.call !== undefined) {
+      const st = off ? 'off' : t.st || 'idle', mode = t.call === 0 ? 'up' : t.call >= (t.top ?? 1) ? 'dn' : 'both', ckey = ['call', mode, st].join('|');
+      let cw = this.words.get(ckey); if (cw) return cw;
+      const gl = this.gl, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128;
+      const pal = {
+        hover: ['#fff3cc', '#e86c2c', '#14191e'],
+        active: ['#f29a34', '#ffe39a', '#1a120a'],
+        at: ['#e4d9b5', '#b88b3a', '#1e2428'],
+        idle: ['#c6cbd0', '#444b52', '#1e262c'],
+        off: ['#2a2e32', '#1b1e22', '#54595e'],
+      }[st] || ['#c6cbd0', '#444b52', '#1e262c'];
+      const rr = (x, y, w_, h_, rad) => { g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w_, y, x + w_, y + h_, rad); g.arcTo(x + w_, y + h_, x, y + h_, rad); g.arcTo(x, y + h_, x, y, rad); g.arcTo(x, y, x + w_, y, rad); g.closePath(); };
+      g.fillStyle = '#202429'; g.fillRect(0, 0, 128, 128);
+      rr(10, 10, 108, 108, 16); g.fillStyle = pal[0]; g.fill();
+      g.lineWidth = 8; g.strokeStyle = pal[1]; g.stroke();
+      g.fillStyle = pal[2];
+      const tri = (cy, dy) => { g.beginPath(); g.moveTo(64, cy + dy); g.lineTo(40, cy - dy); g.lineTo(88, cy - dy); g.closePath(); g.fill(); };
+      if (mode === 'up') tri(64, -22);
+      else if (mode === 'dn') tri(64, 22);
+      else { tri(44, -14); tri(84, 14); }
+      cw = {tex: gl.createTexture(), ratio: 1, ground: colour(pal[0])};
+      gl.bindTexture(gl.TEXTURE_2D, cw.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      this.words.set(ckey, cw); return cw;
+    }
     if (t.btn !== undefined) {
       const st = off ? 'off' : t.st || 'idle', label = String(t.text ?? ''), bkey = ['btn', label, st].join('|');
       let bw = this.words.get(bkey); if (bw) return bw;
@@ -595,7 +642,7 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
     const lifts = (o, q, see) => { const t = this.lifts.get(o.id), base = q.y, y = (t?.y ?? base) - base; if (!see) part(q.e.parts.cabin.gpu, times(q.m, matrixOf(0, y, 0, 0)), q.s2); if (see) return; for (let f = o.f; f <= topOf(L, o) && f <= upTo; f++) { const k = f === o.f ? 0 : this.ys[f] - base, d = t && abs(t.y - base - k) < .05 ? sm(t.open) * .46 : 0; gl.uniform1f(u.clip, f === upTo && open ? topY : 1e6); part(q.e.parts.leaf.gpu, times(q.m, matrixOf(-d, k, 0, 0)), q.s2); part(q.e.parts.leaf2.gpu, times(q.m, matrixOf(d, k, 0, 0)), q.s2); } };
     for (const [o, q] of seen) { own(o, q); part(q.e.gpu, q.m, q.s2); if (q.d.lift) { lifts(o, q); continue; } for (const k in q.e.parts) if (!/glass/.test(k)) part(q.e.parts[k].gpu, swung(o, q, k), q.s2); }
     gl.uniform1f(u.clip, 1e6); gl.uniform1f(u.stuff, 0); gl.uniform3f(u.glow, 0, 0, 0);
-    for (const [o, q] of seen) if (q.e.tags.length && q.far < 90) for (const t of q.e.tags) { const lt = q.d.lift ? this.lifts?.get(o.id) : null; if (q.d.lift && (t.btn !== undefined ? cut < 9 && lt && lt.y + t.y * q.s[1] > topY : o.f + t.of > upTo || cut < 9 && o.f === upTo && q.y + t.y * q.s[1] > topY) || !q.d.lift && cut < 9 && o.f === upTo && q.d.on === 'opening' && q.y + t.y * q.s[1] > topY) continue; const s = q.s; let txt = t, litBtn = false; if (q.d.lift && t.btn !== undefined) { const st = pwrOff ? 'off' : lt?.to === t.btn ? 'active' : lt?.hover === t.btn ? 'hover' : lt && lt.to === null && abs((lt.ys[t.btn] ?? -99) - lt.y) < .05 ? 'at' : 'idle'; litBtn = !pwrOff && (st === 'hover' || st === 'active' || st === 'at'); txt = {...t, text: String(o.f + t.btn || 'G'), st}; } else if (q.d.lift) { let at = t.of || 0, arrow; if (lt?.ys?.length) { let bd = 1e9; for (let i = 0; i < lt.ys.length; i++) { const d = abs(lt.ys[i] - lt.y); if (d < bd) { bd = d; at = i; } } if (lt.to !== null && lt.ys[lt.to] !== undefined) arrow = lt.ys[lt.to] > lt.y + .02 ? 'up' : lt.ys[lt.to] < lt.y - .02 ? 'back' : undefined; } txt = {...t, text: String(o.f + at || 'G'), ...(arrow ? {arrow} : {})}; } const y = q.d.lift && t.btn !== undefined ? {...t, y: t.y + (lt ? lt.y - q.y : 0)} : t, scrOff = pwrOff && (t.live || t.bio || t.glow || t.btn !== undefined), wd = this.wording(txt, o, q.d, t.btn !== undefined ? 1 : t.w * s[0] / (t.h * s[1]), scrOff); if (!wd.tex) continue; const hh = t.h, ww = t.fit ? min(t.w, hh * s[1] * wd.ratio / s[0]) : t.w, k = (t.v < 0 ? -1 : 1);
+    for (const [o, q] of seen) if (q.e.tags.length && q.far < 90) for (const t of q.e.tags) { const lt = q.d.lift ? this.lifts?.get(o.id) : null; if (q.d.lift && (t.btn !== undefined ? cut < 9 && lt && lt.y + t.y * q.s[1] > topY : o.f + t.of > upTo || cut < 9 && o.f === upTo && q.y + t.y * q.s[1] > topY) || !q.d.lift && cut < 9 && o.f === upTo && q.d.on === 'opening' && q.y + t.y * q.s[1] > topY) continue; const s = q.s; let txt = t, litBtn = false; if (q.d.lift && t.btn !== undefined) { const st = pwrOff ? 'off' : lt?.to === t.btn ? 'active' : lt?.hover === t.btn ? 'hover' : lt && lt.to === null && abs((lt.ys[t.btn] ?? -99) - lt.y) < .05 ? 'at' : 'idle'; litBtn = !pwrOff && (st === 'hover' || st === 'active' || st === 'at'); txt = {...t, text: String(o.f + t.btn || 'G'), st}; } else if (q.d.lift && t.call !== undefined) { const isCalled = lt && (lt.called === t.call || lt.to === t.call), isHere = lt && lt.to === null && abs((lt.ys[t.call] ?? -99) - lt.y) < .05 && lt.open > .15, st = pwrOff ? 'off' : isCalled ? 'active' : lt?.callHover === t.call ? 'hover' : isHere ? 'at' : 'idle'; litBtn = !pwrOff && (st === 'hover' || st === 'active' || st === 'at'); txt = {...t, st}; } else if (q.d.lift) { let at = t.of || 0, arrow; if (lt?.ys?.length) { let bd = 1e9; for (let i = 0; i < lt.ys.length; i++) { const d = abs(lt.ys[i] - lt.y); if (d < bd) { bd = d; at = i; } } if (lt.to !== null && lt.ys[lt.to] !== undefined) arrow = lt.ys[lt.to] > lt.y + .02 ? 'up' : lt.ys[lt.to] < lt.y - .02 ? 'back' : undefined; } txt = {...t, text: String(o.f + at || 'G'), ...(arrow ? {arrow} : {})}; } const y = q.d.lift && t.btn !== undefined ? {...t, y: t.y + (lt ? lt.y - q.y : 0)} : t, scrOff = pwrOff && (t.live || t.bio || t.glow || t.btn !== undefined || t.call !== undefined), wd = this.wording(txt, o, q.d, t.btn !== undefined || t.call !== undefined ? 1 : t.w * s[0] / (t.h * s[1]), scrOff); if (!wd.tex) continue; const hh = t.h, ww = t.fit ? min(t.w, hh * s[1] * wd.ratio / s[0]) : t.w, k = (t.v < 0 ? -1 : 1);
       if (u.devOff) gl.uniform1f(u.devOff, scrOff ? 1 : 0);
       if (t.thick) { gl.uniform4f(u.paint, ...wd.ground.map(z => z * .7), 1); part(this.block, times(q.m, times(matrixOf(y.x, y.y - hh / 2 - .012, y.v - .012 * cos(t.r || 0), t.r || 0, t.p || 0), matrixOf(0, 0, 0, 0, 0, 0, [ww + .024, hh + .024, .02]))), q.s2); gl.uniform4f(u.paint, 0, 0, 0, 0); }
       gl.bindTexture(gl.TEXTURE_2D, wd.tex); if (t.raised) for (let k = q.far < 40 ? 6 : 2, i = 1; i <= k; i++) part(this.quad, times(q.m, matrixOf(y.x, y.y, y.v - t.raised * i / k * cos(t.r || 0), t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]);

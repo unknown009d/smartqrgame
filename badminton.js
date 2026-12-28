@@ -9,7 +9,7 @@
 // Both courts wrap up and walk back toward the hostel before 22:00. Empty at noon and class/office hours.
 // Shared sports dive controller (reusable by Badminton, Volleyball, and Cricket)
 const SportDive = {
-  t: 0, recT: 0, cd: 0, dx: 0, dv: 0, rollDir: 0, slowT: 0, autoSaved: false,
+  t: 0, recT: 0, cd: 0, dx: 0, dv: 0, rollDir: 0, slowT: 0, autoSaved: false, lastLeft: null,
   dur: .42, recDur: .26, cdDur: 1.1,
   get active() { return this.t > 0; },
   reset() { this.t = 0; this.recT = 0; this.cd = 0; this.dx = 0; this.dv = 0; this.rollDir = 0; this.slowT = 0; this.autoSaved = false; },
@@ -109,9 +109,10 @@ const Badminton = {
       col('bc1', {she: true, hair: 'bun', skin: '#c48d60', c: '#d8a6b4', c2: '#efe3c6', wear: 'kurta', tall: .3}, -29.2, -.5, -.55, -1, 0, true),
     ];
     this.cast[5].sit = 'floor';
-    // North Volleyball court cast: 6 hostel students (3v3, shown on ~28% of sessions)
+    // North Volleyball court cast: 6 hostel students (3v3) + 1 sideline watcher for joining/subbing out
     const vslots = this.volleySlots();
     this.vcast = vslots.map((sl, i) => stu('vs' + i, 10 + i, sl.x, sl.v, sl.h, i, sl.side, false, 'volleyball'));
+    this.vcast.push(stu('vs_wait', 16, -26.5, 12.2, -1.15, -1, 0, true, 'volleyball'));
   },
 
   rollSession() {
@@ -348,10 +349,14 @@ const Badminton = {
     this.focusHud();
     this.powerHud();
     this.qteHud(null);
+    const switched = SportDive.lastLeft?.sport === 'volleyball' && (performance.now() - SportDive.lastLeft.at) < 25000;
+    if (switched) SportDive.lastLeft = null;
     if (pintuIn) {
       // Pintu starts quiet — just one quick Indian-English nod
       Folk.say(['Pintu', 'Serve bro.']);
       this.play.pintuLines++;
+    } else if (switched && opps[0] && typeof Talk !== 'undefined' && Talk.sportSwitch) {
+      Folk.say([opps[0].name, this.pickFresh('swB', Talk.sportSwitch.abandonedVolley)]);
     } else if (opps[0]) {
       Folk.say([opps[0].name, 'Your serve!']);
     }
@@ -386,6 +391,7 @@ const Badminton = {
       : (rec && rec.id !== 'Pintu' ? rec : pl.partner && pl.partner.id !== 'Pintu' ? pl.partner : pl.opps.find(p => p.id !== 'Pintu'));
     const wasWatcher = rec && pl.watchers.includes(rec);
 
+    SportDive.lastLeft = {sport: 'badminton', at: performance.now()};
     this.endMatch('handover');
 
     if (wasWatcher && rec && rec.id !== 'Pintu') {
@@ -510,7 +516,7 @@ const Badminton = {
     this.powerHud();
   },
 
-  onSpaceDown(w) {
+  onSpaceDown(w, sprinting = false, side = 0, fwd = 0) {
     const pl = this.play;
     if (!pl || pl.pintuExiting) return;
     if (pl.qte) { this.resolveQte(w); return; }
@@ -520,6 +526,10 @@ const Badminton = {
     if (s.state === 'ground' && hypot(s.x - w.x, s.v - w.v) < 2.15) {
       this.onSwing(w, false);
       return;
+    }
+    if (sprinting && hypot(side, fwd) > .15 && s.state === 'flight' && !s.tossTo && !s.netFault && s.lastHitBy !== 'me' && SportDive.cd <= 0 && !SportDive.active) {
+      const dist = hypot(s.x - w.x, s.v - w.v);
+      if (dist > 2.20 && dist < 4.35 && s.y < 1.95 && this.onDive(w, side, fwd)) return;
     }
     if (pl.whiffCd > 0) return;
     pl.charging = true;
@@ -557,6 +567,7 @@ const Badminton = {
     const pl = this.play;
     if (!pl || pl.pintuExiting || !w) return false;
     const s = pl.shuttle;
+    if (s.state !== 'flight' || s.tossTo || s.netFault) return false;
     let dirX = 0, dirV = 0, rollDir = 1;
     if (hypot(side, fwd) < .15) {
       // Auto-aim toward incoming shuttle when no direction is held
@@ -925,6 +936,17 @@ const Badminton = {
       pl.offCourtT += dt;
       if (pl.offCourtT > 1.2) { this.endMatch('leave'); return; }
     } else pl.offCourtT = 0;
+
+    // Warn player if they wander onto the north volleyball court mid-match
+    pl.wrongCourtT = max(0, (pl.wrongCourtT || 0) - dt);
+    if (w.v > 9.4 && w.x > -41 && w.x < -25.5 && pl.wrongCourtT <= 0 && !Folk.with && !Folk.now && typeof Talk !== 'undefined' && Talk.sportSwitch) {
+      const vc = this.volleyOn ? this.vcast.filter(p => !p.off && !p.leaving).sort((a, b) => hypot(a.x - w.x, a.v - w.v) - hypot(b.x - w.x, b.v - w.v))[0] : null;
+      const speaker = vc || pl.partner || pl.opps[0];
+      if (speaker) {
+        Folk.say([speaker.name, this.pickFresh('goBadm', Talk.sportSwitch.backToBadm)]);
+        pl.wrongCourtT = 9.5;
+      }
+    }
 
     // Smooth bullet-time visual intensity & impact burst decay
     const wantSlow = (pl.qte || pl.focusT > 0 || SportDive.slowT > 0) ? 1 : 0;
@@ -1794,25 +1816,38 @@ const Badminton = {
     if (!wrapping && bPlayers.length >= 2) this.ball = this.stepRally(this.ball, bPlayers, false, dt);
     else this.ball = null;
 
-    // ---- North Volleyball Court (occasional 5–6 students) ----
-    const vslots = this.volleySlots();
+    // ---- North Volleyball Court (occasional 5–6 students + sideline watcher) ----
     const vPlayers = [];
-    for (const p of this.vcast) {
-      const wantOn = !wrapping && this.volleyOn && !!win;
-      if (wrapping) { if (!p.off) this.stepLeave(p, dt, this.HOSTEL_EXIT); continue; }
-      if (wantOn) {
-        if (p.off) {
-          p.off = false; p.leaving = false; p.wp = 0;
-          const sl = vslots[p.slot];
-          p.hx = sl.x; p.hv = sl.v; p.hh = sl.h; p.side = sl.side;
-          p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Own.place.ground(p.x, p.v, .2);
-        }
-        p.swing = max(0, p.swing - dt * 3.2);
-        vPlayers.push(p);
-      } else { p.off = true; p.leaving = false; p.go = 0; p.swing = 0; }
+    if (typeof Volleyball !== 'undefined' && Volleyball.play) {
+      this.vball = null;
+    } else {
+      const vslots = this.volleySlots();
+      for (const p of this.vcast) {
+        const wantOn = !wrapping && this.volleyOn && !!win;
+        if (wrapping) { if (!p.off) this.stepLeave(p, dt, this.HOSTEL_EXIT); continue; }
+        if (wantOn) {
+          if (p.off) {
+            p.off = false; p.leaving = false; p.wp = 0;
+            if (p.slot >= 0 && vslots[p.slot]) {
+              const sl = vslots[p.slot];
+              p.hx = sl.x; p.hv = sl.v; p.hh = sl.h; p.side = sl.side;
+            } else {
+              p.hx = -26.5; p.hv = 12.2; p.hh = -1.15; p.side = 0;
+            }
+            p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Own.place.ground(p.x, p.v, .2);
+          }
+          p.swing = max(0, p.swing - dt * 3.2);
+          if (p.watch) {
+            p.go = 0;
+            const talk = Folk.with?.g.includes(p);
+            const to = talk ? atan2(w.x - p.x, w.v - p.v) : atan2(this.VX - p.x, this.VV - p.v);
+            p.h = ang(p.h + cl(ang(to - p.h), -3.0 * dt, 3.0 * dt));
+          } else vPlayers.push(p);
+        } else { p.off = true; p.leaving = false; p.go = 0; p.swing = 0; }
+      }
+      if (!wrapping && vPlayers.length >= 2) this.vball = this.stepRally(this.vball, vPlayers, true, dt);
+      else this.vball = null;
     }
-    if (!wrapping && vPlayers.length >= 2) this.vball = this.stepRally(this.vball, vPlayers, true, dt);
-    else this.vball = null;
 
     // #2 Walk across live court -> pause rally & call out
     if (!wrapping && w && w.f === 0) {
@@ -1825,7 +1860,9 @@ const Badminton = {
         for (const p of list) p.h = ang(p.h + cl(ang(atan2(w.x - p.x, w.v - p.v) - p.h), -5 * dt, 5 * dt));
         if (this.cutInT <= 0 && !Folk.with && !Folk.now) {
           const near = list.slice().sort((a, b) => hypot(a.x - w.x, a.v - w.v) - hypot(b.x - w.x, b.v - w.v))[0];
-          if (near) Folk.say([near.name, this.pick(Talk.badminton.cutIn)]);
+          const inOther = inBadm && typeof Volleyball !== 'undefined' && !!Volleyball.play;
+          const line = inOther && Talk.sportSwitch ? this.pickFresh('goVol', Talk.sportSwitch.backToVolley) : this.pick(Talk.badminton.cutIn);
+          if (near) Folk.say([near.name, line]);
           this.cutInT = 10;
         }
       }
@@ -2154,7 +2191,7 @@ const Badminton = {
 
   offers(w, try_) {
     this.grillOffer(w, try_);
-    if (!w || w.f !== 0 || this.play) return;
+    if (!w || w.f !== 0 || this.play || (typeof Volleyball !== 'undefined' && Volleyball.play)) return;
     const lamp = this.courtLamp();
     if (lamp && !Sky.powerOff()) {
       try_(lamp.x, lamp.v, 0, 2.2, {p: [lamp.x, 1.30, lamp.v], text: lamp.o?.off ? 'Switch light on' : 'Switch light off', do: () => this.toggleLight(w)});
@@ -2170,7 +2207,7 @@ const Badminton = {
     }
     for (const p of this.vcast) {
       if (p.off || p.leaving) continue;
-      try_(p.x, p.v, p.y, 2.6, {p: [p.x, p.y + 1.35, p.v], text: 'Talk', do: () => Folk.faces(p, w, 5.5, [p.name, this.pick(Talk.badminton.busy)])});
+      try_(p.x, p.v, p.y, 2.6, {p: [p.x, p.y + 1.35, p.v], text: 'Talk', do: () => Folk.open(p, w)});
     }
   },
 
@@ -2224,11 +2261,14 @@ const Badminton = {
       }
     }
 
-    for (const p of this.vcast) {
-      if (p.off) continue;
-      const sw = p.swing || 0;
-      const arms = p.leaving ? undefined : s => [[.16 * s, 1.25 + .62 * sw, .34], [.27 * s, 1.12 + .18 * sw, .08]];
-      Photos.figure(r, p.x, p.y, p.v, p.look, {h: p.h, gait: p.gait, go: p.go, ...(arms ? {arms} : null)});
+    const vPlaying = typeof Volleyball !== 'undefined' && !!Volleyball.play;
+    if (!vPlaying) {
+      for (const p of this.vcast) {
+        if (p.off) continue;
+        const sw = p.swing || 0;
+        const arms = (p.leaving || p.watch) ? undefined : s => [[.16 * s, 1.25 + .62 * sw, .34], [.27 * s, 1.12 + .18 * sw, .08]];
+        Photos.figure(r, p.x, p.y, p.v, p.look, {h: p.h, gait: p.gait, go: p.go, ...(arms ? {arms} : null)});
+      }
     }
 
     const bp = this.ballPos(this.ball);
@@ -2250,10 +2290,13 @@ const Badminton = {
       const dir = atan2(this.strayLob.from[0] - this.strayLob.to[0], this.strayLob.from[2] - this.strayLob.to[2]);
       r.bar([lx, ly, lv], [lx + sin(dir) * .065, ly + .02, lv + cos(dir) * .065], .026, [.95, .94, .88]);
     }
-    const vp = this.ballPos(this.vball);
-    if (vp) {
-      const [vx, vy, vv] = vp;
-      r.orb(vx, vy, vv, .11, .11, [.94, .92, .84], .11, 0);
+    if (!vPlaying) {
+      const vp = this.ballPos(this.vball);
+      if (vp) {
+        const [vx, vy, vv] = vp;
+        if (typeof Volleyball !== 'undefined' && Volleyball.drawBall) Volleyball.drawBall(r, vx, vy, vv, performance.now() * .004, false);
+        else r.orb(vx, vy, vv, .11, .11, [.94, .92, .84], .11, 0);
+      }
     }
   },
 };

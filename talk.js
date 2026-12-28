@@ -328,14 +328,101 @@ const Talk = {
     ],
   },
   volleyball: {
-    hi: [[['', 'Six on the court, wait a minute!']], [['', 'Hey, join the next rotation?']]],
+    hi: [[['', 'Six on the court, wait a minute!']], [['', 'Hey, join the next rotation?']], [['', 'Come to the north net — we’re starting a 3v3!']]],
     ask: [
       [['', 'Usually it’s badminton here, tonight enough of us turned up for volleyball.']],
       [['', 'Same net, same bent pipe. Works fine for a budget court.']],
       [['', 'Packing up before ten so everyone gets back to the hostel in time.']],
+      [['', 'If the jump-spike timing feels tricky, check Dipu’s volleyball clip on Xoutube.']],
     ],
     dark: [{l: [['', 'Don’t hit it past the dark corner lamp. Let it go.']]}],
     taunt: [[['', 'Bold talk from outside the court.']]],
+  },
+  volleyballPlay: {
+    gather: [
+      'Yeah let’s play! Oi guys, come to the north net!',
+      'Finally! Grab two more, let’s run 3v3.',
+      'Chalo, north court — tall net is already up.',
+    ],
+    serveCall: ['Your serve!', 'Send it over the tall net!', 'Ready — serve!'],
+    mineCall: ['Mine!', 'Got first!', 'My ball!'],
+    setCall: ['Setting!', 'High one — spike it!', 'Yours at the net!', 'Up for you!'],
+    diveSave: ['WHAT A DIG!', 'How did you get under that?!', 'Still alive, keep it up!', 'Crazy pancake save!'],
+    perfectSpike: ['Clean spike!', 'No chance digging that one.', 'Straight into the grass!', 'Boom! Right down the line!'],
+    roofBlock: ['ROOFED!', 'Blocked clean!', 'Right back in their court!', 'Wall at the net!'],
+    outCall: ['Leave it, going out!', 'Way long — point ours!', 'Out on the grass!'],
+    oppMiss: ['Missed it completely!', 'My bad, slipped on the grass.', 'Too fast!'],
+    netBanter: ['Right into the tall tape!', 'Net got me again.', 'Should’ve lifted it higher.'],
+    fourTouch: ['Four touches! Count properly.', 'Hey, that’s four hits!', 'Too many touches!'],
+    hogComplain: ['Let me take the second touch sometimes!', 'Hey, I called mine!', 'Pass the set, bro.'],
+    squabbles: [
+      ['Bro that landed on the line!'],
+      ['Hey, that touched the grass before you dug it!'],
+      ['Count properly, we only hit it three times!'],
+    ],
+    handoverWin: ['Heyy we’re almost winning — why are you subbing out?!', 'Wait, finish match point first!'],
+    handoverBad: ['Rough set? Here, watch one round from the side.', 'Want me to take your spot for a bit?'],
+    handoverClose: ['Good game so far — come back for the next one!', 'Tight score! Sure, I’ll jump in.'],
+    handoverEarly: ['Sure, rotating someone in.', 'Okay, take a breather by the sideline.'],
+    xoutubeTip: ['Check Dipu’s volleyball clip on Xoutube if the timing feels off.'],
+  },
+  sportSwitch: {
+    backToBadm: [
+      'Hey, go back to your badminton game!',
+      'Wrong court bro — you’re still holding a racket!',
+      'Your shuttle’s over there, go back to your match!',
+      'Finish your badminton game first, yaar!',
+    ],
+    backToVolley: [
+      'Hey, go back to your volleyball game!',
+      'Wrong court bro — your team is waiting on the grass!',
+      'You’re in the middle of a volleyball set, go back!',
+      'Finish your volleyball game first, don’t walk into ours!',
+    ],
+    abandonedBadm: [
+      'Didn’t you just leave your badminton game? Go back — haha, alright, your serve.',
+      'Hey, your badminton side is still staring at you! Fine, jump in.',
+    ],
+    abandonedVolley: [
+      'Wait, didn’t you just walk out of volleyball? Go back to your game! Alright, serve.',
+      'Your volleyball team’s going to yell at you — fine, your serve!',
+    ],
+  },
+  stumbleRoast: {
+    fall3: 'Okay… maybe stop holding Shift?',
+    fall4: 'Ow— I think my nose just cracked. Seriously, who’s controlling me right now?',
+    fall5: 'The player who’s playing me is honestly shit.',
+    more: [
+      'There’s a stamina bar right at the bottom of the screen. Look at it.',
+      'You’re literally doing this on purpose now, aren’t you?',
+      'If you’re testing the fall animation, congrats — my face works.',
+      'My nose is crooked and you’re still holding Shift. Unbelievable.',
+      'The player who’s playing me is honestly shit.',
+    ],
+    strike: [
+      'Nope. I’m walking. You lost sprint privileges.',
+      'Not running. Wait till my nose stops bleeding.',
+    ],
+    washed: 'Much better. Please don’t make me do that again.',
+  },
+  nosebleed: {
+    Pintu: [
+      'Arre bro, why is your nose bleeding?! Did you fall on your face again?!',
+      'Bhai, go wash your face — what happened to your nose?!',
+    ],
+    Dipu: [
+      'Dude… go wash your face in the washroom, you look rough.',
+      'Bro, your nose is bleeding — did you trip on the tiles again?',
+    ],
+    Tuli: [
+      'Are you okay?! Your nose is bleeding — there’s a washroom right down the corridor.',
+      'Oh god, you’ve been tripping all over the lobby… go wash up!',
+    ],
+    other: [
+      'Whoa, your nose is bleeding — you okay?',
+      'Hey, go rinse your face in the washroom!',
+      'Did you just face-plant again? Your nose is bleeding.',
+    ],
   },
   bonfire: {
     ghost: [

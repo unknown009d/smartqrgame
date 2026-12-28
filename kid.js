@@ -107,48 +107,130 @@ const Kid = {
     r.rise = p.y; Her.child(r, {x: p.x, v: p.v, h: a + PI, flip: -s}, {side: k * (off + .045), twist: -.55 + .15 * k, turn: .45 - .10 * k, tilt: -.10 - 1.0 * k * (off + .045) + .30 * sm(q * 1.4 - .4) + .14 * sm(this.stare / 1.6) + .02 * sin(t * 1.3), nod: -.16, fwd: .06, air: .02 * sin(t * 2.1), hold: back < .46 ? [off - .012 - .10 * gone, .80 + .015 * sin(t * .7), min(.30, back + .01)] : null}, [(this.up ? -.05 : -.16) * (1 - k), 0, .02 * sin(t * .9)]);
   },
 };
-/** Whoever stands there. Quite still, and only until one looks away. */
+/** Whoever stands there: peeking around corridor corners or flush against walls — never floating in open space, never fading.
+ *  1st torch sweep holds him still; 2nd torch sweep (or walking into him) snaps him away in 1 frame with a brief lingering shadow. */
 const Still = {
-  s: null, next: 12, KIND: 4,
-  clear() { this.s = null; this.next = 10 + 8 * random(); },
+  s: null, shadow: null, hush: false, next: 12, KIND: 4,
+  clear() { this.s = null; this.shadow = null; this.hush = false; this.next = 12 + 10 * random(); },
+  inBeam(w, s) {
+    if (!Trap.lamp || Glass.dead || Haunt.torch <= .35 || abs(s.y - w.y) > 1.3) return false;
+    const dx = s.x - w.x, dy = (s.y + 1.45) - (w.y + 1.62), dz = -(s.v - w.v);
+    const d = hypot(dx, dy, dz);
+    if (d > 24 || d < .2 || !Lurk.seen(w, s.x, s.v)) return false;
+    const dot = (dx * Haunt.beam[0] + dy * Haunt.beam[1] + dz * Haunt.beam[2]) / d;
+    return dot > .90;
+  },
+  findCorner(w, minD = 8.0, maxD = 22.0) {
+    if (!indoors(w.x, w.v)) return null;
+    // Primary: corner edge behind an indoor corridor corner, doorway edge, or pillar
+    const edges = Lurk.hides(w, w.h, Lurk.half() * 1.35, minD, maxD);
+    let best = null, bestScore = -1e9;
+    for (const q of edges) {
+      if (!indoors(q.x, q.v) || q.door || q.behind || abs(q.y - w.y) > .45) continue;
+      const a = atan2(q.x - w.x, q.v - w.v);
+      const off = Lurk.lean(w, q.x, q.v, q.s, a);
+      if (off === null || off > .44) continue;
+      const px = q.x + q.s * cos(a) * (off * .78), pv = q.v - q.s * sin(a) * (off * .78);
+      if (!indoors(px, pv) || !Lurk.seen(w, px, pv)) continue;
+      const fwd = abs(ang(q.h - w.h));
+      const score = (fwd < .75 ? 2.2 : 0) - fwd * .9 - abs(q.d - 14) * .12 + random() * .5;
+      if (score > bestScore) {
+        bestScore = score;
+        best = {x: px, v: pv, ax: q.x, av: q.v, y: q.y, h: atan2(w.x - px, w.v - pv), mode: 'corner', side: q.s, d: q.d, hits: 0, lit: false, offLit: 0, away: 0, moved: false, age: 0, pop: false};
+      }
+    }
+    if (best) return best;
+    // Secondary: pressed flush against a solid corridor wall or corner alcove (never open floor)
+    for (let i = 0; i < 60; i++) {
+      const b = rnd(-1.1, 1.1), h = w.h + b, l = Lurk.far(w.x, w.v, h, maxD + .5, w.y);
+      if (l < minD + .3 || l > maxD + .4) continue;
+      const d = l - .24, wx = w.x + sin(h) * d, wv = w.v + cos(h) * d;
+      if (!indoors(wx, wv) || !Lurk.stand(wx, wv, w.y)) continue;
+      let walls = 0;
+      for (let k = 0; k < 8; k++) if (Lurk.far(wx, wv, k * PI / 4, .42, w.y) < .40) walls++;
+      if (walls < 2) continue;
+      const score = walls * .45 - abs(b) * .8 - abs(d - 14) * .10 + random() * .4;
+      if (score > bestScore) {
+        bestScore = score;
+        best = {x: wx, v: wv, ax: wx, av: wv, y: Haunt.floorY(wx, wv, w), h: atan2(w.x - wx, w.v - wv), mode: 'wall', side: 0, d, hits: 0, lit: false, offLit: 0, away: 0, moved: false, age: 0, pop: false};
+      }
+    }
+    return best;
+  },
+  vanish(w, s) {
+    this.shadow = {x: s.x, v: s.v, y: s.y, h: s.h, t: .22};
+    if (hypot(s.x - w.x, s.v - w.v) < 14) Night.click();
+    this.s = null;
+    this.hush = false;
+    Haunt.hold = max(Haunt.hold || 0, 5);
+  },
+  popLight(s) {
+    if (Night.c) {
+      const o = Night.from(s.x, s.v, .45);
+      Night.rush(o, 3200, 1400, .06, .16, {q: 3, soft: .002});
+      Night.tone(o, 220, 90, .09, .08, {type: 'sawtooth', cut: 900, soft: .002});
+    }
+    Haunt.dim = max(Haunt.dim || 0, .45);
+  },
   tick(dt, w, free) {
-    const s = this.s; if (!s) {
-      if (free && (this.next -= dt) <= 0) {
-        const longHall = Lurk.far(w.x, w.v, w.h, 26, w.y) >= 12.0;
-        const ok = longHall ? this.afar(w) : (!Haunt.calm && random() < .25 ? this.cross(w) : this.come(w));
-        this.next = ok ? (longHall ? 28 + 18 * random() : 40 + 25 * random()) : 3.0;
+    if (this.shadow && (this.shadow.t -= dt) <= 0) this.shadow = null;
+    const s = this.s;
+    if (!s) {
+      this.hush = false;
+      if (free && indoors(w.x, w.v) && (this.next -= dt) <= 0) {
+        const got = this.findCorner(w, 8.0, 22.0);
+        if (got) { this.s = got; this.next = 30 + 22 * random(); }
+        else this.next = 3.5;
       }
       return;
     }
     s.age += dt;
-    if (s.to) { if (s.age > s.T) this.s = null; return; } const d = hypot(s.x - w.x, s.v - w.v), on = Lurk.framed(w, s.x, s.v, -.04) && d < (s.d0 ? 30 : 22) && abs(s.y - w.y) < 1 && Lurk.seen(w, s.x, s.v);
-    // Vanish early — well before the player gets close — so it feels like a glimpse down the corridor
-    if (s.d0) { if (d < max(9.5, s.d0 * .78) || !free) s.go = true; s.k = cl(s.k + (s.go ? -dt / .75 : on ? dt / 1.6 : 0)); s.h = atan2(w.x - s.x, w.v - s.v); if (s.go && !s.k) { this.s = null; Haunt.hold = 8; return; } }
-    if (on) { if (!s.seen) Haunt.hold = 12; s.seen += dt; s.off = 0; if (d < 8.5) { this.s = null; } } else { s.off += dt; if (s.seen > .3 && s.off > .25 || !s.seen && (s.age > 40 || !free) || d > 32) this.s = null; }
-  },
-  /** Far down a long corridor (including the Library aisle), inside a dark room, or across open ground: tall, thin, barely there. */
-  afar(w) {
-    let best = null, most = 0;
-    for (let i = 0; i < 64; i++) {
-      const b = rnd(-.45, .45), h = w.h + b, l = Lurk.far(w.x, w.v, h, 26, w.y);
-      if (l < 12.2) continue;
-      const d = min(l - .6, rnd(11.8, 22)), x = w.x + sin(h) * d, v = w.v + cos(h) * d;
-      if (indoors(x, v) !== indoors(w.x, w.v) || !Lurk.stand(x, v, w.y) || !roomFor(x, v, .28)) continue;
-      const q = 1 - abs(b) * 1.1 + d * .04 + random() * .3 + (l - d < 1.6 ? .35 : 0);
-      if (q > most) { most = q; best = {x, v, d}; }
+    if (!free || !indoors(w.x, w.v) || abs(s.y - w.y) > 1.3 || s.age > 55) { this.s = null; this.hush = false; return; }
+    const d = hypot(s.x - w.x, s.v - w.v);
+    // Anticipation 1: Pre-corner silent vacuum drops ambient drone
+    this.hush = d < 18;
+    if (this.hush) Haunt.hold = max(Haunt.hold || 0, 1.2);
+    // Anticipation 4: Dying corridor light buzz-pop ahead
+    if (d < 16 && !s.pop && Lurk.framed(w, s.x, s.v, .35)) { s.pop = true; this.popLight(s); }
+    // Rule B: Walk-into instant 1-frame vanish
+    if (d < 1.85 || (s.mode === 'corner' && d < 3.2 && Lurk.seen(w, s.ax, s.av))) { this.vanish(w, s); return; }
+    // Rule A: 2nd torch hit instant 1-frame vanish
+    const beam = this.inBeam(w, s);
+    if (beam) {
+      if (!s.lit) {
+        if (s.hits >= 1) { this.vanish(w, s); return; }
+        s.hits = 1; s.lit = true; s.offLit = 0;
+        Haunt.hold = max(Haunt.hold || 0, 6);
+      } else s.offLit = 0;
+    } else if (s.lit) {
+      s.offLit += dt;
+      if (s.offLit >= .22) s.lit = false;
     }
-    if (!best) return false; this.s = {x: best.x, v: best.v, y: Haunt.floorY(best.x, best.v, w), h: 0, seen: 0, off: 0, age: 0, d0: best.d, k: 0}; return true;
+    // Anticipation 2: One-pillar closer while out of view or unlit
+    if (!Lurk.framed(w, s.x, s.v, .1)) s.h = atan2(w.x - s.x, w.v - s.v);
+    if (s.hits === 1 && !s.lit && !s.moved && (!Lurk.framed(w, s.x, s.v, .22) || !Trap.lamp || Haunt.torch < .1)) {
+      s.away += dt;
+      if (s.away > .75) {
+        s.moved = true;
+        if (d > 6.5 && random() < .42) {
+          const nearer = this.findCorner(w, max(4.2, d - 7.5), max(5.2, d - 2.2));
+          if (nearer) { nearer.hits = 1; nearer.moved = true; nearer.pop = true; this.s = nearer; return; }
+        }
+      }
+    } else if (!s.moved) s.away = 0;
+    if (d > 30) { this.s = null; this.hush = false; }
   },
-  /** Far in a corner or inside another room, never close in front of the player's face. */
-  come(w) {
-    const in_ = indoors(w.x, w.v); let best = null, most = .5; for (let i = 0; i < 80; i++) { const b = rnd(-2.2, 2.2), h = w.h + b, d = rnd(9.5, in_ ? 16 : 22), x = w.x + sin(h) * d, v = w.v + cos(h) * d; if (in_ && !indoors(x, v) || !Lurk.stand(x, v, w.y) || !roomFor(x, v, .24) || Lurk.framed(w, x, v, .12) && Lurk.seen(w, x, v)) continue;
-      let walls = 0; for (let k = 0; k < 8; k++) if (Lurk.far(x, v, k * PI / 4, .8, w.y) < .75) walls++; if (walls < (in_ ? 3 : 1) || walls > 6) continue; const q = walls * .28 - abs(b) * .22 + d * .03 + random() * .6; if (q > most) { most = q; best = {x, v}; } }
-    if (!best) return false; const {x, v} = best; let far = 0, h = 0; for (let k = 0; k < 16; k++) { const l = Lurk.far(x, v, k * PI / 8, 9, w.y); if (l > far) { far = l; h = k * PI / 8; } } this.s = {x, v, y: Haunt.floorY(x, v, w), h: random() < .3 ? h + PI : h, seen: 0, off: 0, age: 0}; return true; // it looks out into the room, or into its corner
+  /** Sharp, non-fading silhouette peeking around corners/walls; snaps away with a brief lingering shadow. */
+  draw(r, lens) {
+    if (lens || Haunt.view !== 'eyes') return;
+    if (this.shadow) {
+      const sh = this.shadow;
+      r.rise = sh.y;
+      Her.ghost(r, {kind: this.KIND, x: sh.x, v: sh.v, h: sh.h, size: 1, tall: 1.32}, .42);
+    }
+    const s = this.s;
+    if (!s) return;
+    r.rise = s.y;
+    Her.ghost(r, {kind: this.KIND, x: s.x, v: s.v, h: s.h, size: 1, tall: 1.32, lean: s.mode === 'corner' ? .08 * s.side : 0}, .96);
   },
-  /** Only a movement: across a far doorway, from behind one thing to behind the next. */
-  cross(w) {
-    const all = Lurk.hides(w, w.h, .6, 7, 18); for (let n = 0; n < 12 && all.length > 1; n++) { const a = all[floor(random() * all.length)], b = all[floor(random() * all.length)], l = hypot(a.x - b.x, a.v - b.v); if (a === b || l < .9 || l > 5 || abs(a.y - b.y) > .2 || a.door || b.door) continue; let free = true; for (let k = .1; k < 1; k += .1) if (Lurk.opaque(mix(a.x, b.x, k), mix(a.v, b.v, k), w.y)) free = false; if (!free) continue; this.s = {from: a, to: b, T: .28 + l * .05, age: 0, h: atan2(b.x - a.x, b.v - a.v)}; Haunt.hold = 8; return true; } return false;
-  },
-  /** The phone's camera shows nobody there. Subtle shadow opacity so you only catch it if you notice. */
-  draw(r, lens) { const s = this.s; if (!s || lens || Haunt.view !== 'eyes') return; if (s.to) { Lurk.smear(r, this.KIND, s.from, s.to, s.age / s.T, s.h, .72); return; } r.rise = s.y; Her.ghost(r, {kind: this.KIND, x: s.x, v: s.v, h: s.h, size: 1, tall: s.d0 ? 1.32 : 1.18}, s.d0 ? sm(s.k) * .78 : .75); },
 };
