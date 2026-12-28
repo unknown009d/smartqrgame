@@ -6,17 +6,17 @@ const Answers = {
   // ---- The Director ----
   'Yes, good day. Do you need anything?': [
     ['No. Sorry, wrong room.', ['', 'It happens. The door is where it was.'], {end: 1}],
-    ['I work here. On the app.', ['', 'Yes. I know who you are.'], 1, ['Assistant', 'Everybody knows, sir.'], {r: [['Everybody?', ['Assistant', 'From the meetings.'], ['Director', 'From the good reports. Of course.']], ['Nice to hear.', ['', 'Yes. Keep it up. Not much longer now.'], .6, ['', 'Until the holidays.']]]}],
+    ['I work here. On the app.', ['', 'Yes. I know who you are.'], 1, ['Assistant', 'Everybody knows, sir.'], {r: [['Everybody?', ['Assistant', 'From the meetings.'], ['Boss', 'From the good reports. Of course.']], ['Nice to hear.', ['', 'Yes. Keep it up. Not much longer now.'], .6, ['', 'Until the holidays.']]]}],
     ['Who are the people in the frames?', ['', 'Staff. Every year one photo.'], .7, ['', 'You’ll be in the next one. In the front.'], {k: 'chair'}],
     ['I need a day off. The 27th.', ['', 'No.'], 1, ['', 'I mean, that’s a very busy day.'], ['Assistant', 'Very busy.']],
   ],
   'You again. Do you need anything?': [
-    ['No. I was just leaving.', ['', 'Good. That’s good.'], {end: 1}], ['Why is everybody whispering?', ['', 'Are they?'], .8, ['', 'Write that down.'], ['Assistant', 'I have, sir.']], ['Do YOU need anything?', ['', '…'], 1.1, ['', 'Not yet.']], ['What’s on your laptop?', ['', 'A list.'], ['Assistant', 'A budget, sir.'], ['Director', 'A budget.']],
+    ['No. I was just leaving.', ['', 'Good. That’s good.'], {end: 1}], ['Why is everybody whispering?', ['', 'Are they?'], .8, ['', 'Write that down.'], ['Assistant', 'I have, sir.']], ['Do YOU need anything?', ['', '…'], 1.1, ['', 'Not yet.']], ['What’s on your laptop?', ['', 'A list.'], ['Assistant', 'A budget, sir.'], ['Boss', 'A budget.']],
   ],
   'The app. Yes. Very good. Carry on.': [['Have you ever tried it?', ['', 'I had it lead me to my own office. It asked me to turn round.']], ['What happens to it after us?', ['', 'After you? It goes on. Everything goes on.']], ['That’s all you have to say?', ['', 'I’ve said more than I wanted.'], {x: 1}]],
-  'Whatever it is, please give it to my assistant.': [['It’s about my contract.', ['Assistant', 'It runs until the 28th.'], ['Me', 'Of which month?'], ['Director', 'Thank you. That was all.']], ['It’s nothing.', ['', 'Then please give nothing to my assistant.']]],
+  'Whatever it is, please give it to my assistant.': [['It’s about my contract.', ['Assistant', 'It runs until the 28th.'], ['Me', 'Of which month?'], ['Boss', 'Thank you. That was all.']], ['It’s nothing.', ['', 'Then please give nothing to my assistant.']]],
   'Leave. Right now.': [['All right. I’m going.', ['', 'Yes. Go.'], {end: 1}], ['Whose chair is it?', ['', 'It will be taken. That’s all you need to know.'], {end: 1}], ['Not before you tell me.', ['', 'Then it’s my colleague who will tell you. At four.'], .5, ['Assistant', 'Sir!'], {k: 'four', x: 1, end: 1}]],
-  'Please leave now. I’m working.': [['Sorry.', ['', 'Yes. So am I.'], {end: 1}], ['Why does one of them always wear dark glasses?', ['', 'The flash. It was a strong flash.'], ['Assistant', 'Every year, sir?'], .5, ['Director', 'Every year.'], {k: 'glasses'}], ['You’re sweating.', ['', 'It’s warm in here.'], ['Assistant', 'It’s nineteen degrees, sir.']]],
+  'Please leave now. I’m working.': [['Sorry.', ['', 'Yes. So am I.'], {end: 1}], ['Why does one of them always wear dark glasses?', ['', 'The flash. It was a strong flash.'], ['Assistant', 'Every year, sir?'], .5, ['Boss', 'Every year.'], {k: 'glasses'}], ['You’re sweating.', ['', 'It’s warm in here.'], ['Assistant', 'It’s nineteen degrees, sir.']]],
   'Sir.': [['What kind of ritual?', ['', 'A small one. With flowers.'], .8, ['', 'You like flowers?'], {k: 'ritual', r: [['I do.', ['', 'Good. That’s good. There’ll be many.']], ['Not really.', ['', 'You won’t have to look at them.']]]}], ['At four in the morning?', ['', 'It’s quieter then.']], ['Can I come?', ['', '…'], 1.4, ['Assistant', 'That was a question, sir. If one can come.'], {end: 1}]],
   'Please go. Now.': [['What did I do?', ['', 'Nothing. That’s what’s so hard about it.'], {end: 1}], ['I’m going.', ['', 'By daylight. Promise me that.'], {end: 1}]],
   'Still here? My car is just coming round. You should head home too.': [
@@ -108,7 +108,7 @@ const Answers = {
   'Two persons mainly developed it.': [['Who?', ['', 'I can’t disclose that.'], .7, ['', 'You’re standing very straight for somebody who asks.']], ['Are they still here?', ['', 'One of them, at least. Until the 27th.']], ['It’s a good app.', ['', 'It is. It was made by somebody who thinks a lot about not seeing.']]],
   'Their names? Sorry, I can’t disclose that.': [['It’s my own name.', ['', 'Then you don’t need me for it.']], ['Who can?', ['', 'The second floor. It’s under the picture.']]],
   'We’re open from half past nine to six. Lunch is from one to a quarter to two.': [['And at night?', ['', 'At night we’re closed.'], .7, ['', 'To visitors.']], ['Thanks.', ['', 'You’re welcome. Six. Not later.']]],
-  'The Director is on the second floor. Please knock.': [['What’s the Director like?', ['', 'Busy. Kind. He sends flowers every year.'], ['', 'To the families.']], ['Can I just go up?', ['', 'You can. You’re expected.'], 1, ['', 'I mean, everybody is.']]],
+  'The Boss is on the second floor. Please knock.': [['What’s the Boss like?', ['', 'Busy. Kind. He sends flowers every year.'], ['', 'To the families.']], ['Can I just go up?', ['', 'You can. You’re expected.'], 1, ['', 'I mean, everybody is.']]],
   'You of all people should know.': [['Is it me?', ['', 'I can neither confirm that nor look at you.']], ['What do you mean by that?', ['', 'Please sign here.']]],
   'Someone calls this desk every night. The log says 03:03. Zero seconds.': [['From which number?', ['', 'This one.']], ['Do you pick up?', ['', 'I’m at home then. Somebody does.'], {k: '303'}], ['A wrong number.', ['', 'Three hundred and sixty-two times.']]],
   'Well. They do come back.': [['Who does?', ['', 'The owners.'], .6, ['', 'For the chargers. What did you think?']], ['Can I see the box?', ['', 'It’s full. We’ve got one place left.']]],
@@ -116,7 +116,7 @@ const Answers = {
   'A ghost? We say “a drunk man” to visitors.': [['And to staff?', ['', 'To staff we say “go home”.']], ['So it is a ghost.', ['', 'I said what we say.']]],
   'If you go now, I haven’t seen you today.': [['Then you haven’t.', ['', 'Good luck. I mean, good day.'], {end: 1}], ['What are you not allowed to say?', ['', 'Your name, mostly.'], {end: 1}]],
   // ---- Tuli ----
-  'Hi. I’m waiting. For what, I forgot.': [['For the Director?', ['', 'He sees me through the glass and goes the other way.']], ['How long already?', ['', 'What year is it?'], .5, ['', 'I’m joking. Since ten.']]],
+  'Hi. I’m waiting. For what, I forgot.': [['For the Boss?', ['', 'He sees me through the glass and goes the other way.']], ['How long already?', ['', 'What year is it?'], .5, ['', 'I’m joking. Since ten.']]],
   'I’d do anything for a coffee. The pantry on the first floor has some.': [['It’s free. Go and get one.', ['', 'And lose my seat? People lose seats here.']], ['I’ll think about it.', ['', 'Think with milk.']]],
   'Can you bring me a coffee from the pantry? First floor. Then I’ll tell you something.': [['Sure. Give me a minute.', ['', 'With sugar. And don’t let anybody else touch it.'], {deed: 'coffee', end: 1}], ['Tell me first.', ['', 'No coffee, no story. That’s how it works.']], ['Do I look like a waiter?', ['', 'You look like somebody who’ll need friends tonight.'], {x: 1}]],
   'You came back without spilling it. That’s more than the last one managed.': [['Who was the last one?', ['', 'Somebody nice. They had your chair.']], ['What are you waiting for, really?', ['', 'I write about small colleges. Somebody disappears from one every December. I’m counting.']]],
@@ -223,7 +223,7 @@ const Answers = {
   'There’s nothing that way.': [['There’s the main road.', ['', 'That’s what I said, too.'], .4, ['', 'Go back, or go on. It’s the same.'], {end: 1}], ['Who are you?', ['', 'Somebody on his way home.'], .8, ['', 'It’s not far. It’s never far.'], {end: 1}], ['Out of my way.', ['', 'I’m not in it. Go on. I’ll be here.'], {end: 1}]],
   'There you are again.': [['I went straight on.', ['', 'I know. I did, too.'], .6, ['', 'Don’t still be walking when it gets late. I was.'], {end: 1}], ['You walked round me.', ['', 'I haven’t moved. Have you?'], {end: 1}], ['How do I get out of here?', ['', 'By not coming back for anything.'], {k: 'charger', end: 1}]],
   'Is somebody there?': [['It’s me. We talked. Just now.', ['', 'Just now.'], .8, ['', 'What year is it?'], {end: 1}], ['What happened to your eyes?', ['', 'Nothing. It’s dark, that’s all.'], 1, ['', 'Isn’t it dark?'], {end: 1}], ['(Say nothing)', 1.4, ['', 'You’re wearing the jacket. I can hear it.'], {me: '', end: 1}]],
-  'We are in a meeting. Close the door, please.': [['Sorry. I’ll close it.', ['', 'From the outside.'], {end: 1}], ['What’s the meeting about?', ['', 'The budget.'], ['Officer', 'Is that what we call it?'], ['Director', 'The budget.'], {end: 1}], ['Is it about me?', 1.2, ['Officer', 'Well. That was quick.'], ['Director', 'Close the door.'], {end: 1}]],
+  'We are in a meeting. Close the door, please.': [['Sorry. I’ll close it.', ['', 'From the outside.'], {end: 1}], ['What’s the meeting about?', ['', 'The budget.'], ['Officer', 'Is that what we call it?'], ['Boss', 'The budget.'], {end: 1}], ['Is it about me?', 1.2, ['Officer', 'Well. That was quick.'], ['Boss', 'Close the door.'], {end: 1}]],
 };
 /** For whatever has no answers of its own. */
 const AnswersAny = {

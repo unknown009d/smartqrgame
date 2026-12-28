@@ -6,7 +6,7 @@
 // [ask] is what they say before the player has sat down at the desk: friendly, nothing dark in it, that part is shown to visitors. [dark] comes after it.
 // Nobody ever says why it is the player.
 {
-  const WHO = /^(Joy|Mampi|Bikram|Pintu|Dipu|Rana|Rupa|Tuli|Director|Assistant|Officer|Teacher|Guard|Sweeper|Hostel guard|Behind the door|A voice|Another voice|Me): /;
+  const WHO = /^(Joy|Mampi|Bikram|Pintu|Dipu|Rana|Rupa|Tuli|Director|Boss|Assistant|Officer|Teacher|Guard|Sweeper|Hostel guard|Behind the door|A voice|Another voice|Me): /;
   const piece = s => s.split(' | ').map(t => /^\.?\d+(\.\d+)?$/.test(t) ? +t : WHO.test(t) ? [t.match(WHO)[1], t.replace(WHO, '')] : ['', t]);
   const add = (T, more) => { for (const [k, l] of Object.entries(more)) (T[k] ||= []).push(...l.map(q => Array.isArray(q) ? {k: q[0], l: piece(q[1])} : piece(q))); };
   const all = {
@@ -88,9 +88,9 @@
     Woman: {hi: ['You’re on my side of the road.'], ask: ['I don’t need a phone. I know the way.'], dark: ['Some mornings somebody stands at that gate and looks right through me.'], taunt: ['I’ve been called worse by better.']},
     Director: {
       hi: ['Yes? Briefly, please.', 'Good day. Did my assistant let you in?'],
-      ask: ['I’ve seen the numbers. They’re numbers. Well done.', 'We have guests on Monday. Could your phone say something friendly to them?', 'This laptop asks me for a password every morning. Every morning we start from the beginning.', 'I want this to be the first institute where nobody has to ask for the way. | .5 | I had to ask for the way this morning.', 'Please don’t move the pen. It’s exactly right.', 'Is there anything else? | Assistant: The next one is waiting, sir. | Director: Let them wait. It makes us look busy.'],
-      dark: [['charger', 'Your charger? How should I know anything about your charger? | Assistant: Sir. | Director: I said I don’t know.'], ['303', 'The clock is being repaired. | Assistant: Since when, sir? | Director: Since always.'], ['walk', 'There’s nobody up here at night. | .8 | Assistant: Almost nobody, sir.'], ['phone', 'You’ll switch your phone off for the meeting, I hope. | 1 | Director: For the whole night, if you can.']],
-      taunt: ['Assistant: Shall I, sir? | Director: Not yet.'], me: ['I haven’t signed anything with your name on it. | 1 | Assistant: Not yet, sir. | Director: Please go.'],
+      ask: ['I’ve seen the numbers. They’re numbers. Well done.', 'We have guests on Monday. Could your phone say something friendly to them?', 'This laptop asks me for a password every morning. Every morning we start from the beginning.', 'I want this to be the first institute where nobody has to ask for the way. | .5 | I had to ask for the way this morning.', 'Please don’t move the pen. It’s exactly right.', 'Is there anything else? | Assistant: The next one is waiting, sir. | Boss: Let them wait. It makes us look busy.'],
+      dark: [['charger', 'Your charger? How should I know anything about your charger? | Assistant: Sir. | Boss: I said I don’t know.'], ['303', 'The clock is being repaired. | Assistant: Since when, sir? | Boss: Since always.'], ['walk', 'There’s nobody up here at night. | .8 | Assistant: Almost nobody, sir.'], ['phone', 'You’ll switch your phone off for the meeting, I hope. | 1 | Boss: For the whole night, if you can.']],
+      taunt: ['Assistant: Shall I, sir? | Boss: Not yet.'], me: ['I haven’t signed anything with your name on it. | 1 | Assistant: Not yet, sir. | Boss: Please go.'],
     },
     Officer: {
       hi: ['I’m at lunch.', 'Hm? Put it there.'], ask: ['This stamp needs another stamp.', 'Yours is on top. The pile is upside down.', 'I approved something this morning. I hope it was yours.', 'Three copies. One for me, one for the shelf, one for the rain.', 'We’re digital now. I print every e-mail.'],
@@ -150,9 +150,9 @@
   chat(49, ['Dipu', 'Rana'], 'Rana: If I sleep in class, does it count? | Dipu: If you snore, yes.');
   chat(50, ['Dipu', 'Rana'], 'Dipu: Did you learn it? | Rana: Some. I move my lips for the rest. | Dipu: They’ll hear that you’re only moving your lips.', {dark: true, k: 'four'});
   chat(51, ['Dipu', 'Rana'], 'Rana: What’s the opposite of homework? | Dipu: You.');
-  chat(52, ['Director', 'Assistant'], 'Director: Where are my glasses? | Assistant: On your face, sir. | Director: Good. Keep them there.');
-  chat(53, ['Director', 'Assistant'], 'Assistant: The weather, sir. Clear until six. | Director: And at four? | Assistant: Very clear, sir.', {dark: true, k: 'four'});
-  chat(54, ['Director', 'Assistant'], 'Director: What’s next? | Assistant: A meeting about meetings, sir. | Director: How long? | Assistant: We’ll need a second meeting for that.');
+  chat(52, ['Director', 'Assistant'], 'Boss: Where are my glasses? | Assistant: On your face, sir. | Boss: Good. Keep them there.');
+  chat(53, ['Director', 'Assistant'], 'Assistant: The weather, sir. Clear until six. | Boss: And at four? | Assistant: Very clear, sir.', {dark: true, k: 'four'});
+  chat(54, ['Director', 'Assistant'], 'Boss: What’s next? | Assistant: A meeting about meetings, sir. | Boss: How long? | Assistant: We’ll need a second meeting for that.');
   chat(55, ['Rupa', 'Tuli'], 'Tuli: Is it my turn? | Rupa: Which number do you have? | Tuli: Forty-one. | Rupa: Oh, that’s last year’s.');
   chat(56, ['Rupa', 'Tuli'], 'Rupa: Would you like a magazine? | Tuli: Is there a new one? | Rupa: There’s one with a cover.');
   chat(57, ['Joy', 'Dipu'], 'Joy: Sing something. | Dipu: I only know the one for the 28th. | 1 | Joy: Then don’t sing.', {...fire, k: 'four'});
@@ -197,10 +197,10 @@
   reply('Somebody stuck paper squares on my floor. For the blind, they say. So I sweep round them.', ['Do they get dirty?', 'One of them. The one at your door. Always the same shoe.'], ['Thank you for that.', 'Somebody finds the way with it. So it stays clean.'], ['You can lift them, too.', 'They’re glued, dear. You glued them.']);
   reply('Every January I find a pair of dark glasses behind the platform. I put them in the drawer. With the others.', ['How many others?', 'I don’t count. The drawer doesn’t shut any more.', {k: 'glasses'}], ['Can I see them?', 'No, dear. | 1 | You leave them alone.']);
   reply('Nobody tells me who they were for.', ['Which flowers?', 'White ones. They stay fresh longer than they should.'], ['Don’t you ask?', 'I asked once. They gave me a day off.']);
-  reply('We have guests on Monday. Could your phone say something friendly to them?', ['It can say hello.', 'Hello is good. Could it also say “excellence”?'], ['It says where the stairs are.', 'Yes. That’s also friendly, in its way.'], ['Shall I be there?', 'On Monday? | 1.2 | Assistant: It won’t be necessary, sir. | Director: It won’t be necessary.']);
+  reply('We have guests on Monday. Could your phone say something friendly to them?', ['It can say hello.', 'Hello is good. Could it also say “excellence”?'], ['It says where the stairs are.', 'Yes. That’s also friendly, in its way.'], ['Shall I be there?', 'On Monday? | 1.2 | Assistant: It won’t be necessary, sir. | Boss: It won’t be necessary.']);
   reply('I had to ask for the way this morning.', ['Whom did you ask?', 'My assistant. | Assistant: I asked the phone, sir.'], ['Then you’re our first tester.', 'Put my name at the bottom. Small.']);
-  reply('For the whole night, if you can.', ['Which meeting?', 'Assistant: Four o’clock, sir means. | Director: I mean nothing. Thank you.', {k: 'four'}], ['I’d rather leave it on.', 'Yes. | 1 | They always would.', {k: 'phone'}]);
-  reply('Almost nobody, sir.', ['Who, then?', 'The cleaner. | Assistant: At six, sir. | Director: An early cleaner.', {k: 'walk'}], ['I’ve heard steps.', 'Old floors. Old floors walk.']);
+  reply('For the whole night, if you can.', ['Which meeting?', 'Assistant: Four o’clock, sir means. | Boss: I mean nothing. Thank you.', {k: 'four'}], ['I’d rather leave it on.', 'Yes. | 1 | They always would.', {k: 'phone'}]);
+  reply('Almost nobody, sir.', ['Who, then?', 'The cleaner. | Assistant: At six, sir. | Boss: An early cleaner.', {k: 'walk'}], ['I’ve heard steps.', 'Old floors. Old floors walk.']);
   reply('There’s a file with your name on it. It’s very thin. They all are, by December.', ['Can I read it?', 'There’s one page in it. Somebody has signed it. It’s today’s date.'], ['Why thin?', 'They take things out. They never put anything in.']);
   reply('I approved something this morning. I hope it was yours.', ['Mine was a chair.', 'Then somebody else has a chair now.'], ['What did it say?', '“Yes” or “no”. I ticked both.']);
   reply('See me after class. Both of you.', ['Both of us?', 'Yes, you and… | 1 | Where did the other one go?'], ['Sorry.', 'That’s one of you.']);
@@ -234,5 +234,5 @@ PAPERS.push(
   {who: 'Lift, notice', t: 'The lift is all right.\n\nIt likes to go up by itself. Please don’t wait for it at night. It isn’t coming for you.\n\n(It isn’t bringing anybody, either.)', k: 'walk'},
   {who: 'Somebody’s sum', t: 'Went up: 11\nCame down: 10\n\nChecked twice. P. says it’s an off by one.', k: 'four'},
   {who: 'Folded very small', t: 'S. was here.\n\nThe phone has to stay ON. That’s all I know. Pass it on.', k: 'charger'},
-  {who: 'In your own handwriting', t: 'Why did the office give me a white cane?\n\nNobody else in the lab carries one. Even the Director’s assistant only smiled when I asked.\n\n(Check the drawer at my desk. There’s another one in there already.)', k: 'glasses', c: '#dfe9f2'},
+  {who: 'In your own handwriting', t: 'Why did the office give me a white cane?\n\nNobody else in the lab carries one. Even the Boss’s assistant only smiled when I asked.\n\n(Check the drawer at my desk. There’s another one in there already.)', k: 'glasses', c: '#dfe9f2'},
 );

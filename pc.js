@@ -141,7 +141,7 @@ Before you go home: charger!`,
   clearPing() { clearTimeout(this.pinged); const e = document.getElementById('ping'); if (e) { e.classList.remove('on', 'rem'); e.hidden = true; } },
   remind(title, body, meta = 'now', ms = 9500) { if ((typeof Glass !== 'undefined' && Glass.dead) || (typeof Haunt !== 'undefined' && Haunt.frozen)) return; const e = document.getElementById('ping'); if (!e) return; const head = h_('div', {class: 'rem-h'}, h_('i', {class: 'rem-ic', 'aria-hidden': 'true'}, icon('bell', 12)), h_('b', {}, title), meta ? h_('small', {}, meta) : null); e.replaceChildren(head, h_('span', {}, body)); e.hidden = false; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on', 'rem'); this.msgSound(true); e.onclick = () => this.clearPing(); clearTimeout(this.pinged); this.pinged = setTimeout(() => this.clearPing(), ms); },
   // Calls: fun daytime answers plus the eerie ones
-  PEOPLE: [['Unknown', '3 missed calls, 03:03', ['Calling…', 'Ringing…', 'You can hear it ring. It’s in this building.', 'No answer.']], ['Second floor', 'You called today, 03:58', ['Calling…', 'Engaged.', 'The number you’ve dialled is your own.']], ['Ma', 'Mobile', ['Calling…', 'Ringing…', 'Ma: Did you eat? Call me after reaching home.', 'Call ended.']], ['Bikram', 'Office', ['Calling…', 'Ringing…', 'Declined. (Text: in a meeting. maybe.)']], ['Pintu', 'Desk beside mine', ['Calling…', 'Ringing…', 'Pintu: Hello bro! Wait I am right beside you only, why are you calling?']], ['Joy', 'Mobile', ['Calling…', 'Ringing…', 'Joy: If this is about the biscuits I was framed.', 'Call ended.']], ['Mampi', 'Mobile', ['Calling…', 'Mampi: Please say you like violet #41.', 'Call ended.']], ['Dipu', 'Mobile', ['Calling…', 'Ringing…', 'Dipu: Bro I am NOT going up there with Rana.', 'Call ended.']], ['Canteen', 'Snacks & tea', ['Calling…', 'Ringing…', 'Fresh samosas in 5 minutes! (Probably 20.)']], ['Reception', 'Office', ['Calling…', 'Ringing…', 'Ringing…', 'Zero seconds. Call ended.']], ['Director', 'Office', ['Calling…', 'This number can’t be reached from your line.']], ['Security, gate', 'Main gate', ['Calling…', 'Ringing…', 'Guard: Park properly or walk home. Oh, it’s you.']], ['Hostel', 'Office', ['Calling…', 'Busy.']], ['Sujit (old developer)', 'Last seen a year ago', ['Calling…', 'Ringing…', 'Somewhere near you a drawer hums.', 'No answer.']], ['Me', 'This phone', ['Calling…', 'Busy. You’re already on a call.']]],
+  PEOPLE: [['Unknown', '3 missed calls, 03:03', ['Calling…', 'Ringing…', 'You can hear it ring. It’s in this building.', 'No answer.']], ['Second floor', 'You called today, 03:58', ['Calling…', 'Engaged.', 'The number you’ve dialled is your own.']], ['Ma', 'Mobile', ['Calling…', 'Ringing…', 'Ma: Did you eat? Call me after reaching home.', 'Call ended.']], ['Bikram', 'Office', ['Calling…', 'Ringing…', 'Declined. (Text: in a meeting. maybe.)']], ['Pintu', 'Desk beside mine', ['Calling…', 'Ringing…', 'Pintu: Hello bro! Wait I am right beside you only, why are you calling?']], ['Joy', 'Mobile', ['Calling…', 'Ringing…', 'Joy: If this is about the biscuits I was framed.', 'Call ended.']], ['Mampi', 'Mobile', ['Calling…', 'Mampi: Please say you like violet #41.', 'Call ended.']], ['Dipu', 'Mobile', ['Calling…', 'Ringing…', 'Dipu: Bro I am NOT going up there with Rana.', 'Call ended.']], ['Canteen', 'Snacks & tea', ['Calling…', 'Ringing…', 'Fresh samosas in 5 minutes! (Probably 20.)']], ['Reception', 'Office', ['Calling…', 'Ringing…', 'Ringing…', 'Zero seconds. Call ended.']], ['Boss', 'Office', ['Calling…', 'This number can’t be reached from your line.']], ['Security, gate', 'Main gate', ['Calling…', 'Ringing…', 'Guard: Park properly or walk home. Oh, it’s you.']], ['Hostel', 'Office', ['Calling…', 'Busy.']], ['Sujit (old developer)', 'Last seen a year ago', ['Calling…', 'Ringing…', 'Somewhere near you a drawer hums.', 'No answer.']], ['Me', 'This phone', ['Calling…', 'Busy. You’re already on a call.']]],
   callList(box) { const list = h_('div', {class: 'list'}, this.PEOPLE.map(p => h_('button', {class: p[0] === 'Unknown' ? 'missed' : '', on: () => this.dial(p, box)}, h_('i', {style: `background:hsl(${p[0].length * 61 % 360} 38% 44%)`}, p[0][0]), h_('div', {}, h_('b', {}, p[0]), h_('small', {}, p[1])), icon('phone', 20)))); box.replaceChildren(this.head('Phone', () => this.leave()), list); },
   dial(p, box) { const what = h_('p', {}, p[2][0]); box.replaceChildren(h_('div', {class: 'dial'}, h_('i', {}, p[0][0]), h_('h2', {}, p[0]), what, h_('button', {'aria-label': 'Hang up', on: () => { this.hang(); this.callList(box); }}, icon('phone', 28)))); this.call = {p, what, i: 0, t: 0, tone: 0, box}; },
   hang() { this.call = null; },
@@ -181,11 +181,11 @@ Before you go home: charger!`,
         chips: ['Show me violet #41', 'Biometric rejected you too?', 'Did Joy steal your snacks?'],
         replies: [
           ['It’s #5a46b8. Completely different from #5945b7. Obviously.', ['Literally identical', 'Masterpiece']],
-          ['SIX TIMES. Guard offered me a wet tissue like that helps.', ['Skill issue', 'It only likes the Director']],
+          ['SIX TIMES. Guard offered me a wet tissue like that helps.', ['Skill issue', 'It only likes the Boss']],
           ['Joy claims the biscuit tin “opened itself”.', ['Classic Joy', 'Lock your drawer']],
         ]},
       dipu: {name: 'Dipu', role: 'Student · Scooter Owner', about: 'I did NOT scream on the second floor.', status: 'online', online: true, canSend: true, unread: 1, typing: false, pending: null, replyIdx: 0,
-        log: [['Dipu', '10:18', 'Rana wants to film the 2nd floor at 3 am again'], ['Dipu', '10:19', 'last time he dropped the mic and blamed wind'], ['Dipu', '10:20', 'also parked my scooter near the Director’s blue car. fine?']],
+        log: [['Dipu', '10:18', 'Rana wants to film the 2nd floor at 3 am again'], ['Dipu', '10:19', 'last time he dropped the mic and blamed wind'], ['Dipu', '10:20', 'also parked my scooter near the Boss’s blue car. fine?']],
         chips: ['Move your scooter, Guard is mad', 'Don’t go with Rana at 3am', 'Nice bike'],
         replies: [
           ['WAIT RUNNING. IF HE LOCKS IT I WALK HOME.', ['Run faster', 'Tell him I warned you']],
@@ -218,7 +218,7 @@ Before you go home: charger!`,
         name: 'XIELIT Official Group',
         isGroup: true,
         online: false,
-        status: g.out ? 'removed' : 'Assistant, Bikram, Director, Joy, Mampi, Officer, Rupa, You',
+        status: g.out ? 'removed' : 'Assistant, Bikram, Boss, Joy, Mampi, Officer, Rupa, You',
         about: g.out ? 'You are no longer a member of this group.' : 'Official campus announcements and reminders. Only admins can send messages.',
         log: g.log,
         unread: g.out ? 0 : 1,
@@ -482,7 +482,7 @@ Before you go home: charger!`,
     const log = h_('div', {class: 'log'});
     this.activeChat = k; this.chipBox = null; this.cardsBox = null; this.foot = null;
     if (k === 'group') {
-      const g = this.group(), hd = this.head('XIELIT Official Group', () => this.chatList(box), g.out ? '' : 'Assistant, Bikram, Director, Joy, Mampi, Officer, Rupa, You');
+      const g = this.group(), hd = this.head('XIELIT Official Group', () => this.chatList(box), g.out ? '' : 'Assistant, Bikram, Boss, Joy, Mampi, Officer, Rupa, You');
       this.headSub = hd.querySelector('small');
       this.foot = h_('footer', {});
       box.replaceChildren(hd, log, this.foot);

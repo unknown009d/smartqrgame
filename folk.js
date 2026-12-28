@@ -200,7 +200,7 @@ const Folk = {
     {id: 'Guard', look: {hair: 'short', skin: '#94603a', c: '#55708f', wear: 'shirt', legs: '#1f2a3a', tall: .6, beard: true}, day: [[0, 'gate']]},
     {id: 'Hostel guard', look: {hair: 'bald', skin: '#8f5a34', c: '#5d6a4a', wear: 'shirt', legs: '#2c3226', wide: 1.12, tall: .5}, day: [[0, 'porter']]},
     {id: 'Sweeper', look: {hair: 'scarf', she: true, skin: '#8a5632', c: '#b0573a', c2: '#e0a04a', wear: 'saree', tall: .2}, day: [[0, ''], [400, 'porch'], [1062, '']]},
-    {id: 'Director', g: 3, look: {hair: 'spiky', skin: '#d0a071', c: '#8b8f95', wear: 'coat', shirt: '#f3f4f2', tie: '#2b5fa8', legs: '#4a4d53', glasses: true, tall: .55}, day: [[0, ''], [588, 'boss'], [690, 'head'], [750, 'boss'], [900, 'head'], [962, 'boss'], [1079, 'dirPorch'], [1088, '']]},
+    {id: 'Director', name: 'Boss', g: 3, look: {hair: 'spiky', skin: '#d0a071', c: '#8b8f95', wear: 'coat', shirt: '#f3f4f2', tie: '#2b5fa8', legs: '#4a4d53', glasses: true, tall: .55}, day: [[0, ''], [588, 'boss'], [690, 'head'], [750, 'boss'], [900, 'head'], [962, 'boss'], [1079, 'dirPorch'], [1088, '']]},
     {id: 'Assistant', g: 3, look: {she: true, hair: 'bun', skin: '#c08a5c', c: '#3a4a5c', wear: 'kurta', c2: '#d9dde2', tall: .5}, pass: true, day: [[0, ''], [586, 'beside'], [690, 'tableA'], [750, 'beside'], [900, 'tableA'], [962, 'beside'], [1079, 'dirAid'], [1088.5, '']]},
     {id: 'Officer', g: 3, look: {hair: 'short', grey: true, skin: '#b87a4c', c: '#2f4a63', wear: 'coat', legs: '#23262b'}, pass: true, day: [[0, ''], [584, 'office2'], [690, 'tableB'], [752, 'office2'], [900, 'tableB'], [963, 'office2'], [1079.2, 'dirGuest'], [1080.55, '']]},
     {id: 'Officer 2', name: 'Officer', g: 3, look: {hair: 'bald', skin: '#a8693e', c: '#6d6250', wear: 'shirt', beard: true, legs: '#2a2c30'}, pass: true, day: [[0, ''], [590, 'office1'], [690, 'tableC'], [751, 'office1'], [900, 'tableC'], [964, 'office1'], [1080.35, '']]},
@@ -707,7 +707,7 @@ const Folk = {
     const isGuard = g.key === 'Hostel guard' && !Hostel.asleep && !Hostel.inside, isDipu = g.g.some(p => p.id === 'Dipu'), isTuli = g.key === 'Tuli';
     const giveGuard = () => ({s: 'Show Dipu’s ID card.', do: () => { this.close(); Hostel.lines(this.w); }});
     const giveDipu = () => ({s: 'Give Dipu’s ID card back.', do: () => { Hostel.card = 'given'; Bag.drop('card'); this.know.add('ritual'); this.words(...Talk.hostel.given); }});
-    const giveCoffee = () => ({s: 'Give coffee to Tuli.', do: () => { Bag.drop('coffee'); if (this.awake && this.errand !== 'done') { this.errand = 'done'; this.know.add('chair'); this.words(['Me', 'Here. Got you a coffee.'], .3, ['Tuli', 'You really brought one. Nobody ever does.'], ['Tuli', 'Then I’ll tell you something. Did you visit the Director’s room? Did you see the frames?'], ['Tuli', 'In the last one, one chair is still empty.'], .6, ['Tuli', 'Drink something yourself. You look pale.']); } else this.words(['Me', 'Here. Brought you a coffee.'], .3, ['Tuli', 'Oh! Thank you. You actually remembered.']); }});
+    const giveCoffee = () => ({s: 'Give coffee to Tuli.', do: () => { Bag.drop('coffee'); if (this.awake && this.errand !== 'done') { this.errand = 'done'; this.know.add('chair'); this.words(['Me', 'Here. Got you a coffee.'], .3, ['Tuli', 'You really brought one. Nobody ever does.'], ['Tuli', 'Then I’ll tell you something. Did you visit the Boss’s room? Did you see the frames?'], ['Tuli', 'In the last one, one chair is still empty.'], .6, ['Tuli', 'Drink something yourself. You look pale.']); } else this.words(['Me', 'Here. Brought you a coffee.'], .3, ['Tuli', 'Oh! Thank you. You actually remembered.']); }});
     if (r.length || card) { const l = r.slice(0, 4).map(([q, k]) => ({s: q[0], do: () => this.answer(q, k)})); if (card || isGuard && Hostel.card === 'have') l.unshift(giveGuard()); const no = r.length && r.every(q => /^No\b/.test(q[0][0])); /* to some things there's only one answer */ if (!no) l.push(...(g.asked ? [] : [{s: any.more, do: () => { this.el('lines').hidden = true; this.ask(); }}]), bye); Wheel.open(l); return; }
     if (g.asked) { this.close(); return; }
     const l = [...(g.hi ? [] : [{s: 'Say hi.', do: () => this.choose('hi')}]), {s: 'Ask something.', do: () => this.choose('ask')}], T = Talk[g.key] || Talk.plain;
@@ -768,8 +768,8 @@ const Folk = {
   boss(dt, w) {
     const d = this.by.Director, a = this.by.Assistant; if (d.off || d.path || w.f !== 2 || abs(w.y - d.y) > 1) { this.in_ = 0; return; } const inn = d.at === 'boss' ? w.x > 7 && w.x < 15.6 && w.v > .2 && w.v < 5.1 : w.x > 9.6 && w.v > 5.6 && w.v < 11; if (!inn) { this.in_ = 0; return; }
     const t = this.in_, n = this.in_ += dt; if (this.with || this.now) { const hi = d.at === 'head' ? .5 : .9; if (n > 9) this.in_ = 9; else if (t < hi) this.in_ = min(n, hi - .05); /* first they finish talking */ return; } const said = at => t < at && n >= at;
-    if (d.at === 'head') { if (said(.5)) { this.faces(d, w, 9, 1.2, ['Officer', '…'], ['Director', 'We are in a meeting. Close the door, please.']); } if (said(9)) this.say(['Assistant', 'You heard him.']); if (n > 20) this.in_ = 8; return; }
-    if (said(.9)) { this.faces(d, w, 8, ['Director', this.met ? 'You again. Do you need anything?' : 'Yes, good day. Do you need anything?']); this.met = true; } if (said(12)) this.say(['Director', 'Please leave now. I’m working.']); if (said(24)) this.say(['Assistant', 'He has a meeting. Later, please.']); if (said(36)) this.say(['Director', 'Leave. Right now.']); if (n > 48) this.in_ = 11;
+    if (d.at === 'head') { if (said(.5)) { this.faces(d, w, 9, 1.2, ['Officer', '…'], ['Boss', 'We are in a meeting. Close the door, please.']); } if (said(9)) this.say(['Assistant', 'You heard him.']); if (n > 20) this.in_ = 8; return; }
+    if (said(.9)) { this.faces(d, w, 8, ['Boss', this.met ? 'You again. Do you need anything?' : 'Yes, good day. Do you need anything?']); this.met = true; } if (said(12)) this.say(['Boss', 'Please leave now. I’m working.']); if (said(24)) this.say(['Assistant', 'He has a meeting. Later, please.']); if (said(36)) this.say(['Boss', 'Leave. Right now.']); if (n > 48) this.in_ = 11;
   },
   school(dt, w, m) {
     this.class_ = null; if (w.x < 30 || !w.f) return; for (const k of this.classes) if (k.f === w.f && abs(k.x - w.x) + abs(k.v - w.v) < 26 && k.on) { const r = Own.roomAt(w), inn = r?.set?.has(floor(k.key[0] / .25) + ',' + floor(k.key[1] / .25)); k.look = (k.look || 0) + ((inn ? 1 : 0) - (k.look || 0)) * min(1, dt * 3); if (inn && !k.in && this.t - k.seen > 8 && !this.now && !this.with) { const l = this.one('class', this.awake ? [...Talk.class, ...Talk.classDark] : Talk.class), z = l.at(-1); if (k.t && z[0] === 'Teacher' && this.answers(z[1]).length) this.faces(k.t, w, 10, ...l); else this.say(...l); } if (inn) k.seen = this.t; k.in = inn; } else k.in = false;
@@ -827,10 +827,10 @@ const Folk = {
         const hasOff = off && !off.off && off.at === 'dirGuest';
         const chats = [
           hasOff
-            ? [['Director', 'I’m late for the Secretariat meeting — send the minutes tonight.'], .25, ['Assistant', 'Yes, sir. Your car is pulling up now.']]
-            : [['Director', 'I’m already late — send the minutes tonight.'], .25, ['Assistant', 'Yes, sir. Your car is pulling up now.']],
-          [['Director', 'Wrap up by six, please. I have to run.'], .25, ['Assistant', 'Right away, sir. The car’s here.']],
-          [['Director', 'Tell everyone not to stay late. I’m rushing out.'], .25, ['Assistant', 'I’ll message the group, sir.']],
+            ? [['Boss', 'I’m late for the Secretariat meeting — send the minutes tonight.'], .25, ['Assistant', 'Yes, sir. Your car is pulling up now.']]
+            : [['Boss', 'I’m already late — send the minutes tonight.'], .25, ['Assistant', 'Yes, sir. Your car is pulling up now.']],
+          [['Boss', 'Wrap up by six, please. I have to run.'], .25, ['Assistant', 'Right away, sir. The car’s here.']],
+          [['Boss', 'Tell everyone not to stay late. I’m rushing out.'], .25, ['Assistant', 'I’ll message the group, sir.']],
         ];
         this.say(...chats[floor(random() * chats.length)]);
       }
@@ -839,7 +839,7 @@ const Folk = {
     if (Rides.dirCarReady && (e.t >= 4.5 || !hasCompany && e.t >= 1.8) && !e.boarding && !this.with?.g.includes(dir)) {
       e.boarding = true;
       if (!quiet && !this.now && !this.lines.length && w.f === 0 && hypot(dir.x - w.x, dir.v - w.v) < 18) {
-        this.say(['Director', 'Car’s here. Good evening, everyone.']);
+        this.say(['Boss', 'Car’s here. Good evening, everyone.']);
       }
       setTimeout(() => {
         if (aid && !aid.off && aid.at === 'dirAid') { aid.sent = ''; aid.dirGone = true; }

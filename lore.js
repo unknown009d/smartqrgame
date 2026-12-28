@@ -6,7 +6,7 @@ const Lore = {
   MINE: 'arrow', SEATS: {arrow: [-8.08, 3.18], poster: [-8.08, 5.8]}, get SEAT() { return Object.values(this.SEATS); }, get mine() { return this.SEATS[this.MINE]; },
   papers: null, reading: null, read: new Set(), tex: new Map(), visits: 0, VISITS: 4, note: 0, noteWritten: true, noteSeen: false,
   NOTE_WHO: 'Note to self',
-  NOTE_DAY: 'Office gave me this white cane today. Said if I’m building SmartQrNav, I should walk like a blind person does.\n\nMakes sense, I suppose. Except nobody else on the team got one. Pintu just laughed when I asked.\n\nAnd when I took it from the Director’s assistant, she didn’t say it was for testing.\nShe said, “Keep it close. You’ll get used to it faster than you think.”',
+  NOTE_DAY: 'Office gave me this white cane today. Said if I’m building SmartQrNav, I should walk like a blind person does.\n\nMakes sense, I suppose. Except nobody else on the team got one. Pintu just laughed when I asked.\n\nAnd when I took it from the Boss’s assistant, she didn’t say it was for testing.\nShe said, “Keep it close. You’ll get used to it faster than you think.”',
   NOTE_NIGHT_ADD: '\n\n~~Keep it close.~~\nYou’ll need it in the morning.',
   /** The notepad on the side desk right next to the player's chair in Startup Incubation Centre. */
   deskSpot() {

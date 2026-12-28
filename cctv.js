@@ -9,7 +9,7 @@ const Cctv = {
     {name: 'MAIN GATE', f: 0, x: -.5, v: -46.5, y: 4.3, to: [4.6, -60, 1.2], fov: .82},
     {name: 'LOBBY', f: 0, x: -2.4, v: 10.5, y: 2.75, to: [1.6, 4.2, .7], fov: 1.25},
     {name: 'SECOND FLOOR', f: 2, x: -9.4, v: 10.55, y: 2.72, to: [1.5, 8.7, .5], fov: 1.0},
-    {name: 'DIRECTOR', f: 2, x: 7.55, v: 4.95, y: 2.75, to: [12, 1.9, .8], fov: 1.28},
+    {name: 'BOSS', f: 2, x: 7.55, v: 4.95, y: 2.75, to: [12, 1.9, .8], fov: 1.28},
   ],
   /** The screen, if this campus has one. */
   find() { if (this.of !== Own.L) { this.of = Own.L; this.tv = Own.L.base === 'nielit' && Own.L.floors.length > 2 ? Own.L.objects.find(o => o.o?.cctv && o.f === 2) || null : null; } return this.tv; },

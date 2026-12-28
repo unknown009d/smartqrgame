@@ -69,7 +69,7 @@ const Wash = {
   door(q) { const d = Trap.leaves().filter(d => d.f === q.f && hypot(d.o.x - q.x, d.o.v - q.v) < 5).sort((a, b) => hypot(a.o.x - q.x, a.o.v - q.v) - hypot(b.o.x - q.x, b.o.v - q.v))[0]; if (!d) return null; const s = Trap.at_(d, q.x, q.v)[1] > 0 ? -1 : 1; return local(d.o, 0, s * .75); },
   /** Words for it, only if they need them: first what to do, then where that is. */
   think(dt, w) {
-    if (this.tell && !this.on && !Haunt.frozen && !Haunt.her && !Haunt.chase && !Trap.heard && !Trap.hide && !Trap.book && Trap.line <= 0 && !Trap.lines.length) { this.tell = false; Trap.say(...(this.lost ? ['The key. I put it right here.', 1.2] : [.4]), 'Those glasses. I’ve seen them before.', .4, 'On the photos. In the Director’s room.'); return; }
+    if (this.tell && !this.on && !Haunt.frozen && !Haunt.her && !Haunt.chase && !Trap.heard && !Trap.hide && !Trap.book && Trap.line <= 0 && !Trap.lines.length) { this.tell = false; Trap.say(...(this.lost ? ['The key. I put it right here.', 1.2] : [.4]), 'Those glasses. I’ve seen them before.', .4, 'On the photos. In the Boss’s room.'); return; }
     if (!this.dirty || this.on || Haunt.frozen || Haunt.her || Haunt.chase || Trap.hide || Trap.book || Trap.line > 0 || Trap.lines.length) return; this.wait += dt; if (this.told > 2 || this.wait < [16, 40, 60][this.told]) return; this.wait = 0; const h = Trap.of(w.x, w.v), here = h === Trap.house;
     Trap.say([here ? 'There are toilets on every floor. Behind the stairs.' : 'The toilets in the Admin Block. Behind the stairs.', 'The phone could take me to the toilet.', 'I need water. I can’t hold anything like this.'][this.told++]);
   },
