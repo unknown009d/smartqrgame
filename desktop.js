@@ -134,6 +134,8 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
   term(box) {
     const log = h_('div'), promptEl = h_('span', {class: 'term-p'}, typeof Backend !== 'undefined' ? Backend.prompt() : 'C:\\Users\\you>');
     const line = h_('input', {'aria-label': 'Command', autocomplete: 'off', spellcheck: 'false'});
+    const wrap = h_('div', {class: 'term', on: () => { if (!getSelection?.().toString()) line.focus(); }}, log, h_('label', {}, promptEl, line));
+    box.append(wrap);
     const hist = this.termHist ||= [];
     let hi = hist.length;
     const put = (t, cls = '') => {
@@ -187,8 +189,6 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
       else if (c) { const a = all[c]; put(a ? typeof a === 'function' ? a() : a : `'${c}' is not recognized. Try 'docker --help' or 'help'.`, a ? '' : 'bad_'); }
       wrap.scrollTop = 1e6;
     };
-    const wrap = h_('div', {class: 'term', on: () => { if (!getSelection?.().toString()) line.focus(); }}, log, h_('label', {}, promptEl, line));
-    box.append(wrap);
     setTimeout(() => line.focus());
   },
 }));
