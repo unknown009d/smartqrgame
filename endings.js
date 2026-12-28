@@ -4,7 +4,7 @@
 // camera overrides, WebAudio SFX (obeying silent mode Q and reduced motion Haunt.calm),
 // end cards, and persistent discovery tracking in localStorage.
 const Endings = {
-  on: false, id: '', t: 0, s: null, camFn: null, lift: undefined, actors: [], use: null, ended: false, hauntLit: false, freeWalk: false, mysticKnown: false, retryRun: false,
+  on: false, id: '', t: 0, s: null, camFn: null, lift: undefined, actors: [], use: null, ended: false, hauntLit: false, freeWalk: false, mysticKnown: false, retryRun: false, sleep: null, warnBlink: 0,
   GUARD: {hair: 'short', skin: '#94603a', c: '#55708f', wear: 'shirt', legs: '#1f2a3a', tall: .6, beard: true},
   DIPU: {hair: 'short', skin: '#9c6238', c: '#d8a62c', wear: 'shirt', legs: '#23304a', tall: .8},
   PINTU: {hair: 'short', skin: '#b87a4c', c: '#4b5f86', wear: 'shirt', beard: true, legs: '#3a3a3e', tall: .6},
@@ -113,10 +113,117 @@ const Endings = {
         g.gain.setValueAtTime(0, now + dt); g.gain.linearRampToValueAtTime(.06, now + dt + .015); g.gain.linearRampToValueAtTime(.05, now + dt + .12); g.gain.exponentialRampToValueAtTime(.0005, now + dt + .15);
         o.connect(g).connect(c.destination); o.start(now + dt); o.stop(now + dt + .16);
       });
+    } else if (kind === 'sigh') {
+      const len = 1.15, n = max(1, (c.sampleRate * len) | 0);
+      const buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+      for (let j = 0; j < n; j++) { const u = j / n; d[j] = (random() * 2 - 1) * sin(u * PI) * (1 - u * .45); }
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = buf; f.type = 'bandpass'; f.frequency.setValueAtTime(620, now); f.frequency.exponentialRampToValueAtTime(340, now + len); f.Q.value = 1.1;
+      g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(.036, now + .22); g.gain.exponentialRampToValueAtTime(.0005, now + len);
+      src.connect(f).connect(g).connect(c.destination); src.start(now);
+    } else if (kind === 'steps') {
+      for (let i = 0; i < 10; i++) {
+        const at = now + i * .21 + random() * .07;
+        const len = .07, n = max(1, (c.sampleRate * len) | 0);
+        const buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+        for (let j = 0; j < n; j++) d[j] = (random() * 2 - 1) * (1 - j / n) ** 3;
+        const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 260 + random() * 220; f.Q.value = 1.0;
+        g.gain.value = .032 + .022 * (i / 10);
+        src.connect(f).connect(g).connect(c.destination); src.start(at);
+      }
     }
   },
 
-  prepScene(w, {hauntLit = false, freeWalk = false} = {}) {
+  lids(open) {
+    const e = this.el('lids'); if (!e) return;
+    if (open >= .995) { e.hidden = true; e.style.setProperty('--open', '1'); return; }
+    if (Haunt.calm) { e.hidden = true; return; }
+    e.hidden = false;
+    e.style.setProperty('--open', cl(open, 0, 1).toFixed(3));
+  },
+
+  /** 5D: subtle early heavy-lid dip at ~70% stillness threshold. */
+  blinkWarn() {
+    if (this.on || this.sleep || Haunt.calm) return;
+    this.warnBlink = 1.6;
+  },
+
+  /** Cancel Stage 1 interruptible nod-off cleanly. */
+  cancelSleep() {
+    if (!this.sleep || this.sleep.stage !== 'drowsy') return;
+    this.sleep = null;
+    this.lids(1);
+    Den.ride = null;
+    this.line('', '');
+  },
+
+  /** Advance 5D warning blink and Stage 1 interruptible drowsy nod-off. */
+  tickSleep(dt, w) {
+    if (this.warnBlink > 0 && !this.sleep && !this.on) {
+      this.warnBlink = max(0, this.warnBlink - dt);
+      const u = 1 - this.warnBlink / 1.6;
+      const open = u < .45 ? 1 - .78 * sm(u / .45) : .22 + .78 * sm((u - .45) / .55);
+      this.lids(this.warnBlink > 0 ? open : 1);
+    }
+    const sl = this.sleep;
+    if (!sl || sl.stage !== 'drowsy') return;
+    const movedH = abs(ang(w.h - sl.h0)) > .22;
+    const leftSpot = sl.from === 'hide' ? !Trap.hide : !Trap.deskSit;
+    const toggled = Trap.lamp !== sl.lamp0;
+    if (w.go > .08 || movedH || leftSpot || toggled || Haunt.frozen) {
+      this.cancelSleep();
+      return;
+    }
+    sl.t += dt;
+    const k = sm(sl.t / 3.5);
+    if (Haunt.calm) Den.dark(k * .75);
+    else {
+      this.lids(mix(1, .05, k));
+      Den.ride = {y: (sl.from === 'hide' && Trap.hide ? Trap.hide.y : 1.28) - .06 * k, pitch: .22 * k, roll: 0, fov: mix(64, 58, k)};
+    }
+    if (sl.t >= 3.5) this.commitSleep(w);
+  },
+
+  /** Stage 1 (interruptible nod-off) -> Stage 2 blackout loading curtain -> 04:00 AM wake. */
+  sleepTo(targetId, w, {from = 'hide'} = {}) {
+    if (this.on || this.sleep) return;
+    this.warnBlink = 0;
+    this.sleep = {
+      targetId, from, stage: 'drowsy', t: 0, h0: w.h, lamp0: Trap.lamp,
+      keepHide: from === 'hide' && !!Trap.hide,
+      cues: new Set(), passers: [],
+    };
+    this.line('', from === 'desk' ? 'Eyes are burning… just rest a second…' : 'Just… five minutes. Stay quiet…');
+  },
+
+  /** Stage 2 committed blackout loading curtain: clear haunt, flip clock to 04:00 AM, pre-spawn actors. */
+  commitSleep(w) {
+    const sl = this.sleep; if (!sl) return;
+    sl.stage = 'curtain'; sl.t = 0;
+    this.prepScene(w, {hauntLit: false, freeWalk: false, keepHide: sl.keepHide});
+    this.id = 'sleep';
+    Den.dark(1);
+    this.lids(0);
+    // Keep canonical 04:00 AM wake time — never skip to 09:00 AM
+    Trap.clock = 240; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
+    Haunt.k = 0; Haunt.on = false;
+    if (Own.place) Own.place.empty = true;
+    // 5B: Pre-spawn 2-3 hurried passers just outside hiding spot door/stall gap
+    if (sl.keepHide && Trap.hide?.out) {
+      const [ox, ov] = Trap.hide.out, h = Trap.hide.h, rightX = cos(h), rightV = -sin(h);
+      const gy = Own.place.ground(ox, ov, w.y + .2);
+      sl.passers = [0, 1, 2].map(i => ({
+        id: 'passer' + i, look: this.CULT[i % this.CULT.length],
+        x: ox - rightX * (1.5 + i * .95), v: ov - rightV * (1.5 + i * .95), y: gy,
+        dx: rightX * (1.35 + i * .15), dv: rightV * (1.35 + i * .15),
+        h: atan2(rightX, rightV), go: 1, gait: i * .4, show: true, life: 4.8 + i * .9,
+      }));
+      this.actors = [...sl.passers];
+    }
+  },
+
+  prepScene(w, {hauntLit = false, freeWalk = false, keepHide = false} = {}) {
     if (typeof Wheel !== 'undefined') Wheel.close?.();
     if (typeof Bag !== 'undefined') Bag.close?.();
     if (typeof Inspect !== 'undefined') Inspect.end?.();
@@ -126,7 +233,7 @@ const Endings = {
     Shades.clear(); Kid.clear(); Still.clear(); Stare.clear(); Stray.stop(); Wash.stop?.();
     Night.drone(0); App.stop?.(); App.caption = ''; Voice.stop?.(); Murmur?.stop?.();
     Trap.lines = []; Trap.line = 0; Trap.deskSit = false;
-    if (Trap.hide) Trap.come(true);
+    if (Trap.hide && !keepHide) Trap.come(true);
     this.el('morning').hidden = true;
     this.el('home-ui').hidden = true;
     if (!freeWalk) this.use?.free?.();
@@ -223,6 +330,7 @@ const Endings = {
     if (!this.on) return;
     this.on = false; this.id = ''; this.s = null; this.camFn = null; this.lift = undefined;
     this.actors = []; this.ended = false; this.hauntLit = false; this.freeWalk = false; this.t = 0;
+    this.sleep = null; this.warnBlink = 0; this.lids(1);
     this.cinema(false);
     const ui = this.el('home-ui'); if (ui) { ui.hidden = true; ui.replaceChildren(); }
     this.line('', '');
@@ -256,7 +364,9 @@ const Endings = {
 
   /** Prompt shown during free-walk endings (Ending 4 crowd confrontation, Ending 4B self-sacrifice). */
   offer(w) {
-    if (!this.on || !this.freeWalk || this.ended || !w || w.f !== 0) return null;
+    if (!this.on || !this.freeWalk || this.ended || !w) return null;
+    if (this.id === 'pintu' && Trap.hide) return {fixed: true, text: 'Come out', do: () => Trap.come()};
+    if (w.f !== 0) return null;
     if (this.id === 'pintu' && this.s?.stage === 'gather') {
       let best = null, bestD = 3.2;
       for (const a of this.actors) {
@@ -380,11 +490,14 @@ const Endings = {
     }
     if (id === 'calm') {
       this.prepScene(w, {hauntLit: false});
+      Trap.clock = 240; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
+      Haunt.k = 0; Haunt.on = false;
+      if (Own.place) Own.place.empty = true;
       const [mx, mv] = typeof Lore !== 'undefined' ? Lore.mine : [-8.08, 3.18];
       const py = Own.place.ground(mx + .75, mv, .6);
       w.x = mx + .75; w.v = mv; w.y = py; w.f = 0; w.h = -PI / 2;
       this.actors = [
-        {id: 'dipu', look: this.DIPU, x: -5.55, y: py, v: mv + .15, h: -PI / 2, go: 1, gait: 0, cup: true, show: false},
+        {id: 'guard', look: this.GUARD, x: -5.55, y: py, v: mv + .15, h: -PI / 2, go: 1, gait: 0, stick: true, show: false},
       ];
       this.s = {py, mv, switched: false, cues: new Set(), said: ''};
       return;
@@ -399,7 +512,7 @@ const Endings = {
       return;
     }
     if (id === 'pintu') {
-      this.prepScene(w, {hauntLit: false, freeWalk: true});
+      this.prepScene(w, {hauntLit: false, freeWalk: true, keepHide: !!this.s?.keepHide});
       Trap.clock = 240; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
       Haunt.k = 0; Haunt.on = false;
       if (Own.place) Own.place.empty = true;
@@ -410,6 +523,7 @@ const Endings = {
         const a = i / 8 * PI * 2;
         return [px + sin(a) * 1.45, plat.y, pv + cos(a) * 1.45, i];
       });
+      const prevPassers = this.s?.passers || [];
       this.actors = [
         {id: 'pintu', look: this.PINTU, x: px, y: py, v: pv, h: fH, go: 0, gait: 0, tied: true, shut: true, show: true},
         {id: 'lead', look: Photos.LEAD, x: px - .72, y: py, v: pv + .38, h: fH, go: 0, gait: 0, show: true},
@@ -418,8 +532,9 @@ const Endings = {
           const cy = Own.place.ground(cx, cv, plat.y + .2);
           return {id: 'crowd' + i, look: this.CULT[i % this.CULT.length], x: cx, y: cy, v: cv, h: atan2(px - cx, pv - cv), go: 0, gait: 0, askLine: i, show: true};
         }),
+        ...prevPassers,
       ];
-      this.s = {stage: 'call', px, pv, py, baseY: plat.y, pole: true, candles, candlesOn: true, gatherT: 0, handT: 0, asked: new Set(), cues: new Set(), lineClearAt: 0};
+      this.s = {stage: 'call', px, pv, py, baseY: plat.y, pole: true, candles, candlesOn: true, gatherT: 0, handT: 0, asked: new Set(), cues: new Set(), lineClearAt: 0, wokeFromSleep: !!this.s?.wokeFromSleep, passers: prevPassers};
       return;
     }
     if (id === 'willing') {
@@ -547,36 +662,85 @@ const Endings = {
       return;
     }
 
-    if (this.id === 'calm') {
-      const dipu = this.actors.find(a => a.id === 'dipu');
-      if (t < 1.2) Den.dark(sm(t / 1.1));
-      else if (!s.switched) {
-        s.switched = true;
-        Sky.choose('09:00', true, false); Haunt.k = 0; Haunt.on = false;
-        Trap.stop();
-        if (Own.place) Own.place.empty = false;
-        if (dipu) dipu.show = true;
-      } else if (t < 2.6) Den.dark(1 - sm((t - 1.2) / 1.3));
-      else if (t > 11.4) Den.dark(sm((t - 11.4) / 1.5));
-      else Den.dark(0);
-
-      if (dipu && dipu.show) {
-        if (t < 4.0) {
-          const k = sm((t - 2.4) / 1.4);
-          dipu.x = mix(-5.55, -6.28, k); dipu.gait += dt * 1.1; dipu.go = k < .98 ? .8 : 0;
-        } else {
-          dipu.go = 0;
-          dipu.mouth = (t >= 4.0 && t < 6.4) || (t >= 8.8 && t < 11.0) ? .5 + .5 * sin(t * 13) : 0;
+    if (this.id === 'sleep' && this.sleep) {
+      const sl = this.sleep;
+      sl.t += dt;
+      if (sl.stage === 'curtain') {
+        Den.dark(1);
+        this.lids(0);
+        if (sl.t >= 1.4 && !sl.cues.has('wakeSnd')) {
+          sl.cues.add('wakeSnd');
+          if (sl.targetId === 'pintu') {
+            this.sound('steps', w);
+            this.line('Voice', 'Come downstairs. Quickly. They caught someone.', 2.6, w);
+          } else {
+            this.sound('steps', w);
+            this.line('Voice', 'Everyone’s already gathering by the library…', 2.6, w);
+          }
+        }
+        if (sl.t >= 2.6 && !sl.cues.has('wakeSnd2')) {
+          sl.cues.add('wakeSnd2');
+          this.line('Voice', 'By the library—hurry, before sunrise!', 2.6, w);
+        }
+        if (sl.t >= 3.2) {
+          sl.stage = 'open'; sl.t = 0;
+          this.sound('sigh', w); // 5C: soft exhale on wake-up
+          // 5A: Missed 03:24 AM message from Pintu
+          this.sound('vibe', w);
+          if (typeof Desk !== 'undefined') Desk.ping?.('Pintu · 03:24 AM', 'Bro are you still inside? Gate guy said your bag is here, my phone’s dying I’m coming in to check.');
+        }
+        return;
+      }
+      if (sl.stage === 'open') {
+        const k = sm(sl.t / 1.8);
+        Den.dark(1 - k);
+        this.lids(k);
+        // 5B: stride hurried passers right outside the hiding spot door / stall floor gap
+        for (const p of sl.passers) {
+          p.x += p.dx * dt; p.v += p.dv * dt; p.gait += hypot(p.dx, p.dv) * dt;
+          if ((p.life -= dt) <= 0) p.show = false;
+        }
+        if (sl.t >= 1.8) {
+          const target = sl.targetId, keepHide = sl.keepHide, passers = sl.passers;
+          this.sleep = null; this.lids(1); Den.dark(0);
+          this.on = false;
+          this.s = {keepHide, wokeFromSleep: true, passers};
+          this.start(target, w);
         }
       }
-      const turnK = calm ? (t >= 3.6 ? 1 : 0) : sm((t - 2.6) / 1.4);
+      return;
+    }
+
+    if (this.id === 'calm') {
+      const guard = this.actors.find(a => a.id === 'guard');
+      if (t < 1.0) Den.dark(sm(t / .9));
+      else if (!s.switched) {
+        s.switched = true;
+        Trap.clock = 240; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
+        Haunt.k = 0; Haunt.on = false;
+        if (Own.place) Own.place.empty = true;
+        if (guard) guard.show = true;
+      } else if (t < 2.4) Den.dark(1 - sm((t - 1.0) / 1.2));
+      else if (t > 12.2) Den.dark(sm((t - 12.2) / 1.5));
+      else Den.dark(0);
+
+      if (guard && guard.show) {
+        if (t < 3.8) {
+          const k = sm((t - 2.2) / 1.4);
+          guard.x = mix(-5.55, -6.28, k); guard.gait += dt * 1.1; guard.go = k < .98 ? .8 : 0;
+        } else {
+          guard.go = 0;
+          guard.mouth = (t >= 3.8 && t < 6.4) || (t >= 8.8 && t < 11.4) ? .5 + .5 * sin(t * 13) : 0;
+        }
+      }
+      const turnK = calm ? (t >= 3.4 ? 1 : 0) : sm((t - 2.4) / 1.4);
       Den.ride = {y: 1.28, pitch: .02, roll: 0, turn: ang(PI / 2 - (-PI / 2)) * turnK, fov: 62};
-      if (t >= 4.0) this.once('c1', () => this.line('Dipu', 'Wait… you stayed here all night fixing that bug?', 2.5, w));
-      if (t >= 6.8) this.once('c2', () => this.line('', 'Yeah. Almost done.'));
-      if (t >= 8.8) this.once('c3', () => this.line('Dipu', 'Bro, go sleep. Even Pintu went home at six.', 2.5, w));
-      if (t >= 13.0) {
+      if (t >= 3.8) this.once('c1', () => this.line('Guard', 'Wait… you sat here in the dark all night?', 2.6, w));
+      if (t >= 6.8) this.once('c2', () => this.line('', 'Yeah. Didn’t turn around.'));
+      if (t >= 8.8) this.once('c3', () => this.line('Guard', 'It’s four. Everyone’s already out by the library—go home.', 2.6, w));
+      if (t >= 13.8) {
         this.record('calm');
-        this.showCard('Just Another Shift', 'You never turned around. Whatever was in the corridor eventually moved on.', [
+        this.showCard('Just Another Shift', 'You never turned around. At four, the guard found you still at your desk.', [
           {label: 'Return to morning', fn: () => this.toMorning()},
         ]);
       }
@@ -618,10 +782,20 @@ const Endings = {
     }
 
     if (this.id === 'pintu') {
+      if (s.passers?.length) {
+        for (const p of s.passers) if (p.show) {
+          p.x += p.dx * dt; p.v += p.dv * dt; p.gait += hypot(p.dx, p.dv) * dt;
+          if ((p.life -= dt) <= 0) p.show = false;
+        }
+      }
       if (s.stage === 'call') {
-        if (t >= .8) this.once('pc1', () => this.line('Voice', 'Come downstairs. Quickly. They caught someone.', 3.4, w));
-        if (t >= 4.6) this.once('pc2', () => this.line('Voice', 'By the library. Before sunrise.', 3.4, w));
-        if (t >= 8.4) this.once('pc3', () => this.line('', ''));
+        if (!s.wokeFromSleep) {
+          if (t >= .8) this.once('pc1', () => this.line('Voice', 'Come downstairs. Quickly. They caught someone.', 3.4, w));
+          if (t >= 4.6) this.once('pc2', () => this.line('Voice', 'By the library. Before sunrise.', 3.4, w));
+          if (t >= 8.4) this.once('pc3', () => this.line('', ''));
+        } else if (t >= 2.2) {
+          this.once('pc_w', () => this.line('', ''));
+        }
         if (w.f === 0 && hypot(w.x - s.px, w.v - s.pv) < 6.8) {
           s.stage = 'gather'; s.gatherT = 0;
         }

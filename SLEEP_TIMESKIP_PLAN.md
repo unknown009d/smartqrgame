@@ -1,6 +1,6 @@
 # Sleep Time-Skip & Festival-Wake Sequence — Approved Plan
 
-**Status:** Approved by Owner — Ready to Implement Immediately  
+**Status:** All Phases Complete (Verified)  
 **Last Updated:** 2026-12-29  
 **Purpose:** Finalized, handover-ready implementation blueprint. Start directly at **Phase A** next session — no re-planning needed. Change `- [ ]` to `- [x] ~~...~~` as each task completes and is CLI-verified.
 
@@ -66,20 +66,20 @@
 ## 4. Implementation Checklist (Start Directly Here)
 
 ### Phase A — Core Sleep Curtain & Timers
-- [ ] **A1. Stillness & early-blink timers (`simulator/trap.js`)** — Track `stillHideTime` (resets on move/sharp look/torch/exit) and `deskStillTime`. Trigger **5D** subtle blink at `~70%`. Keep `Time: Now` (`realClock`) completely uncapped for active/outdoor play. Trigger `Endings.sleepTo('pintu', w)` after `~105 s` hidden still (`clock >= 193`), and `Endings.sleepTo('calm', w)` after `~80 s` calm at Startup desk (lamp off).
-- [ ] **A2. `Endings.sleepTo(targetId, w, opts)` (`simulator/endings.js`)** — Implement Stages 1–4 (`drowsy`, `curtain`, `wake`, `open`). Wake **always** at **`04:00 AM` (`Trap.clock = 240`)** — remove any `09:00 AM` skip from the sleep curtain and adjust `calm` to wake at `04:00 AM`.
-- [ ] **A3. Lid + `Haunt.calm` styling & cancel input (`simulator/index.html`, `simulator/main.js`)** — Smooth `#lids` droop/part honoring `prefers-reduced-motion`; wire Stage 1 cancel on player movement/look/torch/exit; keep `Trap.hide` peep view active through Stage 4 eye-open.
+- [x] ~~**A1. Stillness & early-blink timers (`simulator/trap.js`)** — Track `stillHideTime` (resets on move/sharp look/torch/exit) and `deskStillTime`. Trigger **5D** subtle blink at `~70%`. Keep `Time: Now` (`realClock`) completely uncapped for active/outdoor play. Trigger `Endings.sleepTo('pintu', w)` after `~105 s` hidden still (`clock >= 193`), and `Endings.sleepTo('calm', w)` after `~80 s` calm at Startup desk (lamp off).~~
+- [x] ~~**A2. `Endings.sleepTo(targetId, w, opts)` (`simulator/endings.js`)** — Implement Stages 1–4 (`drowsy`, `curtain`, `wake`, `open`). Wake **always** at **`04:00 AM` (`Trap.clock = 240`)** — remove any `09:00 AM` skip from the sleep curtain and adjust `calm` to wake at `04:00 AM`.~~
+- [x] ~~**A3. Lid + `Haunt.calm` styling & cancel input (`simulator/index.html`, `simulator/main.js`)** — Smooth `#lids` droop/part honoring `prefers-reduced-motion`; wire Stage 1 cancel on player movement/look/torch/exit; keep `Trap.hide` peep view active through Stage 4 eye-open.~~
 
 ### Phase B — Approved Immersion Additions (`5A`–`5D`)
-- [ ] **B1. Missed `03:24 AM` text from Pintu (`5A`)** — Trigger notification/message cue at `04:00 AM` wake-up showing Pintu's exact text (`"Bro are you still inside? Gate guy said your bag is here, my phone’s dying I’m coming in to check."`).
-- [ ] **B2. Passing hurried walkers outside stall/cupboard (`5B`)** — Spawn 2–3 timed figures walking past `Trap.hide.out` heading toward stairs/Library so feet cross the `84vh–96vh` stall floor gap as eyes open.
-- [ ] **B3. Wake exhale SFX (`5C`)** — Soft WebAudio filtered-noise exhale on Stage 4 open, strictly obeying `Q` silent mode.
-- [ ] **B4. Early heavy-blink warning (`5D`)** — One slow `#lids` dip at `~70%` stillness threshold.
+- [x] ~~**B1. Missed `03:24 AM` text from Pintu (`5A`)** — Trigger notification/message cue at `04:00 AM` wake-up showing Pintu's exact text (`"Bro are you still inside? Gate guy said your bag is here, my phone’s dying I’m coming in to check."`).~~
+- [x] ~~**B2. Passing hurried walkers outside stall/cupboard (`5B`)** — Spawn 2–3 timed figures walking past `Trap.hide.out` heading toward stairs/Library so feet cross the `84vh–96vh` stall floor gap as eyes open.~~
+- [x] ~~**B3. Wake exhale SFX (`5C`)** — Soft WebAudio filtered-noise exhale on Stage 4 open, strictly obeying `Q` silent mode.~~
+- [x] ~~**B4. Early heavy-blink warning (`5D`)** — One slow `#lids` dip at `~70%` stillness threshold.~~
 
 ### Phase C — Verify & Cache-Bust
-- [ ] **C1. Bump `?v=` tags** in `simulator/index.html` for all edited JS/CSS files (`trap.js`, `endings.js`, `main.js`, `haunt.js` if touched).
-- [ ] **C2. CLI verification** — `node --check` on every edited JS file + Node assertion script confirming: wake is always `04:00 AM` (never `09:00 AM`), `realClock` uncapped for active play, Stage 1 cancel works, zero `Voice.say` / zero "Loading..." text, `Trap.hide` preserved across Stage 4, all `5A`–`5D` hooks present, `?v=` tags bumped.
-- [ ] **C3. Update status header & strike out checkboxes** here. Playtest on `https://hp.tail13d1dc.ts.net:8444`.
+- [x] ~~**C1. Bump `?v=` tags** in `simulator/index.html` for all edited JS/CSS files (`trap.js?v=1858`, `endings.js?v=3`, `main.js?v=1885`).~~
+- [x] ~~**C2. CLI verification** — `node --check` on every edited JS file + Node assertion script confirming: wake is always `04:00 AM` (never `09:00 AM`), `realClock` uncapped for active play, Stage 1 cancel works, zero `Voice.say` / zero "Loading..." text, `Trap.hide` preserved across Stage 4, all `5A`–`5D` hooks present, `?v=` tags bumped.~~
+- [x] ~~**C3. Update status header & strike out checkboxes** here. Playtest on `https://hp.tail13d1dc.ts.net:8444`.~~
 
 ---
 

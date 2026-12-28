@@ -1022,6 +1022,7 @@ onkeydown = e => {
     } else if (k === 'escape') listen(false);
     return;
   }
+  if (typeof Endings !== 'undefined' && Endings.sleep?.stage === 'drowsy' && (KEYS.has(k) || k === 'f' || k === ' ' || k === 'enter')) Endings.cancelSleep();
   if (Lore.reading && (k === ' ' || k === 'enter' || k === 'escape')) { e.preventDefault(); if (!e.repeat) Lore.stepNote(); return; }
   if (Haunt.frozen) { if (k === ' ' || k === 'enter') { e.preventDefault(); if (!e.repeat && Dawn.on) Dawn.pull(); } return; }
   if ((k === ' ' || k === 'enter') && Sprint.down > 0) { e.preventDefault(); if (!e.repeat) Sprint.push(); return; }
@@ -1127,6 +1128,7 @@ function advance(dt) {
   if (Pause.on) { if (Pause.dev) { Weather.tick(dt, !indoors(you.x, you.v), wind); blow(dt); } return; }
   if (paused) return;
   if (Home.on) { Home.tick(dt, you); return; }
+  if (typeof Endings !== 'undefined') Endings.tickSleep?.(dt, you);
   if (typeof Endings !== 'undefined' && Endings.on) { Endings.tick(dt, you); if (!Endings.freeWalk) return; }
   const endFree = typeof Endings !== 'undefined' && Endings.on && Endings.freeWalk;
   Weather.tick(dt, !indoors(you.x, you.v), wind); Haunt.lookBack = back.k > .55; { const a = back.turn; /* what they see and hear goes by their head */ if (a) you.h = ang(you.h + a); if (!endFree) guard(() => Haunt.tick(dt, you, {quiet: !!tour || titled(), hint, back: startAgain})); if (Haunt.frozen) { back.k = 0; back.held = false; } else if (a) you.h = ang(you.h - a); } guard(() => Led.tick(dt, you, {hint, noise, people})); if (Haunt.frozen) { if (Sprint.dropped.phone || Sprint.dropped.cane || Sprint.dropped.item) Sprint.reset(); Inspect.end(); pocket(false, false); torch = 1; held.clear(); { const by = Gyro.take(dt); mouse.x += by.x; mouse.y += by.y; } if (Loose.on && !Loose.c) Loose.turn(mouse); else Dawn.turn(mouse); mouse.x = mouse.y = 0; eyeTilt = 0; blow(dt); if (Trap.leaving) foley(dt); if (Own.on) Own.tick(dt, you); return; } torch += (((away || Sprint.dropped.phone) ? 0 : 1) - torch) * min(1, dt * 6); Haunt.torch = min(Haunt.torch, torch); time += dt; since += dt; Inspect.tick(dt, mouse); Bag.turn(dt, mouse); lookBack(dt); walk(dt); Trap.turn(you); if (Own.on) { Own.tick(dt, you); if (!endFree) guard(() => Folk.tick(dt, you)); riding(); } guard(() => Cane.tick(dt, you, {people, props, fences})); App.moved(moved); readCodes(); App.look(things(), you.go > .3); App.tick(dt); App.staff(); Voice.tick(dt); blow(dt); foley(dt); lookPhone(dt); Aura.update(dt, phoneCam, moved, turned);
