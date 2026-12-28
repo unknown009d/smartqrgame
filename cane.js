@@ -1,7 +1,7 @@
 'use strict';
 // The white cane as a real sensing tool: physical tip deflection (never clips walls), stereo material audio,
 // haptics, an active arcade sweep (V / middle-click / B on controller / touch button), doorway & step detection,
-// floor QR mat ticks, and fleeting hand-inked tactile echoes (prominent when blind/low-vision, subtle during active sweep by day).
+// and fleeting hand-inked tactile echoes (prominent when blind/low-vision, subtle during active sweep by day).
 const Cane = {
   active: false,
   angle: -.18,
@@ -22,7 +22,6 @@ const Cane = {
   lastHitT: -9,
   lastSurface: '',
   lastGapT: -9,
-  lastQrT: -9,
   lastStepT: -9,
   lastBumpT: -9,
   lastFloor: null,
@@ -516,21 +515,6 @@ const Cane = {
     // Doorway & open-gap checks.
     this.checkGaps(you, a, res, maxR);
 
-    // Floor QR checkpoint mat detection.
-    if (typeof CODES !== 'undefined' && this.t - this.lastQrT > 1.6) {
-      for (const c of CODES) {
-        if ((c.f ?? 0) !== (you.f ?? 0)) continue;
-        if (typeof Ponit !== 'undefined' && Ponit.dirty?.(c)) continue;
-        if (hypot(c.x - tipX, c.v - tipV) < .50) {
-          this.lastQrT = this.t;
-          this.pushMark('qr', c.x, (you.y ?? 0) + .04, c.v, side, this.sweeping);
-          this.sound('qr', side, .9);
-          this.buzz('qr');
-          break;
-        }
-      }
-    }
-
     // Ground surface reading (material change, sweep ticks, and walking reversal taps).
     if (!res.hit && !res.stepHit) {
       let surf = typeof Own !== 'undefined' && Own.on && Own.place
@@ -653,10 +637,6 @@ const Cane = {
       case 'gap':
         tone(0, .13, 660, 780, .045, 'sine');
         tone(.05, .14, 990, 1080, .028, 'sine');
-        break;
-      case 'qr':
-        tone(0, .055, 2120, 2120, .06, 'sine');
-        burst(0, .025, 2600, .08, 6);
         break;
       case 'person':
         burst(0, .06, 340, .12, 1.2);
