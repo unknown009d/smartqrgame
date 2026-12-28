@@ -16,10 +16,18 @@ const Touch = {
     { const b = add('behind', '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', 'Hold to look back', () => {}); b.onpointerdown = e => { try { b.setPointerCapture(e.pointerId); } catch {} this.back = true; }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { this.back = false; }; b.oncontextmenu = e => e.preventDefault(); }
     add('turn', '<path d="M16.466 7.5C15.643 4.237 13.952 2 12 2 9.239 2 7 6.477 7 12s2.239 10 5 10c.342 0 .677-.069 1-.2"/><path d="m15.194 13.707 3.814 1.86-1.86 3.814"/><path d="M19 15.57c-1.804.885-4.274 1.43-7 1.43-5.523 0-10-2.239-10-5s4.477-5 10-5c4.838 0 8.873 1.718 9.8 4"/>', 'Turn the phone round', () => w.turn()); add('lower', '<path d="m6 9 6 6 6-6"/>', 'Phone to the side', () => w.raise(false));
     document.body.append(stick, deck); this.pull(); addEventListener('resize', () => this.size()); this.size();
-    // A tap on the phone at the side brings it up; only then its own buttons count
-    const phone = document.getElementById('phone'), aside = () => this.on && !document.body.classList.contains('raised'); for (const k of ['pointerdown', 'pointerup', 'click']) phone.addEventListener(k, e => { if (!aside()) return; e.stopPropagation(); e.preventDefault(); if (k === 'click') w.bring(); }, true);
-    const heldEl = document.getElementById('held-right');
-    if (heldEl) for (const k of ['pointerdown', 'pointerup', 'click']) heldEl.addEventListener(k, e => { if (!aside()) return; e.stopPropagation(); e.preventDefault(); if (k === 'click') w.raise(true); }, true);
+    // A tap on the phone (or held item) at the side brings it up directly on pointerup (Android Chrome suppresses click after preventDefault on pointerdown).
+    const aside = () => this.on && !document.body.classList.contains('raised');
+    const tapAside = (el, onTap) => {
+      if (!el) return;
+      let tap = null;
+      el.addEventListener('pointerdown', e => { if (!aside()) return; e.stopPropagation(); tap = {id: e.pointerId, x: e.clientX, y: e.clientY}; }, true);
+      el.addEventListener('pointerup', e => { if (!aside() || !tap || tap.id !== e.pointerId) { tap = null; return; } const ok = hypot(e.clientX - tap.x, e.clientY - tap.y) < 18; tap = null; e.stopPropagation(); if (ok) onTap(); }, true);
+      el.addEventListener('pointercancel', () => { tap = null; }, true);
+      el.addEventListener('click', e => { if (!aside()) return; e.stopPropagation(); e.preventDefault(); }, true);
+    };
+    tapAside(document.getElementById('phone'), () => w.bring());
+    tapAside(document.getElementById('held-right'), () => w.raise(true));
   },
   /** What can be done here, if anything ([text]), and whether there is a torch to switch and it's on. */
   offers(text, down, torch, lamp) { if (this.said !== text) { this.said = text; document.body.classList.toggle('offers', !!text); if (text) { this.what.textContent = text; this.use.ariaLabel = this.use.title = text; } } this.use.classList.toggle('down', down); const q = `${torch}${lamp}`; if (this.torch_ !== q) { this.torch_ = q; this.torch.hidden = !torch; this.torch.setAttribute('aria-pressed', lamp); this.torch.ariaLabel = this.torch.title = lamp ? 'Torch off' : 'Torch on'; } },

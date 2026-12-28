@@ -18,7 +18,7 @@ const Led = {
     this.words(); this.feel(dt); this.around(dt, w); this.gossip(dt, w); if (t < this.WAKE + 1) return;
     // It has asked where to; how one answers is shown once, and again if nothing happens
     this.wait = App.phase === 'idle' && !Voice.busy && this.el('sheet').hidden && w.go < .3 ? this.wait + dt : 0; if (this.wait > (this.asked ? 26 : .8) && this.asked < 3) { this.wait = 0; this.asked++; use.hint(Touch.on ? 'Tap the microphone and tell it where to take you.' : 'Hold the left mouse button and tell it where to take you.', 11); }
-    if (!this.sweptHint && typeof Cane !== 'undefined' && Cane.active && (w.go > .2 || t > this.WAKE + 4) && !Cane.wasSweep && this.asked !== 1) { this.sweptHint = true; use.hint(Touch.on ? 'Tap the cane button to sweep ahead.' : 'Press V or middle-click to sweep your cane.', 8); }
+    if (!this.sweptHint && typeof Cane !== 'undefined' && Cane.active && (w.go > .2 || t > this.WAKE + 4) && !Cane.wasSweep && this.asked !== 1) { this.sweptHint = true; use.hint(Touch.on ? 'Tap the cane button to sweep ahead.' : 'Middle mouse button to move stick so that you know what’s in front.', 9); }
     if (typeof Cane !== 'undefined' && Cane.wasSweep) this.sweptHint = true;
     if (App.phase === 'go' && this.asked && this.asked < 9) { this.asked = 9; this.el('keys').classList.add('gone'); } // they know how now
     if (App.phase === 'there' && !this.been && !Voice.busy) { this.been = true; Trap.say(1.4, 'I walked here. By myself.'); }

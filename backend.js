@@ -20,47 +20,47 @@ const Backend = {
   // Natural, humble Pintu thread delivered purely inside Xhatsapp
   STEPS: [
     {
-      p: ['hey bro, free for two minutes?', 'people are saying the app keeps telling them to walk around the roundabout again'],
+      p: ['Roundabout bug is back. Check logs?'],
       pick: [
-        ['Let me check the Docker logs.', 'thanks bro, sitting right beside you if you need anything'],
-        ['Did you change the route file?', 'yeah I tweaked the calm bonus line earlier, maybe something broke there'],
+        ['Checking logs.', 'Thanks.'],
+        ['Did you touch the route file?', 'Tweaked the calm bonus line.'],
       ],
     },
-    {p: ['can you check docker logs smartqrnav-api in terminal once? I am not sure what is printing there'], cmd: 'logs'},
+    {p: ['Try: docker logs smartqrnav-api'], cmd: 'logs'},
     {
-      p: ['wait, why is there a minus sign in front of the number on your screen?'],
+      p: ['Wait, why is there a minus sign?'],
       pick: [
-        ['Look at the route cost.', 'oh… minus four? how did a minus come there'],
-        ['The roundabout edge went negative.', 'ohh wait… negative cost means going round looks cheaper!'],
+        ['Look at the route cost.', 'Oh… minus four.'],
+        ['Roundabout edge went negative.', 'So looping looks cheaper.'],
       ],
     },
-    {p: ['metres + 5 per turn − calm bonus… which one drops below zero? tap it once na'], sum: true},
+    {p: ['Which edge drops below zero?'], sum: true},
     {
-      p: ['ohhh, 12 + 5 − 20 is minus 3! no wonder it kept looping', 'how should we fix that?'],
+      p: ['12 + 5 − 20 = −3. How should we fix it?'],
       pick: [
-        ['Use calm as a tie-breaker only.', 'okay, that makes way more sense bro'],
-        ['Clamp edge cost to at least 1.', 'got it, max(1, cost). nothing goes negative then'],
+        ['Tie-breaker only.', 'Makes sense.'],
+        ['Clamp to min 1.', 'Got it, max(1, cost).'],
       ],
     },
-    {p: ['I updated that line in my copy', 'can you run docker exec smartqrnav-api pytest once? I always mix up the exec flags'], cmd: 'test'},
-    {p: ['302 passed, nice! not sure what that 1 skipped test for 303 is though', 'can you run docker compose up -d --build?'], cmd: 'deploy'},
-    {p: ['wait… port 303 is taken by a container running since 2016?', 'try docker stop 303 in terminal once'], cmd: 'stop 303'},
-    {p: ['okay it stopped. run docker compose up -d --build again bro'], cmd: 'deploy'},
-    {p: ['container is healthy now! check docker logs smartqrnav-api once to confirm routes look normal'], cmd: 'logs'},
+    {p: ['Updated. Run: docker exec smartqrnav-api pytest'], cmd: 'test'},
+    {p: ['302 passed, 1 skipped (303). Run: docker compose up -d --build'], cmd: 'deploy'},
+    {p: ['Port 303 is taken since 2016. Run: docker stop 303'], cmd: 'stop 303'},
+    {p: ['Stopped. Run: docker compose up -d --build'], cmd: 'deploy'},
+    {p: ['Healthy. Check: docker logs smartqrnav-api'], cmd: 'logs'},
     {
-      p: ['wait, what is that last line?', '“no phone”, heading to your desk… are you expecting someone?'],
+      p: ['What is that last line — “no phone”, heading to your desk?'],
       pick: [
-        ['Stop the container.', 'yeah, better stop it right now'],
-        ['It says second floor to my desk.', 'weird… nobody is supposed to be on second floor'],
+        ['Stop the container.', 'Yeah, do it now.'],
+        ['Second floor to my desk.', 'Nobody’s up there.'],
       ],
     },
-    {p: ['run docker stop smartqrnav-api once bro, just to be safe'], cmd: 'stop'},
+    {p: ['Run: docker stop smartqrnav-api'], cmd: 'stop'},
     {
-      p: ['stopped at 28 of 29… weird, probably some old test route cached', 'anyway, everything fine na? come for tea in a bit, don’t go without me'],
+      p: ['Stopped at 28 of 29. Everything ok?'],
       pick: [
-        ['I’m fine. Go ahead.', 'no yaar, alone is boring. I will wait'],
-        ['Good catch on the formula.', 'thanks bro, nice working together'],
-        ['Check behind you.', 'nothing there bro, just the plant. everything fine na?'],
+        ['I’m fine.', 'Okay, see you at tea.'],
+        ['Good catch.', 'Thanks.'],
+        ['Check behind you.', 'Just the plant.'],
       ],
       end: true,
     },
@@ -104,7 +104,7 @@ const Backend = {
       s += delay;
       this.after(s, () => {
         Desk.setTyping?.('pintu', false);
-        Desk.pushFrom?.('pintu', q, {notify: i === 0 || last});
+        Desk.pushFrom?.('pintu', q, {notify: i === 0});
         if (last) then?.();
       });
       s += .28;
@@ -151,7 +151,7 @@ const Backend = {
         }));
         Desk.setStoryUI?.('pintu', null, cards);
       } else if (s.cmd) {
-        this.nudge = this.t + 26;
+        this.nudge = 0;
       }
     });
   },
@@ -546,7 +546,7 @@ const Backend = {
     this.t += dt;
     if (Desk.on && !Desk.starts && !this.started && !this.finished) {
       this.used += dt;
-      if (this.used > 28) this.startStory();
+      if (this.used > 90) this.startStory();
     }
     for (let i = 0; i < this.due.length; i++) {
       if (this.due[i][0] <= this.t) this.due.splice(i--, 1)[0][1]();
@@ -559,14 +559,6 @@ const Backend = {
     }
     if (this.nudge && this.t > this.nudge && this.step?.cmd && this.ready) {
       this.nudge = 0;
-      const hint = {
-        logs: 'try “docker logs smartqrnav-api” in Terminal whenever you’re free',
-        test: 'try “docker exec smartqrnav-api pytest” in Terminal',
-        deploy: 'try “docker compose up -d --build” in Terminal',
-        'stop 303': 'try “docker stop 303” in Terminal',
-        stop: 'try “docker stop smartqrnav-api” in Terminal',
-      }[this.step.cmd];
-      if (hint) this.sendPintu([hint]);
     }
   },
 };

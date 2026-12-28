@@ -5,7 +5,7 @@
 const Folk = {
   all: [], by: {}, ready: false, awake: false, // [awake]: they have sat down at their desk, the darker talk begins
   know: new Set(), spoken: new Set(), told: new Set(), lines: [], line: 0, now: null, with: null, t: 0, chatIn: 6, cross: new Set(), errand: '', extras: null, desks: null, jobs: [], due: true,
-  get here() { return Own.on && Own.L?.base === 'nielit' && !Haunt.on && !Haunt.frozen; },
+  get here() { if (!Own.on || Own.L?.base !== 'nielit' || Haunt.on || Haunt.frozen) return false; const m = Sky.shown(); return !(m >= Haunt.START && m < Haunt.END); },
   /** Where somebody can be: x, v, which way (degrees), and on what floor; sit: on something. */
   AT: {
     lobbyA: [2.3, 4.2, 40], lobbyB: [3.1, 4.9, -80], lobbyC: [2.28, 5.3, 130], myCabin: [-9.82, 3.25, 90, 0, 1], ne: [-8.08, 5.8, -90, 0, 1], front: [-15.92, .78, 90, 0, 1], sw: [-15.6, 3.18, 90, 0, 1], nw: [-15.6, 5.8, 90, 0, 1], desk: [-10.15, 12.95, 90, 0, 1], sofa: [-5.1, 13.4, -90, 0, 1], books: [14.7, 16.95, -112, 0, 1],
@@ -49,7 +49,7 @@ const Folk = {
       const a = o.r * RAD, nx = sin(a), nv = cos(a);
       // Queue tail stretches away from the scanner into the open lobby
       const tx = i === 0 ? nx : 0, tv = i === 0 ? nv : -1;
-      return {o, x: o.x, v: o.v, h: atan2(-nx, -nv), nx, nv, tx, tv, sx: o.x + nx * .92, sv: o.v + nv * .92, q: [], led: 0, fail: false};
+      return {o, x: o.x, v: o.v, h: atan2(-nx, -nv), nx, nv, tx, tv, sx: o.x + nx * .62, sv: o.v + nv * .62, q: [], led: 0, fail: false};
     });
   },
   isAdminSpot(k) { return !!k && ['lobbyA', 'lobbyB', 'lobbyC', 'myCabin', 'ne', 'front', 'sw', 'nw', 'desk', 'sofa', 'books', 'boss', 'beside', 'head', 'tableA', 'tableB', 'tableC', 'tableD', 'office1', 'office2', 'office3', 'tea', 'tea2'].includes(k) || /^roam0/.test(k || ''); },
@@ -93,12 +93,28 @@ const Folk = {
     m.q.push(p); p.bioAt = m; p.bioT = 0; p.bioFailed = false; p.bioWaitSaid = false; p.bioNeed = 1.8 + random() * .8;
     return m;
   },
+  /** Immediately slide every remaining person in queue m forward one slot with no dead pause. */
+  advanceBioQueue(m) {
+    for (let i = 0; i < m.q.length; i++) {
+      const q = m.q[i];
+      q.bioRe = 0; q.stuckT = 0; q.bioQStuck = 0; q.bioStuck = 0;
+      if (i === 0) { q.bioT = 0; q.bioFailed = false; q.bioWaitSaid = false; q.bioShowLoad = false; }
+      if (q.legs?.[0]?.[4] !== 'bio' || q.f !== 0) continue;
+      const [bx, bv] = this.bioSlot(m, i);
+      q.legs[0][0] = bx; q.legs[0][1] = bv;
+      if (hypot(bx - q.x, bv - q.v) > .28) {
+        // Use a wider clearance (.26) than the NPC walk radius (.18) so direct steps never clip pillar/desk corners
+        if (Own.clearLine(q.x, q.v, bx, bv, q.y + 1.15, .26, .50) && !Own.place.hit(bx, bv, .20, q.y)) { q.job = null; q.path = [[bx, bv]]; }
+        else { q.path = null; q.job = Own.route(q.x, q.v, bx, bv, {f: 0}); this.jobs.push(q); }
+      }
+    }
+  },
   tickBio(dt, w) {
-    // Smoothly raise/lower every NPC's biometric arm (prevents snapping/jitter)
+    // Smoothly raise/lower every NPC's biometric arm at a steady rate (no snapping or jitter)
     for (const p of this.all) {
       if (p.bioArm || p.bioScan) {
-        const tgt = p.bioScan ? 1 : 0;
-        p.bioArm = cl((p.bioArm || 0) + (tgt - (p.bioArm || 0)) * min(1, dt * 6.5), 0, 1);
+        const tgt = p.bioScan ? 1 : 0, cur = p.bioArm || 0;
+        p.bioArm = cl(cur + cl(tgt - cur, -dt * 2.8, dt * 2.8), 0, 1);
         if (!tgt && p.bioArm < .004) p.bioArm = 0;
       }
       if (!p.bioAt) p.bioScan = 0;
@@ -108,29 +124,50 @@ const Folk = {
       if (!m.q.length) continue;
       const head = m.q[0];
       const d = hypot(head.x - m.sx, head.v - m.sv);
-      if (head.f === 0 && !this.busy(head) && (!head.path || d < 1.8)) {
+      if (head.f === 0 && !this.busy(head) && !head.path && !head.job) {
         head.bioStuck = (head.bioStuck || 0) + dt;
-        if (head.bioStuck > 9) {
+        if (head.bioStuck > 10 && d < 1.35) {
           this.bioBeep(m.x, m.v, true);
-          head.bioStuck = 0; head.path = null; head.job = null;
+          if (typeof Bio !== 'undefined') Bio.npcOk?.(m.o);
+          head.bioStuck = 0; head.bioShowLoad = false; head.path = null; head.job = null;
           this.bioFree(head);
           if (head.legs) head.legs = head.legs.filter(l => l[4] !== 'bio');
+          this.advanceBioQueue(m);
+          continue;
+        } else if (head.bioStuck > 14 && !head.bioRetried) {
+          // One clean re-route attempt straight to the scanner before giving up
+          head.bioRetried = true; head.bioStuck = 6;
+          head.job = Own.route(head.x, head.v, m.sx, m.sv, {f: 0}); this.jobs.push(head);
+          continue;
+        } else if (head.bioStuck > 14) {
+          head.bioStuck = 0; head.bioRetried = false; head.path = null; head.job = null;
+          this.bioFree(head);
+          if (head.legs) head.legs = head.legs.filter(l => l[4] !== 'bio');
+          this.advanceBioQueue(m);
           continue;
         }
+      } else {
+        head.bioStuck = 0;
       }
-      if (head.f === 0 && d < 1.35 && !this.busy(head) && !head.path) {
+      if (head.f === 0 && d < .78 && !this.busy(head) && !head.path) {
         head.bioT = (head.bioT || 0) + dt;
         head.to = m.h;
-        const facing = abs(ang(m.h - head.h)) < .32;
+        // Hysteresis so minor turns near the scanner never toggle the arm on/off
+        const facing = abs(ang(m.h - head.h)) < (head.bioScan ? .55 : .36);
         // 35% chance to fail on first try (55% if there's a queue behind them)
         const failAt = .95;
-        const retrying = head.bioFailed && head.bioT > failAt + .35 && head.bioT < failAt + 1.15;
+        const retrying = head.bioFailed && head.bioT > failAt + .35 && head.bioT < failAt + 1.45;
         head.bioScan = facing && !retrying ? 1 : 0;
+        if (typeof Bio !== 'undefined' && facing && !retrying && !head.bioShowLoad) {
+          head.bioShowLoad = true;
+          Bio.npcScan?.(m.o);
+        }
         if (!head.bioFailed && head.bioT > failAt && head.bioT - dt <= failAt) {
           const chance = m.q.length >= 2 ? .55 : .35;
           if (random() < chance) {
-            head.bioFailed = true; head.bioNeed = head.bioT + 3.0 + random() * 1.8;
+            head.bioFailed = true; head.bioShowLoad = false; head.bioNeed = head.bioT + 3.0 + random() * 1.8;
             this.bioBeep(m.x, m.v, false);
+            if (typeof Bio !== 'undefined') Bio.npcFail?.(m.o);
             if (!this.now && !this.lines.length && !this.with && hypot(w.x - m.x, w.v - m.v) < 10 && abs(w.y - head.y) < 1.5) {
               this.say([head.name, Talk.bioFail[floor(random() * Talk.bioFail.length)]]);
             }
@@ -146,32 +183,22 @@ const Folk = {
         }
         if (head.bioT >= head.bioNeed) {
           this.bioBeep(m.x, m.v, true);
-          head.bioStuck = 0; head.path = null; head.job = null;
+          if (typeof Bio !== 'undefined') Bio.npcOk?.(m.o);
+          head.bioStuck = 0; head.bioRetried = false; head.bioShowLoad = false; head.path = null; head.job = null;
           this.bioFree(head);
           if (head.legs) head.legs = head.legs.filter(l => l[4] !== 'bio');
           if (head.legs?.length && !head.legs[0].length) head.legs.shift();
+          this.advanceBioQueue(m);
         }
       } else {
         head.bioScan = 0;
+        head.bioShowLoad = false;
       }
-      // Keep waiting people facing forward toward the scanner, with a deadlock failsafe
+      // Waiting people stay in line facing forward until it's their turn — never drop them from the queue
       for (let i = 1; i < m.q.length; i++) {
         const p = m.q[i];
         p.bioScan = 0;
-        if (p.f === 0 && !this.busy(p)) {
-          const mv = p.bioLast ? hypot(p.x - p.bioLast[0], p.v - p.bioLast[1]) : 1;
-          if (mv > .12) { p.bioLast = [p.x, p.v]; p.bioQStuck = 0; }
-          else {
-            p.bioQStuck = (p.bioQStuck || 0) + dt;
-            if (p.bioQStuck > 12) {
-              p.bioQStuck = 0; p.bioLast = null; p.path = null; p.job = null;
-              this.bioFree(p);
-              if (p.legs) p.legs = p.legs.filter(l => l[4] !== 'bio');
-              continue;
-            }
-          }
-          if (!p.path) p.to = atan2(m.sx - p.x, m.sv - p.v);
-        }
+        if (p.f === 0 && !this.busy(p) && !p.path) p.to = atan2(m.sx - p.x, m.sv - p.v);
       }
     }
   },
@@ -455,8 +482,17 @@ const Folk = {
       }
       p.legs.push([dst.x, dst.v, dst.f]);
     };
+    const cabinOf = (x, v, f) => !f && x > -10.5 && x < -7.2 && v > 2.05 && v < 6.9 ? (v < 4.5 ? 's' : 'n') : '';
+    const cabinDoor = c => c === 's' ? [-11.2, 3.9, 0] : [-11.2, 5.1, 0];
+    const pushFloor0 = (tx, tv, tf) => {
+      const fc = cabinOf(from.x, from.v, from.f), tc = cabinOf(tx, tv, tf);
+      if (fc && fc !== tc) p.legs.push(cabinDoor(fc));
+      if (tc && tc !== fc) p.legs.push(cabinDoor(tc));
+      p.legs.push([tx, tv, tf]);
+    };
     if (adminOut) {
       if (from.f !== 0) p.legs.push([up[0], up[1], from.f], [2.4, 8.8, 0, true]);
+      else { const fc = cabinOf(from.x, from.v, 0); if (fc) p.legs.push(cabinDoor(fc)); }
       addBio();
       if (k === 'hostel') addOutWay(to, true);
       else if (riderOut) p.legs.push([to.x, to.v, 0]);
@@ -470,11 +506,15 @@ const Folk = {
       }
       addBio();
       if (to.f !== 0) p.legs.push([up[0], up[1], 0], [to.x, to.v, to.f, true]);
-      else p.legs.push([to.x, to.v, to.f]);
+      else { const tc = cabinOf(to.x, to.v, 0); if (tc) p.legs.push(cabinDoor(tc)); p.legs.push([to.x, to.v, to.f]); }
     } else if (from.f !== to.f) {
+      if (!from.f) { const fc = cabinOf(from.x, from.v, 0); if (fc) p.legs.push(cabinDoor(fc)); }
       p.legs.push([up[0], up[1], from.f], [to.x, to.v, to.f, true]);
     } else if (out && !riderOut && from.f === 0 && from.v > -50) {
+      const fc = cabinOf(from.x, from.v, 0); if (fc) p.legs.push(cabinDoor(fc));
       addOutWay(to, false);
+    } else if (!from.f && !to.f) {
+      pushFloor0(to.x, to.v, to.f);
     } else {
       p.legs.push([to.x, to.v, to.f]);
     }
@@ -538,23 +578,63 @@ const Folk = {
       p.legs.shift(); p.path = null; p.job = null; p.bioScan = 0; p.stuckT = 0;
       return;
     }
-    // General movement watchdog so no NPC stays frozen against a wall/obstacle
+    // General movement watchdog: step clear and re-route instead of visibly teleporting in front of the player.
+    // People queued at the biometric scanner wait their turn (tickBio manages the head NPC) so nobody skips punching.
     const onBio = p.legs?.[0]?.[4] === 'bio';
-    const bioActive = onBio && (p.bioScan || p.bioAt?.q?.[0]?.bioScan);
-    if (p.legs?.length && !['wait', 'act'].includes(p.legs[0][4]) && !bioActive && !this.busy(p)) {
+    if (p.legs?.length && !['wait', 'act'].includes(p.legs[0][4]) && !onBio && !this.busy(p)) {
       const movedD = p.lastPos ? hypot(p.x - p.lastPos[0], p.v - p.lastPos[1]) : 1;
-      if (movedD > .12) { p.lastPos = [p.x, p.v]; p.stuckT = 0; }
+      if (movedD > .12) { p.lastPos = [p.x, p.v]; p.stuckT = 0; p.reroutes = 0; }
       else {
         p.stuckT = (p.stuckT || 0) + dt;
-        if (p.stuckT > (onBio ? 8 : 4.5)) {
+        if (p.stuckT > 2.2) {
           p.stuckT = 0; p.lastPos = [p.x, p.v]; p.path = null; p.job = null;
-          if (onBio) { this.bioFree(p); p.legs = p.legs.filter(l => l[4] !== 'bio'); }
-          else p.legs.shift();
+          p.reroutes = (p.reroutes || 0) + 1;
+          if (p.reroutes <= 2 && p.legs[0]) {
+            // Try a tiny local side-step to a clear adjacent tile (never across walls), then re-route to the same target
+            const [lx, lv, lf] = p.legs[0];
+            if (p.f === lf) {
+              for (const r of [.35, .65, .95]) {
+                let moved = false;
+                for (let k = 0; k < 8; k++) {
+                  const a = k * PI / 4 + p.n * .7, nx = p.x + sin(a) * r, nv = p.v + cos(a) * r;
+                  if (!Own.place.hit(nx, nv, .22, p.y) && Own.clearLine(p.x, p.v, nx, nv, p.y + 1.15, .08, .50)) {
+                    p.x = nx; p.v = nv; moved = true; break;
+                  }
+                }
+                if (moved) break;
+              }
+            }
+            p.job = Own.route(p.x, p.v, lx, lv, {f: lf});
+            this.jobs.push(p);
+            return;
+          }
+          // Still blocked after re-routing: pick a different reachable destination instead of teleporting onto p.end
+          p.reroutes = 0;
+          const bad = p.end?.k;
+          if (p.roam !== undefined) {
+            const pool = this.ROAM[p.roam];
+            p.legs = []; p.end = null; p.goal = `roam${p.roam}${floor(random() * pool.length)}`; p.till = 0;
+            this.send(p, p.goal);
+            return;
+          }
+          if (p.id === 'Pintu') {
+            const alt = ['lobbyB', 'lobbyA', 'tea', 'porch', 'ne'].filter(k => k !== bad && k !== p.at);
+            const pick = alt[floor(random() * alt.length)] || 'lobbyA';
+            p.legs = []; p.end = null; p.sent = pick;
+            this.send(p, pick);
+            return;
+          }
+          p.legs.shift();
           if (!p.legs.length && p.end) {
             const e = p.end;
             if (e.rideDir) Rides.boardDirector();
             else if (e.ride) Rides.board(p);
-            else Object.assign(p, {x: e.x, v: e.v, y: e.y, f: e.f, sit: e.sit, off: e.off, to: e.h, eye: 0, chair: e.sit ? this.chairAt(e.x, e.v, e.f) : null});
+            else if (p.f !== w.f || hypot(p.x - w.x, p.v - w.v) > 22) {
+              Object.assign(p, {x: e.x, v: e.v, y: e.y, f: e.f, sit: e.sit, off: e.off, to: e.h, eye: 0, chair: e.sit ? this.chairAt(e.x, e.v, e.f) : null});
+            } else {
+              // Nearby and visible: stop cleanly where they are instead of snapping/teleporting
+              p.end = null; p.go = 0; p.to = p.h;
+            }
           }
           return;
         }
@@ -571,8 +651,9 @@ const Folk = {
       const [tx, tv] = p.path[0], dx = tx - p.x, dv = tv - p.v, d = hypot(dx, dv), near = abs(w.y - p.y) < 1.2 ? hypot(w.x - p.x, w.v - p.v) : 99, before = near < 1.1 && (w.x - p.x) * sin(p.h) + (w.v - p.v) * cos(p.h) > .1, ahead = before && !(p.push > 0);
       // Somebody stands in their way and doesn't move: they wait a moment, then they go past with the shoulder
       if (p.push > 0) { p.push -= dt; if (near < .52) { const c = cos(p.h), z = sin(p.h), q = (w.x - p.x) * c - (w.v - p.v) * z < 0 ? -1 : 1, X = w.x + c * q * dt * 1.1, V = w.v - z * q * dt * 1.1; if (!Own.place.hit(X, V, .25, w.y)) { w.x = X; w.v = V; } } } else if (before && near < .75 && !this.busy(p)) { if ((p.stood = (p.stood || 0) + dt) > 1.3) { p.stood = 0; p.push = 2.2; if (!this.now && !this.lines.length) this.say([p.name, Talk.PAST[floor(random() * Talk.PAST.length)]]); } } else p.stood = 0;
-      if (d < .22) {
+      if (d < (onBio && p.path.length === 1 ? .28 : .22)) {
         p.path.shift();
+        p.pathStuck = 0; p.pathLast = null;
         if (!p.path.length) {
           p.path = null;
           const leg = p.legs[0];
@@ -588,10 +669,35 @@ const Folk = {
         }
         return;
       }
+      // Recover bio NPCs stuck walking into a pillar/desk corner without ever dropping them from the queue
+      if (onBio && !this.busy(p)) {
+        const pm = p.pathLast ? hypot(p.x - p.pathLast[0], p.v - p.pathLast[1]) : 1;
+        if (pm > .08) { p.pathLast = [p.x, p.v]; p.pathStuck = 0; }
+        else if ((p.pathStuck = (p.pathStuck || 0) + dt) > 1.4 && p.bioAt) {
+          p.pathStuck = 0; p.pathLast = null; p.path = null;
+          const idx = p.bioAt.q.indexOf(p);
+          if (idx >= 0) {
+            const [bx, bv] = this.bioSlot(p.bioAt, idx);
+            p.legs[0][0] = bx; p.legs[0][1] = bv;
+            for (const r of [.32, .58, .85]) {
+              let freed = false;
+              for (let k = 0; k < 8; k++) {
+                const a = k * PI / 4, nx = p.x + sin(a) * r, nv = p.v + cos(a) * r;
+                if (!Own.place.hit(nx, nv, .22, p.y) && Own.clearLine(p.x, p.v, nx, nv, p.y + 1.15, .08, .50)) { p.x = nx; p.v = nv; freed = true; break; }
+              }
+              if (freed) break;
+            }
+            p.job = Own.route(p.x, p.v, bx, bv, {f: 0}); this.jobs.push(p);
+          }
+          return;
+        }
+      }
       let sep = 0, slow = 1;
       const sh = sin(p.h), ch = cos(p.h), onR = p.f === 0 && Own.onRoad(p.x, p.v);
-      for (const q of this.all) {
+      const nearBio = onBio && p.bioAt && hypot(p.x - p.bioAt.sx, p.v - p.bioAt.sv) < 2.4;
+      if (!nearBio) for (const q of this.all) {
         if (q === p || q.off || q.sit || q.f !== p.f) continue;
+        if (onBio && q.bioAt && q.bioAt === p.bioAt) continue; // keep queue mates from pushing each other past the scanner
         const qx = q.x - p.x, qv = q.v - p.v, fwd = qx * sh + qv * ch, lat = qx * ch - qv * sh;
         if (fwd > -.2 && fwd < 1.5 && abs(lat) < .85) {
           let dir = lat >= 0 ? -1 : 1;
@@ -616,7 +722,12 @@ const Folk = {
         x = bx; v = bv; p.h = ang(directH);
       }
       const wallCut = !Own.clearLine(p.x, p.v, x, v, p.y + 1.15, .08, .50), inHit = Own.place.hit(p.x, p.v, .18, p.y);
-      if (!wallCut && (!Own.place.hit(x, v, .18, p.y) || inHit) && (!ahead || !Own.place.hit(x, v, .2, p.y))) { p.x = x; p.v = v; } p.gait += go * dt; p.go += (min(1, go / 1.2) - p.go) * min(1, dt * 7); p.y += (Own.place.ground(p.x, p.v, p.y + .05) - p.y) * min(1, dt * 10);
+      if (!wallCut && (!Own.place.hit(x, v, .18, p.y) || inHit) && (!ahead || !Own.place.hit(x, v, .2, p.y))) { p.x = x; p.v = v; }
+      else if (!ahead) {
+        if (!Own.place.hit(x, p.v, .18, p.y) && Own.clearLine(p.x, p.v, x, p.v, p.y + 1.15, .08, .50)) p.x = x;
+        else if (!Own.place.hit(p.x, v, .18, p.y) && Own.clearLine(p.x, p.v, p.x, v, p.y + 1.15, .08, .50)) p.v = v;
+      }
+      p.gait += go * dt; p.go += (min(1, go / 1.2) - p.go) * min(1, dt * 7); p.y += (Own.place.ground(p.x, p.v, p.y + .05) - p.y) * min(1, dt * 10);
     } else {
       if (p.legs?.[0]?.[4] === 'bio' && p.bioAt) {
         const m = p.bioAt, i = m.q.indexOf(p);
@@ -624,8 +735,14 @@ const Folk = {
           const [bx, bv] = this.bioSlot(m, i);
           p.bioRe = max(0, (p.bioRe || 0) - dt);
           const distSlot = hypot(bx - p.x, bv - p.v);
-          if ((i > 0 ? distSlot > .55 : distSlot > 1.25) && p.bioRe <= 0) { p.bioRe = 1.2; p.legs[0][0] = bx; p.legs[0][1] = bv; p.job = Own.route(p.x, p.v, bx, bv, {f: 0}); this.jobs.push(p); return; }
-          p.go += -p.go * min(1, dt * 7);
+          // Never re-route the head NPC while already inside scanning range (.78 m) — advance smoothly with direct step only when fully clear
+          if (!p.bioScan && (i > 0 ? distSlot > .48 : distSlot > .78) && p.bioRe <= 0) {
+            p.bioRe = .45; p.legs[0][0] = bx; p.legs[0][1] = bv;
+            if (Own.clearLine(p.x, p.v, bx, bv, p.y + 1.15, .26, .50) && !Own.place.hit(bx, bv, .20, p.y)) { p.path = [[bx, bv]]; }
+            else { p.job = Own.route(p.x, p.v, bx, bv, {f: 0}); this.jobs.push(p); }
+            return;
+          }
+          p.go = p.bioScan ? 0 : p.go + -p.go * min(1, dt * 7);
           const want = this.with?.g.includes(p) ? atan2(w.x - p.x, w.v - p.v) : m.h;
           p.h = ang(p.h + cl(ang(want - p.h), -5.5 * dt, 5.5 * dt));
           return;
@@ -637,7 +754,7 @@ const Folk = {
   },
   busy(p) { return !!p.held || this.with?.g.includes(p); },
   tick(dt, w) {
-    if (!Own.on || Own.L?.base !== 'nielit') return; if (typeof Home !== 'undefined' && Home.on) Home.tick(dt, w); if (Hostel.fade) Hostel.fading(dt, w); if (!Haunt.on) Night.ears(w); if (this.here) Murmur.near(); /* that's how they talk (mumble.js) */ if (!this.here) { if (!Haunt.her) Loop.move(w); /* the road has no end at night either */ if (this.with || this.now || this.lines.length) this.hush(); if (this.ready) { Ponit.swept(); this.due = true; for (const p of this.all) p.off = true; Own.place.gone = false; } return; } if (!this.ready) this.start(); this.t += dt; this.w = w;
+    if (!Own.on || Own.L?.base !== 'nielit') return; if (typeof Home !== 'undefined' && Home.on) return; if (Hostel.fade) Hostel.fading(dt, w); if (!Haunt.on) Night.ears(w); if (this.here) Murmur.near(); /* that's how they talk (mumble.js) */ if (!this.here) { if (!Haunt.her) Loop.move(w); /* the road has no end at night either */ if (this.with || this.now || this.lines.length) this.hush(); if (this.ready) { Ponit.swept(); this.due = true; for (const p of this.all) p.off = true; Own.place.gone = false; } return; } if (!this.ready) this.start(); this.t += dt; this.w = w;
     const m = Sky.shown(), sweep = performance.now() - Sky.since < Sky.SWEEP; if (!sweep && Math.floor(m) !== this.min || this.due) { this.min = floor(m); const was = this.empty; this.empty = m < this.OPEN + 20 || m > this.CLOSE + 4; Own.place.gone = this.empty; if (was !== this.empty && !this.empty && this.near_(w)) Own.place.gone = true; this.absent = new Set([...this.stood, ...this.dogIds]); for (const q of this.rides) { const off = m < q[1] || m > q[2]; if (off) this.absent.add(q[0].id); for (const b of q.boxes || []) b.off = off; } }
     if (sweep) { this.due = true; return; } if (abs(m - (this.last_ ?? m)) > 4) this.due = true; this.last_ = m; const due = this.due; this.due = false;
     for (const p of this.all) { const k = this.wants(p, m); if (due) { p.sent = ''; this.set(p, this.wants(p, m)); p.was = p.at; } else if (k !== p.at && !this.with?.g.includes(p)) this.send(p, k); if ((!p.off || p.legs?.length) && !p.riding) this.move(p, dt, w); }
@@ -657,7 +774,7 @@ const Folk = {
   /** Show subtitles only when in the same room, looking directly at the speaker, or actively talking with them. Audio still plays via Murmur. */
   canRead(who, w) {
     if (!who || who === 'Me' || !w) return true;
-    if (Hostel.scene || Hostel.fade || (typeof Home !== 'undefined' && Home.on)) return true;
+    if (Hostel.scene || Hostel.fade) return true;
     if (this.with && (this.with.asked || this.with.g.some(q => q.id === who || q.name === who))) return true;
     const p = typeof Murmur !== 'undefined' ? Murmur.who(who, w) : null;
     if (!p) return true;
@@ -714,6 +831,7 @@ const Folk = {
     if (this.awake) { const left = Object.keys(any.about).filter(k => this.know.has(k) && !this.told.has(`about${g.key}${k}`)), k = left.find(k => T.on?.[k] || T.dark?.some(q => q.k === k)) || (T.on ? '' : left[0]); if (k) l.push({s: any.about[k], do: () => this.about(k)}); if (this.know.size >= 4) l.push({s: 'Why does it feel like it’s about me?', do: () => this.choose('me')}); }
     if (g.key === 'Pintu' && (g.shown || 0) < 3 && l.length < 5) l.push({s: 'Look at this.', do: () => { g.shown = (g.shown || 0) + 1; g.n++; g.kind = 'show'; this.words(...this.one('Pintushow', Talk.Pintu.show).map(t => Array.isArray(t) && !t[0] ? [g.p.name, t[1]] : t)); }});
     if (g.key === 'Pintu' && (this.know.has('ritual') || this.know.has('four'))) l.push({s: 'Do you know about the ritual?', do: () => this.ritual()});
+    if (l.length < 5) l.push({s: 'What are you doing here?', do: () => this.choose('here')});
     l.push({s: 'Say something rude.', do: () => this.choose('taunt')}); if (l.length < 6) l.splice(Math.ceil((l.length + 1) / 2) - 1, 0, bye);
     if (isGuard && Hostel.card === 'have') l.unshift(giveGuard());
     if (isDipu && Hostel.card === 'have') l.unshift(giveDipu());
@@ -747,7 +865,9 @@ const Folk = {
   close() { if (!this.with) return; for (const p of this.with.g) p.to = undefined; this.with = null; Wheel.close(); document.body.classList.remove('talking'); if (!this.now && !Trap.on) this.el('lines').hidden = true; },
   /** As a group speaks: names in the lines stand for whoever is there. */
   choose(kind) {
-    const g = this.with; if (!g) return; for (const p of g.g) if (p.id) this.spoken.add(p.id); this.lines = []; this.line = 0; const T = Talk[g.key] || Talk.plain, me = g.p.name, here = all => { const q = all.filter(q => (q.l || q).every(t => !t[0] || !this.by[t[0]] || g.g.some(p => p.id === t[0]))); return q.length ? q : all; }, /* only those who are there say something */ say = (key, all) => this.say(...this.one(g.key + key + g.g.length, here(all)).map(q => typeof q === 'object' && q.length === 2 && !q[0] ? [me, q[1]] : q)), id = g.g.map(p => p.id || 'x'), late = T.late && (Sky.shown() < this.OPEN || Sky.shown() > this.CLOSE); g.n++; if (kind === 'hi') g.hi = true; g.kind = kind === 'ask' ? this.awake ? 'dark' : 'ask' : kind; this.say(...this.one('mine' + kind, kind === 'ask' && this.awake ? Talk.mine.askDark : Talk.mine[kind]), .25);
+    const g = this.with; if (!g) return; for (const p of g.g) if (p.id) this.spoken.add(p.id); this.lines = []; this.line = 0; const T = Talk[g.key] || Talk.plain, me = g.p.name, here = all => { const q = all.filter(q => (q.l || q).every(t => !t[0] || !this.by[t[0]] || g.g.some(p => p.id === t[0]))); return q.length ? q : all; }, /* only those who are there say something */ say = (key, all) => this.say(...this.one(g.key + key + g.g.length, here(all)).map(q => typeof q === 'object' && q.length === 2 && !q[0] ? [me, q[1]] : q)), id = g.g.map(p => p.id || 'x'), late = T.late && (Sky.shown() < this.OPEN || Sky.shown() > this.CLOSE); g.n++; if (kind === 'hi') g.hi = true; g.kind = kind === 'ask' ? this.awake ? 'dark' : 'ask' : kind;
+    if (kind === 'here') { this.say(['Me', 'What are you doing here?'], .25); say('here', this.awake ? [...Talk.hereDark, ...Talk.here] : Talk.here); return; }
+    this.say(...this.one('mine' + kind, kind === 'ask' && this.awake ? Talk.mine.askDark : Talk.mine[kind]), .25);
     if (id.some(q => this.cross.has(q)) && kind !== 'me') { g.kind = 'work'; this.say(...this.one('work', this.awake ? [...Talk.working, ...Talk.warning] : Talk.working).map(q => Array.isArray(q) && !q[0] ? [me, q[1]] : q)); return; }
     if (late && kind !== 'taunt' && kind !== 'me') say('late', T.late); else if (g.key === 'Director' && g.p.at === 'dirPorch' && kind !== 'taunt' && kind !== 'me' && T.porch) say('porch', T.porch); else if (g.key === 'Pintu' && g.p.at === 'gfCall' && kind !== 'taunt' && kind !== 'me' && T.gf) say('gf', T.gf); else if (kind === 'hi' && Sky.shown() >= 1065 && Talk.eveHi) say('eveHi', Talk.eveHi); else if (kind === 'hi') say('hi', T.hi); else if (kind === 'ask' && g.key === 'Tuli' && this.errand === 'done') say('after', T.after); else if (kind === 'ask' && g.key === 'Pintu') { const pool = Ponit.askPool(g.p); say('ask' + (g.p.at || ''), this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .35 ? pool : [])] : pool); } else if (kind === 'ask') say('ask', this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .25 ? T.ask : [])] : T.ask); else if (kind === 'me') { say('me', T.me || Talk.me); this.say(() => { if (!this.answers(this.said).length) this.close(); }); }
     else { say('taunt' + (g.key === 'Pintu' ? g.p.at || '' : ''), g.key === 'Pintu' ? Ponit.tauntPool(g.p) : (T.taunt || Talk.plain.taunt)); if (g.key === 'Pintu' && g.p.at === 'myCabin') { this.say(() => { g.p.sent = 'ne'; this.close(); }); return; } const c = g.g.filter(p => p.home || p.g === 2); if (g.g.length > 1 && c.length) { this.say(() => { for (const p of g.g) { this.cross.add(p.id); if (p.home && p.at !== p.home) p.sent = p.home; else if (p.g === 2 && p.id === 'Rana') p.sent = 'hostel'; } this.close(); }); } else if (g.p.id) { g.p.cross = (g.p.cross || 0) + 1; if (g.p.cross > 1) this.cross.add(g.p.id); } }
@@ -756,8 +876,38 @@ const Folk = {
   // ---- What happens without being asked ----
   /** They talk among themselves, and whoever is near enough hears it. */
   listen(dt, w) {
-    if (this.with || this.now || this.lines.length || Desk.on || (this.chatIn -= dt) > 0) return; this.chatIn = 2; const near = this.all.filter(p => !p.off && !p.path && abs(p.y - w.y) < 1 && hypot(p.x - w.x, p.v - w.v) < 6.5).map(p => p.id); if (near.length < 2) return;
-    const m = Sky.shown(), all = Talk.chats.filter(c => c.who.every(q => near.includes(q) && !this.cross.has(q)) && (!c.dark || this.awake || m > 1110) && (!c.at || m > c.at[0] && m < c.at[1]) && !this.told.has('chat' + c.id)); if (!all.length) return; const c = all[floor(random() * all.length)]; this.told.add('chat' + c.id); if (c.k) this.know.add(c.k); this.say(...c.l); this.chatIn = 11 + random() * 10;
+    if (this.with || this.now || this.lines.length || Desk.on || (this.chatIn -= dt) > 0) return; this.chatIn = 2;
+    const m = Sky.shown();
+    if (!this.awake && !this.deskHinted && m >= this.OPEN + 20 && m < this.CLOSE - 15 && !document.body.classList.contains('title') && !document.body.classList.contains('touring')) {
+      const workers = [
+        ...this.all.filter(p => p.sit && !p.off && !p.path && p.name !== 'Student' && !['Hostel guard', 'Woman', 'Dipu', 'Rana', 'Director'].includes(p.id) && !this.cross.has(p.id)),
+        ...this.extras.filter(p => p.on && p.sit && p.name === 'Colleague'),
+        ...(!this.empty ? this.olds.filter(p => p.sit && p.name === 'Colleague') : []),
+      ];
+      const p = workers.find(q => q.f === w.f && abs(q.y - w.y) < 1 && hypot(q.x - w.x, q.v - w.v) < 3.4 && (w.x - q.x) * sin(q.h) + (w.v - q.v) * cos(q.h) > -.2 && !this.blocked(w, q.x, q.v, q.y));
+      if (p) {
+        this.deskHinted = true;
+        const lines = [
+          'Don’t you wanna go to your seat and work? It’s inside the Startup Centre, on the left.',
+          'Still walking around? Your seat’s inside the Startup Centre, on the left.',
+          'Aren’t you sitting down today? Your desk is inside the Startup Centre, on the left.',
+        ];
+        this.say([p.name, lines[floor(random() * lines.length)]]);
+        this.chatIn = 10 + random() * 6;
+        return;
+      }
+    }
+    const near = this.all.filter(p => !p.off && !p.path && abs(p.y - w.y) < 1 && hypot(p.x - w.x, p.v - w.v) < 6.5).map(p => p.id); if (near.length < 2) return;
+    if (this.awake && !this.dared && ['Dipu', 'Rana'].every(id => { const q = this.by[id]; return q && !q.off && !q.path && !this.cross.has(id) && abs(q.y - w.y) < 1 && hypot(q.x - w.x, q.v - w.v) < 4.5; })) {
+      this.dared = true; this.know.add('303');
+      this.say(['Dipu', '3:03. Alone. Bet you won’t.'], .4, ['Rana', 'He didn’t either.']);
+      this.chatIn = 14 + random() * 8;
+      return;
+    }
+    const all = Talk.chats.filter(c => c.who.every(q => near.includes(q) && !this.cross.has(q)) && (!c.dark || this.awake || m > 1110) && (!c.at || m > c.at[0] && m < c.at[1]) && !this.told.has('chat' + c.id)); if (!all.length) return;
+    const darks = this.awake ? all.filter(c => c.dark) : [];
+    const pool = darks.length && random() < .5 ? darks : all;
+    const c = pool[floor(random() * pool.length)]; this.told.add('chat' + c.id); if (c.k) this.know.add(c.k); this.say(...c.l); this.chatIn = 11 + random() * 10;
   },
   /** Somebody who walks behind them for long gets noticed. */
   follow(dt, w) {
@@ -889,7 +1039,7 @@ const Folk = {
     if (!this.here || !this.ready || !this.w) return; const w = this.w, m = Sky.shown(), t = this.t, eye = w, see = (p, far) => { const dx = p.x - eye.x, dv = p.v - eye.v, d = hypot(dx, dv); return d < far && (d < 3 || dx * sin(eye.h) + dv * cos(eye.h) > d * .15); }, fig = (p, how) => Photos.figure(r, p.x, p.y, p.v, p.look, how); Ponit.draw(r, w); r.rise = 0; const talks = p => this.now?.who && (this.now.who === p.id || this.now.who === p.name && (!this.with || this.with.g.includes(p))) ? .5 + .5 * sin(t * 13 + sin(t * 7)) : 0;
     for (const p of this.all) if (!p.off && see(p, w.f || p.f ? 34 : 95)) {
       const talking = this.with?.g.includes(p), to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0, torso = p.sit ? (p.eye || 0) : 0, face = talking && p.id !== 'Woman' ? (p.sit ? cl(to - torso, -1.1, 1.1) : cl(to, -.9, .9)) : undefined;
-      const bioK = sm(p.bioArm || 0), pw = p.look.wide || 1;
+      const bioK = p.bioArm > .001 ? sm(p.bioArm) : 0, pw = p.look.wide || 1;
       const scanArms = bioK > .01
         ? q => q > 0 ? [[mix(.27 * pw, .12, bioK), mix(.82, 1.22, bioK), mix(.02, .35, bioK)], [mix(.27 * pw, .22, bioK), mix(1.10, 1.08, bioK), mix(-.03, .15, bioK)]] : null
         : p.act === 'dog' ? q => q > 0 ? [[.08, .76 + .04 * sin(t * 7), .36], [.18, 1.02, .16]] : [[-.24, .88, .08], [-.26, 1.12, -.02]] : null;

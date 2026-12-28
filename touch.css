@@ -12,7 +12,7 @@
 /* The app's phone: always drawn at one size, then made larger or smaller, words and all */
 .touch #phone{width:340px;height:729px}
 .touch #right,.touch:not([data-view=eyes]) #right{left:calc(100vw - var(--sw)*.5 - 14px);bottom:14px;transform:translateX(-50%) perspective(1500px) rotateX(8deg) rotate(3deg) scale(var(--side))}
-.touch.raised #right,.touch.raised:not([data-view=eyes]) #right{left:50vw;bottom:132px;transform:translateX(-50%) scale(var(--up))}.touch.wide.raised #right{bottom:10px}
+.touch.raised #right,.touch.raised:not([data-view=eyes]) #right{left:50vw;bottom:132px;transform:translateX(-50%) scale(var(--up));z-index:6}.touch.wide.raised #right{bottom:10px}
 .touch.away #right,.touch.away:not([data-view=eyes]) #right{left:calc(100vw - var(--sw)*.4);bottom:calc(0px - var(--sh)*1.2 - 60px)}
 .touch.touring:not(.raised) #right{transform:translateX(-50%) scale(calc(var(--side)*1.25));left:calc(100vw - var(--sw)*.66 - 12px)}
 .touch:not(.raised) :is(#caption){font-size:36px;line-height:1.2}.touch:not(.raised) #left-to{font-size:28px}.touch:not(.raised) #toggles{display:none}.touch:not(.raised) #status{font-size:22px}.touch:not(.raised) #words{left:14px;right:14px;bottom:40px}

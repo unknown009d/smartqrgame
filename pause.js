@@ -42,8 +42,8 @@ const Pause = {
     if (page === 'gyro') { s.className = 'controls gyro'; for (const t of Gyro.HOW()) s.append(el('p', t)); s.focus({preventScroll: true}); return; }
     if (page === 'controls') { Controls.mount(s); s.focus({preventScroll: true}); return; }
     const c = this.canvas = el('canvas', ''), late = this.late = this.w.late(); s.classList.toggle('late', late); s.append(el('nav', ''), el('div', '', null, {className: 'rooms'}), c); this.spots ??= this.find();
-    c.onpointermove = e => { const p = this.under(e); c.style.cursor = !this.late && (p.spot || p.ok) ? 'pointer' : 'default'; this.light(p.spot); }; c.onpointerleave = () => this.light(null); c.onclick = e => { const p = this.under(e); if (p.spot) this.jump(p.spot); else if (p.ok) this.jump(p); };
-    c.onwheel = e => { e.preventDefault(); const p = this.under(e), k = cl(exp(e.deltaY * .0015), .6, 1.6), b = this.to || this.box, w = (b[2] - b[0]) * k; if (w < 12 || w > 260) return; this.box = [p.x + (b[0] - p.x) * k, p.v + (b[1] - p.v) * k, p.x + (b[2] - p.x) * k, p.v + (b[3] - p.v) * k]; this.to = null; this.paint(); };
+    c.onpointermove = e => { const p = this.under(e, false); if (!p) return; c.style.cursor = !this.late && p.spot ? 'pointer' : 'default'; this.light(p.spot); }; c.onpointerleave = () => this.light(null); c.onclick = e => { const p = this.under(e, true); if (!p) return; if (p.spot) this.jump(p.spot); else if (p.ok) this.jump(p); };
+    c.onwheel = e => { e.preventDefault(); const p = this.under(e, false); if (!p) return; const k = cl(exp(e.deltaY * .0015), .6, 1.6), b = this.to || this.box, w = (b[2] - b[0]) * k; if (w < 12 || w > 260) return; this.box = [p.x + (b[0] - p.x) * k, p.v + (b[1] - p.v) * k, p.x + (b[2] - p.x) * k, p.v + (b[3] - p.v) * k]; this.to = null; this.paint(); };
     this.box = null; this.floor(this.floors().includes(you_().f) ? you_().f : 0); s.focus({preventScroll: true});
   },
 
@@ -90,9 +90,10 @@ const Pause = {
   look(b) { this.to = b; if (!this.box || matchMedia('(prefers-reduced-motion:reduce)').matches) { this.box = b; this.to = null; this.fit(); return; } const from = this.box, t0 = performance.now(), go = () => { if (this.to !== b || this.page !== 'map') return; const k = min(1, (performance.now() - t0) / 380); this.box = from.map((q, i) => mix(q, b[i], sm(k))); if (k === 1) this.to = null; this.paint(); if (k < 1) requestAnimationFrame(go); }; go(); },
   light(q) { if (this.over === q) return; this.over?.row?.classList.remove('lit'); this.over = q; q?.row?.classList.add('lit'); this.paint(); },
   fit() { const c = this.canvas, r = min(2, devicePixelRatio || 1); c.width = c.clientWidth * r; c.height = c.clientHeight * r; this.paint(); },
-  under(e) {
-    const r = this.canvas.getBoundingClientRect(), a = e.clientX - r.left, b = e.clientY - r.top, m = this.m, x = m.x(a), v = m.v(b); let spot = null, d = 20; for (const q of m.pins) { const l = hypot(q.px - a, q.py - b); if (l < d) { d = l; spot = q.q; } else if (q.box && a > q.box[0] && a < q.box[2] && b > q.box[1] && b < q.box[3]) { spot = q.q; d = 0; } }
-    return {x, v, f: this.f, spot, ok: spot ? null : this.stand(x, v, this.f, .9)};
+  under(e, checkWalk = true) {
+    const m = this.m; if (!m) return null;
+    const r = this.canvas.getBoundingClientRect(), a = e.clientX - r.left, b = e.clientY - r.top, x = m.x(a), v = m.v(b); let spot = null, d = 20; for (const q of m.pins) { const l = hypot(q.px - a, q.py - b); if (l < d) { d = l; spot = q.q; } else if (q.box && a > q.box[0] && a < q.box[2] && b > q.box[1] && b < q.box[3]) { spot = q.q; d = 0; } }
+    return {x, v, f: this.f, spot, ok: spot || !checkWalk ? null : this.stand(x, v, this.f, .9)};
   },
   paint() {
     const c = this.canvas, g = c.getContext('2d'), w = c.width, h = c.height, u = w / c.clientWidth || 1, B = this.box; if (!w || !B) return; const s = min(w / (B[2] - B[0]), h / (B[3] - B[1])), ox = w / 2 - s * (B[0] + B[2]) / 2, oy = h / 2 + s * (B[1] + B[3]) / 2, X = x => ox + s * x, Y = v => oy - s * v, dark = this.root.classList.contains('dusk'), me = you_();
@@ -100,7 +101,8 @@ const Pause = {
     g.clearRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round'; this.w.plan(g, X, Y, s, this.f, ['', road, path, floor_, far, ink]);
     const pins = [], put = [], size = 14 * u, here = this.spots.filter(q => q.f === this.f); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${size}px Hind, "Segoe UI", sans-serif`;
     for (const q of here) pins.push({q, px: X(q.x) / u, py: Y(q.v) / u}); for (const p of pins) put.push([p.px * u, p.py * u, 6 * u, 7 * u]); if (me.f === this.f) put.push([X(me.x), Y(me.v), 9 * u, 11 * u]);
-    for (const p of [...pins].sort((a, b) => (b.q === this.over) - (a.q === this.over) || (b.q.first || 0) - (a.q.first || 0))) { const x = p.px * u, wd = g.measureText(p.q.name).width / 2 + 3 * u, on = p.q === this.over, y = [-17, 18, -34, 35].map(k => p.py * u + k * u).find(y => on || x - wd > 0 && x + wd < w && y > size && y < h - size && !put.some(r => abs(r[0] - x) < r[2] + wd && abs(r[1] - y) < r[3] + size * .62)); if (y === undefined) continue; put.push([x, y, wd, size * .62]); p.y = y; p.box = [(x - wd) / u, (y - size * .8) / u, (x + wd) / u, (y + size * .8) / u]; }
+    for (const p of [...pins].sort((a, b) => (b.q.first || 0) - (a.q.first || 0))) { const x = p.px * u, wd = g.measureText(p.q.name).width / 2 + 3 * u, y = [-17, 18, -34, 35].map(k => p.py * u + k * u).find(y => x - wd > 0 && x + wd < w && y > size && y < h - size && !put.some(r => abs(r[0] - x) < r[2] + wd && abs(r[1] - y) < r[3] + size * .62)); if (y === undefined) continue; put.push([x, y, wd, size * .62]); p.y = y; p.box = [(x - wd) / u, (y - size * .8) / u, (x + wd) / u, (y + size * .8) / u]; }
+    for (const p of pins) if (p.q === this.over && p.y === undefined) { const x = p.px * u, wd = g.measureText(p.q.name).width / 2 + 3 * u; p.y = cl(p.py * u - 17 * u, size, h - size); p.box = [(x - wd) / u, (p.y - size * .8) / u, (x + wd) / u, (p.y + size * .8) / u]; }
     for (const p of pins) { const on = p.q === this.over; g.fillStyle = this.late ? ink : brand; g.strokeStyle = halo; g.lineWidth = 2 * u; g.beginPath(); g.arc(p.px * u, p.py * u, (on ? 8 : 4.5) * u, 0, 7); g.fill(); g.stroke(); }
     for (const p of [...pins].sort((a, b) => (a.q === this.over) - (b.q === this.over))) if (p.y !== undefined) { const on = p.q === this.over; g.lineWidth = (on ? 7 : 4) * u; g.strokeStyle = halo; g.strokeText(p.q.name, p.px * u, p.y); g.fillStyle = on ? brand : ink; g.fillText(p.q.name, p.px * u, p.y); }
     if (me.f === this.f) { g.save(); g.translate(X(me.x), Y(me.v)); g.rotate(me.h); g.fillStyle = ink; g.strokeStyle = halo; g.lineWidth = 2 * u; g.beginPath(); g.moveTo(0, -12 * u); g.lineTo(8.5 * u, 9 * u); g.lineTo(0, 5 * u); g.lineTo(-8.5 * u, 9 * u); g.closePath(); g.fill(); g.stroke(); g.restore(); }

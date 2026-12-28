@@ -268,7 +268,7 @@ const Trap = {
     const realClock = Sky.pick === 'now' || /^\d{1,2}:\d\d$/.test(Sky.pick);
     const startClock = cur >= Haunt.START && cur < Haunt.END ? cur : Haunt.START;
     Stray.stop(); Wash.clear(); Wreck.heal(); // a new game: everything is whole
-    this.look(); const g = this.gate, near = this.past(w) < 14 && w.f === 0; Offering.seen = Photos.told = 0; Offering.pairs = null; this.gone_ = false; Object.assign(this, {on: true, t: 0, has: false, up: 0, dropped: false, held: [], heard: null, quiet: 0, ran: 0, jingle_: 0, slamming: null, had_: null, flips: [], used: [], rows: [], lines: [], line: 0, search: 30, seeks: 0, cracks: 0, had: false, opening: false, free: false, start: null, shook: 0, jolt: 0, lamp: true, grip: null, lean: null, pant: 0, plugged: false, there: false, plug: null, chained: 0, taught: {}, went: false, knows: false, turnedBack: false, dare: false, remAt: 2.8, remN: 0, clock: startClock, realClock}); /* keeps real-world or ?time=HH:MM arrival time */ Gust.begin(); this.fakes = []; this.tags_ = floor(random() * 10); this.wrongs_ = 0; this.leave_(); this.drop(0); Own.place.reach = 1.15;
+    this.look(); const g = this.gate, near = this.past(w) < 14 && w.f === 0; Offering.seen = Photos.told = 0; Offering.pairs = null; this.gone_ = false; Object.assign(this, {on: true, t: 0, has: false, up: 0, dropped: false, held: [], heard: null, quiet: 0, ran: 0, jingle_: 0, slamming: null, had_: null, flips: [], used: [], rows: [], lines: [], line: 0, search: 30, seeks: 0, cracks: 0, had: false, opening: false, free: false, start: null, shook: 0, jolt: 0, lamp: true, grip: null, lean: null, pant: 0, plugged: false, there: false, plug: null, chained: 0, taught: {}, went: false, knows: false, turnedBack: false, dare: false, remAt: 2.8, remN: 0, clock: startClock, realClock, mateAt: 36 + random() * 14, mateSent: false, mateReplied: false, mateKey: ['pintu', 'mampi', 'joy', 'dipu'][floor(random() * 4)], helpSent: 0, unknownSent: false, caughtT: 0}); /* keeps real-world or ?time=HH:MM arrival time */ Gust.begin(); this.fakes = []; this.tags_ = floor(random() * 10); this.wrongs_ = 0; this.leave_(); this.drop(0); Own.place.reach = 1.15; if (typeof Desk !== 'undefined') Desk.resetNightChats?.();
     Sky.pick = 'story'; Sky.since = -1e9; Sky.keptAt = -1e9; Haunt.alive = 1; Haunt.rang = startClock >= Haunt.CHASE; Haunt.bells = 0; Haunt.next = 60; Haunt.small = 24; Haunt.hold = 12;
     this.say(near ? .9 : 1.5, ...this.why()); if (App.phase === 'go') { App.stop(); Voice.stop(); App.caption = ''; } document.body.classList.add('trapped', 'low');
   },
@@ -285,7 +285,13 @@ const Trap = {
     return extra ? `${place} (${extra})` : place;
   },
   /** Every day the same. And after they have once been given, something about it isn't right. */
-  why() { let n = 0; try { n = +localStorage.getItem('nights') || 0; localStorage.setItem('nights', n + 1); } catch { /* every night is the first one */ } return n && Photos.given ? ['My charger. I forgot it again.', .7, '…Didn’t I already come back for it?'] : [n ? ['My charger. Again.', 'Every day. Every single day I forget it.', 'Just my charger. In and out.', 'One of these days I’ll tie it to my bag.'][(n - 1) % 4] : 'Just my charger. Two minutes.']; },
+  why() {
+    let n = 0; try { n = +localStorage.getItem('nights') || 0; localStorage.setItem('nights', n + 1); } catch { /* every night is the first one */ }
+    const gate = 'Why is the gate still open? Wasn’t it supposed to be closed?';
+    if (n && Photos.given) return [gate, .6, 'My charger. I forgot it again.', .7, '…Didn’t I already come back for it?'];
+    const line = n ? ['My charger. Again.', 'Every day. Every single day I forget it.', 'Just my charger. In and out.', 'One of these days I’ll tie it to my bag.'][(n - 1) % 4] : 'Just my charger. Two minutes.';
+    return [gate, .6, line];
+  },
   /** The charger: still where they left it that afternoon, in a room whose sign there is only one of. */
   leave_() { const n = {}; for (const r of new Set(this.spots.map(s => `${s.room}|${s.f}|${this.houses.indexOf(s.h_)}`))) { const a = r.split('|')[0]; n[a] = (n[a] || 0) + 1; } const all = this.spots.filter(s => s.h_ && !s.hang && s.room && n[s.room] === 1 && s.room !== this.left && s.room.length < 34 && /^[A-Z]/.test(s.room) && !/class|toilet|ladies|gents|director|store|building|out:/i.test(s.room)), mine = all.filter(s => s.h_ === this.house), some = random() < .93 && mine.length ? mine : all, rooms = [...new Set(some.map(s => s.room))], r = rooms[floor(random() * rooms.length)], q = some.filter(s => s.room === r); this.plug = q[floor(random() * q.length)] || null; this.left = r; },
   /** In a building, and not only under its porch. */
@@ -313,7 +319,40 @@ const Trap = {
   toward(w, x, v, far = 16) { const d = hypot(x - w.x, v - w.v), k = min(1, far / (d || 1)); return [w.x + (x - w.x) * k, w.v + (v - w.v) * k]; },
   /** One link of the chain over the bars. */
   link(k, w = Haunt.w) { if (!Night.c) return; const o = Night.from(...this.toward(w, this.gate.x, this.gate.v), .6); for (let i = 0; i < 4; i++) { const f = 1500 + 1500 * random(); Night.rush(o, f, f * .7, .045, .34 * k, {q: 6, at: i * .035 + .02 * random(), soft: .001}); Night.tone(o, f * .8, f * .78, .10, .05 * k, {type: 'triangle', at: i * .035, soft: .001}); } },
-  /** Everything as it was. */
+  /** Real in-world photo of the charger inside the same room (never through an outside window), pitched down onto it. */
+  plugShot(night = false) {
+    const p = this.plug; if (!p) return null;
+    const f = p.f || 0, y0 = Own.ys[f] || 0, ly = p.y - y0;
+    const rm = Own.roomAt?.({x: p.x, v: p.v, f, y: y0}), inP = Own.place.indoors(p.x, p.v, y0);
+    const tryFind = (strictRoom, dists) => {
+      for (const d of dists) {
+        for (let i = 0; i < 12; i++) {
+          const a = (p.h || 0) + i * PI / 6;
+          const cx = p.x + sin(a) * d, cv = p.v + cos(a) * d;
+          if (Own.place.hit(cx, cv, .20, y0)) continue;
+          if (Own.place.indoors(cx, cv, y0) !== inP) continue;
+          if (strictRoom && rm?.set && !rm.set.has(floor(cx / .25) + ',' + floor(cv / .25))) continue;
+          if (!Own.clearLine(p.x, p.v, cx, cv, p.y + .18, .05, .30)) continue;
+          if (!Own.clearLine(p.x, p.v, cx, cv, y0 + 1.05, .05, .30)) continue;
+          const camY = max(ly + .46, 1.18);
+          return {
+            x: cx, v: cv, y: camY, f, h: atan2(p.x - cx, p.v - cv), p: atan2(camY - ly, d),
+            fov: .78, night, lamp: night ? .78 : undefined,
+            who: r => this.white(r, p),
+          };
+        }
+      }
+      return null;
+    };
+    const lyCam = max(ly + .48, 1.2);
+    return tryFind(true, [.92, 1.25, 1.65, 2.05])
+      || tryFind(false, [.92, 1.25, 1.65, 2.05])
+      || {
+        x: p.x, v: p.v + 1.2, y: lyCam, f, h: PI, p: atan2(lyCam - ly, 1.2),
+        fov: .84, night, lamp: night ? .78 : undefined,
+        who: r => this.white(r, p),
+      };
+  },
   stop() { if (!this.on) return; this.on = false; if (typeof Desk !== 'undefined') Desk.clearPing(); if (typeof Bag !== 'undefined') Bag.clear(); Wash.clear(); Gust.begin(); Stray.stop(); this.leaving = null; document.body.classList.remove('leaving'); if (Haunt.w) Haunt.w.palm = null; Own.place.reach = 1.7; this.release(); for (const d of this.all || []) if (d.broken || d.mine) { d.broken = d.mine = false; d.open = !!d.o.o?.open; } this.heard = null; this.quiet = 0; if (this.hide) this.come(true); const g = this.gate; Own.place.swing.set(g.o.id, 1); g.wing.off = false; g.bar.off = true; this.chained = 0; this.shutAt = undefined; this.shut(); this.guide = null; this.prints = []; this.lines = []; this.line = 0; this.key = null; this.plug = null; this.fakes = []; this.has = this.plugged = false; this.lamp = true; this.dark = 0; document.body.classList.remove('hiding', 'trapped', 'low'); },
   tick(dt, w, want) {
     this.talk(dt); if (Own.scene && !Own.scene.twist) Own.scene.twist = t => this.twist(t); if (!want) this.lamp = true; else if (this.on && Glass.dead && this.lamp && !Haunt.frozen) { this.lamp = false; if (!this.gone_) { this.gone_ = true; this.say(...(Glass.spentAll ? [1.3, 'No. No, no. Stay with me.', 1.1, 'It used the last of it on her.', .8, 'If she finds me again, nothing will stop her.'] : Glass.empty ? ['The phone. It’s dead.', .8, 'I should have gone back for it.'] : [1.5, 'No. No, no. The light.', 1.2, 'It was keeping her away.'])); } } this.dark += ((this.lamp ? 0 : 1) - this.dark) * min(1, dt * (this.lamp ? 6 : .5)); if (!this.find()) return; if (Dawn.on || this.leaving) return; if (!want || !Haunt.on) { if (this.on && !want) this.stop(); if (!want) this.over = false; Stare.clear(); return; } Stare.tick(dt, w); if (!this.on) { if (!this.over && !Haunt.frozen && !Den.locked && this.ready() && !Haunt.her && this.inside(w)) { this.shutAt = undefined; this.begin(w); } return; }
@@ -345,6 +384,18 @@ const Trap = {
         this.remN++;
       }
     }
+    if (!this.plugged && this.plug && !Glass.dead && !Haunt.frozen && !Stray.on && !this.opening && !this.free && typeof Desk !== 'undefined' && Desk.nightMateMsg) {
+      if (!this.mateSent && this.went && (this.mateAt -= dt) <= 0) {
+        this.mateSent = true;
+        Desk.nightMateMsg(this.mateKey);
+      }
+      if (this.cracks >= 1) this.caughtT = (this.caughtT || 0) + dt;
+      if (!this.unknownSent && (this.helpSent >= 3 || (this.cracks >= 1 && this.caughtT >= 40))) {
+        this.unknownSent = true;
+        const room = this.PLAIN[this.roomOf(this.plug)] || this.plug.room || 'one of the rooms inside';
+        Desk.nightUnknownMsg(room);
+      }
+    }
     { const k = this.key; if (k && !this.has && !Haunt.frozen && !this.hide && k.f === w.f && (this.ring -= dt) <= 0) { const l = hypot(k.x - w.x, k.v - w.v), far = 3 + 1.5 * Gust.level; if (l < far) { this.ring = 9 + 7 * random() - 1.5 * Gust.level; this.jingle(k.x, k.v, .16 + (.30 + .06 * Gust.level) * (1 - l / far)); if (!this.taught.ring && this.knows && !this.lines.length && this.line <= 0) { this.taught.ring = true; this.say(.5, 'That was a key. Close by.'); } } else this.ring = .4; } } // a draught moves it
     this.sound(dt, w); this.think(dt, w); Gust.tick(dt, w); Offering.tick(w); Photos.tick(w); Wash.tick(dt, w);
     if (this.hide) { const q = this.hide; Haunt.next = max(Haunt.next, 6); Haunt.small = max(Haunt.small, 6); Haunt.grace = max(Haunt.grace, 3); if (!Haunt.frozen && !Haunt.her && (this.search -= dt) <= 0) { this.search = 45 + 40 * random(); if (!this.seeks || random() < .75) this.come_(w); } w.path = null; }
@@ -357,7 +408,7 @@ const Trap = {
   from_() { return this.start ??= this.clock; },
   near(w, x, v, r) { return hypot(x - w.x, v - w.v) < r; },
   /** She has them again: whatever they carried is gone, and lies on another storey than the one they'll wake on. */
-  caught(den) { if (!this.on) return; this.shut(); Wash.stop(); if (this.hide) this.come(true); this.cracks++; this.flip(den ? den.f : 0); this.had = this.has; this.opening = false; this.up = 0; if (this.free) { this.free = false; this.lock(); } this.lamp = true; this.lines = []; if (!Stray.on) this.drop(den ? den.f : 0); },
+  caught(den) { if (!this.on) return; if (typeof Desk !== 'undefined' && Desk.app) Desk.leave(); this.shut(); Wash.stop(); if (this.hide) this.come(true); this.cracks++; this.flip(den ? den.f : 0); this.had = this.has; this.opening = false; this.up = 0; if (this.free) { this.free = false; this.lock(); } this.lamp = true; this.lines = []; if (!Stray.on) this.drop(den ? den.f : 0); },
   /** Out of the store room. */
   out() { if (this.on) this.hush(22); if (this.on && !this.plugged && !Glass.dead && this.cracks >= 1) this.remAt = 2.0; if (this.on) this.say(1.2, this.had && this.knows ? 'The key. It’s gone.' : Glass.spentAll ? (this.knows ? 'No phone. No light. Just the key, and out.' : 'No phone. No light. I have to get out of here.') : this.cracks === 1 && !Glass.dead ? 'It was the phone. It lit up, and she let go.' : !this.knows ? 'I have to get out of here.' : this.plugged ? 'Keep moving. Find the key.' : 'Keep moving. The charger. The key.'); this.had = false; },
   /** Only on a campus where nothing waits for them (offer.js); everywhere else it ends in dawn.js. Out. Their feet carry on by themselves; and then the building behind them screams. Nothing more is explained. */
@@ -398,8 +449,13 @@ const Trap = {
     { const n = Lore.nightOffer?.(w, at); if (n) return n; }
     if (w.f === 0 && !this.opening && this.chained === 1 && at(...G.along, 2.1, .8)) return {p: [G.along[0], 1.12, G.along[1]], text: !this.has ? 'Try the gate' : this.dare && !this.plugged ? 'Just leave' : 'Unlock', do: () => this.has && (this.plugged || this.dare || Glass.dead) ? Wash.slips() ? Wash.slip() : this.unlock() : this.shake()};
     const wash = Wash.offer(w, at); if (wash) return wash;
-    if (this.lean) return this.lean.t > 1.6 ? {fixed: true, text: 'Open', grip: true, do: () => { const d = this.lean.d; this.lean = null; this.unshut(d, w); }} : null; if (near && abs(this.at_(near, w.x, w.v)[1]) > .32) return {p: [near.o.x, near.y + 1.1, near.o.v], text: this.closed(near) ? 'Open' : 'Close', grip: true, do: () => this.press(near, w)};
-    if (w.go > .35) return null; let best = null, far = 9; for (const q of this.hides) if (!q.gone && y(q) && at(...q.c, q.kind === 'in' ? 1.15 : 1.35, .5)) { const d = hypot(q.c[0] - w.x, q.c[1] - w.v); if (d < far) { far = d; best = q; } } return best && {p: [best.c[0], Own.place.ys[w.f] + (w.y - Own.place.ys[w.f]) + (best.kind === 'in' ? 1.2 : .8), best.c[1]], text: best.kind === 'in' ? 'Hide' : 'Get under', do: () => this.enter(best)};
+    let best = null, far = 9;
+    for (const q of this.hides) if (!q.gone && y(q) && at(...q.c, q.kind === 'in' ? 2.0 : 2.2, .85)) { const d = hypot(q.c[0] - w.x, q.c[1] - w.v); if (d < far) { far = d; best = q; } }
+    const hideOffer = best && {p: [best.c[0], Own.place.ys[w.f] + (w.y - Own.place.ys[w.f]) + (best.kind === 'in' ? 1.2 : .8), best.c[1]], text: best.kind === 'in' ? 'Hide' : 'Get under', do: () => this.enter(best)};
+    if (this.lean) return this.lean.t > 1.6 ? {fixed: true, text: 'Open', grip: true, do: () => { const d = this.lean.d; this.lean = null; this.unshut(d, w); }} : null;
+    if (hideOffer && this.hunted(w)) return hideOffer;
+    if (near && abs(this.at_(near, w.x, w.v)[1]) > .32) return {p: [near.o.x, near.y + 1.1, near.o.v], text: this.closed(near) ? 'Open' : 'Close', grip: true, do: () => this.press(near, w)};
+    return hideOffer;
   },
   act() { const q = this.offer(); if (q) q.do(); return !!q; },
   jingle(x, v, k = 1) { if (!Night.c) return; const o = Night.from(x, v, .3); for (let i = 0; i < 6; i++) { const f = 3400 + 2600 * random(); Night.tone(o, f, f * .99, .16 + .12 * random(), .05 * k, {at: i * .045 + .03 * random(), type: 'triangle', soft: .001}); } },

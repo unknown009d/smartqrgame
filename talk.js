@@ -129,6 +129,8 @@ const Talk = {
   },
   me: [[['', 'What? I… I don’t know what you mean.']], [['', 'Not here.'], .8, ['', 'Leave the campus.']], [['', 'It isn’t. It’s… it’s about nobody.'], 1, ['', 'Do you have family here?']]],
   working: [[['', 'I’m working.']], [['', 'I’m working. Really.']], [['', 'Not now. I’m working.']]], warning: [[['', 'You shouldn’t be here at night. Be careful.']], [['', 'I’m working.'], 1, ['', 'Take your charger.']]],
+  here: [[['', 'Um… nothing, sorry.']], [['', 'Just waiting for somebody. I think.']], [['', 'Checking my phone. No signal.']], [['', 'Wrong room… sorry.']], [['', 'Forgot what I came for.']], [['', 'Oh! I was just leaving.']]],
+  hereDark: [[['', 'Nothing. Sorry. Didn’t see you there.']], [['', 'Lost my charger… wait, no.']], [['', 'Counting the chairs. Sorry.']], [['', 'I wasn’t looking at you. Sorry.']], [['', 'Just… checking the time. It isn’t three yet.']], [['', 'Um… I’ll go.']]],
   follow: [['Why are you following me?', 'Yes? Do you want something?', 'Is there something on my back?'], ['Stop following me, please.', 'I said stop.', 'Go and follow your phone.'], ['Get away from me!', 'Leave me alone!']],
   class: [[['Teacher', 'Yes? We are in the middle of a class.']], [['Teacher', 'Please sit down or close the door.'], ['A voice', 'Close it, close it.']], [['Teacher', 'Eyes to the front, everybody.']]],
   classDark: [[['A voice', 'That’s the one.'], ['Another voice', 'Shh.']], [['A voice', 'Did you see the picture?'], ['Teacher', 'Quiet, please.'], .8, ['Teacher', '…Can I help you?']], [['Teacher', 'We were just talking about you.'], 1.2, ['Teacher', 'About the app, I mean.']]],

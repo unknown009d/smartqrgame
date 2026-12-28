@@ -56,7 +56,7 @@ Talk.Pintu = {
   askDesk: [
     [['', 'Just trying to follow the steps you told me. Still stuck on the push error though.']],
     [['', 'I pulled the folder, then some CONFLICT text came in red. Not sure which line to keep.']],
-    [['', 'Almost done reading this page. Give me two minutes, I will come sit beside you.']],
+    [['', 'Almost done reading this page.']],
     [['', 'Everything okay over at your desk? Call me if you want to walk outside.']],
   ],
   askRoam: [

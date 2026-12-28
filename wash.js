@@ -10,45 +10,63 @@ const Wash = {
   dirty: false, done: false, on: null, t: 0, glass: null, near: null, show: 0, wait: 0, told: 0, taps: null, LONG: 11.4, W: 330, H: 440,
   clear() { this.water(false); this.on = null; this.dirty = this.done = this.met = this.dry = this.saw = this.owed = this.tell = this.lost = false; this.told = 0; this.t = this.wait = 0; this.show = 0; this.body(); },
   body() { document.body.classList.toggle('stained', this.dirty && Trap.on); document.body.classList.toggle('washing', !!this.on); },
-  /** Every basin with a mirror over it that one can stand at: where, and how the mirror hangs. */
+  /** Every wash basin/tap anywhere that one can stand at, with mirror info when a mirror hangs over it. */
   basins() {
     if (this.of === Own.L) return this.taps; this.of = Own.L; const L = Own.L, P = Own.place, all = []; for (const o of L.objects) if (/^basins?$/.test(o.m)) {
-      const m = L.objects.filter(q => q.m === 'mirror' && q.f === o.f && hypot(q.x - o.x, q.v - o.v) < .7)[0]; if (!m) continue; const s = scaleOf(o), a = m.r * RAD, k = scaleOf(m), y = P.ys[o.f] + upAt(L, o.f, ...local(o, 0, .8)); let at = null; for (let z = .5; z < .8 && !at; z += .05) { const p = local(o, 0, z); if (!P.hit(...p, .22, y)) at = p; } if (!at) continue;
-      const y0 = footOf(L, m, Own.ys), e = made(L, m); all.push({o, f: o.f, y, x: at[0], v: at[1], h: atan2(o.x - at[0], o.v - at[1]), tap: local(o, 0, (o.m === 'basin' ? -.02 : -.06) * s[2]), bowl: [...local(o, 0, (o.m === 'basin' ? .02 : .03) * s[2]), .142 * s[0], .142 * s[2] * (o.m === 'basin' ? .8 : 1), o.r * RAD], n: [sin(a), cos(a)], m: [...local(m, 0, .030)], a, w: .54 * k[0], lo: y0 + .03 * k[1], hi: y0 + .77 * k[1]});
+      const m = L.objects.filter(q => q.m === 'mirror' && q.f === o.f && hypot(q.x - o.x, q.v - o.v) < .85)[0] || null, s = scaleOf(o), y = P.ys[o.f] + upAt(L, o.f, ...local(o, 0, .8));
+      const findStand = lx => { let p = null; for (let z = .45; z <= 1.15 && !p; z += .05) { const c = local(o, lx, z); if (!P.hit(...c, .22, y)) p = c; } return p || local(o, lx, .65 * s[2]); };
+      const stand = findStand(0), xs = o.m === 'basin' ? [0] : [0, -.7 * s[0], .7 * s[0]];
+      const taps = xs.map(lx => { const sp = lx ? findStand(lx) : stand, tp = local(o, lx, (o.m === 'basin' ? -.02 : -.06) * s[2]), bv = local(o, lx, (o.m === 'basin' ? .02 : .03) * s[2]); return {lx, x: sp[0], v: sp[1], h: atan2(tp[0] - sp[0], tp[1] - sp[1]), tap: tp, bowl: [...bv, .142 * s[0], .142 * s[2] * (o.m === 'basin' ? .8 : 1), o.r * RAD]}; });
+      const info = {o, f: o.f, y, x: stand[0], v: stand[1], h: atan2(o.x - stand[0], o.v - stand[1]), tap: taps[0].tap, bowl: taps[0].bowl, taps, hasMirror: !!m};
+      if (m) { const a = m.r * RAD, k = scaleOf(m), y0 = footOf(L, m, Own.ys); Object.assign(info, {n: [sin(a), cos(a)], m: [...local(m, 0, .030)], a, w: .54 * k[0], lo: y0 + .03 * k[1], hi: y0 + .77 * k[1]}); }
+      all.push(info);
     } return this.taps = all;
   },
+  /** True only while she is actively chasing, attacking, or right on top of the player. */
+  blocked(g, w) { return !!g && (/^(follow|snap|dash|crawl|climb|ambush)$/.test(g.state) || g.state === 'seek' && w && hypot(g.x - w.x, g.v - w.v) < 2.2); },
   /** Something is on the key. */
   stain() { if (this.done || this.dirty || Glass.dead || !this.basins().length) return false; this.dirty = true; this.wait = this.told = 0; this.body(); return true; },
   /** The key won't turn in fingers like these: not until they've washed, unless there is no time left for that at all. */
   slips() { return this.dirty && !Glass.dead && !Haunt.chase && Trap.clock < Haunt.CHASE; },
   slip() { const g = Trap.gate, w = Haunt.w; Night.lock(g.x, g.v); setTimeout(() => Trap.on && Trap.jingle(w.x, w.v, .8), 420); Trap.jolt = .5; if (this.t - (this.said ?? -9) < 6) return; this.said = this.t; Trap.lines = []; Trap.line = 0; Trap.say(.7, 'It slips. My fingers are all sticky.', .4, 'I have to wash this off first.'); this.wait = 0; },
-  /** What there is to do at a basin. */
+  /** What there is to do at any basin or tap. */
   offer(w, at) {
-    if (this.on) return null; if (!this.dirty) return null; const g = Haunt.her; if (g && g.state !== 'watch') return null; const q = this.basins().find(q => q.f === w.f && at(...q.tap, 1.5, .8) && Haunt.sees(w, {x: q.x, v: q.v})); if (q) return {p: [q.tap[0], q.y + 1.0, q.tap[1]], text: 'Wash your hands', do: () => this.begin(q)};
-    const s = Own.L.objects.find(o => o.m === 'kitchensink' && o.f === w.f && at(o.x, o.v, 1.3, .7)); return s && !this.dry ? {p: [s.x, w.y + .95, s.v], text: 'Turn the tap', do: () => { this.dry = true; Night.lock(s.x, s.v); Trap.lines = []; Trap.line = 0; Trap.say(.5, 'Nothing. Not a drop.', .4, 'The toilets, then.'); }} : null;
+    if (this.on || !this.dirty || this.blocked(Haunt.her, w)) return null;
+    let best = null, bestD = 99;
+    for (const q of this.basins()) {
+      if (q.f !== w.f || abs(q.y - w.y) > 1.0) continue;
+      for (const t of q.taps) {
+        const d = hypot(t.tap[0] - w.x, t.tap[1] - w.v);
+        if (d < bestD && at(t.tap[0], t.tap[1], 1.85, 1.05) && (d < .95 || Haunt.sees(w, {x: t.x, v: t.v}))) { bestD = d; best = {q, t}; }
+      }
+    }
+    if (best) { const {q, t} = best; return {p: [t.tap[0], q.y + 1.0, t.tap[1]], text: 'Wash your hands', do: () => this.begin(q, t)}; }
+    const s = Own.L.objects.find(o => o.m === 'kitchensink' && o.f === w.f && at(o.x, o.v, 1.7, 1.0));
+    return s && this.t - (this.dryAt ?? -9) > 2.5 ? {p: [s.x, w.y + .95, s.v], text: 'Turn the tap', do: () => { const again = this.dry; this.dry = true; this.dryAt = this.t; Night.lock(s.x, s.v); Trap.lines = []; Trap.line = 0; Trap.say(.5, again ? 'Still nothing. Not a drop.' : 'Nothing. Not a drop.', .4, 'The toilets, then.'); }} : null;
   },
-  begin(q) { if (this.on) return; const w = Haunt.w; Trap.lean = Trap.grip = null; Trap.lines = []; Trap.line = 0; this.on = {q, t: 0, nod: 0, ghost: null, over: this.met}; Object.assign(w, {path: null, turnTo: undefined}); this.squeak(q); this.water(true); this.body(); },
-  squeak(q) { if (!Night.c) return; const o = Night.from(...q.tap, .5); for (let i = 0; i < 5; i++) Night.tone(o, 1250 + 160 * i + 60 * random(), 1500 + 120 * i, .06, .035, {type: 'triangle', at: i * .085}); },
+  begin(q, t = q.taps[0]) { if (this.on) return; const w = Haunt.w; Trap.lean = Trap.grip = null; Trap.lines = []; Trap.line = 0; this.on = {q, t: 0, nod: 0, ghost: null, over: this.met || !q.hasMirror, x: t.x, v: t.v, h: t.h, tap: t.tap, bowl: t.bowl}; Object.assign(w, {path: null, turnTo: undefined}); this.squeak(q, t.tap); this.water(true, t.tap); this.body(); },
+  squeak(q, p = q.tap) { if (!Night.c) return; const o = Night.from(...p, .5); for (let i = 0; i < 5; i++) Night.tone(o, 1250 + 160 * i + 60 * random(), 1500 + 120 * i, .06, .035, {type: 'triangle', at: i * .085}); },
   /** Running water, for as long as the tap is open. */
-  water(on) {
+  water(on, p = this.on?.tap || this.on?.q?.tap) {
     const c = Night.c; if (!c) return; if (!on) { const s = this.flow; this.flow = null; if (s) { s.g.gain.setTargetAtTime(0, c.currentTime, .09); setTimeout(() => s.all.forEach(q => q.stop()), 700); } return; }
-    if (this.flow) return; const q = this.on.q, o = Night.from(...q.tap, .35), g = c.createGain(), all = []; Night.rush(o, 900, 900, .02, 1e-4); /* so that there is noise to take */ g.gain.value = 0; g.gain.setTargetAtTime(1, c.currentTime, .25); g.connect(o); for (const [f, z, l] of [[1900, .7, .16], [4300, 1.1, .07], [420, 1.6, .10]]) { const s = c.createBufferSource(), b = c.createBiquadFilter(), v = c.createGain(); s.buffer = Night.noise; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = z; v.gain.value = l; s.connect(b).connect(v).connect(g); s.start(0, random()); all.push(s); } this.flow = {g, all, o, at: c.currentTime};
+    if (this.flow) return; const o = Night.from(...p, .35), g = c.createGain(), all = []; Night.rush(o, 900, 900, .02, 1e-4); /* so that there is noise to take */ g.gain.value = 0; g.gain.setTargetAtTime(1, c.currentTime, .25); g.connect(o); for (const [f, z, l] of [[1900, .7, .16], [4300, 1.1, .07], [420, 1.6, .10]]) { const s = c.createBufferSource(), b = c.createBiquadFilter(), v = c.createGain(); s.buffer = Night.noise; s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = z; v.gain.value = l; s.connect(b).connect(v).connect(g); s.start(0, random()); all.push(s); } this.flow = {g, all, o, at: c.currentTime};
   },
   /** They walk away from it, or she has them. */
   stop() { if (!this.on) return; this.on = null; this.water(false); this.body(); },
   /** Where somebody can stand in that room so that the mirror shows them beside the one who looks: as far back as there is room. */
   place(q, back) {
+    if (!q.hasMirror) return null;
     const P = Own.place, [a, b] = q.n; let best = null, most = -9; for (let d = 1.0; d < 4.6; d += .1) for (let s = -1.4; s <= 1.4; s += .1) { const x = q.x + a * d + b * s, v = q.v + b * d - a * s; if (P.hit(x, v, .2, q.y) || room(q.x, q.v, atan2(x - q.x, v - q.v), 6) < hypot(x - q.x, v - q.v) - .05) continue; const D = (q.x - q.m[0]) * a + (q.v - q.m[1]) * b, half = q.w / 2 * (2 * D + d) / D, z = abs(s) * D / (2 * D + d) / (q.w / 2); if (abs(s) > half - .22 || abs(s) < (back ? .42 : .30)) continue; const k = back ? d - z * .5 : -abs(d - 1.0) - abs(abs(s) - .36); if (k > most) { most = k; best = {x, v, h: atan2(q.x - x, q.v - v)}; } } return best;
   },
-  looks(w, q) { return abs(ang(w.h - q.h)) < .55; },
+  looks(w, s) { return abs(ang(w.h - s.h)) < .55; },
   tick(dt, w) {
     this.t += dt; if (this.dirty && (Glass.dead || !Trap.on)) { this.dirty = false; this.body(); } this.think(dt, w); const s = this.on; if (!s) return; const q = s.q, calm = Haunt.calm, was = s.t, at = T => s.t >= T && was < T;
-    if (Haunt.frozen || Trap.hide || w.f !== q.f || Haunt.her && Haunt.her.state !== 'watch' || s.t > .9 && hypot(w.x - q.x, w.v - q.v) > .32) { this.stop(); return; }
-    if (s.t < .9) { const k = 1 - Math.exp(-dt * 8); w.x += (q.x - w.x) * k; w.v += (q.v - w.v) * k; w.h += ang(q.h - w.h) * (1 - Math.exp(-dt * 6)); w.path = null; }
-    Haunt.next = max(Haunt.next, 7); Haunt.small = max(Haunt.small, 7); Haunt.grace = max(Haunt.grace, 3); Trap.heard = null; const looks = this.looks(w, q); if (s.t < .9 || abs(ang(w.h - q.h)) < 1.5) s.t += dt; // with their back to it nothing gets clean
+    if (Haunt.frozen || Trap.hide || w.f !== q.f || this.blocked(Haunt.her, w) || s.t > .9 && hypot(w.x - s.x, w.v - s.v) > .42) { this.stop(); return; }
+    if (s.t < .9) { const k = 1 - Math.exp(-dt * 8); w.x += (s.x - w.x) * k; w.v += (s.v - w.v) * k; w.h += ang(s.h - w.h) * (1 - Math.exp(-dt * 6)); w.path = null; }
+    Haunt.next = max(Haunt.next, 7); Haunt.small = max(Haunt.small, 7); Haunt.grace = max(Haunt.grace, 3); Trap.heard = null; const looks = this.looks(w, s); if (s.t < .9 || abs(ang(w.h - s.h)) < 1.5) s.t += dt; // with their back to it nothing gets clean
     // Down at the water, up, down again; and then up
     const down = calm ? 0 : .60 * (sm((s.t - .5) / 1.0) * (1 - sm((s.t - 3.7) / 1.1)) + sm((s.t - 5.5) / .9) * (1 - sm((s.t - 7.7) / 1.2))); s.nod += (down * (looks ? 1 : 0) - s.nod) * min(1, dt * 7);
-    if (at(1.7)) Trap.say('It won’t come off.'); if (at(7.0)) { s.who = this.place(q, true); Night.drone(0); }
+    if (at(1.7)) Trap.say('It won’t come off.'); if (at(7.0) && q.hasMirror) { s.who = this.place(q, true); Night.drone(0); }
     if (s.who && !s.ghost && s.t > 7.2 && !s.over) { s.ghost = {...s.who, seen: 0, off: 0}; this.met = true; }
     const g = s.ghost; if (g) {
       const up = s.nod < .22 && looks; if (up) { g.seen += dt; g.off = 0; } else if (g.seen) g.off += dt; if (g.seen && !g.near && g.off > .25 || g.seen > (calm ? 1.6 : 2.3) && !g.near) { // they looked away, or long enough
@@ -56,12 +74,12 @@ const Wash = {
       else if (g.near && (g.seen > 1.05 || g.off > .1)) { Haunt.out = .55; Night.click(); s.ghost = null; s.over = true; }
       if (s.t > this.LONG - .4 && !s.over) s.t = this.LONG - .4; // the water runs on as long as she's there
     }
-    if (s.over && !this.saw && s.t > 8.4) { this.saw = true; s.dark = 2.4; } if (s.dark) s.dark = max(0, s.dark - dt * (looks && s.nod < .3 ? 1 : .2)); /* it waits for them to look */ if (s.t < this.LONG || s.dark > .35) return; this.finish(w, q);
+    if (s.over && !this.saw && s.t > 8.4) { this.saw = true; s.dark = q.hasMirror ? 2.4 : 0; } if (s.dark) s.dark = max(0, s.dark - dt * (looks && s.nod < .3 ? 1 : .2)); /* it waits for them to look */ if (s.t < this.LONG || s.dark > .35) return; this.finish(w, q, s.tap);
   },
-  finish(w, q) {
-    this.stop(); this.squeak(q); this.dirty = false; this.done = true; this.body(); Trap.lines = []; Trap.line = 0; Trap.say(.9, 'Clean.'); if (this.below()) { this.lost = Trap.has; this.owed = this.tell = true; Photos.told = 0; Trap.drop(w.f); } if (Night.c) for (const [i, t] of [1.3, 2.6, 4.4].entries()) Night.tone(Night.from(...q.tap, .8), 950 + 200 * random(), 1900, .06, .13 - .03 * i, {at: t});
+  finish(w, q, tap = q.tap) {
+    this.stop(); this.squeak(q, tap); this.dirty = false; this.done = true; this.body(); Trap.lines = []; Trap.line = 0; Trap.say(.9, 'Clean.'); if (this.below()) { this.lost = Trap.has; this.owed = this.tell = true; Photos.told = 0; Trap.drop(w.f); } if (Night.c) for (const [i, t] of [1.3, 2.6, 4.4].entries()) Night.tone(Night.from(...tap, .8), 950 + 200 * random(), 1900, .06, .13 - .03 * i, {at: t});
     // Somebody else has been at the glass, from the other side; and the water could be heard all along the corridor
-    this.mark = {x: q.m[0] - q.n[0] * .012 + q.n[1] * q.w * .27, v: q.m[1] - q.n[1] * .012 - q.n[0] * q.w * .27, y: mix(q.lo, q.hi, .30), r: q.a, d: 0, f: q.f, k: .84, old: .05, mirror: true}; Trap.prints.push(this.mark); const d = this.door(q); if (d && random() < .62) Trap.hear(...d, q.f); if (Trap.heard) { Trap.heard.t = 6.5 + 3 * random(); Trap.say(.8, 'Steps. Somebody heard the water.', ...(Trap.lamp ? ['The light. Turn off the light.'] : ['Don’t move.'])); } else { Trap.say(.5, 'Now out of here.'); Trap.hush(14 + 8 * random()); }
+    if (q.hasMirror) { this.mark = {x: q.m[0] - q.n[0] * .012 + q.n[1] * q.w * .27, v: q.m[1] - q.n[1] * .012 - q.n[0] * q.w * .27, y: mix(q.lo, q.hi, .30), r: q.a, d: 0, f: q.f, k: .84, old: .05, mirror: true}; Trap.prints.push(this.mark); } const d = this.door(q); if (d && random() < .62) Trap.hear(...d, q.f); if (Trap.heard) { Trap.heard.t = 6.5 + 3 * random(); Trap.say(.8, 'Steps. Somebody heard the water.', ...(Trap.lamp ? ['The light. Turn off the light.'] : ['Don’t move.'])); } else { Trap.say(.5, 'Now out of here.'); Trap.hush(14 + 8 * random()); }
   },
   /** Where the key waits for them: in the Director's room, as close below this year's photo as anything stands. */
   below() { const p = Photos.place().at(-1); return p && Trap.spots.filter(s => !s.hang && Trap.roomOf(s) === 'director').sort((a, b) => hypot(a.x - p.x, a.v - p.v) - hypot(b.x - p.x, b.v - p.v))[0] || null; },
@@ -79,7 +97,7 @@ const Wash = {
 
   // ---- The mirror ----
   /** The one they stand before, close enough to see anything in it. */
-  facing(w) { if (!Trap.on || Haunt.frozen || Trap.hide || !Own.on) return null; return this.basins().find(q => q.f === w.f && (w.x - q.m[0]) * q.n[0] + (w.v - q.m[1]) * q.n[1] > .22 && hypot(w.x - q.m[0], w.v - q.m[1]) < (LIGHT ? 2 : 3.4) && abs(ang(atan2(q.m[0] - w.x, q.m[1] - w.v) - w.h)) < 1.15 && room(w.x, w.v, atan2(q.m[0] - w.x, q.m[1] - w.v), 4) > hypot(q.m[0] - w.x, q.m[1] - w.v) - .55) || null; },
+  facing(w) { if (!Trap.on || Haunt.frozen || Trap.hide || !Own.on) return null; return this.basins().find(q => q.hasMirror && q.f === w.f && (w.x - q.m[0]) * q.n[0] + (w.v - q.m[1]) * q.n[1] > .22 && hypot(w.x - q.m[0], w.v - q.m[1]) < (LIGHT ? 2 : 3.4) && abs(ang(atan2(q.m[0] - w.x, q.m[1] - w.v) - w.h)) < 1.15 && room(w.x, w.v, atan2(q.m[0] - w.x, q.m[1] - w.v), 4) > hypot(q.m[0] - w.x, q.m[1] - w.v) - .55) || null; },
   /** The room as it looks from behind the glass, before the picture itself is drawn. [cam]: their eyes, over the floor they stand on. */
   look(w, cam) {
     const q = this.near = this.facing(w), s = Own.scene; if (!q || !s) { this.fresh = false; return; } const gl = s.gl; if (this.fresh && LIGHT && (this.skip = !this.skip)) return; let W = LIGHT ? 180 : this.W, H = round(W * (q.hi - q.lo) / q.w); if (gl.canvas.width < W || gl.canvas.height < H) return;
@@ -117,7 +135,7 @@ void main(){ vec2 e = min(U, 1. - U) * vec2(.72, 1.); float edge = smoothstep(.0
   },
   draw(r) {
     if (this.inside) return; const q = this.fresh, gl = r.gl, cam = r.cam; if (q && this.gl === gl && cam) { const {u} = this.p, old = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.useProgram(this.p.p); gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniform3f(u.at, q.m[0], q.lo, -q.m[1]); const yaw = atan2(...q.n); gl.uniform3f(u.side, cos(yaw), 0, sin(yaw)); gl.uniform2f(u.size, q.w, q.hi - q.lo); gl.uniform1i(u.pic, 0); gl.bindTexture(gl.TEXTURE_2D, this.tex); const ink = r.ink?.ok && r.ink; if (ink) ink.shapes(false); gl.bindVertexArray(this.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); if (ink) ink.shapes(true); gl.bindTexture(gl.TEXTURE_2D, old); gl.useProgram(r.lit.p); gl.bindVertexArray(null); }
-    const s = this.on; if (!s) return; if (Trap.has && !s.over) { const [kx, kv] = local(s.q.o, .215 * scaleOf(s.q.o)[0], .13); Trap.gold(r, {x: kx, v: kv, y: s.q.y + .868, h: s.q.h + .6}); } r.rise = 0; const p = s.q.tap, y = s.q.y, k = sm((s.t - .2) / .5), clean = sm((s.t - 1.5) / 8), col = [mix(.20, .62, clean), mix(.035, .70, clean), mix(.030, .72, clean)]; if (k < .05) return; const j = i => .0022 * sin(this.t * 31 + i * 2.1); let was = [p[0], y + .955, p[1]]; for (let i = 1; i <= 4; i++) { const n = [p[0] + j(i), y + mix(.955, .842, i / 4), p[1] + j(i + 3)]; r.bar(was, n, .0075 * k, [.70, .78, .80]); was = n; } // the water, and what it takes along
-    const [bx, bv, b1, b2, turn] = s.q.bowl; r.orb(bx, y + .838, bv, b1 * k, .0045, col, b2 * k, turn); for (let i = 0; i < 6; i++) { const a = i * 2.4 + this.t * 5, l = .015 + .045 * ((this.t * 1.7 + i * .37) % 1); r.orb(p[0] + l * cos(a), y + .846, p[1] + l * sin(a), .006, .004, col.map(c => min(1, c * 1.25 + .05))); }
+    const s = this.on; if (!s) return; if (Trap.has && !s.over) { const [kx, kv] = local(s.q.o, .215 * scaleOf(s.q.o)[0], .13); Trap.gold(r, {x: kx, v: kv, y: s.q.y + .868, h: s.h + .6}); } r.rise = 0; const p = s.tap || s.q.tap, y = s.q.y, k = sm((s.t - .2) / .5), clean = sm((s.t - 1.5) / 8), col = [mix(.20, .62, clean), mix(.035, .70, clean), mix(.030, .72, clean)]; if (k < .05) return; const j = i => .0022 * sin(this.t * 31 + i * 2.1); let was = [p[0], y + .955, p[1]]; for (let i = 1; i <= 4; i++) { const n = [p[0] + j(i), y + mix(.955, .842, i / 4), p[1] + j(i + 3)]; r.bar(was, n, .0075 * k, [.70, .78, .80]); was = n; } // the water, and what it takes along
+    const [bx, bv, b1, b2, turn] = s.bowl || s.q.bowl; r.orb(bx, y + .838, bv, b1 * k, .0045, col, b2 * k, turn); for (let i = 0; i < 6; i++) { const a = i * 2.4 + this.t * 5, l = .015 + .045 * ((this.t * 1.7 + i * .37) % 1); r.orb(p[0] + l * cos(a), y + .846, p[1] + l * sin(a), .006, .004, col.map(c => min(1, c * 1.25 + .05))); }
   },
 };

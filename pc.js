@@ -4,7 +4,7 @@
 // throws them out while they read, and calls that nobody ever takes. Photos and videos are drawn by the campus itself.
 const Desk = {
   on: false, watched: new Set(), shots: new Map(), wait: [], vid: null, chat: null, activeChat: null, chats: null, app: '', t: 0,
-  init(use) { this.use = use; this.el = document.getElementById('pc'); this.apps = document.getElementById('apps'); for (const [k, name, i] of [['web', 'Xoogle', 'globe'], ['xocial', 'Xocial', 'users'], ['chats', 'Xhatsapp', 'chat'], ['calls', 'Phone', 'phone']]) document.getElementById('icons').append(h_('button', {class: 'app ' + k, on: e => { e.stopPropagation(); this.start(k); }}, h_('span', {}, icon(i, 26)), name)); this.apps.addEventListener('pointerdown', e => e.stopPropagation()); },
+  init(use) { this.use = use; this.el = document.getElementById('pc'); this.apps = document.getElementById('apps'); for (const [k, name, i] of [['web', 'Xoogle', 'globe'], ['xocial', 'Xocial', 'users'], ['chats', 'Xhatsapp', 'chat'], ['calls', 'Phone', 'phone'], ['weather', 'Weather', 'cloudSun']]) document.getElementById('icons').append(h_('button', {class: 'app ' + k, on: e => { e.stopPropagation(); this.start(k); }}, h_('span', {}, icon(i, 26)), name)); this.apps.addEventListener('pointerdown', e => e.stopPropagation()); },
   // ---- The computer ----
   CODE: {
     'SosDetector.kt': `package com.smartqrnav.sos
@@ -113,12 +113,14 @@ Before you go home: charger!`,
   STILLS: {
     gate: () => ({x: 1, v: -79, y: 1.7, h: .16, fov: .95}), road: () => ({x: 24, v: -73.6, y: 1.6, h: -1.57, night: true, lamp: .9, who: (r, y) => Photos.figure(r, -2, 0, -77.4, Desk.HER, {h: 1.6})}), floor: () => ({f: 2, x: -9.6, v: 9.3, y: 1.7, h: 1.6, night: true, lamp: .8}),
     corridor: () => ({f: 2, x: -8.4, v: 9.2, y: 1.45, h: 1.52, p: .06, night: true, lamp: 1.1, who: (r, y) => Photos.figure(r, 5.2, y, 9.2, Desk.HER, {h: PI / 2})}), desk: () => Desk.behind(false),
+    plug_day: () => (typeof Trap !== 'undefined' && Trap.plugShot?.(false)) || {x: 1, v: -79, y: 1.7, h: .16, fov: .95},
+    plug_night: () => (typeof Trap !== 'undefined' && Trap.plugShot?.(true)) || {f: 2, x: -9.6, v: 9.3, y: 1.7, h: 1.6, night: true, lamp: .5},
   },
   behind(late) { const [x, v] = Lore.mine; return {x: x + .55, v: v + (v > 4.5 ? .85 : -.9), y: 2.35 + .45, h: atan2(-1.1, v > 4.5 ? -.9 : .9), p: .62, fov: 1.25, who: r => { Photos.figure(r, x, Own.place.ground(x + .9, v, .6), v, Desk.YOU, {h: -PI / 2, sit: true}); if (late) Photos.figure(r, x - 2.6, .45, v + (v > 4.5 ? -1.2 : 1.2), Photos.LEAD, {h: atan2(2.6, v > 4.5 ? 1.2 : -1.2)}); }}; },
   /** Called with every picture of the game, before it is drawn. */
   frame(dt) {
-    if (!Own.scene || !Folk.ready) return; this.t += dt; if (this.on) { if (typeof Sky !== 'undefined' && Sky.powerOff()) this.close(); else this.sits(dt); } if (this.clock) { const d = Sky.date(), t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; if (this.clock.textContent !== t) this.clock.textContent = t; } if (this.orb?.isConnected) this.spin();
-    this.calls(dt); this.chatting(dt); const q = this.wait.shift(); if (q) { const [k, c] = q; let had = this.shots.get(k); if (!had) { if (/frame$/.test(k)) { had = Photos.paint(Photos.FROM + Photos.N - 1); } else { const big = /^(wall|big_)/.test(k) ? 8 / 3 : 1, z = big * min(1, Own.scene.gl.canvas.width / 480 / big, Own.scene.gl.canvas.height / 270 / big), s = h_('canvas', {width: 480 * z | 0, height: 270 * z | 0}); if (!this.shoot(this.STILLS[k.replace('big_', '')](), s)) { this.wait.push(q); return; } had = s; } this.shots.set(k, had); } this.copy(had, c); if (/frame$/.test(k)) c.classList.add('whole'); return; }
+    if (!Own.scene) return; this.t += dt; if (this.on) { if (typeof Sky !== 'undefined' && Sky.powerOff()) this.close(); else this.sits(dt); } if (this.clock) { const d = Sky.date(), t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; if (this.clock.textContent !== t) this.clock.textContent = t; } if (this.orb?.isConnected) this.spin();
+    this.calls(dt); this.chatting(dt); const q = this.wait.shift(); if (q) { const [k, c] = q; let had = this.shots.get(k); if (!had) { if (/frame$/.test(k)) { had = Photos.paint(Photos.FROM + Photos.N - 1); } else { const spec = this.STILLS[k.replace('big_', '')]?.(); if (!spec) return; const big = /^(wall|big_)/.test(k) ? 8 / 3 : 1, z = big * min(1, Own.scene.gl.canvas.width / 480 / big, Own.scene.gl.canvas.height / 270 / big), s = h_('canvas', {width: 480 * z | 0, height: 270 * z | 0}); if (!this.shoot(spec, s)) { this.wait.push(q); return; } had = s; } this.shots.set(k, had); } this.copy(had, c); if (/frame$/.test(k)) c.classList.add('whole'); return; }
     const v = this.vid; if (!v) return; if (!v.c.isConnected) { this.vid = null; return; } if (!v.play) return; v.t += dt; if ((v.due -= dt) > 0) return; v.due = 1 / 18; const L = v.long; if (v.t >= L) { v.t = 0; v.play = v.k !== 'corridor'; if (!v.play) { v.c.parentNode.classList.add('stopped'); this.watched.add(v.k); return; } } const s = this['clip_' + v.k](v.t, v); if (s) this.shoot(s, v.c); v.done.style.width = `${v.t / L * 100}%`; if (v.t > L * .6) this.watched.add(v.k); const w = (v.words || []).findLast(q => v.t > q[0]); v.sub.textContent = w && v.t < w[0] + 2.6 ? w[1] : '';
   },
   video(k, of) { const c = h_('canvas', {width: 640, height: 360, role: 'img', 'aria-label': Web.VIDEOS[k].t}), done = h_('i'), sub = h_('p'), box = h_('div', {class: 'player'}, c, sub, h_('div', {class: 'line'}, done), Web.VIDEOS[k].live ? h_('em', {}, 'LIVE') : null, h_('span', {class: 'go'}, icon('play', 44))); this.vid = {k, c, of, t: 0, due: 0, play: true, long: {corridor: 27, road: 40, app: 34, live: 60}[k], done, sub, words: {corridor: [[1, 'Rana: Is it on?'], [4, 'Dipu: It’s only a corridor.'], [8, 'Rana: Then you go first.'], [13, 'Dipu: Did you leave that door open?'], [17, 'Rana: Which door?'], [20.4, 'Rana: …Dipu.'], [22.6, 'Dipu: Run. Run!']], app: [[1, '“Good morning! Where would you like to go?”'], [6, '“The gate is right in front of you.”'], [16, '“Keep to the left. The way is clear.”'], [28, '“Somebody is behind you.”']], live: [[9, '(somebody comes in)'], [40, '(nobody has gone out)']], road: []}[k]}; const v = this.vid; box.onclick = () => { if (this.vid !== v) this.vid = v; v.play = !v.play; box.classList.toggle('stopped', !v.play); }; return box; },
@@ -133,15 +135,71 @@ Before you go home: charger!`,
   spin() { const g = this.orb.getContext('2d'), t = Haunt.calm ? 1 : this.t; g.clearRect(0, 0, 220, 220); for (let i = 0; i < 260; i++) { const y = 1 - 2 * (i + .5) / 260, r = Math.sqrt(1 - y * y), a = i * 2.4 + t * .5, z = cos(a) * r, x = sin(a) * r; g.globalAlpha = .35 + .5 * (z + 1) / 2; g.fillStyle = z > .3 ? '#cfd4ff' : '#8f7bff'; g.beginPath(); g.arc(110 + x * 84, 110 + y * 84, 1.1 + 1.1 * (z + 1), 0, 7); g.fill(); } g.globalAlpha = 1; },
 
   // ---- The phone ----
-  start(k) { this.app = k; this.apps.hidden = false; const box = h_('div', {class: 'body'}); this.apps.replaceChildren(box); this.apps.dataset.app = k; const leave = () => this.leave(); if (k === 'web') this.small = new Browser(box, {phone: true, leave}); else if (k === 'xocial') this.small = new Browser(box, {phone: true, only: true, at: 'xocial', leave}); else this[k === 'chats' ? 'chatList' : 'callList'](box); },
+  start(k, openChat) { this.app = k; this.apps.hidden = false; const box = h_('div', {class: 'body'}); this.apps.replaceChildren(box); this.apps.dataset.app = k; const leave = () => this.leave(); if (k === 'web') this.small = new Browser(box, {phone: true, leave}); else if (k === 'xocial') this.small = new Browser(box, {phone: true, only: true, at: 'xocial', leave}); else if (k === 'weather') this.weatherApp(box); else if (k === 'chats' && openChat) this.talk(openChat, box); else this[k === 'chats' ? 'chatList' : 'callList'](box); },
+  weatherApp(box) {
+    const MODES = [['auto', 'Auto', 'refresh'], ['clear', 'Clear', 'sun'], ['clouds', 'Clouds', 'cloud'], ['mist', 'Mist', 'mist'], ['rain', 'Rain', 'rain'], ['snow', 'Snow', 'snow']];
+    const LABELS = {clear: 'Clear', clouds: 'Cloudy', mist: 'Misty', rain: 'Rain', snow: 'Snow'};
+    const activeKind = () => {
+      if (Weather.pick !== 'auto') return Weather.pick;
+      const g = Weather.goal();
+      return g[3] > .1 ? 'snow' : g[2] > .1 ? 'rain' : g[1] > .2 ? 'mist' : g[0] > .45 ? 'clouds' : 'clear';
+    };
+    const estTemp = kind => {
+      const d = Sky.today(), mo = d.getMonth(), m = Sky.shown();
+      const base = [18, 21, 26, 30, 31, 30, 29, 29, 29, 27, 23, 19][mo] ?? 26;
+      const swing = [7, 7, 7, 6, 5, 3, 2, 2, 3, 4, 6, 7][mo] ?? 5;
+      const diurnal = -Math.cos((m - 270) / 1440 * Math.PI * 2) * swing;
+      const cool = kind === 'rain' ? -3 : kind === 'mist' ? -2 : kind === 'clouds' ? -1.5 : kind === 'snow' ? -22 : 0;
+      return Math.round(base + diurnal + cool);
+    };
+    const render = () => {
+      const kind = activeKind(), up = Sky.sun(Sky.shown()).up, night = up < -4;
+      const iconName = {clear: 'sun', clouds: 'cloud', mist: 'mist', rain: 'rain', snow: 'snow'}[kind] || 'cloudSun';
+      const wet = kind === 'rain' || (Weather.pick === 'auto' && Weather.v[3] > .25) ? 'Wet ground' : 'Dry ground';
+      const sunTxt = up > 0 ? `Sun ${Math.round(up)}°` : 'Below horizon';
+      const label = Weather.pick === 'auto' ? `Auto · ${LABELS[kind]}` : LABELS[kind];
+      const grid = h_('div', {class: 'wx-grid'}, MODES.map(([k, name, ic]) =>
+        h_('button', {class: 'wx-btn', 'aria-pressed': Weather.pick === k, on: () => {
+          Weather.choose(k);
+          Weather.fresh = true;
+          for (const b of document.querySelectorAll('button[data-weather]')) b.setAttribute('aria-pressed', b.dataset.weather === k);
+          render();
+        }}, icon(ic, 18), name)));
+      const body = h_('div', {class: `wx-app is-${night && kind === 'clear' ? 'night' : kind}`},
+        h_('div', {class: 'wx-hero'},
+          h_('span', {class: 'wx-city'}, 'Agartala · Campus'),
+          icon(iconName, 44),
+          h_('div', {class: 'wx-temp'}, `${estTemp(kind)}°`),
+          h_('div', {class: 'wx-cond'}, label),
+          h_('div', {class: 'wx-sub'}, `${sunTxt} · ${wet}`)),
+        grid,
+        h_('p', {class: 'wx-foot'}, 'Auto shifts with Agartala’s seasons every few minutes.'));
+      box.replaceChildren(this.head('Weather', () => this.leave()), body);
+    };
+    render();
+  },
   leave() { this.hang(); if (this.vid?.of === this.small) this.vid = null; this.small = null; this.app = ''; this.apps.hidden = true; this.apps.replaceChildren(); this.log_ = null; this.activeChat = null; this.headSub = null; this.chipBox = null; },
   head(t, back, sub) { return h_('header', {class: 'head'}, h_('button', {'aria-label': 'Back', on: back}, icon('back')), h_('div', {}, h_('b', {}, t), sub ? h_('small', {}, sub) : null)); },
   /** A line at the top of the phone's screen. */
-  ping(who, t) { const e = document.getElementById('ping'); e.replaceChildren(h_('b', {}, who), h_('span', {}, t)); e.hidden = false; e.classList.remove('rem'); e.classList.add('on'); clearTimeout(this.pinged); this.pinged = setTimeout(() => { e.lastChild.textContent = 'This message was deleted'; this.pinged = setTimeout(() => { e.classList.remove('on'); e.hidden = true; }, 3500); }, 4200); if (!this.on) this.use.hint(Touch.on ? 'A message on your phone.' : 'A message on your phone. H opens its home screen.', 6); e.onclick = () => { e.hidden = true; clearTimeout(this.pinged); this.start('chats'); }; },
+  ping(who, t, chatKey = null, keep = false) {
+    if (typeof Glass !== 'undefined' && Glass.dead) return;
+    const e = document.getElementById('ping'); if (!e) return;
+    e.replaceChildren(h_('b', {}, who), h_('span', {}, t));
+    e.hidden = false; e.classList.remove('rem'); e.classList.add('on');
+    clearTimeout(this.pinged);
+    if (keep) {
+      this.msgSound(true);
+      this.pinged = setTimeout(() => { e.classList.remove('on'); e.hidden = true; }, 8500);
+    } else {
+      this.pinged = setTimeout(() => { e.lastChild.textContent = 'This message was deleted'; this.pinged = setTimeout(() => { e.classList.remove('on'); e.hidden = true; }, 3500); }, 4200);
+    }
+    if (!this.on) this.use.hint(Touch.on ? 'A message on your phone.' : 'A message on your phone. H opens its home screen.', 6);
+    e.onclick = () => { e.hidden = true; clearTimeout(this.pinged); this.start('chats', chatKey); };
+  },
   clearPing() { clearTimeout(this.pinged); const e = document.getElementById('ping'); if (e) { e.classList.remove('on', 'rem'); e.hidden = true; } },
   remind(title, body, meta = 'now', ms = 9500) { if ((typeof Glass !== 'undefined' && Glass.dead) || (typeof Haunt !== 'undefined' && Haunt.frozen)) return; const e = document.getElementById('ping'); if (!e) return; const head = h_('div', {class: 'rem-h'}, h_('i', {class: 'rem-ic', 'aria-hidden': 'true'}, icon('bell', 12)), h_('b', {}, title), meta ? h_('small', {}, meta) : null); e.replaceChildren(head, h_('span', {}, body)); e.hidden = false; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on', 'rem'); this.msgSound(true); e.onclick = () => this.clearPing(); clearTimeout(this.pinged); this.pinged = setTimeout(() => this.clearPing(), ms); },
   // Calls: fun daytime answers plus the eerie ones
-  PEOPLE: [['Unknown', '3 missed calls, 03:03', ['Calling…', 'Ringing…', 'You can hear it ring. It’s in this building.', 'No answer.']], ['Second floor', 'You called today, 03:58', ['Calling…', 'Engaged.', 'The number you’ve dialled is your own.']], ['Ma', 'Mobile', ['Calling…', 'Ringing…', 'Ma: Did you eat? Call me after reaching home.', 'Call ended.']], ['Bikram', 'Office', ['Calling…', 'Ringing…', 'Declined. (Text: in a meeting. maybe.)']], ['Pintu', 'Desk beside mine', ['Calling…', 'Ringing…', 'Pintu: Hello bro! Wait I am right beside you only, why are you calling?']], ['Joy', 'Mobile', ['Calling…', 'Ringing…', 'Joy: If this is about the biscuits I was framed.', 'Call ended.']], ['Mampi', 'Mobile', ['Calling…', 'Mampi: Please say you like violet #41.', 'Call ended.']], ['Dipu', 'Mobile', ['Calling…', 'Ringing…', 'Dipu: Bro I am NOT going up there with Rana.', 'Call ended.']], ['Canteen', 'Snacks & tea', ['Calling…', 'Ringing…', 'Fresh samosas in 5 minutes! (Probably 20.)']], ['Reception', 'Office', ['Calling…', 'Ringing…', 'Ringing…', 'Zero seconds. Call ended.']], ['Boss', 'Office', ['Calling…', 'This number can’t be reached from your line.']], ['Security, gate', 'Main gate', ['Calling…', 'Ringing…', 'Guard: Park properly or walk home. Oh, it’s you.']], ['Hostel', 'Office', ['Calling…', 'Busy.']], ['Sujit (old developer)', 'Last seen a year ago', ['Calling…', 'Ringing…', 'Somewhere near you a drawer hums.', 'No answer.']], ['Me', 'This phone', ['Calling…', 'Busy. You’re already on a call.']]],
+  PEOPLE: [['Unknown', '3 missed calls, 03:03', ['Calling…', 'Ringing…', 'You can hear it ring. It’s in this building.', 'No answer.']], ['Second floor', 'You called today, 03:58', ['Calling…', 'Engaged.', 'The number you’ve dialled is your own.']], ['Ma', 'Mobile', ['Calling…', 'Ringing…', 'Ma: Did you eat? Call me after reaching home.', 'Call ended.']], ['Bikram', 'Office', ['Calling…', 'Ringing…', 'Declined. (Text: in a meeting. maybe.)']], ['Pintu', 'Startup Centre', ['Calling…', 'Ringing…', 'Pintu: Hello? Two steps away and calling?']], ['Joy', 'Mobile', ['Calling…', 'Ringing…', 'Joy: If this is about the biscuits I was framed.', 'Call ended.']], ['Mampi', 'Mobile', ['Calling…', 'Mampi: Please say you like violet #41.', 'Call ended.']], ['Dipu', 'Mobile', ['Calling…', 'Ringing…', 'Dipu: Bro I am NOT going up there with Rana.', 'Call ended.']], ['Canteen', 'Snacks & tea', ['Calling…', 'Ringing…', 'Fresh samosas in 5 minutes! (Probably 20.)']], ['Reception', 'Office', ['Calling…', 'Ringing…', 'Ringing…', 'Zero seconds. Call ended.']], ['Boss', 'Office', ['Calling…', 'This number can’t be reached from your line.']], ['Security, gate', 'Main gate', ['Calling…', 'Ringing…', 'Guard: Park properly or walk home. Oh, it’s you.']], ['Hostel', 'Office', ['Calling…', 'Busy.']], ['Sujit (old developer)', 'Last seen a year ago', ['Calling…', 'Ringing…', 'Somewhere near you a drawer hums.', 'No answer.']], ['Me', 'This phone', ['Calling…', 'Busy. You’re already on a call.']]],
   callList(box) { const list = h_('div', {class: 'list'}, this.PEOPLE.map(p => h_('button', {class: p[0] === 'Unknown' ? 'missed' : '', on: () => this.dial(p, box)}, h_('i', {style: `background:hsl(${p[0].length * 61 % 360} 38% 44%)`}, p[0][0]), h_('div', {}, h_('b', {}, p[0]), h_('small', {}, p[1])), icon('phone', 20)))); box.replaceChildren(this.head('Phone', () => this.leave()), list); },
   dial(p, box) { const what = h_('p', {}, p[2][0]); box.replaceChildren(h_('div', {class: 'dial'}, h_('i', {}, p[0][0]), h_('h2', {}, p[0]), what, h_('button', {'aria-label': 'Hang up', on: () => { this.hang(); this.callList(box); }}, icon('phone', 28)))); this.call = {p, what, i: 0, t: 0, tone: 0, box}; },
   hang() { this.call = null; },
@@ -160,7 +218,7 @@ Before you go home: charger!`,
   ensureChats() {
     if (this.chats) return this.chats;
     return this.chats = {
-      pintu: {name: 'Pintu', role: 'Startup Incubation Centre · red chair beside you', about: 'Maths, cricket, chai. Always around if you need company.', status: 'online', online: true, canSend: true, unread: 2, typing: false, pending: null, replyIdx: 0, storyChips: null, cards: null,
+      pintu: {name: 'Pintu', role: 'Startup Incubation Centre', about: 'Maths, cricket, chai.', status: 'online', online: true, canSend: true, unread: 2, typing: false, pending: null, replyIdx: 0, storyChips: null, cards: null,
         log: [['Pintu', '09:44', 'hi bro everything fine na?'], ['Pintu', '09:45', 'did you eat?'], ['You', '09:50', 'yes, fine'], ['Pintu', '09:52', 'pakka na? tell me if any issue is there'], ['Pintu', '10:12', 'bro I typed git push, still showing red error. can you see once when free?'], ['You', '10:14', 'pull first'], ['Pintu', '10:15', 'some arrows came in the file so I cleaned out the extra lines… wait was that yours?'], ['You', '10:16', 'yeah, my fix from yesterday'], ['Pintu', '10:16', 'arre sorry bro haha'], ['Pintu', '12:58', 'wait for me for lunch, 2 mins finishing call with her. don’t go alone']],
         chips: ['Checked your portfolio', 'Did pull work?', 'Everything is fine, Pintu'],
         replies: [
@@ -210,7 +268,80 @@ Before you go home: charger!`,
     if (typeof Xocial !== 'undefined' && Xocial.WHO?.[name]) return Xocial.face(name, size, false);
     return h_('i', {class: 'wa-init', style: `width:${size}px;height:${size}px;background:hsl(${name.length * 53 % 360} 36% 42%)`}, name[0]);
   },
-  chatKeys() { return ['group', 'pintu', 'joy', 'mampi', 'dipu', 'ma', 'ngin', 'self']; },
+  chatKeys() {
+    const base = ['group', 'pintu', 'joy', 'mampi', 'dipu', 'ma', 'ngin', 'self'];
+    return this.chats?.unknown?.log?.length ? ['unknown', ...base] : base;
+  },
+  resetNightChats() {
+    for (const k of ['plug_day', 'plug_night', 'big_plug_day', 'big_plug_night']) this.shots.delete(k);
+    if (this.chats?.unknown) delete this.chats.unknown;
+    if (this.chats) for (const c of Object.values(this.chats)) {
+      if (c.blocked) { c.blocked = false; c.canSend = true; c.foot = ''; c.status = 'online'; }
+      c.nightCount = 0; c.pending = null; c.typing = false;
+    }
+  },
+  nightMateMsg(key) {
+    if (typeof Glass !== 'undefined' && Glass.dead) return;
+    const c = this.ensureChats()[key]; if (!c) return;
+    const line = 'Forgot to say earlier — I think I saw your charger in one of the rooms before leaving.';
+    c.log.push([c.name, this.nowTime(), line]);
+    c.log.push([c.name, this.nowTime(), '#plug_day']);
+    c.unread = (c.unread || 0) + 1;
+    this.ping(c.name, 'Sent a photo · ' + line, key, true);
+    this.syncChats();
+  },
+  nightUnknownMsg(room) {
+    if (typeof Glass !== 'undefined' && Glass.dead) return;
+    const chats = this.ensureChats();
+    const u = chats.unknown ||= {
+      name: 'Unknown', role: 'No caller ID', about: '', status: 'online',
+      online: false, canSend: false, unread: 0, typing: false, pending: null, log: [], foot: 'You can’t reply to this conversation.',
+    };
+    const msg = `The charger is in ${room}.`;
+    u.log.push(['Unknown', this.nowTime(), msg]);
+    u.log.push(['Unknown', this.nowTime(), '#plug_night']);
+    u.unread = (u.unread || 0) + 1;
+    this.ping('Unknown', msg, 'unknown', true);
+    this.syncChats();
+  },
+  nightReply(k, text) {
+    const c = this.ensureChats()[k]; if (!c) return null;
+    const s = text.toLowerCase();
+    const isRude = /\b(fuck|shit|bitch|asshole|idiot|stupid|dumb|hate|die|shut up|useless|wtf|bastard|hell)\b/.test(s);
+    const isHelp = /\b(help|charger|where|save|locked|stuck|ghost|scared|police|come|please|door|find|trapped|alone|dark)\b/.test(s);
+    if (isHelp && typeof Trap !== 'undefined' && !Trap.plugged) Trap.helpSent = (Trap.helpSent || 0) + 1;
+    c.nightCount = (c.nightCount || 0) + 1;
+    // Rude text: cold eerie reply, silence, or instant block
+    if (isRude) {
+      const r = random();
+      if (r < .35) return {block: true};
+      if (r < .80) {
+        const cold = ['Whatever is happening to you is good.', 'Maybe you deserve it.', 'Good. Stay inside.', 'Don’t text me again.', 'Should’ve been nicer.'];
+        return {text: cold[floor(random() * cold.length)]};
+      }
+      return {silent: true};
+    }
+    // The colleague who sent the day photo stays silent until caught once, then gives one vague floor hint
+    if (typeof Trap !== 'undefined' && Trap.mateSent && k === Trap.mateKey && !Trap.plugged) {
+      if (Trap.cracks >= 1 && !Trap.mateReplied) {
+        Trap.mateReplied = true;
+        const fl = Trap.plug?.f || 0;
+        const where = fl === 0 ? 'the ground floor' : fl === 1 ? 'the first floor' : 'the second floor';
+        return {text: `Sorry, phone almost died. It was on ${where}, not near the gate.`};
+      }
+      return {ghostType: true};
+    }
+    // Spamming someone repeatedly risks getting blocked
+    if (c.nightCount >= 4 && random() < .35) return {block: true};
+    // Most colleagues stay silent (or briefly flicker typing…) when asking for help
+    if (isHelp) return random() < .42 ? {ghostType: true} : {silent: true};
+    // General unpredictable eerie replies / silence / ghost typing
+    const r = random();
+    if (r < .48) return {silent: true};
+    if (r < .68) return {ghostType: true};
+    const weird = ['I’m not on campus.', 'Stop typing. She hears the buzz.', 'Wrong number.', 'Why is your dot green at this hour?', 'Don’t pick up if it rings.', 'Check behind you.', 'The gate doesn’t open from inside.'];
+    return {text: weird[floor(random() * weird.length)]};
+  },
   chatMeta(k) {
     if (k === 'group') {
       const g = this.group();
@@ -303,6 +434,27 @@ Before you go home: charger!`,
     const chats = this.ensureChats(), c = chats[k]; if (!c || !c.canSend) return;
     c.log.push(['You', this.nowTime(), text]);
     this.msgSound(false);
+    if (typeof Trap !== 'undefined' && Trap.on && k !== 'self') {
+      const res = this.nightReply(k, text);
+      if (res?.block) {
+        c.blocked = true; c.canSend = false; c.online = false; c.status = 'blocked'; c.foot = 'You were blocked by ' + c.name + '.';
+        c.log.push(['', this.nowTime(), `You were blocked by ${c.name}.`]);
+        if (this.activeChat === k && this.apps && !this.apps.hidden) { this.talk(k, this.apps.querySelector('.body') || this.apps); return; }
+        this.syncChats(); return;
+      }
+      if (res?.ghostType) {
+        c.typing = true;
+        c.pending = {t: 1.8 + random() * 1.4, cancel: true};
+      } else if (res?.text) {
+        c.typing = true;
+        c.pending = {t: 1.4 + random() * 1.4, text: res.text, chips: null};
+      }
+      if (this.activeChat === k && this.log_) {
+        this.fill({log: c.log, out: false});
+        if (this.headSub) this.headSub.textContent = c.typing ? 'typing…' : c.status;
+      }
+      this.syncChats(); return;
+    }
     const [reply, nextChips] = this.smartReply(k, text);
     c.pending = {t: 1.3 + random() * 1.1, text: reply, chips: nextChips};
     c.typing = true;
@@ -341,7 +493,7 @@ Before you go home: charger!`,
   syncChats() {
     // 1. Desktop 2-pane Xhatsapp
     const W = this.waDesk;
-    if (W?.box?.isConnected) {
+    if (W?.box) {
       this.renderSideList(W.sideList, W.active, W.query, W.filter, k => this.waSelect(k));
       const u = this.totalUnread();
       if (W.unreadEl) { W.unreadEl.textContent = u ? String(u) : ''; W.unreadEl.hidden = !u; }
@@ -434,6 +586,7 @@ Before you go home: charger!`,
       if (!c.pending) continue;
       if ((c.pending.t -= dt) <= 0) {
         const p = c.pending; c.pending = null; c.typing = false;
+        if (p.cancel || (typeof Glass !== 'undefined' && Glass.dead)) { this.syncChats(); continue; }
         c.log.push([k === 'self' ? 'You' : c.name, this.nowTime(), p.text]);
         if (p.chips) c.chips = p.chips;
         const viewing = (this.waDesk && this.waDesk.active === k && !this.wins?.get('chats')?.away) || (this.app === 'chats' && this.activeChat === k);
@@ -465,14 +618,25 @@ Before you go home: charger!`,
       return;
     }
     if (c?.typing) { el.replaceChildren(); return; }
-    el.replaceChildren(...(c?.chips || []).map(txt => h_('button', {type: 'button', on: () => this.sendChat(k, txt)}, txt)));
+    const night = typeof Trap !== 'undefined' && Trap.on && !Trap.plugged && k !== 'self' && c?.canSend;
+    const list = night ? ['Where is my charger?', 'I’m locked inside', 'Please help'] : (c?.chips || []);
+    el.replaceChildren(...list.map(txt => h_('button', {type: 'button', on: () => this.sendChat(k, txt)}, txt)));
+  },
+  showBigPhoto(key) {
+    if (!this.apps || this.apps.hidden) return;
+    this.apps.querySelector('.wa-pic-big')?.remove();
+    const wrap = h_('div', {class: 'wa-pic-big', on: () => wrap.remove()},
+      h_('button', {'aria-label': 'Close photo', on: e => { e.stopPropagation(); wrap.remove(); }}, icon('x', 18)),
+      this.photo('big_' + key),
+    );
+    this.apps.append(wrap);
   },
   drawChips(k, c) { this.drawChipsInto(this.chipBox, k, c); },
   fillInto(e, g, isGroup, foot) {
     if (!e) return;
     e.replaceChildren(
       h_('p', {class: 'wa-date'}, 'Today'),
-      ...g.log.map(([who, at, t]) => !who ? h_('p', {class: 'note'}, t) : h_('div', {class: who === 'You' ? 'mine' : ''}, who === 'You' ? null : h_('b', {style: `color:hsl(${who.length * 71 % 360} 45% 38%)`}, who), t === null ? h_('span', {class: 'gone'}, icon('ban', 14), 'This message was deleted') : /^#/.test(t) ? this.photo(t.slice(1)) : h_('span', {}, t), h_('small', {}, at, who === 'You' ? h_('i', {class: 'ticks'}, ' ✓✓') : null))),
+      ...g.log.map(([who, at, t]) => !who ? h_('p', {class: 'note'}, t) : h_('div', {class: who === 'You' ? 'mine' : ''}, who === 'You' ? null : h_('b', {style: `color:hsl(${who.length * 71 % 360} 45% 38%)`}, who), t === null ? h_('span', {class: 'gone'}, icon('ban', 14), 'This message was deleted') : /^#/.test(t) ? (() => { const pk = t.slice(1), el = this.photo(pk); el.onclick = () => this.showBigPhoto(pk); return el; })() : h_('span', {}, t), h_('small', {}, at, who === 'You' ? h_('i', {class: 'ticks'}, ' ✓✓') : null))),
     );
     if (isGroup && foot) foot.replaceChildren(g.out ? 'You can’t send messages to this group because you’re no longer a member.' : 'Only admins can send messages.');
     e.scrollTop = 1e6;

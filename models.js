@@ -653,18 +653,29 @@ add('tinshed', 'Tin roof over a terrace, on black rods', B, {c: [.62, .17, .14],
   const post = (x, v) => { b.rod([x, 0, v], [x, y(v) - .06, v], .038, K); b.b(x, 0, v, .14, .02, .14, K); b.stop(x - .05, v - .05, x + .05, v + .05, 0, 2.4); }; for (const v of [-D / 2 + .25, -D / 6, D / 6, D / 2 - .22]) post(W / 2 - .22, v); for (const x of [-W / 6, W / 6]) post(x, D / 2 - .22); post(-W / 2 + .30, D / 2 - .22);
 });
 // ---- Porch wing railing, overhanging vine, lotus alpana, lobby desk, metal waiting bench, wooden T-sign, reception openings ----
-add('lrail', 'L-shaped stainless railing with marble wing trim', B, {c: [.78, .81, .83], opts: {left: 'Mirror for left wing'}, tags: 'handrail stainless steel marble porch landing'}, (b, o) => {
+add('lrail', 'L-shaped stainless railing with marble wing trim and accessible ramp', B, {c: [.78, .81, .83], opts: {left: 'Mirror for left wing'}, tags: 'handrail stainless steel marble porch landing ramp wheelchair accessible'}, (b, o) => {
   const s = o.left ? -1 : 1, X = x => s * x, MAR = [.23, .31, .29], TER = [.64, .36, .30], boxX = (x1, v1, x2, v2, y1, y2, col, m = 0) => b.box(min(X(x1), X(x2)), v1, max(X(x1), X(x2)), v2, y1, y2, col, m);
-  // Terracotta perimeter tile strips along back wall and outer wing edge, framed by dark marble bands
-  boxX(-1.82, .41, 1.83, .85, 0, .008, TER, 14);
-  boxX(1.44, -.85, 1.83, .85, 0, .008, TER, 14);
-  boxX(-1.82, .29, 1.44, .41, 0, .010, MAR, 37);
-  boxX(1.32, -.85, 1.44, .41, 0, .010, MAR, 37);
-  // Dark marble plinth along glass wall base and outer curb dropping down along the steps
-  boxX(-1.82, .73, 1.83, .85, 0, .22, MAR, 37);
-  boxX(1.69, -.85, 1.83, .85, -.45, .06, MAR, 37);
-  // Stainless steel L-shaped 4-bar railing: back run parallel to glass wall, outer side run toward steps
-  const backV = .36, sideX = X(1.38), xA = X(-1.74), xB = sideX, vA = backV, vB = -.74;
+  const stopX = (x1, v1, x2, v2, y1, y2, step) => b.stop(min(X(x1), X(x2)), v1, max(X(x1), X(x2)), v2, y1, y2, step);
+  // Real L-shaped wheelchair ramp & back corridor (s = +1 east wing, s = -1 west wing, placed at ±4.72, -0.85 on y=0.45):
+  // side ramp rises from porch (v = -2.10 -> y = -0.45) to flat corner pad (v = -0.07..0.85, y = 0) between side rail and fin wall (x = 2.38).
+  const backV = -.07, sideX = X(1.43), xA = X(-1.77), xB = sideX, vA = backV, vB = -1.36, xOut = 2.38, vBot = -2.10, vStep = -1.50;
+  // Terracotta wavy-tile flat back corridor (behind back rail) & corner turning pad
+  boxX(-1.82, backV, xOut, .85, -.45, .008, TER, 14);
+  stopX(1.43, backV, xOut, .85, -.45, 0, true);
+  // Walkable sloped terracotta side ramp rising smoothly from porch floor (-0.45) to corner turning pad (0)
+  b.prism([[vBot, -.45], [backV, -.45], [backV, .008]], min(X(1.43), X(xOut)), max(X(1.43), X(xOut)), TER, 14);
+  const N = 12;
+  for (let i = 0; i < N; i++) {
+    const a = mix(vBot, backV, i / N), z = mix(vBot, backV, (i + 1) / N);
+    stopX(1.43, a, xOut, z, -.45, -.45 + .45 * (i + .6) / N, true);
+  }
+  // Dark marble border bands centered under the stainless steel railing posts
+  boxX(-1.82, backV - .07, 1.50, backV + .07, 0, .010, MAR, 37);
+  boxX(1.36, vStep, 1.50, backV + .07, 0, .010, MAR, 37);
+  // Dark marble plinth along glass wall base and side drop curb separating marble landing from the sloped ramp
+  boxX(-1.82, .73, xOut, .85, 0, .22, MAR, 37);
+  boxX(1.39, vStep, 1.50, backV, -.45, .06, MAR, 37);
+  // Flat 4-bar stainless steel L-railing along the inner border of the terracotta corridor/ramp
   const bar = (p, q, r) => b.rod(p, q, r, C(), r, 10, 27);
   const turnDown = (px, pz, dx, dz) => {
     const pts = [[px, .90, pz], [px + dx * .05, .89, pz + dz * .05], [px + dx * .09, .85, pz + dz * .09], [px + dx * .10, .79, pz + dz * .10]];

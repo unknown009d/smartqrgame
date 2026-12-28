@@ -14,8 +14,16 @@ const Weather = {
   /** What it's moving towards. Left alone it's the same for everybody at the same moment: mist early and late, more often clouds than rain. */
   goal() {
     const late = typeof Haunt !== 'undefined' && Haunt.on, can = q => late ? [q[0], min(q[1], .5), ...q.slice(2)] : q; if (this.pick === 'snow') { const m = Sky.shown(), at = k => this.hour(this.DAY[k], m); return can([at('clouds'), this.KINDS.snow[1] * at('falls'), 0, at('falls'), at('lies')]); } if (this.pick !== 'auto') return can(this.KINDS[this.pick]);
-    const n = floor(Sky.ms() / 6e4 / this.SPAN), dice = k => { const s = sin(n * 12.9898 + k * 78.233) * 43758.5453; return s - floor(s); }, m = Sky.shown(), a = dice(1), b = dice(2), misty = m < 540 || m > 1080 ? .26 : .08;
-    if (a < misty) return can([.35, .5 + .5 * b, 0]); if (a < misty + .18) return can([1, .15, .4 + .6 * b]); if (a < misty + .46) return can([.35 + .4 * b, 0, 0]); return can([.18 * b, 0, 0]);
+    const n = floor(Sky.ms() / 6e4 / this.SPAN), dice = k => { const s = sin(n * 12.9898 + k * 78.233) * 43758.5453; return s - floor(s); }, m = Sky.shown(), mo = Sky.today().getMonth(), a = dice(1), b = dice(2);
+    // Seasonal Agartala weights: winter mist (Dec-Feb), pre-monsoon showers (Mar-May), monsoon rain (Jun-Sep), clear post-monsoon (Oct-Nov)
+    const winter = mo <= 1 || mo === 11, monsoon = mo >= 5 && mo <= 8, summer = mo >= 2 && mo <= 4;
+    const misty = winter ? (m < 540 || m > 1080 ? .45 : .10) : monsoon ? .10 : (m < 480 ? .22 : .05);
+    const rainy = monsoon ? .46 : summer ? .20 : winter ? .04 : .08;
+    const cloudy = monsoon ? .36 : summer ? .30 : .22;
+    if (a < misty) return can([.35, .5 + .5 * b, 0]);
+    if (a < misty + rainy) return can([1, .15, .4 + .6 * b]);
+    if (a < misty + rainy + cloudy) return can([.35 + .45 * b, 0, 0]);
+    return can([.18 * b, 0, 0]);
   },
   /** A value that changes through the day, from midnight round to midnight. */
   hour(keys, m) { let i = keys.length - 1; while (i && keys[i][0] > m) i--; const [a, p] = keys[i], [b, q] = keys[i + 1] ?? [1440, keys[0][1]]; return mix(p, q, (m - a) / (b - a)); },

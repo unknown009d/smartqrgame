@@ -56,7 +56,12 @@ const Home = {
   go(w) {
     if (this.on) return;
     this.on = true; this.choosing = false; this.ended = false;
-    Folk.hush(); App.stop?.(); Voice.stop?.(); this.use?.free();
+    this.line('');
+    Folk.hush(); Folk.lines = []; Folk.now = null; Folk.line = 0;
+    if (typeof Wheel !== 'undefined') Wheel.close?.();
+    if (typeof Bag !== 'undefined') Bag.close?.();
+    if (typeof Inspect !== 'undefined') Inspect.end?.();
+    App.stop?.(); Voice.stop?.(); this.use?.free();
     document.body.classList.add('going-home');
     this.s = {stage: 'fadein', t: 0, w};
   },
@@ -88,6 +93,23 @@ const Home = {
         Haunt.stir();
         Hostel.go(s.w, [2.2, -64.4, 4]);
         Sky.choose('midnight', true);
+        // Snap campus people, vehicles, lights, and haunt state to midnight while the screen is still pitch black
+        Folk.hush();
+        Folk.empty = true; Folk.due = true; Folk.min = floor(Sky.shown()); Folk.last_ = Sky.shown();
+        for (const p of Folk.all || []) { p.off = true; p.path = null; p.legs = null; p.job = null; }
+        for (const p of Folk.extras || []) p.on = false;
+        for (const d of Folk.dogs || []) d.off = true;
+        if (typeof Bus !== 'undefined') Bus.s = null;
+        if (typeof Rides !== 'undefined') {
+          Rides.live = []; Rides.dirCarReady = false;
+          if (Rides.car) Rides.car.shown = false;
+          for (const [, r] of Rides.by || []) Rides.setStatic(r, false);
+        }
+        if (typeof Bio !== 'undefined') for (const st of Bio.states.values()) Bio.resetState(st);
+        if (Own.place) { Own.place.gone = true; Own.place.empty = true; }
+        if (!Trap.plugged) document.body.classList.add('low');
+        Haunt.k = 1; Haunt.on = true; Haunt.w = s.w; Haunt.reset?.();
+        if (typeof Trap !== 'undefined') Trap.tick(0, s.w, true);
         this.use?.hours?.();
         s.stage = 'fadeout'; s.t = 0;
       }
@@ -115,8 +137,10 @@ const Home = {
   },
   showChoice() {
     const ui = this.el('home-ui'); if (!ui) return;
+    this.line('');
     const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
     const card = mk('div', 'home-card');
+    const kick = mk('span', 'home-kicker', 'Home · After dinner');
     const h = mk('h2', '', 'Go back to campus tonight?');
     const p = mk('p', '', 'You left your charger at the office. Head back at night after dinner to bring it, or stay home and sleep?');
     const btns = mk('div', 'home-btns');
@@ -125,7 +149,7 @@ const Home = {
     yes.onclick = () => this.pick(true);
     no.onclick = () => this.pick(false);
     btns.append(yes, no);
-    card.append(h, p, btns);
+    card.append(kick, h, p, btns);
     ui.replaceChildren(card);
     ui.hidden = false;
     this.choosing = true;

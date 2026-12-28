@@ -118,17 +118,29 @@ body.raised #nav-pill{pointer-events:auto;cursor:pointer;height:5px}
 #daze{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,#0000 32%,#060b10aa 74%,#000e 100%);transition:opacity .12s linear}
 #mood{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0b1f2600 60%,#0b1f2659)}
 #cane-sense{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}#cane-sense[hidden]{display:none}
-body.title #mood{background:linear-gradient(90deg,color-mix(in srgb,var(--veil) 94%,transparent),color-mix(in srgb,var(--veil) 82%,transparent) 28%,color-mix(in srgb,var(--veil) 0%,transparent) 60%)}
+body.title #mood{background:radial-gradient(ellipse 68% 72% at 14% 88%,color-mix(in srgb,var(--veil) 86%,transparent) 0%,color-mix(in srgb,var(--veil) 52%,transparent) 42%,transparent 78%),linear-gradient(0deg,color-mix(in srgb,var(--veil) 58%,transparent) 0%,transparent 34%)}
 body.title #story,body.title #mapCard,body.title #more,body.title #pause-button,body.title #keys{display:none}
-body.title #menu{display:flex;flex-direction:column;justify-content:center;gap:18px;background:none;box-shadow:none;width:min(470px,46vw);overflow:visible;left:clamp(16px,5vw,80px);top:0;bottom:0;max-height:none;padding:0}
-body.title h1{display:block;font-size:clamp(46px,5.4vw,80px);line-height:1;letter-spacing:-.02em;font-weight:700}
-body.title #lead{display:block;font-size:20px;line-height:1.4}
-body.title #tours button:not(#free){margin-inline:-12px;width:340px;max-width:100%}
-body.title #controls{margin:0;padding:14px 0 0;font-size:15px}body.title dl{gap:4px 24px}
-/* On a computer the start screen always fits: its sizes follow the window's height, and a window too low even for that scrolls. */
-@media(min-width:901px){body.title #mood{background:linear-gradient(90deg,color-mix(in srgb,var(--veil) 94%,transparent),color-mix(in srgb,var(--veil) 84%,transparent) max(34%,500px),color-mix(in srgb,var(--veil) 0%,transparent) max(68%,880px))}body.title #menu{gap:clamp(6px,1.9dvh,18px);width:min(660px,100vw - 420px);left:calc(clamp(16px,5vw,80px) - 12px);padding:clamp(8px,2dvh,24px) 12px;box-sizing:border-box;justify-content:safe center;overflow:hidden auto;scrollbar-width:thin}body.title #menu>*{flex:none}body.title h1{font-size:clamp(36px,min(5.4vw,8.4dvh),80px)}body.title #lead{font-size:clamp(16px,2.2dvh,20px);max-width:470px;text-wrap:balance}body.title #tours button:not(#free),body.title #tours a{min-height:clamp(28px,4.6dvh,44px);padding-block:0}body.title #tours #free{min-height:clamp(40px,5.4dvh,50px);padding-block:0;margin-bottom:clamp(4px,1.2dvh,12px)}body.title #controls{padding-top:clamp(6px,1.5dvh,14px);font-size:clamp(13px,1.65dvh,15px)}body.title #controls dl{display:block;columns:2;column-gap:24px;margin-bottom:0}body.title #controls dt{flex-basis:7.2em}body.title #controls dl div{break-inside:avoid;padding-bottom:clamp(1px,.4dvh,4px)}body.title.pad #controls dl:not(.pads),body.title:not(.pad) #controls dl.pads{display:none}}
-#free{background:var(--brand);color:#fff}body.title #free{justify-self:start;padding:8px 26px;min-height:50px;margin-bottom:12px;font-size:18px}
+body.title #menu{display:flex;flex-direction:column;justify-content:flex-end;gap:14px;background:none;box-shadow:none;width:min(490px,calc(100vw - 48px));overflow:visible;left:clamp(20px,5vw,76px);top:0;bottom:0;max-height:none;padding:clamp(24px,6dvh,64px) 0}
+body.title #sim-meta{display:block;font:600 13px/1.2 Hind,"Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--ink) 74%,transparent);margin:0 0 -4px}
+body.title h1{display:block;font-size:clamp(44px,min(5.6vw,8.6dvh),78px);line-height:.98;letter-spacing:-.025em;font-weight:700;margin:0}
+body.title #lead{display:block;font-size:clamp(16px,2.1dvh,19px);line-height:1.38;max-width:410px;color:color-mix(in srgb,var(--ink) 88%,transparent);margin:0}
+body.title #tours{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:4px}
+body.title #tours button:not(#free){width:auto;min-height:40px;padding:6px 14px;margin:0;border-radius:10px;background:color-mix(in srgb,var(--card) 72%,transparent);border:1px solid var(--line);font-size:15px}
+body.title #tours button:not(#free):hover{background:color-mix(in srgb,var(--card) 94%,transparent)}
+body.title #tours a{flex-basis:100%;font-size:14px;opacity:.82;padding:2px 0;margin:0}
+body.title #controls{display:none;margin:2px 0 0;padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);font-size:14px;max-height:38dvh;overflow:auto}
+body.title #menu.show-controls #controls{display:block}
+body.title dl{gap:4px 24px}
+#sim-meta{display:none}
+#spot-tag{position:fixed;left:clamp(18px,3.5vw,44px);bottom:clamp(18px,4vh,40px);z-index:7;pointer-events:none;font:600 13px/1.2 Hind,"Segoe UI",sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#f4efe6;text-shadow:0 1px 4px #000c,0 0 12px #0008;opacity:0;transition:opacity .7s ease}
+#spot-tag.on{opacity:1}
+#spot-tag[hidden]{display:none}
+body:is(.title,.touring,.atpc,.paused,.wasted,.dragged,.waking,.given,.hiding,.bagging) #spot-tag{display:none!important}
+/* On a computer the start screen stays uncluttered in the lower-left corner. */
+@media(min-width:901px){body.title #menu{gap:clamp(8px,1.5dvh,14px);width:min(540px,100vw - 380px);left:clamp(28px,5vw,76px);padding:clamp(24px,6dvh,64px) 0;box-sizing:border-box;justify-content:flex-end;overflow:visible}body.title #menu>*{flex:none}body.title #tours #free{min-height:48px;padding:10px 28px;margin:0;border-radius:11px;font-size:17px;font-weight:700;letter-spacing:.01em;box-shadow:0 6px 20px #0003}body.title #controls dl{display:block;columns:2;column-gap:24px;margin-bottom:0}body.title #controls dt{flex-basis:7.2em}body.title #controls dl div{break-inside:avoid;padding-bottom:3px}body.title.pad #controls dl:not(.pads),body.title:not(.pad) #controls dl.pads{display:none}}
+#free{background:var(--brand);color:#fff}body.title #free{justify-self:start;padding:10px 26px;min-height:48px;margin:0;border-radius:11px;font-size:17px;font-weight:700}
 body:not(.title) #free{background:none;color:inherit}
+body:not(.title) #title-ctl{display:none}
 #wasted{position:fixed;inset:0;z-index:12;display:none;place-items:center;pointer-events:none}#wasted::before{content:"";position:absolute;inset:54% 0 16%;background:#000000b8}#wasted b{position:relative;top:15vh;font:400 clamp(70px,11vw,170px)/1 Impact,"Haettenschweiler","Arial Narrow Bold","Arial Black",sans-serif;letter-spacing:.01em;color:#b3201c;-webkit-text-stroke:.03em #12060a;paint-order:stroke}#wasted b{max-width:96vw;text-align:center}#wasted b i{font:900 .84em/1 "Nirmala UI","Noto Sans","Noto Sans Devanagari","Noto Sans Bengali","Noto Sans Tamil","Kohinoor Devanagari",sans-serif;letter-spacing:0}
 body.wasted #wasted{display:grid}body.wasted #wasted::before,body.wasted #wasted b{animation:wasted .5s .9s both}body.wasted #stage{filter:grayscale(1) contrast(1.15) brightness(.8);transition:filter 1.2s .3s}body.wasted :is(#right,#cane,#mapCard,#pause-button,#keys,#sheet){opacity:0;transition:opacity .5s}
 @keyframes wasted{from{opacity:0;scale:1.15}}
@@ -154,21 +166,34 @@ body[data-hide=under] #peep{background:radial-gradient(ellipse 78% 74% at 50% 58
 body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.hiding,.unseeing,.going-home) :is(#stamina,#goal,#spot),body.bigmap #goal{opacity:0!important;pointer-events:none}
 body.going-home :is(#right,#cane,#mapCard,#pause-button,#keys,#sheet,#lamp,#pocket,#quiet,#smash,#goal,#spot,#stamina){opacity:0!important;pointer-events:none!important}
 body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!important;translate:-50% 0!important;max-width:min(760px,88vw)!important}
-#home-ui{position:fixed;inset:0;z-index:14;display:grid;place-items:center;padding:24px;pointer-events:auto}#home-ui[hidden]{display:none}
-.home-card,.home-end{width:min(460px,92vw);padding:26px 28px;border-radius:16px;background:#10262cf2;border:1.5px solid #ffffff29;box-shadow:0 18px 50px #000b;color:#f4efe6;text-align:center;display:grid;gap:14px}
-.home-card h2{font-size:24px;line-height:1.25;font-weight:700;color:#fff}
-.home-card p{font-size:16px;line-height:1.5;color:#cfd9db}
-.home-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
-.home-btns button,.home-end button{min-height:44px;padding:10px 18px;border-radius:10px;font-weight:600;background:#ffffff1a;color:#f4efe6;border:1.5px solid #ffffff2e}
-.home-btns button.yes{background:#c24f26;border-color:#c24f26;color:#fff}
-.home-btns button:hover,.home-end button:hover{filter:brightness(1.12)}
-.home-btns button:focus,.home-end button:focus{outline:2.5px solid #f2c66d;outline-offset:2px}
-.home-end{background:transparent;border:0;box-shadow:none;gap:16px;justify-items:center}
-.home-end b{font-size:clamp(30px,4.5vw,52px);line-height:1.15;color:#f4efe6;letter-spacing:-.01em;text-shadow:0 2px 18px #b3201c66}
-.home-end span{font-size:17px;color:#b8c4c6}
-@media(prefers-reduced-motion:reduce){#phone.buzz{animation:none}#spot i{animation:none}#last,#screen[data-hurt] :is(#glass,#app){animation:none!important}*{transition:none!important}}
+#home-ui{position:fixed;inset:0;z-index:14;display:grid;place-items:center;padding:clamp(16px,4vh,36px);pointer-events:auto;color-scheme:dark;background:radial-gradient(ellipse 76% 68% at 50% 48%,#11262d99 0%,#060d10ee 66%,#000 100%)}#home-ui[hidden]{display:none}
+#home-defs .line{flood-color:#e9e1d2}
+.home-card,.home-end{position:relative;isolation:isolate;width:min(520px,92vw);color:#f2eadc;display:grid;animation:homeIn .32s cubic-bezier(.2,.8,.3,1)}
+@keyframes homeIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+.home-card{padding:clamp(30px,5vw,44px) clamp(28px,5vw,48px) clamp(28px,4.5vw,38px);gap:12px;text-align:left}
+.home-card::before{content:"";position:absolute;inset:0;z-index:-1;background:#10262c;filter:url(#home-torn) drop-shadow(0 16px 34px #000c)}
+.home-kicker{font:600 12.5px/1.2 Hind,"Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#a9bdbd;border-bottom:1px solid #eef3ee2b;padding-bottom:8px;margin-bottom:2px}
+.home-card h2{font-size:clamp(28px,4.2vw,40px);line-height:1.08;font-weight:700;letter-spacing:-.02em;color:#f8f1e4;filter:url(#home-hand)}
+.home-card p{font-size:clamp(15.5px,1.5vw,17.5px);line-height:1.52;color:#c9d6d6;margin:2px 0 8px}
+.home-btns{display:grid;justify-items:start;gap:6px;margin-top:4px}
+.home-btns button,.home-end button{position:relative;isolation:isolate;min-height:48px;padding:6px 18px;margin-left:-10px;border-radius:0;border:0;background:none;font:600 clamp(18px,2vw,22px)/1.25 Hind,"Segoe UI",sans-serif;color:#dbe4e1;text-align:left;outline:none;transition:color .18s}
+.home-btns button::before,.home-end button::before{content:"";position:absolute;inset:3px -8px;z-index:-1;background:var(--brand);filter:url(#home-brush);clip-path:inset(-20% 110% -20% -10%);transition:clip-path .22s cubic-bezier(.3,.7,.3,1)}
+.home-btns button.yes{color:#fff}
+.home-btns button.yes::before{clip-path:inset(-20% -10%);background:#c24f26}
+.home-btns button.no{color:#b9cac9}
+.home-btns button:is(:hover,:focus),.home-end button:is(:hover,:focus){color:#fff;background:none}
+.home-btns button:is(:hover,:focus)::before,.home-end button:is(:hover,:focus)::before{clip-path:inset(-20% -10%)}
+.home-btns:has(button.no:hover) button.yes:not(:hover),.home-btns:has(button.no:focus) button.yes:not(:focus),.home-btns:has(button:hover) button:focus:not(:hover){color:#d7e0dd}
+.home-btns:has(button.no:hover) button.yes:not(:hover)::before,.home-btns:has(button.no:focus) button.yes:not(:focus)::before,.home-btns:has(button:hover) button:focus:not(:hover)::before{clip-path:inset(-20% 110% -20% -10%)}
+.home-btns button.yes:is(:hover,:focus)::before{background:#d4592c}
+.home-end{padding:24px 20px;gap:14px;text-align:center;justify-items:center}
+.home-end b{font-size:clamp(34px,5.2vw,60px);line-height:1.05;font-weight:700;letter-spacing:-.02em;color:#f8f1e4;filter:url(#home-hand);text-shadow:0 2px 22px #b3201c66}
+.home-end span{font-size:clamp(16px,1.6vw,19px);line-height:1.45;color:#b8c6c6;max-width:440px}
+.home-end button{margin-left:0;margin-top:8px;text-align:center;padding:8px 24px}
+.home-end button::before{clip-path:inset(-20% -10%);background:#c24f26}
+@media(prefers-reduced-motion:reduce){#phone.buzz{animation:none}#spot i{animation:none}#last,#screen[data-hurt] :is(#glass,#app){animation:none!important}.home-card,.home-end{animation:none}*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="pause.css?v=1762"><link rel="stylesheet" href="controls.css?v=1763"><link rel="stylesheet" href="touch.css?v=1804"><link rel="stylesheet" href="pad.css?v=1764"><link rel="stylesheet" href="inspect.css?v=1804"><link rel="stylesheet" href="pc.css?v=1794"><link rel="stylesheet" href="desktop.css?v=1794"><link rel="stylesheet" href="wheel.css?v=1803"><link rel="stylesheet" href="bag.css?v=1809">
+<link rel="stylesheet" href="pause.css?v=1818"><link rel="stylesheet" href="controls.css?v=1763"><link rel="stylesheet" href="touch.css?v=1822"><link rel="stylesheet" href="pad.css?v=1764"><link rel="stylesheet" href="inspect.css?v=1804"><link rel="stylesheet" href="pc.css?v=1823"><link rel="stylesheet" href="desktop.css?v=1794"><link rel="stylesheet" href="wheel.css?v=1803"><link rel="stylesheet" href="bag.css?v=1809">
 </head>
 <body class="title" data-view="eyes">
 <canvas id="stage" role="img" aria-label="The campus from above, with a person walking through it holding a phone and a white cane"></canvas>
@@ -176,7 +201,7 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
 <button id="pause-button" class="card" aria-label="Pause"></button>
 <button id="quiet" class="card" aria-label="Silence the app (Q)" title="Silence the app (Q)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="aloud" d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><g class="still"><path d="M20.5 14.9A9 9 0 0 0 9.1 3.5"/><path d="m2 2 20 20"/><path d="M5.6 5.6C3 8.3 2.2 12.5 4 16l-2 6 6-2c3.4 1.8 7.6 1.1 10.3-1.7"/></g></svg></button>
 <button id="pocket" class="card" aria-label="Put the phone away (P)" title="Put the phone away (P)" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="on"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></g><g class="off"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04"/></g></svg></button>
-<div id="menu" class="card"><h1>SmartQrNav</h1><p id="lead">Walk through a campus with the app that guides blind people by voice.</p><div id="tours"></div>
+<div id="menu" class="card"><p id="sim-meta" aria-live="off"></p><h1>SmartQrNav</h1><p id="lead">First-person campus simulation &amp; voice guide.</p><div id="tours"></div>
  <div id="more">
   <h3>View</h3><div class="row"><button data-view="eyes" aria-pressed="true">First person</button><button data-view="follow" aria-pressed="false">Follow</button><button data-view="above" aria-pressed="false">Above</button></div>
   <div class="row"><button id="dim" aria-pressed="false">Low vision</button><button id="sound" aria-pressed="true">Sound</button></div>
@@ -215,32 +240,33 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
 <div id="black"></div><div id="lids" hidden></div>
 <div id="wasted" role="status"><b></b><p id="wait"></p></div>
 <button id="smash" hidden><kbd>Space</kbd><span>Break open</span></button><button id="lamp" hidden><kbd>F</kbd><span>Light off</span></button>
-<div id="peep"></div><div id="book" hidden></div><p id="lines" aria-live="polite" hidden></p><div id="morning" hidden></div><div id="home-ui" hidden></div>
+<div id="peep"></div><div id="book" hidden></div><p id="lines" aria-live="polite" hidden></p><div id="morning" hidden></div><svg id="home-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="home-torn" color-interpolation-filters="sRGB" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".018 .024" numOctaves="4" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" result="p"/><feMorphology in="p" operator="dilate" radius="1.4" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3" result="m"/><feDisplacementMap in="d" in2="m" scale="4.5" xChannelSelector="G" yChannelSelector="R" result="e"/><feFlood class="line" result="l"/><feComposite in="l" in2="e" operator="in" result="ink"/><feTurbulence type="fractalNoise" baseFrequency=".0035 .006" numOctaves="5" seed="21"/><feColorMatrix values="0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 .5 0 0 0 -.14" result="w"/><feComposite in="w" in2="p" operator="in" result="wash"/><feMerge><feMergeNode in="ink"/><feMergeNode in="p"/><feMergeNode in="wash"/></feMerge></filter><filter id="home-brush" color-interpolation-filters="sRGB" x="-6%" y="-30%" width="112%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".007 .19" numOctaves="3" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="B" result="s"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -8 0 0 0 5.9" result="m"/><feComposite in="s" in2="m" operator="in"/></filter><filter id="home-hand" color-interpolation-filters="sRGB" x="-3%" y="-6%" width="106%" height="112%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg><div id="home-ui" hidden></div>
 <div id="goal" hidden><i aria-hidden="true"></i><span></span></div>
 <div id="spot" hidden><i></i><span></span></div>
+<div id="spot-tag" hidden aria-live="polite"></div>
 <div id="stamina" aria-hidden="true"><i></i></div>
 <div id="item-tip" hidden></div>
 <div id="pc" hidden></div>
 <div id="fail" hidden></div>
 <script src="world.js?v=1758"></script>
-<script src="sky.js?v=1792"></script><script src="weather.js?v=1757"></script><script src="look.js?v=1807"></script><script src="render.js?v=1806"></script>
-<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=${f === 'level' ? 1807 : f === 'models' || f === 'campus' ? 1801 : 1800}"><\/script>`);</script>
+<script src="sky.js?v=1792"></script><script src="weather.js?v=1815"></script><script src="look.js?v=1807"></script><script src="render.js?v=1806"></script>
+<script>if (new URLSearchParams(location.search).get('campus')) for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=${f === 'level' ? 1826 : f === 'models' || f === 'campus' ? 1834 : 1800}"><\/script>`);</script>
 <script src="own.js?v=1800"></script>
 <script src="phone.js?v=1757"></script>
 <script src="her.js?v=1757"></script>
-<script src="shades.js?v=1757"></script><script src="kid.js?v=1757"></script><script src="blood.js?v=1757"></script><script src="rite.js?v=1757"></script><script src="den.js?v=1779"></script><script src="haunt.js?v=1781"></script><script src="choir.js?v=1757"></script>
-<script src="trap.js?v=1812"></script><script src="snap.js?v=1757"></script><script src="stare.js?v=1757"></script><script src="stray.js?v=1779"></script><script src="waves.js?v=1757"></script><script src="splinter.js?v=1757"></script><script src="wreck.js?v=1757"></script><script src="gust.js?v=1757"></script>
+<script src="shades.js?v=1757"></script><script src="kid.js?v=1843"></script><script src="blood.js?v=1757"></script><script src="rite.js?v=1757"></script><script src="den.js?v=1829"></script><script src="haunt.js?v=1781"></script><script src="choir.js?v=1757"></script>
+<script src="trap.js?v=1842"></script><script src="snap.js?v=1757"></script><script src="stare.js?v=1839"></script><script src="stray.js?v=1779"></script><script src="waves.js?v=1757"></script><script src="splinter.js?v=1757"></script><script src="wreck.js?v=1757"></script><script src="gust.js?v=1757"></script>
 <script src="offer.js?v=1757"></script>
 <script src="photos.js?v=1757"></script>
-<script src="wash.js?v=1812"></script>
+<script src="wash.js?v=1845"></script>
 <script src="cctv.js?v=1812"></script>
 <script src="dawn.js?v=1795"></script>
 <script src="flesh.js?v=1757"></script>
 <script src="gouge.js?v=1757"></script>
-<script src="loose.js?v=1783"></script><script src="blind.js?v=1798"></script><script src="cane.js?v=1811"></script>
-<script src="pause.js?v=1806"></script><script src="controls.js?v=1805"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1757"></script><script src="touch.js?v=1804"></script><script src="pad.js?v=1805"></script>
-<script src="talk.js?v=1812"></script><script src="answers.js?v=1812"></script><script src="wheel.js?v=1803"></script><script src="ponit.js?v=1797"></script><script src="more.js?v=1812"></script><script src="folk.js?v=1812"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1812"></script><script src="hostel.js?v=1792"></script><script src="bus.js?v=1792"></script><script src="rides.js?v=1795"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1795"></script><script src="web.js?v=1812"></script><script src="pc.js?v=1812"></script><script src="desktop.js?v=1812"></script><script src="xocial.js?v=1812"></script><script src="backend.js?v=1795"></script><script src="bag.js?v=1804"></script><script src="bio.js?v=1796"></script>
-<script src="main.js?v=1807"></script>
+<script src="loose.js?v=1783"></script><script src="blind.js?v=1823"></script><script src="cane.js?v=1811"></script>
+<script src="pause.js?v=1818"></script><script src="controls.js?v=1805"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1757"></script><script src="touch.js?v=1822"></script><script src="pad.js?v=1805"></script>
+<script src="talk.js?v=1821"></script><script src="answers.js?v=1812"></script><script src="wheel.js?v=1803"></script><script src="ponit.js?v=1819"></script><script src="more.js?v=1812"></script><script src="folk.js?v=1841"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1813"></script><script src="hostel.js?v=1792"></script><script src="bus.js?v=1840"></script><script src="rides.js?v=1827"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1795"></script><script src="web.js?v=1815"></script><script src="pc.js?v=1823"></script><script src="desktop.js?v=1819"></script><script src="xocial.js?v=1819"></script><script src="backend.js?v=1816"></script><script src="bag.js?v=1844"></script><script src="bio.js?v=1833"></script>
+<script src="main.js?v=1840"></script>
 <script src="voice.js?v=1757" async></script>
 </body>
 </html>

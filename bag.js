@@ -450,7 +450,8 @@ const Bag = {
       if (!r.quad || !r.gl || !r.lit?.u) return;
       const gl = r.gl, {u} = r.lit;
       const t = this.decalTex(key, gl, drawFn);
-      const sx = w * sc, sy = h * sc, sgn = flipBack ? -1 : 1;
+      // r.quad's UV runs +X -> -X, so flip front (+Z) with -1 and keep back (-Z) at +1 for forward-readable text.
+      const sx = w * sc, sy = h * sc, sgn = flipBack ? 1 : -1;
       const o = [
         ctr[0] + sc * (lx * X[0] + ly * Y[0] + lz * Z[0]),
         ctr[1] + sc * (lx * X[1] + ly * Y[1] + lz * Z[1]) + rise,
@@ -482,27 +483,28 @@ const Bag = {
       r.bar(pt(-.002, .073, .016), pt(.002, .073, .016), .0025 * sc, [.09, .08, .08], .0025 * sc);
     } else if (id === 'key') {
       const gold = [.84, .63, .16], darkGold = [.74, .53, .13], tag = [.92, .88, .78];
-      // Hollow 8-segment circular brass bow ring.
-      const n = 8, br = .022;
+      // Smooth hollow 16-segment circular brass bow ring.
+      const n = 16, br = .021;
       for (let i = 0; i < n; i++) {
         const a0 = (i / n) * PI * 2, a1 = ((i + 1) / n) * PI * 2;
-        r.bar(pt(cos(a0) * br, .036 + sin(a0) * br, 0), pt(cos(a1) * br, .036 + sin(a1) * br, 0), .0055 * sc, gold);
+        r.bar(pt(cos(a0) * br, .036 + sin(a0) * br, 0), pt(cos(a1) * br, .036 + sin(a1) * br, 0), .0048 * sc, gold);
       }
       // Shaft & two notched teeth.
-      r.bar(pt(0, .016, 0), pt(0, -.064, 0), .0065 * sc, [.86, .65, .18]);
-      box(.013, -.036, 0, .018, .011, .006, darkGold);
-      box(.016, -.054, 0, .024, .012, .006, darkGold);
-      // Metal split ring connecting bow to hanging tag.
-      r.bar(pt(.020, .022, 0), pt(.034, .002, .004), .0028 * sc, [.38, .40, .44]);
-      box(.036, .001, .004, .038, .054, .005, tag);
-      decal('keyFront', .036, .050, .036, -.026, .007, false, (g, w, h) => {
+      r.bar(pt(0, .016, 0), pt(0, -.062, 0), .0058 * sc, [.86, .65, .18]);
+      box(.013, -.036, 0, .017, .010, .005, darkGold);
+      box(.016, -.053, 0, .022, .011, .005, darkGold);
+      // Metal split ring connecting bow to the tag's top hole.
+      r.bar(pt(.018, .022, 0), pt(.036, -.005, .004), .0024 * sc, [.38, .40, .44]);
+      // Cream tag centered cleanly at y = -.026 so front/back decals sit 100% flush with zero floating backing box.
+      box(.036, -.026, .004, .038, .052, .004, tag);
+      decal('keyFront', .036, .050, .036, -.026, .0066, false, (g, w, h) => {
         g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h);
         g.fillStyle = '#22282d'; g.beginPath(); g.arc(w / 2, 34, 14, 0, PI * 2); g.fill();
         g.fillStyle = '#23314c'; g.textAlign = 'center'; g.font = '700 44px Hind,sans-serif';
         g.fillText('MAIN', w / 2, 118); g.fillText('GATE', w / 2, 166);
         g.font = '600 22px Hind,sans-serif'; g.fillStyle = '#4f5e6e'; g.fillText('SPARE #02', w / 2, 214);
       });
-      decal('keyBack', .036, .050, .036, -.026, .001, true, (g, w, h) => {
+      decal('keyBack', .036, .050, .036, -.026, .0014, true, (g, w, h) => {
         g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h);
         g.fillStyle = '#22282d'; g.beginPath(); g.arc(w / 2, 34, 14, 0, PI * 2); g.fill();
         g.fillStyle = '#6a281f'; g.textAlign = 'center'; g.font = '700 36px Hind,sans-serif';
@@ -510,16 +512,35 @@ const Bag = {
         g.font = '600 20px Hind,sans-serif'; g.fillStyle = '#5a433e'; g.fillText('GUARD ROOM', w / 2, 212);
       });
     } else {
-      // Matte white charger brick, recessed USB-C port, two metal prongs, coiled white cable & back "0313".
-      box(0, .025, 0, .062, .058, .040, [.91, .92, .94]);
-      box(0, -.032, 0, .016, .004, .008, [.28, .31, .35]);
-      r.bar(pt(-.015, .025, 0), pt(-.015, .056, 0), .0045 * sc, [.72, .76, .80]);
-      r.bar(pt(.015, .025, 0), pt(.015, .056, 0), .0045 * sc, [.72, .76, .80]);
-      const loop = [[0, -.034, 0], [.016, -.054, .008], [.030, -.042, .014], [.018, -.018, .010], [-.012, -.026, -.006], [-.024, -.048, -.004], [0, -.060, .002]];
-      for (let i = 0; i < loop.length - 1; i++) r.bar(pt(...loop[i]), pt(...loop[i + 1]), .0042 * sc, [.88, .89, .91]);
-      decal('chgBack', .054, .050, 0, -.004, -.021, true, (g, w, h) => {
-        g.fillStyle = '#e7eaee'; g.fillRect(0, 0, w, h);
-        g.save(); g.translate(w / 2, h / 2 + 12); g.rotate(-.12);
+      // Sleek matte white phone charger brick centered at y = .008 (spans y -.023 .. +.039, z -.013 .. +.013).
+      box(0, .008, 0, .044, .062, .026, [.94, .95, .96]);
+      box(0, .039, 0, .039, .005, .022, [.89, .90, .92]);
+      // Subtle bottom strain-relief collar & recessed USB-C port.
+      box(0, -.024, 0, .016, .006, .010, [.78, .80, .83]);
+      box(0, -.028, 0, .010, .002, .004, [.18, .20, .24]);
+      // Tiny green power LED dot on the front face.
+      r.bar(pt(.012, .028, .0132), pt(.012, .028, .0142), .0018 * sc, [.22, .92, .42]);
+      // Two slim cylindrical plug prongs emerging symmetrically from the top face with insulated collars.
+      for (const sd of [-1, 1]) {
+        r.bar(pt(sd * .0095, .040, 0), pt(sd * .0095, .046, 0), .0042 * sc, [.22, .24, .28]);
+        r.bar(pt(sd * .0095, .046, 0), pt(sd * .0095, .062, 0), .0025 * sc, [.80, .83, .86]);
+      }
+      // Smooth 24-segment slim coiled white cable hanging neatly below the USB-C port.
+      const N = 24;
+      let prev = [0, -.028, 0];
+      for (let i = 1; i <= N; i++) {
+        const t = i / N, a = t * PI * 2.15 - PI * .5;
+        const rad = mix(.016, .019, sin(t * PI));
+        const pCur = [cos(a) * rad, -.048 + sin(a) * .014 - t * .008, sin(t * PI * 2) * .004];
+        r.bar(pt(...prev), pt(...pCur), .0023 * sc, [.91, .92, .94]);
+        prev = pCur;
+      }
+      // Small white USB-C tip at the end of the cable.
+      r.bar(pt(...prev), pt(prev[0] + .006, prev[1] + .003, prev[2]), .0034 * sc, [.84, .86, .89]);
+      // Handwritten "0313" flush & centered on the back face of the brick (y = .008, z = -.0136).
+      decal('chgBack', .038, .048, 0, .008, -.0136, true, (g, w, h) => {
+        g.fillStyle = '#eceff2'; g.fillRect(0, 0, w, h);
+        g.save(); g.translate(w / 2, h / 2 + 8); g.rotate(-.08);
         g.fillStyle = '#1b1f29'; g.textAlign = 'center'; g.font = '700 68px "Segoe Print","Bradley Hand",cursive';
         g.fillText('0313', 0, 0); g.restore();
       });

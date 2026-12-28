@@ -39,8 +39,8 @@ const Lore = {
     return false;
   },
   /** The first step in: always before the gate. Who has been here a few times sometimes finds themselves at their desk, a video running. */
-  enter(w, put) {
-    if (this.entered || !Own.on || Own.L?.base !== 'nielit') return; this.entered = true; if (this.MINE === 'poster') Folk.AT.ne = [...this.SEATS.arrow, -90, 0, 1]; let n = 0; try { n = +localStorage.getItem('visits') || 0; localStorage.setItem('visits', n + 1); } catch {} this.visits = n; if (n < this.VISITS || random() > .34 || Sky.goal(Sky.pick) < 300) return false; this.sit(w, put); Desk.go(['xoutube/app', 'xoutube/road', 'xoutube/corridor'][floor(random() * 3)]); return true;
+  enter(w, put, allowSit = true) {
+    if (this.entered || !Own.on || Own.L?.base !== 'nielit') return; this.entered = true; if (this.MINE === 'poster') Folk.AT.ne = [...this.SEATS.arrow, -90, 0, 1]; let n = 0; try { n = +localStorage.getItem('visits') || 0; localStorage.setItem('visits', n + 1); } catch {} this.visits = n; if (!allowSit || n < this.VISITS || random() > .34 || Sky.goal(Sky.pick) < 300) return false; this.sit(w, put); Desk.go(['xoutube/app', 'xoutube/road', 'xoutube/corridor'][floor(random() * 3)]); return true;
   },
   /** On the chair, with the screen before them; they get up beside it. */
   sit(w, put) { const [x, v] = this.mine; let q = null; for (let r = .5; r < 1.8 && !q; r += .1) for (let i = 0; i < 16 && !q; i++) { const a = PI * 1.5 + (i % 2 ? 1 : -1) * i * .2, p = [x + sin(a) * r, v + cos(a) * r]; if (!Own.place.hit(...p, .26, Own.ys[0] + .5)) q = p; } put?.(...(q || [w.x, w.v]), -90); Desk.open(); if (!Folk.awake) { Folk.awake = true; this.note = 45 + 60 * random(); } },

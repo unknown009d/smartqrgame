@@ -95,7 +95,13 @@ const Rides = {
     const isCar = kind === 'car' || kind === 'suv';
     let pts;
     if (isCar && v > -30) {
-      pts = [[x, v], ...(x < -16 ? [[x + 5, min(v - 1.5, -10.5)]] : []), [-8.5, -10.4], [-3.2, -16.5], [4.2, -29.1], [7.2, -38.5], [6.8, -50.3], [6.2, -59.1], [6.2, -68.5]];
+      pts = [
+        [x, v],
+        ...(x < -16 ? [[x + 5, min(v - 1.5, -10.5)]] : []),
+        ...(x < -7.5 ? [[-8.0, -9.6]] : []),
+        ...(x < -1.8 && v > -12.5 ? [[-0.4, -12.4]] : []),
+        [-0.8, -16.5], [1.2, -22.0], [4.2, -29.1], [7.2, -38.5], [7.0, -44.0], [6.8, -50.3], [6.2, -59.1], [6.2, -68.5],
+      ];
     } else if (isCar) {
       pts = [[x, v], [x + 6, v + 1.5], [-6, -51.5], [5.4, -52.8], [6.2, -59.1], [6.2, -68.5]];
     } else {
@@ -105,6 +111,34 @@ const Rides = {
       ? [[16, -73.8], [38, -76.5], [66, -81.8], [94, -86.5]]
       : [[-6, -72.2], [-28, -71.5], [-52, -72.2], [-72, -76.5]];
     return this.smooth([...pts, ...road]);
+  },
+  /** Single smooth road path for the Boss's car: from parked forecourt, past the porch, around the island, straight out the gate. */
+  directorRoute() {
+    const line = this.smooth([
+      [this.DIR_AT[0], this.DIR_AT[1]],
+      [-8.0, -9.6],
+      [-3.2, -10.2],
+      [-0.4, -12.4],
+      [-0.8, -16.5],
+      [1.2, -22.0],
+      [4.2, -29.1],
+      [7.2, -38.5],
+      [7.0, -44.0],
+      [6.8, -50.3],
+      [6.2, -59.1],
+      [6.2, -68.5],
+      [16, -73.8],
+      [38, -76.5],
+      [66, -81.8],
+      [94, -86.5],
+    ]);
+    let stopAt = 10.5, best = 1e9;
+    for (let s = 0; s <= min(30, line.end); s += .25) {
+      const q = this.sample(line, s);
+      const d = hypot(q[0] - this.DIR_PICKUP[0], q[1] - this.DIR_PICKUP[1]);
+      if (d < best) { best = d; stopAt = s; }
+    }
+    return {line, stopAt};
   },
   wayOut(r, dir = 1) { return this.wayOutFrom(r.park.x, r.park.v, r.kind, dir); },
   wayIn(r, dir = -1) {
@@ -137,17 +171,18 @@ const Rides = {
     const dir = Folk.by.Director;
     if (!dir || !this.car || this.live.some(l => l.r === this.car)) return false;
     this.dirCarReady = false; this.car.shown = false;
-    const line = this.smooth([[this.DIR_AT[0], this.DIR_AT[1]], [-8.2, -10.4], this.DIR_PICKUP]);
-    this.live.push({p: dir, driver: this.DRIVER, passengers: [], r: this.car, mode: 'pickup', line, s: 0, go: 0, max: 4.5, t: 0, horn: 0, hum: 0, hold: 0, x: this.DIR_AT[0], v: this.DIR_AT[1], h: this.DIR_AT[2] * RAD});
+    const {line, stopAt} = this.directorRoute();
+    const st = this.pose(line, 0, this.car.half[1]);
+    this.live.push({p: dir, driver: this.DRIVER, passengers: [], r: this.car, mode: 'pickup', line, stopAt, s: 0, go: 0, max: 4.5, t: 0, horn: 0, hum: 0, hold: 0, ...st});
     return true;
   },
   /** Porch-side boarding spot beside the waiting Director car. */
   directorDoor() {
     const l = this.live.find(q => q.r === this.car);
-    if (l) return {x: l.x + cos(l.h) * 1.15, v: l.v - sin(l.h) * 1.15, h: l.h, f: 0, y: 0};
-    return {x: -1.5, v: -9.8, h: PI, f: 0, y: 0};
+    if (l) return {x: l.x - cos(l.h) * 1.15, v: l.v + sin(l.h) * 1.15, h: l.h, f: 0, y: 0};
+    return {x: -2.0, v: -9.8, h: PI, f: 0, y: 0};
   },
-  /** Director gets into the waiting hatchback and his driver takes him out through the big gate. */
+  /** Director gets into the waiting hatchback and his driver continues smoothly down the road out through the big gate. */
   boardDirector() {
     const dir = Folk.by.Director;
     const l = this.live.find(q => q.r === this.car);
@@ -155,9 +190,8 @@ const Rides = {
     if (!l.passengers.includes(l.p)) l.passengers.push(l.p);
     l.p.dirLeave = false; l.p.dirGone = true; l.p.at = ''; l.p.off = true; l.p.riding = true; l.p.path = null; l.p.legs = null;
     this.dirCarReady = false;
-    l.mode = 'out'; l.hold = 0.6;
-    l.line = this.wayOutFrom(l.x, l.v, 'car', 1);
-    l.s = 0; l.go = 0; l.max = 7.4;
+    l.mode = 'out'; l.hold = 0.6; l.max = 7.4;
+    if (l.stopAt === undefined) { l.line = this.wayOutFrom(l.x, l.v, 'car', 1); l.s = 0; l.go = 0; }
   },
   /** Called when a rider (or carpool passenger) arrives at their parked vehicle to leave campus. */
   board(p) {
@@ -278,7 +312,7 @@ const Rides = {
       const distGate = hypot(l.x - this.GATE[0], l.v - this.GATE[1]);
       if (distGate < 12.5) needGate = true;
       // Wait smoothly if big gate isn't open enough yet
-      let room = l.line.end - l.s;
+      let room = (l.mode === 'pickup' && l.stopAt !== undefined ? l.stopAt : l.line.end) - l.s;
       if (distGate < 7.5 && this.gateOpen < .55) {
         const before = (l.v - this.GATE[1]) * (l.mode === 'out' ? 1 : -1) > 0;
         if (before) room = min(room, max(0, distGate - 3.6));
@@ -306,6 +340,10 @@ const Rides = {
         Night.tone(o, f, f * 1.02, .4, r.kind === 'car' || r.kind === 'suv' ? .045 : .035, {type: 'sawtooth', cut: r.kind === 'car' || r.kind === 'suv' ? 210 : 310, soft: .08});
       }
       // Finished driving
+      if (l.mode === 'pickup' && l.s >= (l.stopAt ?? l.line.end) - .15) {
+        l.mode = 'wait'; l.go = 0; this.dirCarReady = true;
+        continue;
+      }
       if (l.s >= l.line.end - .15) {
         if (l.mode === 'pickup') {
           l.mode = 'wait'; l.go = 0; this.dirCarReady = true;

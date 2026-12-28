@@ -33,7 +33,7 @@ const Bio = {
     const k = this.keyOf(o);
     let st = this.states.get(k);
     if (!st) {
-      st = {tries: 0, needTries: 0, errIdx: 0, errMsg: '', failKind: '', phase: 'idle', agreed: false, idVal: '0313', exitTime: '', loadT: 0, loadDur: 0, spinT: 0, okT: 0, resetAt: 0, x: o?.x ?? 0, v: o?.v ?? 0};
+      st = {tries: 0, needTries: 0, errIdx: 0, errMsg: '', failKind: '', phase: 'idle', agreed: false, idVal: '0313', exitTime: '', loadT: 0, loadDur: 0, spinT: 0, okT: 0, resetAt: 0, npc: false, x: o?.x ?? 0, v: o?.v ?? 0};
       this.states.set(k, st);
     }
     return st;
@@ -61,8 +61,35 @@ const Bio = {
   },
   resetState(st) {
     st.tries = 0; st.needTries = 0; st.errIdx = 0; st.errMsg = ''; st.failKind = '';
-    st.phase = 'idle'; st.agreed = false; st.exitTime = '';
+    st.phase = 'idle'; st.agreed = false; st.exitTime = ''; st.npc = false;
     st.loadT = 0; st.loadDur = 0; st.spinT = 0; st.okT = 0; st.resetAt = 0;
+  },
+  npcScan(o) {
+    if (!o || this.touch || (typeof Sky !== 'undefined' && Sky.powerOff())) return;
+    const st = this.stateOf(o);
+    if (!st.npc && st.phase !== 'idle') return;
+    st.npc = true; st.agreed = true; st.phase = 'load'; st.loadT = 0; st.loadDur = 99; st.resetAt = 6;
+  },
+  npcFail(o) {
+    if (!o || this.touch || (typeof Sky !== 'undefined' && Sky.powerOff())) return;
+    const st = this.stateOf(o);
+    if (!st.npc && st.phase !== 'idle') return;
+    st.npc = true; st.agreed = true;
+    if (random() < .42) {
+      st.phase = 'err2'; st.failKind = 'err2';
+      st.errMsg = this.INLINE_ERRS[floor(random() * this.INLINE_ERRS.length)];
+    } else {
+      let next = floor(random() * this.ERRORS.length);
+      if (next === st.errIdx && this.ERRORS.length > 1) next = (next + 1) % this.ERRORS.length;
+      st.errIdx = next; st.phase = 'neterr'; st.failKind = 'neterr';
+    }
+    st.resetAt = 1.6;
+  },
+  npcOk(o) {
+    if (!o || this.touch || (typeof Sky !== 'undefined' && Sky.powerOff())) return;
+    const st = this.stateOf(o);
+    if (!st.npc && st.phase !== 'idle') return;
+    st.npc = true; st.agreed = true; st.phase = 'modal'; st.exitTime = this.fmt12(false); st.resetAt = 2.0;
   },
   press(b, w) {
     if (!b || (typeof Sky !== 'undefined' && Sky.powerOff())) return;
@@ -112,6 +139,11 @@ const Bio = {
     for (const st of this.states.values()) {
       if (st.phase === 'load') {
         st.spinT += dt;
+        if (st.npc) {
+          st.resetAt -= dt;
+          if (st.resetAt <= 0) this.resetState(st);
+          continue;
+        }
         st.loadT += dt;
         if (st.loadT >= st.loadDur) {
           if (st.tries >= (st.needTries || 1)) {
@@ -160,7 +192,7 @@ const Bio = {
       }
       if (st.phase === 'idle' || st.resetAt <= 0) continue;
       const far = !w || hypot(w.x - st.x, w.v - st.v) > 3.5;
-      if (far || st.phase !== 'modal') {
+      if (far || st.phase !== 'modal' || st.npc) {
         st.resetAt -= dt;
         if (st.resetAt <= 0) this.resetState(st);
       }
@@ -172,7 +204,7 @@ const Bio = {
     const dead = off || (typeof Sky !== 'undefined' && Sky.powerOff());
     const id = this.keyOf(o), st = this.stateOf(o), nowStr = this.fmt12(true);
     const spin = !dead && st.phase === 'load' ? Math.floor(st.spinT * 8) % 12 : 0;
-    const sig = dead ? 'OFF' : `${st.phase}|${st.agreed ? 1 : 0}|${st.idVal}|${nowStr}|${st.exitTime}|${spin}|${st.tries}|${st.phase === 'neterr' ? st.errIdx : st.phase === 'err2' ? st.errMsg : ''}`;
+    const sig = dead ? 'OFF' : `${st.npc ? 1 : 0}|${st.phase}|${st.agreed ? 1 : 0}|${st.idVal}|${nowStr}|${st.exitTime}|${spin}|${st.tries}|${st.phase === 'neterr' ? st.errIdx : st.phase === 'err2' ? st.errMsg : ''}`;
     let entry = this.texs.get(id);
     if (!entry) {
       const c = document.createElement('canvas');
@@ -480,17 +512,25 @@ const Bio = {
       g.textAlign = 'left'; g.textBaseline = 'middle';
       g.fillText(err.head, mx + 46, my + 33);
 
-      // Crimson "Goodbye"
+      // Crimson "Goodbye" for the player only; generic "Scan failed" badge for NPCs
       g.fillStyle = '#bd251d';
       g.font = `700 30px ${sans}`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('Goodbye', mx + mw / 2, 240);
+      g.fillText(st.npc ? 'Scan failed' : 'Goodbye', mx + mw / 2, 240);
 
-      // Inked double-bordered portrait frame
+      // Inked double-bordered frame (player portrait only for player, generic X badge for NPCs)
       this.inkRect(g, 182, 260, 148, 148, 2.6, ink, 64);
       g.strokeStyle = '#b4a58c'; g.lineWidth = 1.6;
       g.strokeRect(186, 264, 140, 140);
-      this.drawPortrait(g, 188, 266, 136, 136);
+      if (st.npc) {
+        g.fillStyle = '#e6d8c3'; g.fillRect(188, 266, 136, 136);
+        g.save(); g.strokeStyle = '#bd251d'; g.lineWidth = 9; g.lineCap = 'round';
+        g.beginPath(); g.arc(256, 334, 42, 0, PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(238, 316); g.lineTo(274, 352); g.moveTo(274, 316); g.lineTo(238, 352); g.stroke();
+        g.restore();
+      } else {
+        this.drawPortrait(g, 188, 266, 136, 136);
+      }
 
       // Entry time only
       g.font = `500 20px ${sans}`;
@@ -540,35 +580,51 @@ const Bio = {
       g.fillStyle = '#f2eadc';
       g.font = `700 26px ${sans}`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('Special Night Shift', mx + mw / 2, my + 33);
+      g.fillText(st.npc ? 'Attendance Recorded' : 'Special Night Shift', mx + mw / 2, my + 33);
 
-      // Crimson "Goodbye"
-      g.fillStyle = '#bd251d';
+      // "Goodbye" is ONLY for the player; NPCs see normal green "Accepted"
+      g.fillStyle = st.npc ? '#267241' : '#bd251d';
       g.font = `700 30px ${sans}`;
-      g.fillText('Goodbye', mx + mw / 2, 240);
+      g.fillText(st.npc ? 'Accepted' : 'Goodbye', mx + mw / 2, 240);
 
-      // Inked double-bordered portrait frame
+      // Inked double-bordered frame (player portrait only for player, generic checkmark badge for NPCs)
       this.inkRect(g, 182, 260, 148, 148, 2.6, ink, 74);
       g.strokeStyle = '#b4a58c'; g.lineWidth = 1.6;
       g.strokeRect(186, 264, 140, 140);
-      this.drawPortrait(g, 188, 266, 136, 136);
+      if (st.npc) {
+        g.fillStyle = '#dde9df'; g.fillRect(188, 266, 136, 136);
+        g.save(); g.strokeStyle = '#267241'; g.lineWidth = 10; g.lineCap = 'round'; g.lineJoin = 'round';
+        g.beginPath(); g.arc(256, 334, 42, 0, PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(236, 335); g.lineTo(251, 350); g.lineTo(278, 319); g.stroke();
+        g.restore();
+      } else {
+        this.drawPortrait(g, 188, 266, 136, 136);
+      }
 
       // Times
       g.font = `500 20px ${sans}`;
       g.textAlign = 'left'; g.textBaseline = 'middle';
       g.fillStyle = '#241e18';
-      g.fillText('Entry time', 92, 444);
-      g.fillText('Exit time', 92, 486);
+      if (st.npc) {
+        g.fillText('Recorded at', 92, 464);
+        g.font = `700 22px ${sans}`;
+        g.textAlign = 'right';
+        g.fillStyle = '#267241';
+        g.fillText(st.exitTime || this.fmt12(false), mx + mw - 24, 464);
+      } else {
+        g.fillText('Entry time', 92, 444);
+        g.fillText('Exit time', 92, 486);
 
-      g.font = `700 22px ${sans}`;
-      g.textAlign = 'right';
-      g.fillStyle = '#267241';
-      g.fillText('9:43 am', mx + mw - 24, 444);
-      g.fillText(st.exitTime || this.fmt12(false), mx + mw - 24, 486);
+        g.font = `700 22px ${sans}`;
+        g.textAlign = 'right';
+        g.fillStyle = '#267241';
+        g.fillText('9:43 am', mx + mw - 24, 444);
+        g.fillText(st.exitTime || this.fmt12(false), mx + mw - 24, 486);
 
-      this.inkLine(g, 92, 464, mx + mw - 24, 464, 1.8, '#5f5242', 75);
+        this.inkLine(g, 92, 464, mx + mw - 24, 464, 1.8, '#5f5242', 75);
+      }
 
-      // Ok proceed button (cel-shaded + inked)
+      // Ok proceed / Done button (cel-shaded + inked)
       g.fillStyle = '#267241';
       g.fillRect(92, 514, 328, 50);
       g.fillStyle = '#338850';
@@ -579,7 +635,7 @@ const Bio = {
       g.fillStyle = '#f2eadc';
       g.font = `700 20px ${sans}`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('Ok proceed', 92 + 164, 539);
+      g.fillText(st.npc ? 'Done' : 'Ok proceed', 92 + 164, 539);
     }
 
     this.paintPatina(g, W, H);
