@@ -58,7 +58,7 @@
 .web.small header.xocial{gap:4px;padding:6px 8px}.web.small header.xocial .mark{font-size:0;gap:0}.web.small header.xocial nav span+span{display:none}.web.small .xo-in{padding:10px 8px}.web.small .xo-big:not(.film){grid-template:auto 1fr/1fr}.web.small .xo-big:not(.film) .stage{padding:52px 0 0}.web.small .xo-big .side{padding-top:0}.web.small .crowd{grid-template-columns:1fr 1fr}.web.small .album{grid-template-columns:1fr 1fr;gap:6px}.web.small .top_{flex-wrap:wrap}.web.small .top_ .main{margin:0;width:100%}
 
 /* Small things of the desktop */
-.desk{color-scheme:light}.w-studio .inside,.w-term .inside,.w-server .inside{color-scheme:dark}
+.desk{color-scheme:light}.w-studio .inside,.w-term .inside{color-scheme:dark}
 @media(prefers-reduced-motion:no-preference){#pc.lit .monitor{transition:none}#pc.lit .monitor::after{content:"";position:absolute;inset:0;z-index:20;background:#05070a;pointer-events:none;animation:wake .5s ease-out forwards}@keyframes wake{to{opacity:0}}}
 .note .menu{position:relative;gap:2px!important;padding:3px 8px!important}.note .menu>button{padding:4px 10px;border-radius:5px}.note .menu>button:is(:hover,[aria-expanded=true]){background:#e3ebf0}.drop{position:absolute;top:100%;z-index:3;min-width:190px;padding:5px;border-radius:8px;background:#f4f7f9;box-shadow:0 0 0 1px #0002,0 10px 26px #0005}.drop button{display:block;width:100%;padding:8px 12px;text-align:left;border-radius:5px}.drop button:hover{background:#fff}
 .gallery .open{display:block;width:100%;padding:0;cursor:zoom-in}.inside>.film .reel p{margin:0;text-align:center;font-size:20px}
@@ -66,12 +66,36 @@
 .shade{position:absolute;inset:0;z-index:8;pointer-events:none}.shade .pic{position:absolute;inset:0;border-radius:0;opacity:0}.shade.glass .pic{opacity:.5;transition:opacity 4s 1s}.shade canvas{width:100%;height:100%;object-fit:cover}
 .month button{padding:0}.month button:hover{box-shadow:inset 0 0 0 1px #127a86}.plan{white-space:pre-line;min-height:2.8em}.toast>div{flex:1}.toast .no{display:grid;place-items:center;width:32px;height:32px;margin:-8px -8px auto 0;border-radius:6px}.toast .no:hover{background:#0001}.sweep{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:6px 12px!important;border-radius:6px;box-shadow:inset 0 0 0 1px #c3ced4}.sweep:hover{background:#eaf4fa!important}
 
-/* The Server window (backend.js): commands on the left, Ponit on the right */
-.server{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);height:100%;color-scheme:dark}.server .left{display:grid;grid-template-rows:minmax(0,1fr) auto;background:#0e1113;min-height:0}.server .term label{gap:9px}.server .in_{color:#fff}.server .dim_{color:#8d999f}.server .bad_{color:#ff9c86}.server .good_{color:#8fd49a}.server .odd_{color:#ffd79a}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#171c1f}.chips button{padding:5px 13px;border-radius:15px;background:#2a3338;color:#dce4e8;font-size:14px}.chips button:hover{background:#3b474d}
-.server .talk{display:flex;flex-direction:column;min-height:0;background:#ece5da;color:#1d2529;color-scheme:light;font-size:15px}.server .talk header{display:flex;gap:10px;align-items:center;padding:8px 12px;background:#1f6b4a;color:#fff}.server header b,.server header small{display:block;line-height:1.3}.server .face{flex:none;border-radius:50%;overflow:hidden}.server .log{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px 10px}.server .log>div{max-width:88%;padding:7px 11px;border-radius:10px;background:#fff;overflow-wrap:anywhere}.server .log .mine{align-self:flex-end;background:#d5f2cf}
-.picks{display:grid;gap:6px;padding:9px 10px;background:#f4f1ec}.picks:empty{display:none}.picks button{padding:9px 13px;border-radius:9px;background:#1f6b4a;color:#fff;text-align:left}.picks button:hover{background:#2a8860}.picks .edge{background:#fff;color:#1d2529;box-shadow:inset 0 0 0 1px #cfc6b8}.picks .edge:hover{background:#e3f2e6}.picks .edge :is(b,span){display:block}.picks p{margin:2px 4px;color:#4c585d}
-@media(max-width:760px){.server{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1.2fr)}}
+/* Terminal colors (Docker & dev CLI) */
+.term .term-p{color:#7ee787;white-space:nowrap;flex:none}
+.term .in_{color:#fff}
+.term .dim_{color:#8d999f}
+.term .bad_{color:#ff9c86}
+.term .good_{color:#8fd49a}
+.term .odd_{color:#ffd79a}
+
+/* Desktop 2-pane Xhatsapp communication platform */
+.wa-desk{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);height:100%;background:#fff;color:#1d2529;overflow:hidden}
+.wa-side{display:flex;flex-direction:column;min-height:0;border-right:1px solid #d9e0e3;background:#f7f9fa}
+.wa-top{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1f6b4a;color:#fff;flex:none}
+.wa-top b{font-size:16px;font-weight:700;flex:1}
+.wa-ub[hidden]{display:none}
+.wa-search{display:flex;align-items:center;gap:8px;margin:8px 10px 6px;padding:0 12px;height:34px;border-radius:17px;background:#fff;border:1px solid #d2dadf;color:#5f6c72;flex:none}
+.wa-search input{flex:1;min-width:0;border:0;outline:0;background:none;color:#1d2529;font:inherit;font-size:13.5px}
+.wa-filters{display:flex;gap:5px;padding:0 10px 8px;flex:none}
+.wa-filters button{padding:3px 10px;border-radius:12px;background:#e5ecef;color:#39484f;font-size:12.5px;font-weight:500}
+.wa-filters button:hover{background:#d5e1e6}
+.wa-filters button.on{background:#d5f2cf;color:#185237;font-weight:600}
+.wa-list{flex:1;overflow:auto;min-height:0;scrollbar-width:thin}
+.wa-main{display:flex;flex-direction:column;min-height:0;min-width:0;background:#ece5da}
+.wa-main .head .wa-av{flex:none}
+.wa-ibtn{margin-left:auto}
+.wa-info{padding:10px 14px;background:#f4f7f8;border-bottom:1px solid #d9e0e3;font-size:13.5px;color:#334047;display:grid;gap:2px}
+.wa-info[hidden]{display:none}
+.wa-info p{margin:0;color:#4f5e66}
+.wa-info small{color:#6f7e85}
+.wa-empty-list{padding:18px 14px;text-align:center;color:#6b7980;font-size:13.5px;margin:0}
+@media(max-width:760px){.wa-desk{grid-template-columns:1fr;grid-template-rows:minmax(150px,38%) minmax(0,1fr)}.wa-side{border-right:0;border-bottom:1px solid #d9e0e3}}
 @container(max-width:620px){.web header.xocial nav button span+span,.web header.xocial .mark{font-size:0;gap:0}.web header.xocial nav button{gap:0;padding:0 11px}.web header.xocial{gap:6px}.xo-big:not(.film){grid-template:auto 1fr/1fr}.xo-big:not(.film) .stage{padding:52px 0 0}.xo-big .side{padding-top:0}.album,.crowd{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.desk .task{padding-right:86px;gap:0}.tasks{overflow-x:auto;scrollbar-width:none;gap:0}.tasks button{flex:none}.tray .bare{display:none!important}}
 .desk:has(.fly) .toast{bottom:auto;top:12px}

@@ -1,36 +1,443 @@
-/* The player's bag (Tab) and the item held in their left hand (bag.js). */
-#held{position:fixed;left:clamp(14px,11vw,190px);bottom:-12px;width:clamp(132px,15vw,210px);z-index:3;pointer-events:none;user-select:none;-webkit-user-select:none;filter:brightness(var(--day,1)) drop-shadow(0 8px 16px #07141966);transform-origin:50% 100%;transition:transform .22s ease-out}
-#held[hidden]{display:none}
-#held svg{display:block;width:100%;height:auto}
-#held .bag-steam path{animation:bagSteam 2.4s ease-in-out infinite}
-#held .bag-steam path:nth-child(2){animation-delay:.7s}
-#held .bag-steam path:nth-child(3){animation-delay:1.3s}
-#held.calm .bag-steam path{animation:none;opacity:.4}
-@keyframes bagSteam{0%,100%{transform:translateY(0);opacity:.25}50%{transform:translateY(-8px);opacity:.78}}
+/* Right-hand held items (flat crisp CSS 3D notes/card in #held-right, real WebGL 3D coffee/key/charger with #hand3d)
+   and GTA V / VI-style radial inventory wheel (#bag). */
 
-#bag{position:fixed;inset:0;z-index:13;display:grid;place-items:center;padding:18px;background:#08161a88;backdrop-filter:blur(5px)}
+/* ---- Right-hand flat item stage (shares #phone exact size so hand-back/front.webp grip naturally) ---- */
+#held-right{
+  position:relative;
+  height:min(calc(100dvh - 120px),760px);
+  aspect-ratio:9/19.3;
+  display:none;
+  place-items:center;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+  z-index:1;
+}
+body.touch #held-right{width:340px;height:729px}
+body.holding-item:not(.holding-3d) #held-right{display:grid}
+body.holding-item:not(.holding-3d).raised #held-right{
+  pointer-events:auto;
+  cursor:grab;
+  touch-action:none;
+}
+body.holding-item.raised #held-right.dragging{cursor:grabbing}
+#held-stage{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  perspective:1250px;
+}
+#held-obj{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:grid;
+  place-items:center;
+  transform-style:preserve-3d;
+  will-change:transform;
+  transform:rotateX(0deg) rotateY(0deg);
+}
+#held-obj .hr-face,
+#held-obj .hr-edge{
+  position:absolute;
+  inset:0;
+  box-sizing:border-box;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+#held-obj .hr-edge{
+  backface-visibility:visible;
+  -webkit-backface-visibility:visible;
+  pointer-events:none;
+}
+
+/* ---- Note / Paper (razor-thin sheet proportions, clean faint ruled back) ---- */
+.hr-note{
+  position:relative;
+  width:100%;
+  height:84%;
+  align-self:end;
+  margin-bottom:3%;
+  transform-style:preserve-3d;
+}
+.hr-note .hr-face{
+  border-radius:2px;
+  border:2px solid #181310;
+  padding:20px 18px 18px 28px;
+  background:var(--sheet,#dfe9f2);
+  color:#1f2a42;
+  font:500 15.5px/1.42 "Segoe Print","Bradley Hand",Noteworthy,Hind,cursive;
+  box-shadow:0 12px 26px #0612167a;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.hr-note .hr-front{
+  transform:translateZ(1px);
+  background-image:
+    repeating-linear-gradient(180deg,#0000 0 24px,#5a789426 24px 25.5px),
+    radial-gradient(ellipse at 25% 18%,#ffffff55,#0000 62%);
+}
+.hr-note .hr-who{
+  margin:0 0 9px;
+  padding-bottom:5px;
+  border-bottom:1.5px solid #1813103d;
+  font:700 14px/1.2 Hind,"Segoe UI",system-ui,sans-serif;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:#182b33;
+}
+.hr-note .hr-body{
+  margin:0;
+  white-space:pre-line;
+  flex:1;
+}
+.hr-note .hr-body s{
+  color:#7a1814;
+  text-decoration-thickness:2px;
+}
+.hr-note .hr-edge{
+  border-radius:2px;
+  background:#b4bfc9;
+}
+.hr-note .hr-back{
+  transform:translateZ(-1px) rotateY(180deg);
+  background:var(--sheet,#dfe9f2);
+  background-image:repeating-linear-gradient(180deg,#0000 0 24px,#5a78941e 24px 25.5px);
+  color:#2b3a4f99;
+  justify-content:flex-start;
+}
+.hr-note .hr-bleed{
+  transform:scaleX(-1);
+  opacity:.13;
+  font-size:14.5px;
+  line-height:1.42;
+  white-space:pre-line;
+  user-select:none;
+}
+.hr-note .hr-night-mark{
+  position:absolute;
+  left:12%;
+  right:12%;
+  top:46%;
+  text-align:center;
+  color:#8f1d18cc;
+  font:700 18px/1.3 "Segoe Print","Bradley Hand",cursive;
+  rotate:-4deg;
+}
+
+/* ---- Dipu's Hostel ID card (thin PVC badge with front portrait + back rules/note) ---- */
+.hr-card{
+  position:relative;
+  width:98%;
+  height:68%;
+  align-self:end;
+  margin-bottom:6%;
+  transform-style:preserve-3d;
+}
+.hr-card .hr-lanyard{
+  position:absolute;
+  left:50%;
+  top:-96px;
+  width:146px;
+  height:106px;
+  translate:-50% 0;
+  pointer-events:none;
+  transform:translateZ(0);
+}
+.hr-card .hr-face{
+  border-radius:12px;
+  border:3px solid #181310;
+  background:#f3ecdb;
+  color:#182b33;
+  box-shadow:0 14px 28px #06121688;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.hr-card .hr-front{transform:translateZ(1.5px)}
+.hr-card .hr-edge{
+  border-radius:12px;
+  background:#b8b1a0;
+}
+.hr-card .hr-band{
+  background:#1f5182;
+  color:#fff;
+  padding:14px 12px 10px;
+  text-align:center;
+  border-bottom:3px solid #181310;
+  font:700 19px/1 Hind,"Segoe UI",sans-serif;
+  letter-spacing:.14em;
+}
+.hr-card .hr-band small{
+  display:block;
+  margin-top:3px;
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.12em;
+  opacity:.86;
+}
+.hr-card .hr-mid{
+  padding:14px 14px 10px;
+  display:grid;
+  gap:8px;
+  justify-items:center;
+  text-align:center;
+  flex:1;
+}
+.hr-card .hr-pic{
+  width:96px;
+  height:112px;
+  border-radius:8px;
+  border:2.6px solid #181310;
+  background:#d2dce2;
+  overflow:hidden;
+}
+.hr-card .hr-name{
+  font:700 25px/1 Hind,"Segoe UI",sans-serif;
+  letter-spacing:.04em;
+}
+.hr-card .hr-sub{
+  font:600 12.5px/1.2 Hind,"Segoe UI",sans-serif;
+  color:#4f646d;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.hr-card .hr-room{
+  display:inline-block;
+  padding:3px 12px;
+  border-radius:999px;
+  border:2.2px solid #181310;
+  background:#a83226;
+  color:#fff;
+  font:700 13px/1 Hind,"Segoe UI",sans-serif;
+  letter-spacing:.05em;
+}
+.hr-card .hr-foot{
+  border-top:1.5px solid #18131026;
+  padding:7px 12px;
+  display:flex;
+  justify-content:space-between;
+  font:700 10.5px/1 Hind,"Segoe UI",sans-serif;
+  letter-spacing:.06em;
+  color:#4a5860;
+}
+.hr-card .hr-back{
+  transform:translateZ(-1.5px) rotateY(180deg);
+  padding:18px 15px 14px;
+  justify-content:space-between;
+}
+.hr-card .hr-rules{
+  font:500 12px/1.42 Hind,"Segoe UI",sans-serif;
+  color:#2b3a42;
+}
+.hr-card .hr-rules b{
+  display:block;
+  margin-bottom:5px;
+  font-size:12.5px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#182b33;
+}
+.hr-card .hr-scribble{
+  padding:8px 6px;
+  border:2px dashed #7a181455;
+  border-radius:7px;
+  background:#fff8eb;
+  color:#7a1814;
+  font:700 16.5px/1.25 "Segoe Print","Bradley Hand",cursive;
+  text-align:center;
+  rotate:-2.5deg;
+}
+.hr-card .hr-barcode{
+  height:36px;
+  background:repeating-linear-gradient(90deg,#181310 0 3px,#0000 3px 6px,#181310 6px 8px,#0000 8px 12px,#181310 12px 17px,#0000 17px 20px);
+  border-radius:2px;
+}
+.hr-card .hr-code{
+  text-align:center;
+  font:700 11px/1 monospace;
+  letter-spacing:.14em;
+  color:#182b33;
+  margin-top:4px;
+}
+
+/* ---- Painted right hand synced onto real WebGL 3D items (coffee, key, charger) ---- */
+#hand3d{
+  position:fixed;
+  left:0;
+  top:0;
+  z-index:3;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+  filter:brightness(var(--day,1));
+  will-change:transform,opacity;
+}
+#hand3d[hidden]{display:none}
+#hand3d img{
+  position:absolute;
+  left:-28%;
+  top:0;
+  width:240%;
+  height:auto;
+  max-width:none;
+  pointer-events:none;
+}
+body:is(.title,.touring,.atpc,.paused,.wasted,.dragged,.waking,.given,.hiding,.bagging) #hand3d{display:none!important}
+
+/* Subtle bottom rotation tip while holding an item up close */
+#item-tip{
+  position:fixed;
+  left:50%;
+  bottom:20px;
+  translate:-50% 0;
+  z-index:10;
+  padding:6px 14px;
+  border-radius:999px;
+  background:#09171ccc;
+  border:1.5px solid #f4efe644;
+  color:#f4efe6;
+  font:600 13.5px/1.2 Hind,"Segoe UI",sans-serif;
+  letter-spacing:.02em;
+  text-shadow:0 1px 2px #000;
+  white-space:nowrap;
+  pointer-events:none;
+}
+#item-tip[hidden]{display:none}
+body:is(.title,.touring,.atpc,.paused,.wasted,.dragged,.waking,.given,.bagging,.hiding) #item-tip{display:none!important}
+
+/* ---- GTA V / VI-style Radial Inventory Wheel (#bag) ---- */
+#bag{
+  position:fixed;
+  inset:0;
+  z-index:14;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at 50% 50%,#0b1e25b8 0%,#061015dd 72%);
+  backdrop-filter:blur(6px);
+  user-select:none;
+  -webkit-user-select:none;
+}
 #bag[hidden]{display:none}
-#bag section{width:min(420px,94vw);max-height:82dvh;overflow:auto;padding:16px 18px 18px;border:2.5px solid #1b2228;box-shadow:0 12px 34px #06131777,4px 4px 0 #1b2228}
-#bag header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1.5px solid var(--line)}
-#bag h2{margin:0;font-size:21px;font-weight:700}
-#bag .bag-x{width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:10px}
-#bag .bag-x:hover{background:var(--line)}
-.bag-list{display:grid;gap:8px;margin-top:12px}
-.bag-item{width:100%;display:flex;align-items:center;gap:12px;padding:8px 12px;text-align:left;border:2px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--veil) 78%,transparent)}
-.bag-item:hover,.bag-item:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 2px var(--brand)}
-.bag-item.held{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 13%,var(--veil))}
-.bag-art{flex:none;width:54px;height:66px;display:grid;place-items:center}
-.bag-art svg{width:100%;height:100%;display:block}
-.bag-txt{flex:1;min-width:0;display:grid;gap:1px}
-.bag-txt b{font-size:17px;line-height:1.2}
-.bag-txt small{font-size:14px;color:var(--soft)}
-.bag-tag{flex:none;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1.5px solid var(--line);color:var(--soft);white-space:nowrap}
-.bag-item.held .bag-tag{background:var(--brand);border-color:var(--brand);color:#fff}
-.bag-empty{padding:26px 8px 14px;text-align:center;color:var(--soft);font-size:16px}
-.bag-tip{margin:12px 0 0;text-align:center;font-size:13.5px;color:var(--soft)}
+.wheel-wrap{
+  position:relative;
+  width:min(450px,92vmin);
+  height:min(450px,92vmin);
+  display:grid;
+  place-items:center;
+  animation:bagPop .14s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes bagPop{from{opacity:0;scale:.93}to{opacity:1;scale:1}}
+.wheel-svg{
+  width:100%;
+  height:100%;
+  overflow:visible;
+  filter:drop-shadow(0 16px 36px #0009);
+}
+.wheel-slice{
+  cursor:pointer;
+  outline:none;
+}
+.wheel-slice path.wedge{
+  fill:rgba(14,34,42,.88);
+  stroke:#11181b;
+  stroke-width:3.5;
+  transition:fill .1s,transform .1s;
+}
+.wheel-slice.eq path.wedge{
+  fill:rgba(28,62,74,.94);
+  stroke:#f2c66d;
+  stroke-width:3.5;
+}
+.wheel-slice.hot path.wedge{
+  fill:rgba(232,166,58,.96);
+  stroke:#181310;
+  stroke-width:4;
+}
+.wheel-slice.dis{
+  opacity:.42;
+  cursor:not-allowed;
+}
+.wheel-slice .w-ico{
+  pointer-events:none;
+  transition:transform .12s;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.wheel-slice.hot .w-ico{transform:scale(1.12)}
+.wheel-slice .w-dot{
+  fill:#f2c66d;
+  stroke:#181310;
+  stroke-width:2;
+}
+.wheel-slice.hot .w-dot{fill:#181310}
+.wheel-hub{
+  position:absolute;
+  width:38%;
+  height:38%;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 38%,#14323cf5,#0b1d24fa);
+  border:3px solid #11181b;
+  box-shadow:0 0 0 2px #f2c66d44,inset 0 2px 12px #0006;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:14px;
+  text-align:center;
+  pointer-events:none;
+  color:#f4efe6;
+}
+.wheel-hub b{
+  font:700 clamp(14px,1.5vw,18px)/1.15 Hind,"Segoe UI",sans-serif;
+  color:#fff;
+}
+.wheel-hub small{
+  font:500 clamp(11px,1.05vw,12.5px)/1.25 Hind,"Segoe UI",sans-serif;
+  color:#bfd0d3;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+}
+.wheel-hub .w-state{
+  margin-top:2px;
+  padding:2px 9px;
+  border-radius:999px;
+  font:700 10.5px/1.2 Hind,"Segoe UI",sans-serif;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  background:#f2c66d26;
+  color:#f2c66d;
+}
+.wheel-tip{
+  position:fixed;
+  left:50%;
+  bottom:clamp(18px,4vh,40px);
+  translate:-50% 0;
+  font:600 13.5px/1.2 Hind,"Segoe UI",sans-serif;
+  color:#e8ecec;
+  text-shadow:0 1px 4px #000;
+  background:#09171ccc;
+  border:1.5px solid #f4efe633;
+  padding:6px 14px;
+  border-radius:999px;
+  pointer-events:none;
+  white-space:nowrap;
+}
 
+/* Mobile / touch button */
 #bag-btn{position:fixed;right:120px;top:16px;width:44px;min-height:44px;padding:0;display:grid;place-items:center;z-index:8}
 #bag-btn[hidden]{display:none}
 body:not(.touch) #bag-btn{display:none}
-body:is(.title,.touring,.atpc,.paused,.wasted,.dragged,.waking,.given,.bagging) :is(#bag-btn,#held){display:none!important}
-@media(prefers-reduced-motion:reduce){#held .bag-steam path{animation:none!important}#held{transition:none!important}}
+body:is(.title,.touring,.atpc,.paused,.wasted,.dragged,.waking,.given,.bagging) #bag-btn{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  .wheel-wrap{animation:none!important}
+  .wheel-slice path.wedge,.wheel-slice .w-ico{transition:none!important}
+}

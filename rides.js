@@ -50,12 +50,12 @@ const Rides = {
     for (const q of new Set([...P.cells.values()].flat())) if (byId.has(q.id)) byId.get(q.id).push(q);
     // Rider preference order: Ponit, Mampi, Rupa, then officers/colleagues who don't already have a car
     const riders = [
-      'Ponit', 'Mampi', 'Rupa', 'Officer', 'Officer 2', 'Officer 3',
+      'Pintu', 'Mampi', 'Rupa', 'Officer', 'Officer 2', 'Officer 3',
       ...Folk.all.filter(p => p.roam !== undefined && !p.bus).slice(0, 2),
     ].map(x => typeof x === 'string' ? Folk.by[x] : x).filter(Boolean);
 
     // Pair riders to motorbike/scooter matching preference when available
-    const wantType = {Mampi: 'scooter', Rupa: 'scooter', 'Officer 3': 'scooter', Ponit: 'motorbike', Officer: 'motorbike', 'Officer 2': 'motorbike'};
+    const wantType = {Mampi: 'scooter', Rupa: 'scooter', 'Officer 3': 'scooter', Pintu: 'motorbike', Officer: 'motorbike', 'Officer 2': 'motorbike'};
     const free = bikes.slice();
     for (const p of riders) {
       if (!free.length || p.ride || p.carpool) continue;

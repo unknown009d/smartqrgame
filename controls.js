@@ -138,7 +138,7 @@ const Controls = {
       [
         ['Shift', 2.25, 'hurry', 'move', 12],
         ['Z', 1, '', ''], ['X', 1, '', ''], ['C', 1, 'camera', 'phone'],
-        ['V', 1, '', ''], ['B', 1, 'stow', 'world'], ['N', 1, '', ''],
+        ['V', 1, 'cane', 'world'], ['B', 1, 'stow', 'world'], ['N', 1, '', ''],
         ['M', 1, 'map', 'world'], [',', 1, '', ''], ['.', 1, '', ''],
         ['/', 1, '', ''], ['Shift', 1.75, '', '', 11], ['↑', 1, 'walk', 'move', 16],
       ],
@@ -302,6 +302,7 @@ const Controls = {
         cat: 'world',
         items: [
           ['act', 'Space', 'Talk to somebody, read, sit down'],
+          ['cane', 'V / Middle click', 'Sweep white cane'],
           ['bag', 'Tab', 'Bag (inventory)'],
           ['stow', 'B', 'Hold item / put in bag'],
           ...(trapped ? [['torch', 'F', 'Torch on or off']] : []),
@@ -606,7 +607,7 @@ const Controls = {
           </g>`}
           <g class="ctl-call" data-act="close">
             <text class="c-k" x="752" y="212" text-anchor="start">B</text>
-            <text class="c-d" x="752" y="228" text-anchor="start">Back, close map or note</text>
+            <text class="c-d" x="752" y="228" text-anchor="start">Sweep cane · Back / close</text>
           </g>
           <g class="ctl-call" data-act="use">
             <text class="c-k" x="752" y="256" text-anchor="start">A</text>
@@ -652,6 +653,7 @@ const Controls = {
       ['Joystick', 'Walk. Pull it far out to hurry.'],
       [tilts ? 'Turn or drag' : 'Drag', tilts ? 'Turn your phone to look around, or drag anywhere on the picture.' : 'Drag anywhere on the picture to look around.'],
       ['Hand button', 'Opens, takes, talks, reads, sits down, and hides.'],
+      ['Cane button', 'Tap or hold to sweep your white cane ahead.'],
       ['App’s phone', 'Tap the phone to bring it up; tap beside it to put it back. With it up you can turn it round: its volume keys and power button work.'],
     ];
     for (const [k, d] of items) {

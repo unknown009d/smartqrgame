@@ -24,7 +24,7 @@ const Own = {
   prepRoad() {
     const L = this.L; if (!L) return null;
     if (this.road_?.L === L) return this.road_;
-    const paved = [], lawns = [], kerbs = [], pavedSet = new Set(['road', 'path', 'paver', 'concrete', 'tile', 'parking']);
+    const paved = [], lawns = [], kerbs = [], pavedSet = new Set(['road', 'path', 'paver', 'concrete', 'tile', 'marble', 'parking']);
     const boxOf = (pts, pad = 0) => {
       let x0 = Infinity, v0 = Infinity, x1 = -Infinity, v1 = -Infinity;
       for (const [x, v] of pts) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (v < v0) v0 = v; if (v > v1) v1 = v; }

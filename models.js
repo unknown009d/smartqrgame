@@ -116,9 +116,22 @@ add('lift', 'Lift', B, {c: [.52, .64, .68], tall: true, lift: true, hole: [1.7, 
   const c = b.part('cabin', [0, 0, 0]); c.box(-W / 2 + .09, -D / 2 + .09, W / 2 - .09, D / 2 - .11, -.06, 0, [.45, .47, .48]); c.box(-W / 2 + .09, -D / 2 + .09, W / 2 - .09, D / 2 - .11, 2.3, 2.36, WHITE); c.b(0, 2.28, -.02, .8, .02, .8, LAMP, 5); c.box(-W / 2 + .09, -D / 2 + .09, W / 2 - .09, -D / 2 + .11, 0, 2.3, [.72, .76, .78]); for (const s of [-1, 1]) c.b(s * (W / 2 - .1), 0, -.02, .02, 2.3, 1.48, [.68, .72, .74]); c.rod([-.6, .95, -D / 2 + .16], [.6, .95, -D / 2 + .16], .018, STEEL); c.b(W / 2 - .13, .95, .35, .03, .4, .2, DARK); for (let i = 0; i < 4; i++) c.b(W / 2 - .15, 1 + i * .08, .35, .01, .045, .045, LAMP, 5);
 });
 add('ramp', 'Ramp', B, {c: CEMENT, opts: {plain: 'Without railings'}, tags: 'wheelchair slope'}, (b, o) => { const D = 3.6, h = .45, W = 1.5; b.prism([[-D / 2, 0], [D / 2, 0], [D / 2, h]], -W / 2, W / 2, C()); if (!o.plain) for (const s of [-1, 1]) rail(b, [s * (W / 2 - .04), 0, -D / 2 + .1], [s * (W / 2 - .04), h, D / 2 - .05], GREY); for (let i = 0; i < 12; i++) b.stop(-W / 2, -D / 2 + i * D / 12, W / 2, -D / 2 + (i + 1) * D / 12, 0, h * (i + .6) / 12, true); });
-add('steps', 'Front steps', B, {c: CEMENT, opts: {pale: 'White edges'}, tags: 'stairs entrance'}, (b, o) => { for (let i = 0; i < 3; i++) { b.box(-1.2, -.6 + i * .4, 1.2, .6, i * .15, (i + 1) * .15, C()); b.box(-1.2, -.605 + i * .4, 1.2, -.57 + i * .4, (i + 1) * .15 - .02, (i + 1) * .15 + .003, o.pale ? PAPER : YEL); b.stop(-1.2, -.6 + i * .4, 1.2, .6, 0, (i + 1) * .15, true); } });
+add('steps', 'Front steps', B, {c: CEMENT, opts: {pale: 'White edges', marble: 'Dark marble risers, pale marble treads'}, tags: 'stairs entrance'}, (b, o) => {
+  if (o.marble) {
+    const RISER = [.23, .31, .29], TREAD = [.85, .84, .81], LIP = [.91, .90, .87];
+    for (let i = 0; i < 3; i++) {
+      const v = -.6 + i * .4, y1 = i * .15, y2 = (i + 1) * .15;
+      b.box(-1.2, v, 1.2, .6, y1, y2 - .015, RISER, 37, TREAD, 37);
+      b.box(-1.2, v, 1.2, .6, y2 - .015, y2, TREAD, 37, TREAD, 37);
+      b.box(-1.2, v - .004, 1.2, v + .035, y2 - .018, y2 + .002, LIP, 37);
+      b.stop(-1.2, v, 1.2, .6, 0, y2, true);
+    }
+    return;
+  }
+  for (let i = 0; i < 3; i++) { b.box(-1.2, -.6 + i * .4, 1.2, .6, i * .15, (i + 1) * .15, C()); b.box(-1.2, -.605 + i * .4, 1.2, -.57 + i * .4, (i + 1) * .15 - .02, (i + 1) * .15 + .003, o.pale ? PAPER : YEL); b.stop(-1.2, -.6 + i * .4, 1.2, .6, 0, (i + 1) * .15, true); }
+});
 add('pillar', 'Pillar, round', B, {c: WHITE, tall: true, seen: 'Post', tags: 'column'}, (b, o, H) => { b.up(0, 0, .2, 0, H - .2, C(), .2, 14); b.up(0, 0, .27, 0, .16, C(.82), .24, 14); b.up(0, 0, .22, H - .36, H - .2, C(.88), .28, 14); });
-add('pillar2', 'Pillar, square', B, {c: WHITE, tall: true, seen: 'Post', opts: {stone: 'Grey stone foot'}, tags: 'column'}, (b, o, H) => { b.b(0, 0, 0, .4, H - .2, .4, C()); if (o.stone) b.b(0, 0, 0, .44, .42, .44, [.44, .45, .43]); else b.b(0, 0, 0, .5, .14, .5, C(.82)); });
+add('pillar2', 'Pillar, square', B, {c: WHITE, tall: true, seen: 'Post', opts: {stone: 'Grey stone foot', skirt: 'Dark marble skirting'}, tags: 'column'}, (b, o, H) => { b.b(0, 0, 0, .4, H - .2, .4, C()); if (o.stone) b.b(0, 0, 0, .44, .42, .44, [.24, .31, .29], 37); else if (o.skirt) b.b(0, 0, 0, .42, .13, .42, [.18, .25, .23], 37); else b.b(0, 0, 0, .5, .14, .5, C(.82)); });
 add('beam', 'Beam', B, {c: WHITE, on: 'ceiling', solid: 0}, b => b.b(0, -.3, 0, 4, .3, .25, C()));
 const JAMB = [.20, .29, .33], frame = (b, w, h, y = 0, t = .26, col = JAMB) => { for (const s of [-1, 1]) b.b(s * (w / 2 + .03), y, 0, .07, h - y + .06, t, col); b.b(0, h, 0, w + .13, .07, t, col); };
 const over = (b, h, r = 0) => { for (const s of [0, PI]) b.tag(0, h, (s ? -1 : 1) * .135, 2.6, .24, {r: s, fit: true}); };
@@ -394,13 +407,28 @@ add('biggate', 'Campus gate with arch', N, {c: RB, text: 'XIELIT AGARTALA\nMeitY
     leaf(0, 2.8, 0, -s, b.part(s > 0 ? 'bigR' : 'bigL', [s * 2.84, 0, 0])); { const open = s > 0 && o.side; if (s > 0) leaf(0, 1.9, 0, -1, b.part('leaf', [5.29, 0, 0])); /* the small one can move: GATE in level.js */ else leaf(-5.29, 1.9, 0, 1); if (!open) b.stop(s > 0 ? 3.3 : -5.4, -.05, s > 0 ? 5.4 : -3.3, .05, 0, 2.2); }
   }
 });
-add('porch', 'Large porch with a name', N, {c: RB, text: 'ADMIN BLOCK', words: 'Name on the porch', opts: {three: 'Three pillars'}, light: 1.2, wide: true, solid: 0, ink: '#e8e4da', tags: 'entrance canopy admin block'}, (b, o) => { const lo = o.three ? 2.9 : 3.15, hi = o.three ? 3.49 : 3.9; b.box(-7.6, -3.6, 7.6, 3.6, lo, hi, C()); b.box(-7.3, -3.3, 7.3, 3.3, lo - .05, lo + .01, WHITE); b.box(-7.5, -3.5, 7.5, 3.5, hi - .02, hi + .005, [.80, .79, .74]); b.box(-7.6, -3.63, 7.6, -3.6, lo + .01, hi + .005, [.80, .79, .74]); for (const x of o.three ? [-7.2, 0, 7.2] : [-7.2, -2.4, 2.4, 7.2]) { b.b(x, 0, 3.15, .55, lo, .55, C()); b.b(x, 0, 3.15, .62, .35, .62, PAPER); b.stop(x - .28, 2.87, x + .28, 3.43, 0, lo); } for (const x of [-4.8, 0, 4.8]) b.b(x, lo - .065, .6, 1.2, .03, .2, LAMP, 5); b.tag(o.three ? 0 : 2, (lo + hi) / 2 - .005, 3.665, 7, o.three ? .52 : .62, {bare: true, ground: '#d6d9d7', fit: true, raised: .06}); });
+add('porch', 'Large porch with a name', N, {c: RB, text: 'ADMIN BLOCK', words: 'Name on the porch', opts: {three: 'Three pillars'}, light: 1.2, wide: true, solid: 0, ink: '#e8e4da', tags: 'entrance canopy admin block'}, (b, o) => { const lo = o.three ? 2.9 : 3.15, hi = o.three ? 3.49 : 3.9; b.box(-7.6, -3.6, 7.6, 3.6, lo, hi, C()); b.box(-7.3, -3.3, 7.3, 3.3, lo - .05, lo + .01, WHITE); b.box(-7.5, -3.5, 7.5, 3.5, hi - .02, hi + .005, [.80, .79, .74]); b.box(-7.6, -3.63, 7.6, -3.6, lo + .01, hi + .005, [.80, .79, .74]); for (const x of o.three ? [-7.2, 0, 7.2] : [-7.2, -2.4, 2.4, 7.2]) { b.b(x, 0, 3.15, .55, lo, .55, o.three ? C(.76) : C()); b.b(x, 0, 3.15, .62, .35, .62, o.three ? [.92, .91, .88] : PAPER, o.three ? 37 : 0); b.stop(x - .28, 2.87, x + .28, 3.43, 0, lo); } if (o.three) for (const x of [-4.8, 0, 4.8]) for (const v of [-1.2, 1.5]) { b.up(x, v, .14, lo - .06, lo - .04, WHITE, .14, 16); b.up(x, v, .10, lo - .066, lo - .058, LAMP, .10, 14, 5); } else for (const x of [-4.8, 0, 4.8]) b.b(x, lo - .065, .6, 1.2, .03, .2, LAMP, 5); b.tag(o.three ? 0 : 2, (lo + hi) / 2 - .005, 3.665, 7, o.three ? .52 : .62, {bare: true, ground: '#d6d9d7', fit: true, raised: .06}); });
 add('fin', 'Tall slanted wall with round holes', N, {c: [.70, .62, .52], opts: {left: 'Dark below, on the left', right: 'Dark below, on the right'}, tags: 'facade blade admin'}, (b, o) => {
-  const W = .4, D = 5.4, K = 12, E = y => -D / 2 + 1.5 - .123 * y, /* its front edge leans out: a metre and a half back at the ground, so there's room to walk past, and a little over at the top */ holes = [2.3, 5.4, 8.5].map(y => [.2, y, .52]), half = ([v, y, r], up) => Array.from({length: K + 1}, (_, i) => { const a = PI * i / K; return [v + r * cos(a), y + (up ? 1 : -1) * r * sin(a)]; }); // half of a hole's edge, from the right to the left
+  const W = .4, D = 5.4, K = 12, E = y => -D / 2 + 1.5 - .123 * y, /* its front edge leans out: a metre and a half back at the ground, so there's room to walk past, and a little over at the top */ holes = [[-.62, 1.85, .48], [-.62, 5.4, .52], [-.62, 8.5, .52]], half = ([v, y, r], up) => Array.from({length: K + 1}, (_, i) => { const a = PI * i / K; return [v + r * cos(a), y + (up ? 1 : -1) * r * sin(a)]; }); // half of a hole's edge, from the right to the left
   const part = (low, high, top, x1, x2, col, m) => b.prism([[E(low ? low[1] : 0), low ? low[1] : 0], ...(low ? half(low, true).reverse() : []), [D / 2, low ? low[1] : 0], ...(top || [[D / 2, high[1]], ...half(high, false), [E(high[1]), high[1]]])], x1, x2, col, m);
   holes.forEach((q, i) => part(holes[i - 1], q, null, -W / 2, W / 2, C(), 28)); part(holes[2], null, [[D / 2, 11.35], [D / 2 - 2.2, 11.55], [-D / 2 + 1.5, 11.95], [-D / 2 + .85, 12.6], [-D / 2 + .30, 13.3], [E(13.4), 13.4]], -W / 2, W / 2, C(), 28);
   for (const [v, y, r] of holes) for (let i = 0; i < 2 * K; i++) { const p = k => [v + (r - .006) * cos(PI * k / K), y + (r - .006) * sin(PI * k / K)], [a, z] = [p(i), p(i + 1)], X = W / 2 + .02; b.face([[-X, a[1], a[0]], [X, a[1], a[0]], [X, z[1], z[0]], [-X, z[1], z[0]]], WHITE, [0, y + 3 * (a[1] - y), v + 3 * (a[0] - v)]); }
-  for (const s of [-1, 1]) if (s < 0 ? o.left : o.right) { const x = [s * (W / 2 - .01), s * (W / 2 + .02)], dark = [.25, .235, .22]; part(null, holes[0], null, min(...x), max(...x), dark); part(holes[0], null, [[D / 2, 3.12], [E(3.12), 3.12]], min(...x), max(...x), dark); b.b(s * (W / 2 + .03), 1.55, -.85, .02, .3, .14, PAPER); }
+  const ACP = [.59, .56, .52], SEAM = [.13, .13, .14], [hv, hy, hr] = holes[0];
+  for (const s of [-1, 1]) if (s < 0 ? o.left : o.right) {
+    const x = [s * (W / 2 - .01), s * (W / 2 + .02)], sx = s * (W / 2 + .024);
+    part(null, holes[0], null, min(...x), max(...x), ACP);
+    part(holes[0], null, [[D / 2, 3.12], [E(3.12), 3.12]], min(...x), max(...x), ACP);
+    for (const y of [.98, 1.85, 2.85]) {
+      const a = E(y), z = D / 2, dy = abs(y - hy);
+      const segs = dy < hr ? [[a, hv - sqrt(hr * hr - dy * dy)], [hv + sqrt(hr * hr - dy * dy), z]] : [[a, z]];
+      for (const [p0, p1] of segs) if (p1 - p0 > .02) b.box(sx - .006, p0, sx + .006, p1, y - .010, y + .010, SEAM);
+    }
+    for (const v of [-.62, .48, 1.58]) {
+      const yMin = v < E(0) ? max(0, (-D / 2 + 1.5 - v) / .123) : 0, dv = abs(v - hv);
+      const segs = dv < hr ? [[yMin, hy - sqrt(hr * hr - dv * dv)], [hy + sqrt(hr * hr - dv * dv), 3.12]] : [[yMin, 3.12]];
+      for (const [y0, y1] of segs) if (y1 - y0 > .02) b.box(sx - .006, v - .010, sx + .006, v + .010, y0, y1, SEAM);
+    }
+  }
   b.stop(-W / 2, E(2.1), W / 2, D / 2, 0, 2.2); b.stop(-W / 2, E(13.4), W / 2, D / 2, 2.2, 13.4);
 });
 add('bay', 'Two windows with air conditioners', N, {on: 'opening', solid: 0, c: [.66, .27, .19], cut: [3.8, .75, 2.55], wide: true, tags: 'window red facade'}, b => { windowed(b, 3.8, .75, 1.8, [[.02, .06, C()], [-.05, .04, WHITE]], [-1.12, 1.12], 1.24, .92, 1.46, .02); for (const s of [-1, 1]) { const x = s * 1.12; for (const q of [-.19, .19]) b.b(x + q, .95, .02, .045, 1.4, .09, WHITE); b.b(x, 1.72, .02, 1.14, .045, .08, WHITE); } for (const [x, y] of [[0, 1.05], [0, 1.72]]) { b.b(x, y, .3, .78, .52, .32, PAPER); b.rod([x - .1, y + .26, .46], [x - .1, y + .26, .475], .2, DARK, .2, 14); } b.b(0, .68, .1, 3.9, .07, .3, BEIGE); });
@@ -425,7 +453,28 @@ add('tvstand', 'Television on a stand', N, {c: BLACK, text: 'Welcome', words: 'O
 add('almira', 'Almirah, wood with glass', N, {c: [.72, .50, .28], back: true, tags: 'almirah cupboard wooden cabinet office files showcase'}, b => { const W = 1.25, H = 1.95; b.b(0, 0, -.2, W, H, .03, C(.8)); for (const s of [-1, 1]) b.b(s * (W / 2 - .02), 0, 0, .04, H, .43, C()); for (const y of [0, .62, 1.06, 1.48, H - .04]) b.b(0, y, 0, W, .04, .42, C()); b.b(0, H, 0, W + .06, .05, .47, C(.88)); for (const s of [-1, 1]) { const x = s * W / 4, w = W / 2 - .02; b.b(x, .05, .21, w, .56, .025, C(1.05)); b.b(x, .14, .225, w - .16, .38, .01, C(.88)); for (const q of [-1, 1]) b.b(x + q * (w / 2 - .035), .66, .21, .07, 1.25, .028, C(1.05)); for (const y of [.66, 1.84]) b.b(x, y, .21, w, .07, .028, C(1.05)); b.b(s * .05, 1.2, .232, .015, .14, .02, GOLD); } let n = 11; const luck = () => (n = n * 16807 % 2147483647) / 2147483647; for (const y of [.66, 1.1, 1.52]) for (let x = -.56; x < .5;) { const w = .05 + .05 * luck(); b.b(x + w / 2, y, -.02, w, .24 + .1 * luck(), .26, [[.24, .34, .46], [.62, .26, .20], [.86, .82, .70], [.30, .44, .38]][floor(luck() * 4)]); x += w + .01 + (luck() > .8 ? .1 : 0); } b.part('glass').box(-W / 2 + .08, .212, W / 2 - .08, .218, .73, 1.84, GLASS, 15); });
 add('facepad', 'Biometric device', N, {on: 'wall', y: 1.2, solid: 0, c: [.13, .14, .16], text: '09:41', words: 'On the screen', tags: 'attendance android tablet fingerprint face punch'}, b => { b.b(0, .03, .015, .11, .24, .03, STEEL); b.b(0, 0, .045, .22, .37, .035, C()); b.tag(0, .218, .065, .195, .266, {ink: '#eaf6f4', ground: '#1d6f8c', glow: true, bio: true}); b.b(0, .026, .066, .052, .044, .004, [.30, .75, .55], 5); b.rod([0, .358, .06], [0, .358, .068], .007, BLACK); });
 add('sofa3', 'Sofa for three', N, {c: CLOTH, seen: 'Sofa', back: true, tags: 'couch seat reception'}, b => { b.b(0, .08, 0, 2.1, .3, .8, C(.8)); for (const x of [-.63, 0, .63]) { b.b(x, .36, .06, .61, .14, .64, C(1.1)); b.b(x, .46, -.27, .61, .36, .18, C(1.05)); } for (const s of [-1, 1]) b.b(s * 1.02, .08, 0, .14, .52, .82, C()); b.b(0, .08, -.37, 2.18, .66, .12, C(.9)); });
-add('totem', 'Carved wooden pillar', N, {c: [.42, .27, .15], seen: 'Post', tags: 'totem sculpture lobby admin'}, b => { b.b(0, 0, 0, .95, .16, .95, [.30, .32, .33]); b.b(0, .16, 0, .7, .3, .7, C(.8)); let n = 5; const luck = () => (n = n * 16807 % 2147483647) / 2147483647, GOLDEN = [.66, .48, .24]; b.taper(0, .46, 0, .46, .46, .54, .54, .5, C()); b.taper(0, .96, 0, .4, .4, .34, .34, .75, C(.9)); b.b(0, 1.71, 0, .42, .1, .42, GOLDEN); b.taper(0, 1.81, 0, .3, .3, .52, .52, .6, C()); b.b(0, 2.41, 0, .56, .08, .56, C(.75)); for (let r = 0; r < 4; r++) b.at(0, 0, 0, r * PI / 2, 0, 0, () => { for (let i = 0; i < 9; i++) b.round(-.13 + .26 * luck(), .56 + i * .2, i > 5 ? .2 : .2 - (i > 2 ? .03 : -.03), .05 + .03 * luck(), .06, i % 2 ? GOLDEN : C(1.15), .03, 4, 6); }); });
+add('totem', 'Carved wooden pillar', N, {c: [.46, .28, .14], seen: 'Post', tags: 'totem sculpture lobby admin'}, b => {
+  b.b(0, 0, 0, .86, .035, .86, [.18, .20, .21]);
+  b.b(0, .035, 0, .82, .16, .82, [.62, .26, .20]);
+  const y0 = .195;
+  b.taper(0, y0, 0, .42, .38, .38, .34, .34, C(.82));
+  b.taper(0, y0 + .34, 0, .38, .34, .34, .30, .56, C());
+  b.b(0, y0 + .90, 0, .40, .08, .36, C(.74));
+  b.taper(0, y0 + .98, 0, .34, .30, .30, .28, .58, C(1.06));
+  b.b(0, y0 + 1.56, 0, .38, .09, .34, C(.72));
+  b.taper(0, y0 + 1.65, 0, .30, .28, .38, .34, .48, C(1.04));
+  b.taper(0, y0 + 2.13, 0, .38, .34, .44, .38, .30, C(.94));
+  b.b(0, y0 + 2.43, 0, .46, .06, .40, C(.70));
+  for (let r = 0; r < 4; r++) b.at(0, 0, 0, r * PI / 2, 0, 0, () => {
+    for (const [y, w, h, d, k] of [[.36, .24, .18, .19, 1.12], [.70, .22, .24, .17, .88], [1.14, .26, .18, .16, 1.10], [1.46, .20, .24, .15, .86], [1.90, .26, .20, .16, 1.14], [2.26, .28, .16, .18, .92]]) {
+      b.b(0, y0 + y, d, w, h, .045, C(k));
+    }
+    b.b(0, y0 + 1.98, .185, .20, .03, .025, C(.62));
+    b.b(0, y0 + 2.08, .185, .05, .05, .025, C(.62));
+  });
+  b.ring(.02, y0 + 2.38, -.16, .15, .018, [.80, .74, .60], 'z', 14, 5);
+  b.stop(-.42, -.42, .42, .42, 0, y0 + 2.5);
+});
 add('visitorchair', 'Visitor chair, maroon', N, {c: [.50, .14, .13], seen: 'Chair', tags: 'library seat office cantilever'}, b => { b.b(0, .42, .02, .47, .08, .45, C()); b.b(0, .40, .02, .43, .02, .41, BLACK); b.at(0, .55, -.23, 0, -.13, 0, () => { b.b(0, 0, 0, .42, .06, .06, C(.92)); b.b(0, .06, 0, .46, .36, .07, C()); b.b(0, .42, 0, .40, .05, .06, C(.92)); }); for (const s of [-1, 1]) { const x = s * .225; b.rod([x, .62, -.27], [x, .40, -.2], .013, BLACK); b.rod([x, .40, -.2], [x, .40, .2], .013, BLACK); b.rod([x, .40, .2], [x * 1.08, .02, .24], .013, BLACK); b.rod([x * 1.08, .02, .24], [x * 1.08, .02, -.26], .013, BLACK); } b.rod([-.243, .02, -.26], [.243, .02, -.26], .013, BLACK); });
 add('plasticchair', 'Plastic chair', N, {c: [.09, .10, .11], seen: 'Chair', tags: 'seat shell'}, b => { b.b(0, .43, .02, .44, .03, .42, C()); b.at(0, .46, -.19, 0, -.2, 0, () => b.b(0, 0, 0, .43, .40, .03, C())); for (const s of [-1, 1]) for (const v of [-.17, .2]) b.rod([s * .18, .43, v], [s * .22, 0, v * 1.2], .011, STEEL, .011, 6); });
 add('band', 'Long red band: two windows, two air conditioners', N, {on: 'opening', solid: 0, c: [.64, .25, .19], cut: [7.4, .72, 2.68], wide: true, tags: 'window red facade admin'}, b => { const H = 1.96; windowed(b, 7.4, .72, H, [[-.09, .06, C()], [-.13, .03, WHITE]], [-2.42, 2.42], 2.02, .84, 1.72, -.06);
@@ -602,5 +651,123 @@ add('tinshed', 'Tin roof over a terrace, on black rods', B, {c: [.62, .17, .14],
   const W = 6.3, D = 7.6, hi = min(H, 3.5) - .22, lo = hi - .55, K = [.08, .09, .10], y = v => mix(hi, lo, (v + D / 2) / D); for (const x of [-W / 2 + .30, -W / 6, W / 6, W / 2 - .22]) { b.rod([x, y(-D / 2) - .07, -D / 2 + .05], [x, y(D / 2 - .1) - .07, D / 2 - .1], .032, K); }
   b.prism([[-D / 2, hi], [D / 2 + .30, y(D / 2 + .30)], [D / 2 + .30, y(D / 2 + .30) + .03], [-D / 2, hi + .03]], -W / 2, W / 2 + .30, C(), 19); for (let i = 0; i < 5; i++) { const v = -D / 2 + .1 + i * (D - .3) / 4; b.rod([-W / 2 + .05, y(v) - .02, v], [W / 2 + .2, y(v) - .02, v], .020, K); }
   const post = (x, v) => { b.rod([x, 0, v], [x, y(v) - .06, v], .038, K); b.b(x, 0, v, .14, .02, .14, K); b.stop(x - .05, v - .05, x + .05, v + .05, 0, 2.4); }; for (const v of [-D / 2 + .25, -D / 6, D / 6, D / 2 - .22]) post(W / 2 - .22, v); for (const x of [-W / 6, W / 6]) post(x, D / 2 - .22); post(-W / 2 + .30, D / 2 - .22);
+});
+// ---- Porch wing railing, overhanging vine, lotus alpana, lobby desk, metal waiting bench, wooden T-sign, reception openings ----
+add('lrail', 'L-shaped stainless railing with marble wing trim', B, {c: [.78, .81, .83], opts: {left: 'Mirror for left wing'}, tags: 'handrail stainless steel marble porch landing'}, (b, o) => {
+  const s = o.left ? -1 : 1, X = x => s * x, MAR = [.23, .31, .29], TER = [.64, .36, .30], boxX = (x1, v1, x2, v2, y1, y2, col, m = 0) => b.box(min(X(x1), X(x2)), v1, max(X(x1), X(x2)), v2, y1, y2, col, m);
+  // Terracotta perimeter tile strips along back wall and outer wing edge, framed by dark marble bands
+  boxX(-1.82, .41, 1.83, .85, 0, .008, TER, 14);
+  boxX(1.44, -.85, 1.83, .85, 0, .008, TER, 14);
+  boxX(-1.82, .29, 1.44, .41, 0, .010, MAR, 37);
+  boxX(1.32, -.85, 1.44, .41, 0, .010, MAR, 37);
+  // Dark marble plinth along glass wall base and outer curb dropping down along the steps
+  boxX(-1.82, .73, 1.83, .85, 0, .22, MAR, 37);
+  boxX(1.69, -.85, 1.83, .85, -.45, .06, MAR, 37);
+  // Stainless steel L-shaped 4-bar railing: back run parallel to glass wall, outer side run toward steps
+  const backV = .36, sideX = X(1.38), xA = X(-1.74), xB = sideX, vA = backV, vB = -.74;
+  const bar = (p, q, r) => b.rod(p, q, r, C(), r, 10, 27);
+  const turnDown = (px, pz, dx, dz) => {
+    const pts = [[px, .90, pz], [px + dx * .05, .89, pz + dz * .05], [px + dx * .09, .85, pz + dz * .09], [px + dx * .10, .79, pz + dz * .10]];
+    for (let i = 0; i < 3; i++) bar(pts[i], pts[i + 1], .024);
+  };
+  bar([xA, .90, backV], [xB, .90, backV], .024);
+  bar([sideX, .90, vA], [sideX, .90, vB], .024);
+  turnDown(xA, backV, -s, 0);
+  turnDown(sideX, vB, 0, -1);
+  for (const y of [.24, .46, .68]) {
+    bar([xA, y, backV], [xB, y, backV], .011);
+    bar([sideX, y, vA], [sideX, y, vB], .011);
+  }
+  const post = (px, pz) => { b.up(px, pz, .020, 0, .90, C(), .020, 10, 27); b.up(px, pz, .045, 0, .018, C(.86), .045, 10, 27); };
+  for (let i = 0; i < 4; i++) post(mix(xA, xB, i / 3), backV);
+  post(sideX, mix(vA, vB, .5));
+  post(sideX, vB);
+  b.stop(min(xA, xB) - .05, backV - .06, max(xA, xB) + .05, backV + .06, 0, .95);
+  b.stop(sideX - .06, vB - .05, sideX + .06, vA + .05, 0, .95);
+});
+add('bougainvillea', 'Overhanging bougainvillea vine', O, {c: [.16, .36, .18], solid: 0, tags: 'plant creeper vine flower arch pink porch'}, b => {
+  const BARK_ = [.24, .18, .14], luck = lucky(307), path = [[0, 0, 0], [.04, .95, .05], [-.02, 1.85, .10], [-.06, 2.58, .28], [-.08, 2.74, .95], [-.04, 2.70, 1.75], [-.08, 2.60, 2.55], [-.02, 2.52, 3.20]];
+  for (let i = 0; i + 1 < path.length; i++) b.rod(path[i], path[i + 1], .055 - i * .005, BARK_, .050 - i * .005, 6);
+  const sprays = [[[.04, 2.62, .75], [-.36, 2.38, 1.45]], [[-.08, 2.70, 1.55], [.22, 2.48, 2.35]], [[-.06, 2.64, 2.25], [-.34, 2.40, 2.95]]];
+  for (const [p, q] of sprays) b.rod(p, q, .022, BARK_, .010, 5);
+  for (const [x, y, v, r, h, many] of [[0, 2.66, .55, .62, .42, 12], [-.06, 2.72, 1.35, .74, .46, 15], [-.04, 2.68, 2.15, .70, .44, 14], [-.05, 2.58, 2.88, .56, .38, 11], [.16, 2.46, 1.85, .44, .32, 9]]) {
+    Leaves.mass(b, x, y, v, r, h, 0, C(.95 + .15 * luck()), Leaves.few ? round(many * .6) : many, .72, luck);
+  }
+  const blooms = [[.82, .16, .38], [.92, .28, .48]];
+  for (let i = 0; i < 20; i++) {
+    const v = .45 + 2.7 * luck(), x = -.28 + .56 * luck(), y = 2.44 + .42 * luck(), r = .045 + .035 * luck();
+    b.ball(x, y, v, r, r * .8, blooms[i % 2], .08, i + 7);
+  }
+});
+add('lotus', 'Lotus floor alpana', N, {c: [.85, .82, .76], solid: 0, tags: 'rangoli alpana flower floor marble entrance'}, b => {
+  b.tag(0, .006, 0, 1.9, 1.9, {p: -PI / 2, paint: 'lotus'});
+});
+add('lobbydesk', 'Front lobby counter, white and walnut', N, {c: [.36, .20, .10], seen: 'Table', back: true, tags: 'reception desk security counter register'}, b => {
+  const W = 1.28, D = .68, H = .98, WH = [.94, .94, .92];
+  // Top counter shelf and inner worktop (open rear for chair/legs)
+  b.b(0, H - .03, 0, W + .02, .03, D + .02, C(1.06), 38);
+  b.b(0, .73, -.02, W - .08, .03, D - .12, WH);
+  // Front & side walnut frame: base rail, mid-upper band, outer corner posts
+  b.b(0, 0, .02, W, .04, D - .04, C(.78));
+  b.b(0, .04, D / 2 - .025, W, .61, .04, WH);
+  b.b(0, .65, D / 2 - .022, W, .12, .05, C(), 38);
+  b.b(0, .77, D / 2 - .025, W, .18, .04, WH);
+  for (const s of [-1, 1]) {
+    const sx = s * (W / 2 - .025);
+    b.b(sx, .04, 0, .05, H - .07, D, C(), 38);
+    b.b(sx + s * .006, .04, 0, .04, .61, D - .12, WH);
+    b.b(sx + s * .006, .65, 0, .044, .12, D - .10, C(1.02), 38);
+    b.b(sx + s * .006, .77, 0, .04, .18, D - .12, WH);
+  }
+});
+add('metalbench', 'Silver airport waiting bench', F, {c: [.74, .77, .79], seen: 'Chair', back: true, opts: {four: 'Four seats'}, tags: 'waiting row steel bench lobby reception'}, (b, o) => {
+  const n = o.four ? 4 : 3, step = .52, W = n * step + .08, legX = W / 2 - .22;
+  b.b(0, .33, -.02, W - .20, .05, .05, DARK);
+  for (const s of [-1, 1]) {
+    const x = s * legX;
+    b.rod([x, .33, -.02], [x, .05, .24], .022, C(.95), .020, 8, 27);
+    b.rod([x, .33, -.02], [x, .05, -.26], .022, C(.95), .020, 8, 27);
+    b.b(x, 0, .24, .06, .04, .08, BLACK);
+    b.b(x, 0, -.26, .06, .04, .08, BLACK);
+    // Curved chrome armrest at each end
+    const ax = s * (W / 2 - .03);
+    b.rod([ax, .36, .16], [ax, .60, .14], .014, C(1.05), .014, 8, 27);
+    b.rod([ax, .60, .14], [ax, .60, -.16], .014, C(1.05), .014, 8, 27);
+    b.rod([ax, .60, -.16], [ax, .36, -.20], .014, C(1.05), .014, 8, 27);
+  }
+  for (let i = 0; i < n; i++) {
+    const x = (i - (n - 1) / 2) * step;
+    b.b(x, .38, .03, .45, .026, .40, C(), 27);
+    b.b(x, .40, .22, .45, .024, .05, C(.92), 27);
+    b.at(x, .41, -.18, 0, -.22, 0, () => b.b(0, 0, 0, .45, .40, .024, C(1.04), 27));
+  }
+});
+add('woodsign', 'Wooden standing signpost', S, {...SIGN, on: 'floor', solid: [-.24, -.24, .24, .24, 0, 1.1], c: [.50, .30, .15], ink: '#f6f2e8', text: 'RECEPTION   LIBRARY', tags: 'stand sign direction lobby wood'}, b => {
+  b.b(0, 0, 0, .46, .032, .055, C(.86), 38);
+  b.b(0, 0, 0, .055, .032, .46, C(.86), 38);
+  for (const s of [-1, 1]) {
+    b.rod([s * .16, .02, 0], [s * .02, .18, 0], .016, C(.82), .016, 6);
+    b.rod([0, .02, s * .16], [0, .18, s * .02], .016, C(.82), .016, 6);
+  }
+  b.b(0, .032, 0, .045, 1.01, .045, C(), 38);
+  b.b(0, .94, 0, .96, .12, .03, C(.94), 38);
+  for (const r of [0, PI]) b.tag(0, 1.0, r ? -.017 : .017, .94, .105, {r, plain: true});
+});
+add('woodwin', 'Window in a wooden wall', B, {on: 'opening', solid: 0, c: [.36, .20, .10], cut: [.72, 1.15, 2.02], opts: {frosted: 'Frosted glass'}, tags: 'reception wood window glass'}, (b, o) => {
+  const W = .72, y1 = 1.15, y2 = 2.02, H = y2 - y1;
+  for (const s of [-1, 1]) b.b(s * (W / 2 - .017), y1, 0, .035, H, .11, C(), 38);
+  for (const q of [y1, y2 - .035]) b.b(0, q, 0, W, .035, .11, C(), 38);
+  b.part('glass').box(-W / 2 + .035, -.007, W / 2 - .035, .007, y1 + .035, y2 - .035, o.frosted ? [.84, .90, .90] : GLASS, o.frosted ? 21 : 15);
+});
+add('wooddoor', 'Dark teak half-glass reception door', B, {...DOOR, c: [.40, .22, .12], cut: [.95, 0, 2.12], tags: 'reception wood glass half doorway'}, b => {
+  frame(b, .95, 2.12, 0, .12, C(.78));
+  const l = b.part('leaf', [-.475, 0, 0]);
+  l.box(0, -.022, .95, .022, .01, 1.15, C(), 38);
+  l.box(0, -.022, .075, .022, 1.15, 2.10, C(.94), 38);
+  l.box(.875, -.022, .95, .022, 1.15, 2.10, C(.94), 38);
+  l.box(0, -.022, .95, .022, 2.03, 2.10, C(.94), 38);
+  l.part('glass').box(.075, -.007, .875, .007, 1.15, 2.03, GLASS, 15);
+  for (const s of [-1, 1]) { l.rod([.87, 1.0, 0], [.87, 1.0, s * .06], .011, STEEL); l.rod([.87, 1.0, s * .06], [.77, 1.0, s * .06], .011, STEEL); }
+  over(b, 2.34);
 });
 }

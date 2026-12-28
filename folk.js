@@ -94,6 +94,15 @@ const Folk = {
     return m;
   },
   tickBio(dt, w) {
+    // Smoothly raise/lower every NPC's biometric arm (prevents snapping/jitter)
+    for (const p of this.all) {
+      if (p.bioArm || p.bioScan) {
+        const tgt = p.bioScan ? 1 : 0;
+        p.bioArm = cl((p.bioArm || 0) + (tgt - (p.bioArm || 0)) * min(1, dt * 6.5), 0, 1);
+        if (!tgt && p.bioArm < .004) p.bioArm = 0;
+      }
+      if (!p.bioAt) p.bioScan = 0;
+    }
     for (const m of this.bio) {
       m.q = m.q.filter(p => !p.off && p.bioAt === m);
       if (!m.q.length) continue;
@@ -111,10 +120,12 @@ const Folk = {
       }
       if (head.f === 0 && d < 1.35 && !this.busy(head) && !head.path) {
         head.bioT = (head.bioT || 0) + dt;
-        head.bioScan = 1;
         head.to = m.h;
+        const facing = abs(ang(m.h - head.h)) < .32;
         // 35% chance to fail on first try (55% if there's a queue behind them)
         const failAt = .95;
+        const retrying = head.bioFailed && head.bioT > failAt + .35 && head.bioT < failAt + 1.15;
+        head.bioScan = facing && !retrying ? 1 : 0;
         if (!head.bioFailed && head.bioT > failAt && head.bioT - dt <= failAt) {
           const chance = m.q.length >= 2 ? .55 : .35;
           if (random() < chance) {
@@ -125,8 +136,6 @@ const Folk = {
             }
           }
         }
-        // Lower hand briefly mid-retry
-        if (head.bioFailed && head.bioT > failAt + .35 && head.bioT < failAt + 1.15) head.bioScan = 0;
         // Person waiting behind sometimes complains too
         if (m.q.length >= 2 && head.bioFailed && !head.bioWaitSaid && head.bioT > failAt + 1.6) {
           head.bioWaitSaid = true;
@@ -182,7 +191,7 @@ const Folk = {
     {id: 'Joy', g: 1, look: {hair: 'curly', skin: '#a8693e', c: '#c2542e', wear: 'shirt', legs: '#2c3448', tall: .4}, day: [[0, 'hostel'], [575, 'lobbyA'], [672, 'sw'], [780, 'lunchA'], [826, 'sw'], [936, 'tea'], [955, 'sw'], [1080.12, 'hostel'], [1125, 'fire1'], [1358, 'hostel']], home: 'sw'},
     {id: 'Mampi', g: 1, look: {she: true, hair: 'plait', skin: '#c08a5c', c: '#2f7f7a', c2: '#e7c25a', wear: 'kurta', tall: .3}, day: [[0, ''], [580, 'lobbyB'], [672, 'nw'], [780, 'lunchB'], [827, 'nw'], [936, 'tea2'], [955, 'nw'], [1080.18, '']], home: 'nw'},
     {id: 'Bikram', g: 1, look: {hair: 'short', skin: '#a8693e', c: '#6f7a3c', wear: 'shirt', legs: '#3a3a3e', tall: .7}, day: [[0, 'hostel'], [585, 'lobbyC'], [672, 'front'], [780, 'lunchC'], [828, 'front'], [1080.28, 'hostel'], [1128, 'fire2'], [1362, 'hostel']], home: 'front'},
-    {id: 'Ponit', look: {hair: 'short', skin: '#b87a4c', c: '#4b5f86', wear: 'shirt', beard: true, legs: '#3a3a3e', tall: .6}, day: [[0, ''], [577, 'myCabin'], [780, 'gfCall'], [826, 'myCabin'], [1018, 'pitch'], [1052, 'myCabin'], [1080.45, '']]}, // ponit.js
+    {id: 'Pintu', look: {hair: 'short', skin: '#b87a4c', c: '#4b5f86', wear: 'shirt', beard: true, legs: '#3a3a3e', tall: .6}, day: [[0, ''], [577, 'ne'], [780, 'gfCall'], [826, 'ne'], [1018, 'pitch'], [1052, 'ne'], [1080.45, '']]}, // ponit.js
     {id: 'Rupa', look: {she: true, hair: 'bun', skin: '#c8935f', c: '#8c2f52', c2: '#e2b04a', wear: 'saree', tall: .35}, pass: true, day: [[0, ''], [568, 'desk'], [782, 'lunchD'], [824, 'desk'], [1080.22, '']]},
     {id: 'Tuli', look: {she: true, hair: 'long', skin: '#b87f52', c: '#6b4a8c', c2: '#d8c9e6', wear: 'kurta', tall: .45}, day: [[0, ''], [592, 'sofa'], [1080.25, '']]},
     {id: 'Mr. Saha', look: {hair: 'bald', grey: true, skin: '#a8693e', c: '#8a7a55', wear: 'kurta', tall: .3, wide: 1.42, belly: true}, day: [[0, 'books']]},
@@ -614,7 +623,8 @@ const Folk = {
         if (i >= 0) {
           const [bx, bv] = this.bioSlot(m, i);
           p.bioRe = max(0, (p.bioRe || 0) - dt);
-          if (hypot(bx - p.x, bv - p.v) > .55 && p.bioRe <= 0) { p.bioRe = 1.2; p.legs[0][0] = bx; p.legs[0][1] = bv; p.job = Own.route(p.x, p.v, bx, bv, {f: 0}); this.jobs.push(p); return; }
+          const distSlot = hypot(bx - p.x, bv - p.v);
+          if ((i > 0 ? distSlot > .55 : distSlot > 1.25) && p.bioRe <= 0) { p.bioRe = 1.2; p.legs[0][0] = bx; p.legs[0][1] = bv; p.job = Own.route(p.x, p.v, bx, bv, {f: 0}); this.jobs.push(p); return; }
           p.go += -p.go * min(1, dt * 7);
           const want = this.with?.g.includes(p) ? atan2(w.x - p.x, w.v - p.v) : m.h;
           p.h = ang(p.h + cl(ang(want - p.h), -5.5 * dt, 5.5 * dt));
@@ -702,8 +712,8 @@ const Folk = {
     if (g.asked) { this.close(); return; }
     const l = [...(g.hi ? [] : [{s: 'Say hi.', do: () => this.choose('hi')}]), {s: 'Ask something.', do: () => this.choose('ask')}], T = Talk[g.key] || Talk.plain;
     if (this.awake) { const left = Object.keys(any.about).filter(k => this.know.has(k) && !this.told.has(`about${g.key}${k}`)), k = left.find(k => T.on?.[k] || T.dark?.some(q => q.k === k)) || (T.on ? '' : left[0]); if (k) l.push({s: any.about[k], do: () => this.about(k)}); if (this.know.size >= 4) l.push({s: 'Why does it feel like it’s about me?', do: () => this.choose('me')}); }
-    if (g.key === 'Ponit' && (g.shown || 0) < 3 && l.length < 5) l.push({s: 'Look at this.', do: () => { g.shown = (g.shown || 0) + 1; g.n++; g.kind = 'show'; this.words(...this.one('Ponitshow', Talk.Ponit.show).map(t => Array.isArray(t) && !t[0] ? [g.p.name, t[1]] : t)); }});
-    if (g.key === 'Ponit' && (this.know.has('ritual') || this.know.has('four'))) l.push({s: 'Do you know about the ritual?', do: () => this.ritual()});
+    if (g.key === 'Pintu' && (g.shown || 0) < 3 && l.length < 5) l.push({s: 'Look at this.', do: () => { g.shown = (g.shown || 0) + 1; g.n++; g.kind = 'show'; this.words(...this.one('Pintushow', Talk.Pintu.show).map(t => Array.isArray(t) && !t[0] ? [g.p.name, t[1]] : t)); }});
+    if (g.key === 'Pintu' && (this.know.has('ritual') || this.know.has('four'))) l.push({s: 'Do you know about the ritual?', do: () => this.ritual()});
     l.push({s: 'Say something rude.', do: () => this.choose('taunt')}); if (l.length < 6) l.splice(Math.ceil((l.length + 1) / 2) - 1, 0, bye);
     if (isGuard && Hostel.card === 'have') l.unshift(giveGuard());
     if (isDipu && Hostel.card === 'have') l.unshift(giveDipu());
@@ -728,7 +738,7 @@ const Folk = {
     const g = this.with, o = typeof q.at(-1) === 'object' && !Array.isArray(q.at(-1)) ? q.at(-1) : {}, l = q.slice(1).filter(t => t !== o), me = this.sayer || g.p.name, mine = o.me ?? q[0]; if (key) this.told.add(key); g.n++; if (g.p?.id === 'Guard' && this.gateAsked === 1) this.gateAsked = 2; if (o.k) this.know.add(o.k); if (o.r) g.next = o.r; if (o.deed === 'sorry') for (const p of g.g) { this.cross.delete(p.id); p.cross = 0; } if (o.x && g.p.id && (g.p.cross = (g.p.cross || 0) + 1) > 2) this.cross.add(g.p.id);
     this.words(...(mine ? [['Me', mine], .25] : []), ...l.map(t => Array.isArray(t) && !t[0] ? [me, t[1]] : t)); if (o.end) this.say(() => this.close());
   },
-  ritual() { const g = this.with; g.n++; g.kind = 'dark'; this.words(...this.one('mineritual', Talk.mine.ritual), .25, ...this.one('Ponitritual', Talk.Ponit.ritual).map(t => Array.isArray(t) ? [g.p.name, t[1]] : t)); },
+  ritual() { const g = this.with; g.n++; g.kind = 'dark'; this.words(...this.one('mineritual', Talk.mine.ritual), .25, ...this.one('Pinturitual', Talk.Pintu.ritual).map(t => Array.isArray(t) ? [g.p.name, t[1]] : t)); },
   /** About something they have heard of elsewhere: whoever knows more says it. */
   about(k) {
     const g = this.with, T = Talk[g.key] || Talk.plain, q = T.on?.[k] ? {l: T.on[k]} : (T.dark || []).find(q => q.k === k && q.l.every(t => !t[0] || !this.by[t[0]] || g.g.some(p => p.id === t[0]))), i = q ? T.dark.indexOf(q) : 0; this.told.add(`about${g.key}${k}`); if (q && i >= 0) this.told.add(g.key + 'ask' + g.g.length + i); g.n++; g.kind = q ? 'dark' : ''; this.words(['Me', AnswersAny.about[k]], .25, ...(q ? q.l : this.one('none', AnswersAny.none)).map(t => Array.isArray(t) && !t[0] ? [g.p.name, t[1]] : t));
@@ -739,8 +749,8 @@ const Folk = {
   choose(kind) {
     const g = this.with; if (!g) return; for (const p of g.g) if (p.id) this.spoken.add(p.id); this.lines = []; this.line = 0; const T = Talk[g.key] || Talk.plain, me = g.p.name, here = all => { const q = all.filter(q => (q.l || q).every(t => !t[0] || !this.by[t[0]] || g.g.some(p => p.id === t[0]))); return q.length ? q : all; }, /* only those who are there say something */ say = (key, all) => this.say(...this.one(g.key + key + g.g.length, here(all)).map(q => typeof q === 'object' && q.length === 2 && !q[0] ? [me, q[1]] : q)), id = g.g.map(p => p.id || 'x'), late = T.late && (Sky.shown() < this.OPEN || Sky.shown() > this.CLOSE); g.n++; if (kind === 'hi') g.hi = true; g.kind = kind === 'ask' ? this.awake ? 'dark' : 'ask' : kind; this.say(...this.one('mine' + kind, kind === 'ask' && this.awake ? Talk.mine.askDark : Talk.mine[kind]), .25);
     if (id.some(q => this.cross.has(q)) && kind !== 'me') { g.kind = 'work'; this.say(...this.one('work', this.awake ? [...Talk.working, ...Talk.warning] : Talk.working).map(q => Array.isArray(q) && !q[0] ? [me, q[1]] : q)); return; }
-    if (late && kind !== 'taunt' && kind !== 'me') say('late', T.late); else if (g.key === 'Director' && g.p.at === 'dirPorch' && kind !== 'taunt' && kind !== 'me' && T.porch) say('porch', T.porch); else if (g.key === 'Ponit' && g.p.at === 'gfCall' && kind !== 'taunt' && kind !== 'me' && T.gf) say('gf', T.gf); else if (kind === 'hi' && Sky.shown() >= 1065 && Talk.eveHi) say('eveHi', Talk.eveHi); else if (kind === 'hi') say('hi', T.hi); else if (kind === 'ask' && g.key === 'Tuli' && this.errand === 'done') say('after', T.after); else if (kind === 'ask' && g.key === 'Ponit') { const pool = Ponit.askPool(g.p); say('ask' + (g.p.at || ''), this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .35 ? pool : [])] : pool); } else if (kind === 'ask') say('ask', this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .25 ? T.ask : [])] : T.ask); else if (kind === 'me') { say('me', T.me || Talk.me); this.say(() => { if (!this.answers(this.said).length) this.close(); }); }
-    else { say('taunt' + (g.key === 'Ponit' ? g.p.at || '' : ''), g.key === 'Ponit' ? Ponit.tauntPool(g.p) : (T.taunt || Talk.plain.taunt)); if (g.key === 'Ponit' && g.p.at === 'myCabin') { this.say(() => { g.p.sent = 'ne'; this.close(); }); return; } const c = g.g.filter(p => p.home || p.g === 2); if (g.g.length > 1 && c.length) { this.say(() => { for (const p of g.g) { this.cross.add(p.id); if (p.home && p.at !== p.home) p.sent = p.home; else if (p.g === 2 && p.id === 'Rana') p.sent = 'hostel'; } this.close(); }); } else if (g.p.id) { g.p.cross = (g.p.cross || 0) + 1; if (g.p.cross > 1) this.cross.add(g.p.id); } }
+    if (late && kind !== 'taunt' && kind !== 'me') say('late', T.late); else if (g.key === 'Director' && g.p.at === 'dirPorch' && kind !== 'taunt' && kind !== 'me' && T.porch) say('porch', T.porch); else if (g.key === 'Pintu' && g.p.at === 'gfCall' && kind !== 'taunt' && kind !== 'me' && T.gf) say('gf', T.gf); else if (kind === 'hi' && Sky.shown() >= 1065 && Talk.eveHi) say('eveHi', Talk.eveHi); else if (kind === 'hi') say('hi', T.hi); else if (kind === 'ask' && g.key === 'Tuli' && this.errand === 'done') say('after', T.after); else if (kind === 'ask' && g.key === 'Pintu') { const pool = Ponit.askPool(g.p); say('ask' + (g.p.at || ''), this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .35 ? pool : [])] : pool); } else if (kind === 'ask') say('ask', this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .25 ? T.ask : [])] : T.ask); else if (kind === 'me') { say('me', T.me || Talk.me); this.say(() => { if (!this.answers(this.said).length) this.close(); }); }
+    else { say('taunt' + (g.key === 'Pintu' ? g.p.at || '' : ''), g.key === 'Pintu' ? Ponit.tauntPool(g.p) : (T.taunt || Talk.plain.taunt)); if (g.key === 'Pintu' && g.p.at === 'myCabin') { this.say(() => { g.p.sent = 'ne'; this.close(); }); return; } const c = g.g.filter(p => p.home || p.g === 2); if (g.g.length > 1 && c.length) { this.say(() => { for (const p of g.g) { this.cross.add(p.id); if (p.home && p.at !== p.home) p.sent = p.home; else if (p.g === 2 && p.id === 'Rana') p.sent = 'hostel'; } this.close(); }); } else if (g.p.id) { g.p.cross = (g.p.cross || 0) + 1; if (g.p.cross > 1) this.cross.add(g.p.id); } }
     if (g.key === 'Tuli' && kind === 'ask' && this.awake && !this.errand) { this.errand = 'coffee'; }
   },
   // ---- What happens without being asked ----
@@ -879,9 +889,12 @@ const Folk = {
     if (!this.here || !this.ready || !this.w) return; const w = this.w, m = Sky.shown(), t = this.t, eye = w, see = (p, far) => { const dx = p.x - eye.x, dv = p.v - eye.v, d = hypot(dx, dv); return d < far && (d < 3 || dx * sin(eye.h) + dv * cos(eye.h) > d * .15); }, fig = (p, how) => Photos.figure(r, p.x, p.y, p.v, p.look, how); Ponit.draw(r, w); r.rise = 0; const talks = p => this.now?.who && (this.now.who === p.id || this.now.who === p.name && (!this.with || this.with.g.includes(p))) ? .5 + .5 * sin(t * 13 + sin(t * 7)) : 0;
     for (const p of this.all) if (!p.off && see(p, w.f || p.f ? 34 : 95)) {
       const talking = this.with?.g.includes(p), to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0, torso = p.sit ? (p.eye || 0) : 0, face = talking && p.id !== 'Woman' ? (p.sit ? cl(to - torso, -1.1, 1.1) : cl(to, -.9, .9)) : undefined;
-      const scanArms = p.bioScan ? q => q > 0 ? [[.14, 1.24, .34], [.22, 1.10, .14]] : [[-.26, .84, .02], [-.27, 1.10, -.02]] : p.act === 'dog' ? q => q > 0 ? [[.08, .76 + .04 * sin(t * 7), .36], [.18, 1.02, .16]] : [[-.24, .88, .08], [-.26, 1.12, -.02]] : null;
+      const bioK = sm(p.bioArm || 0), pw = p.look.wide || 1;
+      const scanArms = bioK > .01
+        ? q => q > 0 ? [[mix(.27 * pw, .12, bioK), mix(.82, 1.22, bioK), mix(.02, .35, bioK)], [mix(.27 * pw, .22, bioK), mix(1.10, 1.08, bioK), mix(-.03, .15, bioK)]] : null
+        : p.act === 'dog' ? q => q > 0 ? [[.08, .76 + .04 * sin(t * 7), .36], [.18, 1.02, .16]] : [[-.24, .88, .08], [-.26, 1.12, -.02]] : null;
       const actLean = p.act === 'dog' ? .24 : (p.act === 'lamp' || p.act === 'moon') ? -.09 : 0;
-      fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : actLean, shut: p.id === 'Hostel guard' && p.sit, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(scanArms ? {arms: scanArms} : null), sit: p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.id === 'Ponit' ? Ponit.how(p, t) : null), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
+      fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : actLean, shut: p.id === 'Hostel guard' && p.sit, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(scanArms ? {arms: scanArms} : null), sit: p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.id === 'Pintu' ? Ponit.how(p, t) : null), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
     }
     { const p = this.all.find(q => q.id === 'Woman'); if (p && !p.off) Fortune.draw(r, p); }
     for (const p of this.extras) if (p.on && p.f === w.f && see(p, LIGHT ? 8 : 15)) { const talking = this.with?.p === p, to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0, torso = p.eye || 0; fig(p, {h: p.h + torso, face: talking ? cl(to - torso, -1.1, 1.1) : 0, sit: true, pass: p.pass, mouth: talking ? talks(p) : 0}); }

@@ -10,7 +10,7 @@ const Murmur = {
   },
   hash: s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h / 9973; },
   /** Which of the four: the people one meets most often differ, everybody else as it falls. */
-  voice(id) { const k = {Ponit: 0, 'Mr. Saha': 1, Director: 3, Bikram: 2, Joy: 1, Dipu: 2, Rana: 0, Guard: 3, Mampi: 1, Rupa: 0, Tuli: 3, Assistant: 2}[id]; return k ?? floor(this.hash(id) * 9973 / 7) % 4; },
+  voice(id) { const k = {Pintu: 0, 'Mr. Saha': 1, Director: 3, Bikram: 2, Joy: 1, Dipu: 2, Rana: 0, Guard: 3, Mampi: 1, Rupa: 0, Tuli: 3, Assistant: 2}[id]; return k ?? floor(this.hash(id) * 9973 / 7) % 4; },
   /** Who says it, and where they are. */
   who(name, w) {
     const T = Folk; return T.with?.g.find(q => q.name === name || q.id === name) || (name === 'Teacher' || /voice$/.test(name) ? T.classes?.find(k => k.in)?.t : null) || (name === 'Hostel guard' && Hostel.scene ? {x: Hostel.scene.at[0], v: Hostel.scene.at[1]} : name === 'Man on the road' ? {x: Loop.near(w)[1], v: Loop.near(w)[2]} : name === 'Driver' && Bus.s ? Bus.where(Bus.s.at) : T.all?.find(q => (q.id === name || q.name === name) && !q.off && q.f === w.f && hypot(q.x - w.x, q.v - w.v) < 25)) || {};

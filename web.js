@@ -27,9 +27,9 @@ const Web = {
     ['xocial/believers', 'Do you believe in ghosts? 214 answers – Xocial', '“No.” “No.” “Not by day.” “No, but I moved away.”', 'believe ghost poll people talk drunk man thief forum'],
     ['news/biometric', 'Campus biometric scanner achieves 0% accuracy before 6 PM | The Evening Lamp', 'Staff report pressing their thumbs until losing feeling. The scanner only accepts the Director and vibes.', 'biometric scanner thumb machine login queue attendance fail xielit'],
     ['page/canteen', 'XIELIT Canteen Unofficial Review', 'Samosa temperature scale, Joy’s biscuit monopoly, and why the 1st-floor coffee tastes free.', 'canteen samosa tea biscuit coffee food snack review xielit'],
-    ['page/cricket', 'How to survive Ponit’s 5 PM cricket', 'A four-step guide. Step 1: do not become the stump.', 'cricket ponit lawn stump rules survive fun'],
-    ['gitea/ponit/smartqrnav', 'ponit / smartqrnav — Gitea', 'A navigation system based on QR. Self-hosted campus Git server (git.xielitagt.in).', 'git gitea git.xielitagt.in xielitagt smartqrnav repo repository code commits docker'],
-    ['page/portfolio', 'Ponit — Developer Portfolio', 'Projects, skills, and Lorem ipsum dolor sit amet.', 'ponit portfolio website template developer projects resume'],
+    ['page/cricket', 'How to survive Pintu’s 5 PM cricket', 'A four-step guide. Step 1: do not become the stump.', 'cricket pintu lawn stump rules survive fun'],
+    ['gitea/pintu/smartqrnav', 'pintu / smartqrnav — Gitea', 'A navigation system based on QR. Self-hosted campus Git server (git.xielitagt.in).', 'git gitea git.xielitagt.in xielitagt smartqrnav repo repository code commits docker'],
+    ['page/portfolio', 'Pintu — Developer Portfolio', 'Projects, skills, and Lorem ipsum dolor sit amet.', 'pintu portfolio website template developer projects resume'],
     ['page/smartqrnav', 'SmartQrNav | a guide that talks', 'A startup project from the NGIN group. Two people mainly developed it. Names on request. Requests are not answered.', 'smartqrnav developer who made ngin startup app names'],
     ['page/jacket', 'How to get wax out of a blue jacket', 'Step 1: ask yourself whose jacket it is.', 'jacket blue wax candle how to clean'],
     ['page/leave', 'how to resign so that they really let you go – Xoogle Answers', 'Top answer: “Do it by phone. From far away. In daylight.”', 'leave resign quit job letter how to go home'],
@@ -66,7 +66,7 @@ const Web = {
   ],
   /** Self-hosted Gitea repository (strictly fictional authors/host). */
   GITEA: {
-    owner: 'ponit',
+    owner: 'pintu',
     repo: 'smartqrnav',
     desc: 'A navigation system based on QR',
     size: '90 MiB',
@@ -90,8 +90,8 @@ const Web = {
     COMMITS: [
       ['0beafb3aa3', 'you', 'feat(sim): walkable campus prototype and evening routines', '2 hours ago'],
       ['9d124e8c01', 'you', 'fix(route): restore obstacle checks after merge', '7 hours ago'],
-      ['p0029a1f10', 'ponit', 'fix merge', '8 hours ago'],
-      ['p0013d7b04', 'ponit', 'update', 'yesterday'],
+      ['p0029a1f10', 'pintu', 'fix merge', '8 hours ago'],
+      ['p0013d7b04', 'pintu', 'update', 'yesterday'],
       ['4f21c8e2aa', 'you', 'feat(docker): self-hosted gitea + api compose', '3 days ago'],
       ['a91f0b238c', 'you', 'fix(lift): announce floor before door opens', '4 days ago'],
       ['7c02e4185d', 'you', 'feat(orb): softer wind feedback', 'last week'],
@@ -103,10 +103,10 @@ const Web = {
     ISSUES: [
       [14, 'open', 'ObstacleDetector reports PERSON in empty rooms at night', 'you', 'bug', '2 days ago', 'Reports a person standing 1.6 m behind the phone in empty corridors after midnight. Cannot reproduce during daylight hours.'],
       [11, 'open', 'RouteHome returns null between 00:00 and 06:00', 'you', 'bug', '5 days ago', 'The campus graph is valid and Main Gate is reachable from every floor, yet aStar(from, gate) returns null past midnight.'],
-      [9, 'open', 'Biometric kiosk API times out before 18:00', 'ponit', 'infra', 'last week', 'Bro it keeps showing server unreachable on the first try. Second try says Goodbye. Everything okay with Docker?'],
+      [9, 'open', 'Biometric kiosk API times out before 18:00', 'pintu', 'infra', 'last week', 'Bro it keeps showing server unreachable on the first try. Second try says Goodbye. Everything okay with Docker?'],
     ],
     PULLS: [
-      [12, 'open', 'update routing math', 'ponit', 'math-draft', 'main', '1 day ago', true, 'Bro git is showing conflict arrows here, I tried pulling twice. Can you check once when free?'],
+      [12, 'open', 'update routing math', 'pintu', 'math-draft', 'main', '1 day ago', true, 'Bro git is showing conflict arrows here, I tried pulling twice. Can you check once when free?'],
     ],
     LANGS: [
       ['JavaScript', 75.3, '#f1e05a'],
@@ -146,7 +146,7 @@ class Browser {
     const s = q.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '');
     if (/^(git\.xielitagt(\.in)?|gitea(\.\w+)?)(\/.*)?$/.test(s)) {
       const sub = s.replace(/^[^/]+\/?/, '');
-      this.go('gitea/' + (sub || 'ponit/smartqrnav'));
+      this.go('gitea/' + (sub || 'pintu/smartqrnav'));
       return;
     }
     if (/^(xoogle|xoutube|xocial|xikipedia)(\.\w+)*\/?$/.test(s)) this.go(s.split(/[./]/)[0]);
@@ -155,7 +155,7 @@ class Browser {
   back() { if (this.log.length > 1) { this.log.pop(); this.show(this.log.at(-1)); } else this.on.leave?.(); }
   go(at) { this.log.push(at); if (this.log.length > 40) this.log.shift(); this.show(at); }
   show(at) {
-    const i = at.indexOf('/'), site = i < 0 ? at : at.slice(0, i), rest = i < 0 ? '' : at.slice(i + 1), f = this['at_' + site]; this.at = at; Desk.stopVideo(this); this.page.replaceChildren(...[f ? f.call(this, rest) : this.at_xoogle(at)].flat(9).filter(Boolean)); this.page.scrollTop = 0; this.bar.value = {xoogle: rest ? rest : '', gitea: `https://git.xielitagt.in/${rest || 'ponit/smartqrnav'}`, news: `eveninglamp.example/${rest}`, xikipedia: `xikipedia.example/${rest.replace(/ /g, '_')}`, xoutube: `xoutube.example/${rest}`, xocial: `xocial.example/${rest}`, page: `${rest}.example`}[site] ?? at; this.box.dataset.site = site;
+    const i = at.indexOf('/'), site = i < 0 ? at : at.slice(0, i), rest = i < 0 ? '' : at.slice(i + 1), f = this['at_' + site]; this.at = at; Desk.stopVideo(this); this.page.replaceChildren(...[f ? f.call(this, rest) : this.at_xoogle(at)].flat(9).filter(Boolean)); this.page.scrollTop = 0; this.bar.value = {xoogle: rest ? rest : '', gitea: `https://git.xielitagt.in/${rest || 'pintu/smartqrnav'}`, news: `eveninglamp.example/${rest}`, xikipedia: `xikipedia.example/${rest.replace(/ /g, '_')}`, xoutube: `xoutube.example/${rest}`, xocial: `xocial.example/${rest}`, page: `${rest}.example`}[site] ?? at; this.box.dataset.site = site;
   }
   logo(big) { return h_('div', {class: 'xoogle' + (big ? ' big' : '')}, ...[...'Xoogle'].map((c, i) => h_('span', {style: `color:${['#3f7fe0', '#d8483a', '#e2a92a', '#3f7fe0', '#3c9b55', '#d8483a'][i]}`}, c))); }
   field(v = '') { const i = h_('input', {'aria-label': 'Search', placeholder: 'Search the web', autocomplete: 'off'}); i.value = v; const f = h_('form', {class: 'field'}, icon('search'), i); f.onsubmit = e => { e.preventDefault(); this.search(i.value); }; return f; }
@@ -214,7 +214,7 @@ class Browser {
       h_('button', {class: tab === 'commits' ? 'on' : '', go: `${base}/commits`}, 'Commits', h_('em', {}, String(G.totalCommits))),
     );
 
-    const avatar = who => h_('i', {class: 'gt-who', style: `background:${who === 'you' ? '#2f5f9e' : who === 'ponit' ? '#4b5f86' : who === 'unknown' ? '#5c1919' : '#3d6e5e'}`}, who[0].toUpperCase());
+    const avatar = who => h_('i', {class: 'gt-who', style: `background:${who === 'you' ? '#2f5f9e' : who === 'pintu' ? '#4b5f86' : who === 'unknown' ? '#5c1919' : '#3d6e5e'}`}, who[0].toUpperCase());
 
     let main;
     if (tab === 'commits') {
@@ -314,5 +314,5 @@ class Browser {
     }
     return [topbar, head, tabs, h_('div', {class: 'gt-wrap'}, main)];
   }
-  at_page(k) { return {canteen: () => h_('article', {class: 'text'}, h_('h1', {}, 'XIELIT Canteen Unofficial Review'), h_('p', {}, 'Samosas: 9/10 when fresh, 4/10 after Dipu leaves one in his bag. Tea: surprisingly good after 4 PM.'), h_('p', {}, 'Biscuits: currently monopolised by Joy. Please guard your desk.'), h_('p', {}, 'First-floor pantry coffee: technically free, spiritually expensive.')), cricket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to survive Ponit’s 5 PM cricket'), h_('p', {}, '1. Do not make eye contact at 16:55.'), h_('p', {}, '2. Never agree to be the stump. You will be the stump twice.'), h_('p', {}, '3. If the ball hits the solar lamp, blame physics.'), h_('p', {}, '4. The black dog is already on the team. His name is Hey.')), portfolio: () => h_('article', {class: 'text'}, h_('h1', {}, 'Ponit — Developer Portfolio'), h_('h2', {}, 'About Me'), h_('p', {}, 'Passionate problem solver building clean web and mobile solutions. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.'), h_('h2', {}, 'Featured Project'), h_('p', {}, h_('b', {}, 'SmartQrNav — Campus Navigation. '), 'Worked on routing logic and graph math for indoor navigation.'), h_('h2', {}, 'Contact'), h_('p', {}, 'Email: hello@example.com  |  Git: ', h_('a', {go: 'gitea/ponit/smartqrnav', href: '#', onclick: 'return false'}, 'git.xielitagt.in/ponit/smartqrnav')), h_('p', {class: 'dim'}, '© 2023 TemplateCraft — Replace this text with your name')), smartqrnav: () => h_('article', {class: 'text'}, h_('h1', {}, 'SmartQrNav'), h_('p', {}, 'A guide that talks. You hold the phone, it tells you where to go. For everybody, and first of all for people who can’t see.'), h_('p', {}, 'A startup project from the NGIN group. Two people mainly developed it.'), h_('h2', {}, 'Questions'), h_('p', {}, h_('b', {}, 'Who are they? '), 'Sorry, we can’t disclose that.'), h_('p', {}, h_('b', {}, 'Why does the detector find people in empty rooms? '), 'It is a prototype.'), h_('p', {}, h_('b', {}, 'Is it a prototype? '), 'No.')), jacket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to get wax out of a blue jacket'), h_('p', {}, 'Step 1: ask yourself whose jacket it is.'), h_('p', {}, 'Step 2: brown paper and a warm iron.'), h_('p', {}, 'Step 3: if there is a name in the collar, and it is yours, stop here and leave the building.')), leave: () => h_('article', {class: 'text'}, h_('h1', {}, 'how to resign so that they really let you go'), this.talk([['asker', 'they say “of course” and then nothing happens. third time now'], ['best answer', 'Do it by phone. From far away. In daylight.'], ['asker', 'they asked me to stay for one photo'], ['best answer', 'are you still there?'], ['best answer', 'hello?']]))}[k]?.() || this.at_xoogle(k); }
+  at_page(k) { return {canteen: () => h_('article', {class: 'text'}, h_('h1', {}, 'XIELIT Canteen Unofficial Review'), h_('p', {}, 'Samosas: 9/10 when fresh, 4/10 after Dipu leaves one in his bag. Tea: surprisingly good after 4 PM.'), h_('p', {}, 'Biscuits: currently monopolised by Joy. Please guard your desk.'), h_('p', {}, 'First-floor pantry coffee: technically free, spiritually expensive.')), cricket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to survive Pintu’s 5 PM cricket'), h_('p', {}, '1. Do not make eye contact at 16:55.'), h_('p', {}, '2. Never agree to be the stump. You will be the stump twice.'), h_('p', {}, '3. If the ball hits the solar lamp, blame physics.'), h_('p', {}, '4. The black dog is already on the team. His name is Hey.')), portfolio: () => h_('article', {class: 'text'}, h_('h1', {}, 'Pintu — Developer Portfolio'), h_('h2', {}, 'About Me'), h_('p', {}, 'Passionate problem solver building clean web and mobile solutions. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.'), h_('h2', {}, 'Featured Project'), h_('p', {}, h_('b', {}, 'SmartQrNav — Campus Navigation. '), 'Worked on routing logic and graph math for indoor navigation.'), h_('h2', {}, 'Contact'), h_('p', {}, 'Email: hello@example.com  |  Git: ', h_('a', {go: 'gitea/pintu/smartqrnav', href: '#', onclick: 'return false'}, 'git.xielitagt.in/pintu/smartqrnav')), h_('p', {class: 'dim'}, '© 2023 TemplateCraft — Replace this text with your name')), smartqrnav: () => h_('article', {class: 'text'}, h_('h1', {}, 'SmartQrNav'), h_('p', {}, 'A guide that talks. You hold the phone, it tells you where to go. For everybody, and first of all for people who can’t see.'), h_('p', {}, 'A startup project from the NGIN group. Two people mainly developed it.'), h_('h2', {}, 'Questions'), h_('p', {}, h_('b', {}, 'Who are they? '), 'Sorry, we can’t disclose that.'), h_('p', {}, h_('b', {}, 'Why does the detector find people in empty rooms? '), 'It is a prototype.'), h_('p', {}, h_('b', {}, 'Is it a prototype? '), 'No.')), jacket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to get wax out of a blue jacket'), h_('p', {}, 'Step 1: ask yourself whose jacket it is.'), h_('p', {}, 'Step 2: brown paper and a warm iron.'), h_('p', {}, 'Step 3: if there is a name in the collar, and it is yours, stop here and leave the building.')), leave: () => h_('article', {class: 'text'}, h_('h1', {}, 'how to resign so that they really let you go'), this.talk([['asker', 'they say “of course” and then nothing happens. third time now'], ['best answer', 'Do it by phone. From far away. In daylight.'], ['asker', 'they asked me to stay for one photo'], ['best answer', 'are you still there?'], ['best answer', 'hello?']]))}[k]?.() || this.at_xoogle(k); }
 }

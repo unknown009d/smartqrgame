@@ -1,8 +1,8 @@
-#wheel{position:fixed;left:50%;bottom:calc(3.5vh + 84px);width:0;height:0;z-index:11;color:#f4efe6;font-weight:700}
+#wheel{position:fixed;left:50%;bottom:calc(3.5vh + 84px);width:0;height:0;z-index:11;color:#f4efe6;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none}
 #wheel[hidden]{display:none}
-#wheel svg{position:absolute;left:-84px;top:-84px;width:168px;height:168px;overflow:visible}
+#wheel svg{position:absolute;left:-84px;top:-84px;width:168px;height:168px;overflow:visible;touch-action:none}
 #wheel .well{fill:#0b1f26b8}
-#wheel svg>path{fill:#1b4249ee;stroke:#11181b;stroke-width:3.2;stroke-linejoin:round}
+#wheel svg>path{fill:#1b4249ee;stroke:#11181b;stroke-width:3.2;stroke-linejoin:round;transition:fill .08s}
 #wheel svg>path.sel{fill:#f0a044}
 #wheel .hand path{fill:#f4efe6;stroke:#11181b;stroke-width:3;stroke-linejoin:round}
 #wheel button{position:absolute;left:var(--x);top:var(--y);translate:0 -50%;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(330px,30vw);min-height:44px;padding:4px 6px;border:0;background:none;box-shadow:none;color:inherit;font:inherit;font-size:clamp(17px,1.35vw,21px);line-height:1.2;text-align:left;cursor:pointer;paint-order:stroke;-webkit-text-stroke:5px #11181b}
@@ -16,8 +16,10 @@ body.choosing #lines{bottom:calc(3.5vh + 192px)}
 .touch:not(.wide) #wheel{left:16px;right:16px;bottom:calc(196px + env(safe-area-inset-bottom));width:auto;height:auto;display:grid;gap:6px}
 .touch #wheel[hidden]{display:none!important}
 .touch:not(.wide) #wheel svg{display:none}
-.touch:not(.wide) #wheel button{position:static;translate:none;max-width:none;width:100%;justify-content:center;text-align:center;flex-direction:row;font-size:17px;background:#1b4249ee;border:3px solid #11181b;border-radius:14px;-webkit-text-stroke:0}
-.touch.wide #wheel{bottom:92px}.touch.wide #wheel button{max-width:25vw;font-size:16px}
+.touch:not(.wide) #wheel button{position:static;translate:none;max-width:none;width:100%;justify-content:center;text-align:center;flex-direction:row;font-size:17px;background:#1b4249ee;border:3px solid #11181b;border-radius:14px;-webkit-text-stroke:0;transition:background-color .08s,color .08s}
+.touch:not(.wide) #wheel button.sel{background:#f0a044;color:#11181b;border-color:#11181b}
+.touch.wide #wheel{bottom:92px}.touch.wide #wheel button{max-width:25vw;font-size:16px;transition:transform .08s,background-color .08s,box-shadow .08s}
+.touch.wide #wheel button.sel{color:#ffd479;background:#14323ce8;box-shadow:0 0 0 2.5px #f0a044;border-radius:10px;transform:scale(1.04)}
 .touch.wide.choosing #lines{top:9vh;bottom:auto}.touch.choosing #lines{bottom:auto}
 .touch.choosing #deck{visibility:hidden}
 body:is(.inspecting,.atpc,.given) #wheel{display:none!important}

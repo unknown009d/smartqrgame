@@ -1,262 +1,755 @@
 'use strict';
-// The player's bag (Tab) and whatever they carry in their left hand instead of the cane (B puts it away or pulls it out).
-// Items stay synced with the real story flags (Hostel.card, Folk.errand, Trap.has, Trap.plugged) so nothing ever drifts out of step.
+// Right-hand held items with free 360° inspection on right-click / E (no I key needed),
+// and a GTA V / VI-style radial inventory wheel on Tab (hold-flick-release OR tap-click/arrows).
+// Flat readable items (note, campus papers, Dipu's ID card) render in crisp CSS 3D inside #held-right;
+// sculptural items (coffee, key, charger) render in real WebGL 3D inside the painted right hand (#hand3d).
+// Left hand always keeps the white cane. Story flags stay synced (Hostel.card, Folk.errand, Trap.has, Trap.plugged).
 const Bag = {
-  on: false, held: '', last: '', coffee: false, el: null, handEl: null, btn: null, told: false,
+  on: false, held: '', last: '', coffee: false,
+  hasNote: false, noteNight: false, papers: new Map(), paperOrder: [], paperIdx: 0,
+  raised: false, raiseK: 0, yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, dragging: false,
+  wheelMode: '', tabAt: 0, aimX: 0, aimY: 0, hoverIdx: 0, slots: [],
+  el: null, btn: null, rightEl: null, stageEl: null, objEl: null, tipEl: null, hand3dEl: null,
+  tex: new Map(), gl: null, told: false,
   ITEMS: {
+    note: {name: 'Note to self', note: 'Written on your desk notepad'},
     card: {name: 'Dipu’s ID card', note: 'Hostel card · Room 7'},
     coffee: {name: 'Hot coffee', note: 'Hot cup from the pantry'},
     key: {name: 'Main Gate key', note: 'Spare brass key'},
     charger: {name: 'Phone charger', note: 'Keeps the phone alive'},
   },
-  /** Ink-and-paint SVG artwork for each item (left hand + inventory icon). */
-  svg(id, inHand = false) {
-    if (id === 'card') return `<svg viewBox="0 0 180 230" aria-hidden="true">
-      <path d="M56 4 C64 46 78 68 86 78 M124 4 C116 46 102 68 94 78" fill="none" stroke="#1e4472" stroke-width="11" stroke-linecap="round"/>
-      <path d="M56 4 C64 46 78 68 86 78 M124 4 C116 46 102 68 94 78" fill="none" stroke="#2f6fb0" stroke-width="6" stroke-linecap="round"/>
-      <rect x="78" y="68" width="24" height="18" rx="4" fill="#9fb0bd" stroke="#1b2228" stroke-width="3.2"/>
-      <g transform="rotate(-4 90 140)">
-        <rect x="28" y="84" width="124" height="132" rx="11" fill="#f3ecdb" stroke="#1b2228" stroke-width="4.2"/>
-        <path d="M30 112 V95 Q30 86 39 86 H141 Q150 86 150 95 V112 Z" fill="#235789"/>
-        <rect x="40" y="94" width="100" height="10" rx="2" fill="#e6f0f8" opacity=".28"/>
-        <text x="90" y="105" text-anchor="middle" font-family="Hind,system-ui,sans-serif" font-weight="700" font-size="13" fill="#fff" letter-spacing="1.4">XIELIT</text>
-        <rect x="42" y="124" width="40" height="48" rx="5" fill="#d3dce2" stroke="#1b2228" stroke-width="2.6"/>
-        <circle cx="62" cy="141" r="10" fill="#8b5a34"/>
-        <path d="M47 170 Q47 154 62 154 Q77 154 77 170 Z" fill="#d8a62c"/>
-        <text x="92" y="140" font-family="Hind,system-ui,sans-serif" font-weight="700" font-size="17" fill="#182b33">DIPU</text>
-        <text x="92" y="156" font-family="Hind,system-ui,sans-serif" font-weight="600" font-size="11" fill="#4f646d">HOSTEL</text>
-        <text x="92" y="170" font-family="Hind,system-ui,sans-serif" font-weight="700" font-size="11.5" fill="#a83226">Room 7</text>
-        <path d="M42 188 H138 M42 198 H108" stroke="#1b2228" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>
-        ${inHand ? '<path d="M22 152 Q36 146 42 162 L40 198 Q26 206 18 190 Z" fill="#b87a4c" stroke="#1b2228" stroke-width="3.8"/>' : ''}
-      </g>
-    </svg>`;
-    if (id === 'coffee') return `<svg viewBox="0 0 180 230" aria-hidden="true">
-      <g class="bag-steam" fill="none" stroke="#f6f1e6" stroke-width="5" stroke-linecap="round" opacity=".72">
-        <path d="M68 62 Q58 46 68 30 Q76 16 68 6"/>
-        <path d="M94 56 Q104 38 94 22 Q86 10 94 2"/>
-        <path d="M118 64 Q110 48 119 34"/>
-      </g>
-      <path d="M48 92 L58 206 Q90 216 122 206 L132 92 Z" fill="#f2ead8" stroke="#1b2228" stroke-width="4.2" stroke-linejoin="round"/>
-      <path d="M53 128 L57 176 Q90 184 123 176 L127 128 Q90 135 53 128 Z" fill="#a36e42" stroke="#1b2228" stroke-width="3.6"/>
-      <path d="M92 129 L127 128 L123 176 Q107 180 92 180 Z" fill="#7d4f2c" opacity=".45"/>
-      <ellipse cx="90" cy="154" rx="12" ry="9" fill="#f2ead8" opacity=".45"/>
-      <path d="M40 88 Q90 98 140 88 L136 74 Q90 82 44 74 Z" fill="#322c2a" stroke="#1b2228" stroke-width="3.8" stroke-linejoin="round"/>
-      <rect x="64" y="64" width="52" height="14" rx="5" fill="#463e3b" stroke="#1b2228" stroke-width="3.4"/>
-      ${inHand ? '<path d="M36 144 Q52 138 58 152 L58 184 Q40 190 32 174 Z" fill="#b87a4c" stroke="#1b2228" stroke-width="3.8"/><path d="M126 146 Q142 140 148 154 L144 186 Q128 190 122 176 Z" fill="#a3683f" stroke="#1b2228" stroke-width="3.8"/>' : ''}
-    </svg>`;
-    if (id === 'key') return `<svg viewBox="0 0 180 230" aria-hidden="true">
-      <g transform="rotate(-24 90 118)">
-        <circle cx="90" cy="64" r="34" fill="#d8a62c" stroke="#1b2228" stroke-width="4.2"/>
-        <circle cx="90" cy="64" r="14" fill="#30303000" stroke="#1b2228" stroke-width="3.8"/>
-        <circle cx="90" cy="64" r="11" fill="#e6c462" opacity=".35"/>
-        <rect x="81" y="96" width="18" height="98" rx="6" fill="#d8a62c" stroke="#1b2228" stroke-width="4.2"/>
-        <path d="M99 148 H122 V162 H109 V170 H126 V186 H99 Z" fill="#b88416" stroke="#1b2228" stroke-width="3.8" stroke-linejoin="round"/>
-        <path d="M84 102 V188" stroke="#f7df8d" stroke-width="3.2" stroke-linecap="round" opacity=".7"/>
-      </g>
-      <g transform="rotate(14 128 140)">
-        <path d="M108 86 L122 110" stroke="#1b2228" stroke-width="3" fill="none"/>
-        <rect x="108" y="108" width="52" height="72" rx="7" fill="#efe6d2" stroke="#1b2228" stroke-width="3.4"/>
-        <circle cx="134" cy="120" r="4" fill="#1b2228"/>
-        <text x="134" y="146" text-anchor="middle" font-family="Hind,system-ui,sans-serif" font-weight="700" font-size="11" fill="#2b3354">MAIN</text>
-        <text x="134" y="160" text-anchor="middle" font-family="Hind,system-ui,sans-serif" font-weight="700" font-size="11" fill="#2b3354">GATE</text>
-      </g>
-      ${inHand ? '<path d="M48 128 Q68 118 76 136 L72 174 Q52 184 44 166 Z" fill="#b87a4c" stroke="#1b2228" stroke-width="3.8"/>' : ''}
-    </svg>`;
-    return `<svg viewBox="0 0 180 230" aria-hidden="true">
-      <path d="M90 144 C90 182 132 178 134 148 C136 118 106 108 114 82 C120 62 146 60 150 76" fill="none" stroke="#1b2228" stroke-width="11" stroke-linecap="round"/>
-      <path d="M90 144 C90 182 132 178 134 148 C136 118 106 108 114 82 C120 62 146 60 150 76" fill="none" stroke="#edeef0" stroke-width="5.5" stroke-linecap="round"/>
-      <rect x="66" y="42" width="12" height="32" rx="4" fill="#b6bec4" stroke="#1b2228" stroke-width="3.4"/>
-      <rect x="102" y="42" width="12" height="32" rx="4" fill="#b6bec4" stroke="#1b2228" stroke-width="3.4"/>
-      <rect x="46" y="70" width="88" height="78" rx="14" fill="#f2f3f5" stroke="#1b2228" stroke-width="4.2"/>
-      <path d="M110 72 H120 Q132 72 132 84 V134 Q132 146 120 146 H110 Z" fill="#c9d0d6" opacity=".6"/>
-      <path d="M56 80 H102" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-      <rect x="142" y="74" width="16" height="24" rx="4" fill="#f2f3f5" stroke="#1b2228" stroke-width="3.4"/>
-      <rect x="147" y="96" width="6" height="10" rx="2" fill="#9aa3ab"/>
-      ${inHand ? '<path d="M32 104 Q50 96 58 114 L56 150 Q38 158 30 140 Z" fill="#b87a4c" stroke="#1b2228" stroke-width="3.8"/>' : ''}
-    </svg>`;
+  LABEL: {note: 'note', card: 'ID card', coffee: 'coffee', key: 'key', charger: 'charger'},
+
+  is3d(id = this.held) { return id === 'coffee' || id === 'key' || id === 'charger'; },
+
+  /** Lookup display metadata for any carried or wheel item ID. */
+  meta(id) {
+    if (id === 'phone') return {name: 'Phone', note: 'SmartQrNav'};
+    if (id === 'empty') return {name: 'Empty hand', note: 'Put away what you’re holding'};
+    if (id?.startsWith('paper:')) {
+      const p = this.papers.get(id);
+      return {name: p?.who || 'Note', note: 'Campus note'};
+    }
+    return this.ITEMS[id] || {name: id, note: ''};
   },
+
+  /** Compact hand-inked SVG icons for the radial wheel slices. */
+  iconSvg(id, ink = '#f4efe6') {
+    if (id === 'phone') return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="10" y="4" width="16" height="28" rx="3.2" fill="#211e2c" stroke="${ink}" stroke-width="2.4"/><rect x="12.5" y="7" width="11" height="19" rx="1.5" fill="#6b52b8"/><circle cx="18" cy="29" r="1.2" fill="${ink}"/></svg>`;
+    if (id === 'empty') return `<svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V9.5a2 2 0 1 1 4 0V16M16 15V7.5a2 2 0 1 1 4 0V15M20 15V9.5a2 2 0 1 1 4 0V18M24 16V12.5a2 2 0 1 1 4 0V21a9 9 0 0 1-9 9h-2a8 8 0 0 1-8-8v-4a2 2 0 1 1 3 0"/></svg>`;
+    if (id === 'note' || id === 'papers' || id?.startsWith('paper:')) return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="7" y="4" width="22" height="28" rx="2.5" fill="#dfe9f2" stroke="#181310" stroke-width="2.4"/><path d="M11 11h14M11 16h14M11 21h10M11 26h12" stroke="#2b3a54" stroke-width="2" stroke-linecap="round"/></svg>`;
+    if (id === 'card') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M12 2l6 6 6-6" fill="none" stroke="#2f6fb0" stroke-width="2.5"/><rect x="8" y="8" width="20" height="24" rx="3" fill="#f3ecdb" stroke="#181310" stroke-width="2.3"/><rect x="9" y="9" width="18" height="6" fill="#1f5182"/><circle cx="14.5" cy="20.5" r="3" fill="#8f5932"/><path d="M20 19h5M20 23h5M11.5 27h13" stroke="#181310" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    if (id === 'coffee') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M10 11h16l-2 21H12z" fill="#f2ead8" stroke="#181310" stroke-width="2.3" stroke-linejoin="round"/><path d="M11 17h14l-1 9H12z" fill="#a36e42" stroke="#181310" stroke-width="2"/><path d="M8 11h20l-1-4H9z" fill="#322c2a" stroke="#181310" stroke-width="2.2"/></svg>`;
+    if (id === 'key') return `<svg viewBox="0 0 36 36" width="32" height="32"><g transform="rotate(-35 18 18)"><circle cx="18" cy="10" r="6" fill="#d8a62c" stroke="#181310" stroke-width="2.2"/><circle cx="18" cy="10" r="2.2" fill="#14323a"/><rect x="16" y="16" width="4" height="15" rx="1" fill="#d8a62c" stroke="#181310" stroke-width="2"/><path d="M20 24h4v3h-2v2h3v2h-5z" fill="#b88416" stroke="#181310" stroke-width="1.6"/></g></svg>`;
+    return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="13" y="4" width="3" height="7" rx="1" fill="#b6bec4" stroke="#181310" stroke-width="1.6"/><rect x="20" y="4" width="3" height="7" rx="1" fill="#b6bec4" stroke="#181310" stroke-width="1.6"/><rect x="8" y="10" width="20" height="16" rx="3.5" fill="#f2f3f5" stroke="#181310" stroke-width="2.3"/><path d="M18 26c0 5 6 6 8 2" fill="none" stroke="#edeef0" stroke-width="2.8" stroke-linecap="round"/></svg>`;
+  },
+
+  /** Escape HTML safely for note/paper text rendered inside the 3D right-hand face. */
+  esc(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  },
+
+  /** Format Lore ~~strikethrough~~ text cleanly as HTML. */
+  richText(s) {
+    return this.esc(s).split('~~').map((part, i) => i % 2 ? `<s>${part}</s>` : part).join('');
+  },
+
+  /** Render flat crisp CSS 3D HTML for readable items (notes, campus papers, Dipu's ID card). */
+  build3d(id) {
+    if (id === 'note' || id?.startsWith('paper:')) {
+      const isMy = id === 'note';
+      const p = isMy ? null : this.papers.get(id);
+      const night = isMy && (this.noteNight || (typeof Haunt !== 'undefined' && Haunt.on));
+      const who = isMy ? (typeof Lore !== 'undefined' ? Lore.NOTE_WHO : 'Note to self') : (p?.who || 'Note');
+      const raw = isMy
+        ? (typeof Lore !== 'undefined' ? Lore.NOTE_DAY + (night ? Lore.NOTE_NIGHT_ADD : '') : '')
+        : (p?.t || '');
+      const col = isMy ? '#dfe9f2' : (p?.c || '#ece6d6');
+      const backNote = night ? `<div class="hr-night-mark">03:03 · don’t look back</div>` : '';
+      return `<div class="hr-note" style="--sheet:${this.esc(col)}">
+        <div class="hr-edge" style="transform:translateZ(0px)"></div>
+        <div class="hr-face hr-front"><p class="hr-who">${this.esc(who)}</p><p class="hr-body">${this.richText(raw)}</p></div>
+        <div class="hr-face hr-back">
+          <div class="hr-bleed">${this.esc(raw.replace(/~~/g, '').slice(0, 210))}</div>
+          ${backNote}
+        </div>
+      </div>`;
+    }
+    if (id === 'card') {
+      return `<div class="hr-card">
+        <svg class="hr-lanyard" viewBox="0 0 150 112" aria-hidden="true">
+          <path d="M18 0 C32 42 54 78 68 92 M132 0 C118 42 96 78 82 92" fill="none" stroke="#181310" stroke-width="14" stroke-linecap="round"/>
+          <path d="M18 0 C32 42 54 78 68 92 M132 0 C118 42 96 78 82 92" fill="none" stroke="#2f6fb0" stroke-width="8" stroke-linecap="round"/>
+          <rect x="60" y="84" width="30" height="24" rx="5" fill="#9fb0bd" stroke="#181310" stroke-width="3.6"/>
+        </svg>
+        <div class="hr-edge" style="transform:translateZ(0px)"></div>
+        <div class="hr-face hr-front">
+          <div class="hr-band">XIELIT<small>HOSTEL IDENTITY</small></div>
+          <div class="hr-mid">
+            <div class="hr-pic">
+              <svg viewBox="0 0 100 120" width="100%" height="100%">
+                <rect width="100" height="120" fill="#d3dce2"/>
+                <path d="M12 120 Q12 80 50 80 Q88 80 88 120 Z" fill="#d8a62c" stroke="#181310" stroke-width="3.5"/>
+                <circle cx="50" cy="48" r="24" fill="#9b6339" stroke="#181310" stroke-width="3.5"/>
+                <path d="M26 44 Q28 18 50 18 Q72 18 74 44 Q64 32 50 32 Q36 32 26 44 Z" fill="#1b1817" stroke="#181310" stroke-width="2.5"/>
+                <circle cx="42" cy="50" r="2.6" fill="#181310"/><circle cx="58" cy="50" r="2.6" fill="#181310"/>
+                <path d="M43 60 Q50 64 57 60" fill="none" stroke="#181310" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="hr-name">DIPU</div>
+            <div class="hr-sub">Hostel Resident</div>
+            <span class="hr-room">Room 7</span>
+          </div>
+          <div class="hr-foot"><span>ID XLT-H-007</span><span>VALID</span></div>
+        </div>
+        <div class="hr-face hr-back">
+          <div class="hr-rules">
+            <b>Hostel Identity Card</b>
+            Return to Warden’s desk if found.<br>
+            Gate curfew: 9:30 PM sharp.<br>
+            Keep card visible on entry.
+          </div>
+          <div class="hr-scribble">There are only six rooms.</div>
+          <div>
+            <div class="hr-barcode"></div>
+            <div class="hr-code">007 · 0313 · 06</div>
+          </div>
+        </div>
+      </div>`;
+    }
+    return '';
+  },
+
   /** Build DOM nodes once on first init. */
   init(w) {
     this.w = w;
+    this.rightEl = document.getElementById('right');
+    this.stageEl = document.getElementById('held-right');
+    this.objEl = document.getElementById('held-obj');
+    this.tipEl = document.getElementById('item-tip');
+    this.hand3dEl = document.getElementById('hand3d');
+
     const el = this.el = document.createElement('div');
-    el.id = 'bag'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Bag');
-    el.innerHTML = '<section class="card"></section>';
-    el.addEventListener('pointerdown', e => { if (e.target === el) this.close(); });
+    el.id = 'bag'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Item wheel');
+    el.addEventListener('pointerdown', e => { if (e.target === el) this.close(false); });
+    el.addEventListener('wheel', e => {
+      if (!this.on) return;
+      const cur = this.slots[this.hoverIdx];
+      if (cur?.id === 'papers' && this.paperOrder.length > 1) {
+        e.preventDefault();
+        this.cyclePaper(e.deltaY > 0 ? 1 : -1);
+      }
+    }, {passive: false});
     document.body.append(el);
-    const h = this.handEl = document.createElement('div');
-    h.id = 'held'; h.hidden = true; h.setAttribute('aria-hidden', 'true');
-    document.body.append(h);
+
     const b = this.btn = document.createElement('button');
-    b.id = 'bag-btn'; b.className = 'card'; b.hidden = true; b.setAttribute('aria-label', 'Open bag');
-    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>';
+    b.id = 'bag-btn'; b.className = 'card'; b.hidden = true; b.setAttribute('aria-label', 'Open item wheel');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/></svg>';
     b.onclick = e => { e.stopPropagation(); b.blur(); this.toggle(); };
     document.body.append(b);
+
+    // Direct pointer/touch drag rotation for flat CSS 3D items (#held-right).
+    if (this.stageEl) {
+      let lx = 0, ly = 0;
+      this.stageEl.addEventListener('pointerdown', e => {
+        if (!this.held || this.is3d() || !this.raised || e.button) return;
+        this.dragging = true; lx = e.clientX; ly = e.clientY;
+        this.stageEl.classList.add('dragging');
+        try { this.stageEl.setPointerCapture(e.pointerId); } catch {}
+        e.stopPropagation();
+      });
+      this.stageEl.addEventListener('pointermove', e => {
+        if (!this.dragging) return;
+        const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+        this.tyaw += dx * .48;
+        this.tpitch = cl(this.tpitch - dy * .36, -58, 58);
+      });
+      const stop = () => { this.dragging = false; this.stageEl?.classList.remove('dragging'); };
+      this.stageEl.addEventListener('pointerup', stop);
+      this.stageEl.addEventListener('pointercancel', stop);
+    }
+
+    // Direct pointer/touch drag rotation for WebGL 3D items when unlocked or on touchscreens.
+    let dlx = 0, dly = 0, drag3d = false;
+    document.addEventListener('pointerdown', e => {
+      if (!this.is3d() || !this.raised || this.on || e.button) return;
+      if (document.pointerLockElement) return;
+      if (e.target?.id === 'stage') { drag3d = true; dlx = e.clientX; dly = e.clientY; }
+    });
+    document.addEventListener('pointermove', e => {
+      if (!drag3d) return;
+      const dx = e.clientX - dlx, dy = e.clientY - dly; dlx = e.clientX; dly = e.clientY;
+      this.tyaw += dx * .48;
+      this.tpitch = cl(this.tpitch - dy * .36, -58, 58);
+    });
+    const end3d = () => { drag3d = false; };
+    document.addEventListener('pointerup', end3d);
+    document.addEventListener('pointercancel', end3d);
   },
+
   /** Everything currently carried, derived from real story state. */
   list() {
     const out = [];
+    if (this.hasNote) out.push('note');
     if (typeof Hostel !== 'undefined' && Hostel.card === 'have') out.push('card');
     if (this.coffee || typeof Folk !== 'undefined' && Folk.errand === 'carry') out.push('coffee');
     if (typeof Trap !== 'undefined' && Trap.on && Trap.has) out.push('key');
     if (typeof Trap !== 'undefined' && Trap.on && Trap.plugged) out.push('charger');
-    if (this.held && !out.includes(this.held)) this.held = '';
+    for (const pid of this.paperOrder) if (this.papers.has(pid)) out.push(pid);
+    if (this.held && !out.includes(this.held)) {
+      this.held = '';
+      this.paintHand();
+    }
     if (this.last && !out.includes(this.last)) this.last = '';
     return out;
   },
   has(id) { return this.list().includes(id); },
-  /** Pick up an item: automatically raise it into the left hand. */
-  take(id) {
-    if (!this.ITEMS[id]) return;
+  hasPaper(n) { return this.papers.has('paper:' + n); },
+  isReading() { return !!(this.held && (this.held === 'note' || this.held.startsWith('paper:')) && this.raised); },
+
+  /** Pick up or equip an item in the right hand. */
+  take(id, opts = {}) {
+    if (!id || (!this.ITEMS[id] && !this.papers.has(id))) return;
     if (id === 'coffee') this.coffee = true;
-    this.held = id; this.last = id; this.paintHand(); this.syncBtn();
+    this.held = id; this.last = id;
+    this.yaw = this.pitch = this.tyaw = this.tpitch = 0;
+    this.paintHand(); this.syncBtn();
     if (this.on) this.render();
-    if (!this.told) { this.told = true; this.w?.hint(typeof Pad !== 'undefined' && Pad.on ? 'Press Y for your bag.' : 'Tab opens your bag · B puts it away.', 5.5); }
+    if (opts.raise) this.w?.raise?.(true);
+    if (!this.told) {
+      this.told = true;
+      this.w?.hint(typeof Pad !== 'undefined' && Pad.on ? 'Press Y for item wheel · Right-click/E to inspect.' : 'Tab opens item wheel · Right-click or E lifts & rotates.', 5.5);
+    }
   },
-  /** Remove an item (given away or lost): bring the cane back if it was in hand. */
+  takeNote(night = false) {
+    this.hasNote = true; this.noteNight = !!night;
+    this.take('note', {raise: true});
+  },
+  takePaper(p) {
+    if (!p) return;
+    const id = 'paper:' + p.n;
+    this.papers.set(id, p);
+    if (!this.paperOrder.includes(id)) this.paperOrder.push(id);
+    this.paperIdx = this.paperOrder.indexOf(id);
+    this.take(id, {raise: true});
+  },
+
+  /** Switch right hand back to the phone. */
+  equipPhone() {
+    this.held = '';
+    this.yaw = this.pitch = this.tyaw = this.tpitch = 0;
+    this.raised = false; this.raiseK = 0;
+    document.body.classList.remove('holstered');
+    this.w?.unpocket?.();
+    this.paintHand(); this.syncBtn();
+    if (this.on) this.render();
+  },
+
+  /** Stow any item and holster/pocket the phone (Empty hand). */
+  unequipAll() {
+    if (this.held) this.last = this.held;
+    this.held = '';
+    this.yaw = this.pitch = this.tyaw = this.tpitch = 0;
+    this.raised = false; this.raiseK = 0;
+    this.w?.raise?.(false);
+    document.body.classList.add('holstered');
+    this.w?.pocket?.(true);
+    this.paintHand(); this.syncBtn();
+    if (this.on) this.render();
+  },
+
+  /** Remove an item (given away or dropped). */
   drop(id) {
     if (id === 'coffee') this.coffee = false;
-    if (this.held === id) this.held = '';
+    if (id === 'note') this.hasNote = false;
+    if (id?.startsWith('paper:')) {
+      this.papers.delete(id);
+      this.paperOrder = this.paperOrder.filter(x => x !== id);
+    }
+    if (this.held === id) { this.held = ''; this.raised = false; this.raiseK = 0; this.yaw = this.pitch = this.tyaw = this.tpitch = 0; }
     if (this.last === id) this.last = '';
     this.paintHand(); this.syncBtn();
     if (this.on) this.render();
   },
-  clear() { this.coffee = false; this.held = ''; this.last = ''; this.paintHand(); this.syncBtn(); if (this.on) this.render(); },
-  /** B key: stow the held item in your bag, or pull it back out. */
+  clear() {
+    this.coffee = false; this.hasNote = false; this.noteNight = false;
+    this.papers.clear(); this.paperOrder = []; this.paperIdx = 0;
+    this.held = ''; this.last = ''; this.raised = false; this.raiseK = 0;
+    this.yaw = this.pitch = this.tyaw = this.tpitch = 0;
+    document.body.classList.remove('holstered');
+    this.paintHand(); this.syncBtn();
+    if (this.on) this.render();
+  },
+
+  /** B key: swap between held item and Phone. */
   stow() {
+    if (this.held) { this.last = this.held; this.equipPhone(); this.w?.hint('Switched to phone.', 2.2); return true; }
     const all = this.list();
-    if (this.held) { this.last = this.held; this.held = ''; this.paintHand(); if (this.on) this.render(); this.w?.hint('Put in bag.', 2.5); return true; }
     const next = this.last && all.includes(this.last) ? this.last : all[0];
-    if (!next) { this.w?.hint('Nothing in your bag.', 2.5); return false; }
-    this.held = next; this.last = next; this.paintHand(); if (this.on) this.render();
+    if (!next) { this.w?.hint('Nothing else carried.', 2.2); return false; }
+    this.take(next);
     return true;
   },
+
+  /** Equip any slot ID from the wheel (clicking the currently equipped item unpicks it). */
   equip(id) {
+    if (id === 'phone') {
+      if (!this.held && !this.w?.isAway?.() && !Sprint.dropped?.phone) { this.unequipAll(); return; }
+      this.equipPhone(); return;
+    }
+    if (id === 'empty') { this.unequipAll(); return; }
+    if (id === 'papers') {
+      const pid = this.paperOrder[this.paperIdx % max(1, this.paperOrder.length)];
+      if (pid) this.equip(pid);
+      return;
+    }
     if (!this.has(id)) return;
-    if (this.held === id) { this.last = id; this.held = ''; }
-    else { this.held = id; this.last = id; }
-    this.paintHand(); this.render();
+    if (this.held === id) { this.last = id; this.equipPhone(); }
+    else { this.take(id); }
   },
-  toggle() { this.on ? this.close() : this.open(); },
-  open() {
+
+  // ---- Raise & free 360° rotation ----
+  setRaised(on) {
+    const now = !!on && !!this.held;
+    if (now === this.raised) return;
+    this.raised = now;
+    if (this.tipEl) {
+      this.tipEl.hidden = !now;
+      if (now) this.tipEl.textContent = 'Move mouse to rotate · E / Right-click to lower · Tab for wheel';
+    }
+    if (!now) { this.dragging = false; this.stageEl?.classList.remove('dragging'); }
+  },
+
+  turn(dt, mouse) {
+    if (!this.held) { this.raiseK = 0; return; }
+    this.raiseK += ((this.raised ? 1 : 0) - this.raiseK) * min(1, dt * 11);
+    if (this.raised && !this.on && !(typeof Pause !== 'undefined' && Pause.on) && !(typeof Desk !== 'undefined' && Desk.on)) {
+      if (mouse && (mouse.x || mouse.y)) {
+        this.tyaw += mouse.x * 115;
+        this.tpitch = cl(this.tpitch - mouse.y * 90, -58, 58);
+        mouse.x = 0; mouse.y = 0;
+      }
+    } else {
+      const k = min(1, dt * 10);
+      this.tyaw += (0 - this.tyaw) * k;
+      this.tpitch += (0 - this.tpitch) * k;
+      if (abs(this.tyaw) < .05) this.tyaw = 0;
+      if (abs(this.tpitch) < .05) this.tpitch = 0;
+    }
+    const damp = min(1, dt * 16);
+    this.yaw += (this.tyaw - this.yaw) * damp;
+    this.pitch += (this.tpitch - this.pitch) * damp;
+    if (!this.is3d() && this.objEl) {
+      this.objEl.style.transform = `rotateX(${this.pitch.toFixed(2)}deg) rotateY(${this.yaw.toFixed(2)}deg)`;
+      if (this.rightEl) {
+        const a = abs(((this.yaw % 360) + 540) % 360 - 180);
+        const amt = max(a, abs(this.pitch) * 1.4);
+        const turned = this.raised ? cl((amt - 8) / 18, 0, 1) : 0;
+        const backturn = this.raised ? cl((amt - 10) / 20, 0, 1) : 0;
+        this.rightEl.style.setProperty('--turned', turned.toFixed(3));
+        this.rightEl.style.setProperty('--backturn', backturn.toFixed(3));
+      }
+    }
+  },
+
+  nudge(dir) {
+    if (!this.held || !this.raised) return;
+    if (dir === 'left') this.tyaw -= 18;
+    else if (dir === 'right') this.tyaw += 18;
+    else if (dir === 'up') this.tpitch = cl(this.tpitch + 14, -58, 58);
+    else if (dir === 'down') this.tpitch = cl(this.tpitch - 14, -58, 58);
+  },
+
+  paintHand() {
+    const hasItem = !!this.held;
+    const d3 = this.is3d();
+    document.body.classList.toggle('holding-item', hasItem);
+    document.body.classList.toggle('holding-3d', d3);
+    if (hasItem) document.body.classList.remove('holstered');
+    if (d3) this.raiseK = this.raised ? 1 : 0;
+    if (this.rightEl && (!hasItem || d3)) {
+      this.rightEl.style.setProperty('--turned', '0');
+      this.rightEl.style.setProperty('--backturn', '0');
+    }
+    if (this.stageEl) this.stageEl.hidden = !hasItem || d3;
+    if (this.objEl) {
+      this.objEl.innerHTML = hasItem && !d3 ? this.build3d(this.held) : '';
+      this.objEl.style.transform = `rotateX(${this.pitch.toFixed(2)}deg) rotateY(${this.yaw.toFixed(2)}deg)`;
+    }
+    if (this.hand3dEl) this.hand3dEl.hidden = !d3;
+    if (!hasItem && this.tipEl) this.tipEl.hidden = true;
+  },
+
+  syncBtn() {
+    if (!this.btn) return;
+    this.btn.hidden = this.list().length === 0;
+  },
+
+  /** Called each frame from main.js to keep carried items synced. */
+  draw() {
+    this.list(); this.syncBtn();
+  },
+
+  /** Lazily build and cache crisp canvas decals for WebGL 3D items (key tag, charger mark). */
+  decalTex(key, gl, drawFn) {
+    if (this.gl !== gl) { this.tex.clear(); this.gl = gl; }
+    let t = this.tex.get(key); if (t) return t;
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    drawFn(c.getContext('2d'), 256, 256);
+    t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+    this.tex.set(key, t); return t;
+  },
+
+  /** Render sculptural items (coffee, key, charger) in real WebGL 3D synced to the painted right hand (#hand3d). */
+  draw3d(r, p, cam) {
+    const h3 = this.hand3dEl;
+    const id = this.held;
+    if (!this.is3d(id) || !p || !cam?.eye) { if (h3) h3.hidden = true; return; }
+    const pitch = cam.pitch ?? .13, k = cl((pitch - .13) / .82, 0, 1);
+    const rk = sm(this.raiseK);
+    const calm = typeof Haunt !== 'undefined' && Haunt.calm;
+    const bob = (1 - rk) * (calm ? 0 : (p.go || 0) * (.008 * abs(cos((p.gait || 0) * PI / .72)) - .004));
+    const sway = (1 - rk) * (calm ? 0 : (p.go || 0) * .007 * sin((p.gait || 0) * PI / 1.44));
+    const isCoffee = id === 'coffee';
+
+    // Resting position peeks up from bottom-right; looking down reveals the round lid; right-click raises full-size.
+    const cx = mix(isCoffee ? .125 + sway : .128 + sway, 0, rk);
+    const cy = mix(isCoffee ? mix(-.172, -.096, k) + bob : mix(-.148, -.098, k) + bob, isCoffee ? -.012 : -.008, rk);
+    const cz = mix(.268, isCoffee ? .240 : .235, rk);
+    const sc = mix(isCoffee ? 1.05 : .95, isCoffee ? 1.32 : 1.38, rk);
+
+    // Keep coffee cup upright against gravity when looking down; free 360° mouse rotation when raised.
+    const rx0 = isCoffee ? (-pitch * .78 + .04) : -.18;
+    const rx = mix(rx0, this.pitch * RAD, rk);
+    const ry = this.yaw * RAD;
+
+    const e = cam.eye, R = cam.r, U = cam.u, F = cam.f;
+    const ctr = [
+      e[0] + cx * R[0] + cy * U[0] + cz * F[0],
+      e[1] + cx * R[1] + cy * U[1] + cz * F[1],
+      e[2] + cx * R[2] + cy * U[2] + cz * F[2],
+    ];
+    // Orthonormal local basis (X right, Y up, Z toward camera) rotated by yaw (ry) then pitch (rx).
+    const cyw = cos(ry), syw = sin(ry), cpx = cos(rx), spx = sin(rx);
+    const mix3 = (a, b, ca, cb) => [a[0] * ca + b[0] * cb, a[1] * ca + b[1] * cb, a[2] * ca + b[2] * cb];
+    const bZ = [-F[0], -F[1], -F[2]];
+    const X = mix3(R, bZ, cyw, -syw);
+    const Z0 = mix3(R, bZ, syw, cyw);
+    const Y = mix3(U, Z0, cpx, -spx);
+    const Z = mix3(U, Z0, spx, cpx);
+
+    const pt = (lx, ly, lz) => [
+      ctr[0] + sc * (lx * X[0] + ly * Y[0] + lz * Z[0]),
+      ctr[1] + sc * (lx * X[1] + ly * Y[1] + lz * Z[1]),
+      -(ctr[2] + sc * (lx * X[2] + ly * Y[2] + lz * Z[2])),
+    ];
+    const rise = p.y ?? 0;
+    const box = (lx, ly, lz, sx, sy, sz, col) => {
+      const a = sc * sx, b = sc * sy, c = sc * sz;
+      const o = [
+        ctr[0] + sc * (lx * X[0] + ly * Y[0] + lz * Z[0]),
+        ctr[1] + sc * (lx * X[1] + ly * Y[1] + lz * Z[1]),
+        ctr[2] + sc * (lx * X[2] + ly * Y[2] + lz * Z[2]),
+      ];
+      r.put(r.block, [
+        X[0] * a, X[1] * a, X[2] * a, 0,
+        Y[0] * b, Y[1] * b, Y[2] * b, 0,
+        Z[0] * c, Z[1] * c, Z[2] * c, 0,
+        o[0], o[1] - .5 * b, o[2], 1,
+      ], [a * a, b * b, c * c], col);
+    };
+    const decal = (key, w, h, lx, ly, lz, flipBack, drawFn) => {
+      if (!r.quad || !r.gl || !r.lit?.u) return;
+      const gl = r.gl, {u} = r.lit;
+      const t = this.decalTex(key, gl, drawFn);
+      const sx = w * sc, sy = h * sc, sgn = flipBack ? -1 : 1;
+      const o = [
+        ctr[0] + sc * (lx * X[0] + ly * Y[0] + lz * Z[0]),
+        ctr[1] + sc * (lx * X[1] + ly * Y[1] + lz * Z[1]) + rise,
+        ctr[2] + sc * (lx * X[2] + ly * Y[2] + lz * Z[2]),
+      ];
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.uniformMatrix4fv(u.model, false, new Float32Array([
+        X[0] * sx * sgn, X[1] * sx * sgn, X[2] * sx * sgn, 0,
+        Y[0] * sy, Y[1] * sy, Y[2] * sy, 0,
+        Z[0] * sgn, Z[1] * sgn, Z[2] * sgn, 0,
+        o[0], o[1], o[2], 1,
+      ]));
+      gl.uniform3f(u.stretch, 1, 1, 1); gl.uniform4f(u.paint, 0, 0, 0, 0);
+      gl.bindVertexArray(r.quad.vao); gl.drawArrays(gl.TRIANGLES, 0, r.quad.n);
+      gl.bindTexture(gl.TEXTURE_2D, r.sheet);
+    };
+
+    r.rise = rise;
+    if (isCoffee) {
+      // Tapered cream lower cup, cardboard heat sleeve + accent band, dark snap-on lid rim + dome + sip spout.
+      r.bar(pt(0, -.068, 0), pt(0, -.042, 0), .033 * sc, [.90, .86, .77], .033 * sc);
+      r.bar(pt(0, -.045, 0), pt(0, -.020, 0), .038 * sc, [.91, .87, .78], .038 * sc);
+      r.bar(pt(0, -.026, 0), pt(0, .024, 0), .044 * sc, [.56, .35, .20], .044 * sc);
+      r.bar(pt(0, -.006, 0), pt(0, .009, 0), .0448 * sc, [.69, .48, .30], .0448 * sc);
+      r.bar(pt(0, .022, 0), pt(0, .048, 0), .047 * sc, [.93, .89, .80], .047 * sc);
+      r.bar(pt(0, .046, 0), pt(0, .060, 0), .052 * sc, [.16, .14, .13], .052 * sc);
+      r.bar(pt(0, .059, 0), pt(0, .072, 0), .046 * sc, [.22, .20, .19], .046 * sc);
+      r.bar(pt(-.011, .074, -.026), pt(.011, .074, -.026), .0065 * sc, [.09, .08, .08], .0065 * sc);
+      r.bar(pt(-.002, .073, .016), pt(.002, .073, .016), .0025 * sc, [.09, .08, .08], .0025 * sc);
+    } else if (id === 'key') {
+      const gold = [.84, .63, .16], darkGold = [.74, .53, .13], tag = [.92, .88, .78];
+      // Hollow 8-segment circular brass bow ring.
+      const n = 8, br = .022;
+      for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * PI * 2, a1 = ((i + 1) / n) * PI * 2;
+        r.bar(pt(cos(a0) * br, .036 + sin(a0) * br, 0), pt(cos(a1) * br, .036 + sin(a1) * br, 0), .0055 * sc, gold);
+      }
+      // Shaft & two notched teeth.
+      r.bar(pt(0, .016, 0), pt(0, -.064, 0), .0065 * sc, [.86, .65, .18]);
+      box(.013, -.036, 0, .018, .011, .006, darkGold);
+      box(.016, -.054, 0, .024, .012, .006, darkGold);
+      // Metal split ring connecting bow to hanging tag.
+      r.bar(pt(.020, .022, 0), pt(.034, .002, .004), .0028 * sc, [.38, .40, .44]);
+      box(.036, .001, .004, .038, .054, .005, tag);
+      decal('keyFront', .036, .050, .036, -.026, .007, false, (g, w, h) => {
+        g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h);
+        g.fillStyle = '#22282d'; g.beginPath(); g.arc(w / 2, 34, 14, 0, PI * 2); g.fill();
+        g.fillStyle = '#23314c'; g.textAlign = 'center'; g.font = '700 44px Hind,sans-serif';
+        g.fillText('MAIN', w / 2, 118); g.fillText('GATE', w / 2, 166);
+        g.font = '600 22px Hind,sans-serif'; g.fillStyle = '#4f5e6e'; g.fillText('SPARE #02', w / 2, 214);
+      });
+      decal('keyBack', .036, .050, .036, -.026, .001, true, (g, w, h) => {
+        g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h);
+        g.fillStyle = '#22282d'; g.beginPath(); g.arc(w / 2, 34, 14, 0, PI * 2); g.fill();
+        g.fillStyle = '#6a281f'; g.textAlign = 'center'; g.font = '700 36px Hind,sans-serif';
+        g.fillText('DO NOT', w / 2, 118); g.fillText('LOSE', w / 2, 160);
+        g.font = '600 20px Hind,sans-serif'; g.fillStyle = '#5a433e'; g.fillText('GUARD ROOM', w / 2, 212);
+      });
+    } else {
+      // Matte white charger brick, recessed USB-C port, two metal prongs, coiled white cable & back "0313".
+      box(0, .025, 0, .062, .058, .040, [.91, .92, .94]);
+      box(0, -.032, 0, .016, .004, .008, [.28, .31, .35]);
+      r.bar(pt(-.015, .025, 0), pt(-.015, .056, 0), .0045 * sc, [.72, .76, .80]);
+      r.bar(pt(.015, .025, 0), pt(.015, .056, 0), .0045 * sc, [.72, .76, .80]);
+      const loop = [[0, -.034, 0], [.016, -.054, .008], [.030, -.042, .014], [.018, -.018, .010], [-.012, -.026, -.006], [-.024, -.048, -.004], [0, -.060, .002]];
+      for (let i = 0; i < loop.length - 1; i++) r.bar(pt(...loop[i]), pt(...loop[i + 1]), .0042 * sc, [.88, .89, .91]);
+      decal('chgBack', .054, .050, 0, -.004, -.021, true, (g, w, h) => {
+        g.fillStyle = '#e7eaee'; g.fillRect(0, 0, w, h);
+        g.save(); g.translate(w / 2, h / 2 + 12); g.rotate(-.12);
+        g.fillStyle = '#1b1f29'; g.textAlign = 'center'; g.font = '700 68px "Segoe Print","Bradley Hand",cursive';
+        g.fillText('0313', 0, 0); g.restore();
+      });
+    }
+
+    // Project real painted right hand (#hand3d) onto the WebGL item's exact grip edge.
+    if (h3 && typeof Renderer !== 'undefined' && typeof document !== 'undefined') {
+      const stage = document.getElementById('stage');
+      const sr = stage?.getBoundingClientRect?.();
+      if (sr && sr.width > 0) {
+        const gripR = isCoffee ? .044 : .034;
+        const gripY = isCoffee ? -.004 : -.008;
+        const pL = Renderer.project(cam, ...pt(-gripR, gripY, 0));
+        const pR = Renderer.project(cam, ...pt(gripR, gripY, 0));
+        if (pL && pR && pL[2] > .05 && pR[2] > .05) {
+          const xL = sr.left + (pL[0] + 1) / 2 * sr.width, yL = sr.top + (1 - pL[1]) / 2 * sr.height;
+          const xR = sr.left + (pR[0] + 1) / 2 * sr.width, yR = sr.top + (1 - pR[1]) / 2 * sr.height;
+          const wPx = max(64, hypot(xR - xL, yR - yL));
+          const cxPx = (xL + xR) / 2, cyPx = (yL + yR) / 2;
+          const a = abs(((this.yaw % 360) + 540) % 360 - 180);
+          const turned = this.raised ? cl((max(a, abs(this.pitch) * 1.4) - 6) / 18, 0, 1) : 0;
+          const lookFade = (1 - rk) * cl((k - .25) / .50, 0, 1);
+          const op = cl(1 - max(rk * .62, turned, lookFade), 0, 1);
+          h3.style.width = `${wPx.toFixed(1)}px`;
+          h3.style.transform = `translate(${(cxPx - wPx / 2).toFixed(1)}px,${(cyPx - wPx * mix(.84, .68, k)).toFixed(1)}px)`;
+          h3.style.opacity = op.toFixed(3);
+          h3.hidden = op < .02;
+        } else h3.hidden = true;
+      }
+    }
+  },
+
+  // ---- GTA V / VI-style Radial Inventory Wheel ----
+  buildSlots() {
+    const phoneDropped = typeof Sprint !== 'undefined' && !!Sprint.dropped?.phone;
+    const isAway = !!this.w?.isAway?.();
+    const out = [{
+      id: 'phone',
+      name: 'Phone',
+      note: phoneDropped ? 'Dropped on the ground' : isAway ? 'In pocket · Select to open' : 'SmartQrNav',
+      disabled: phoneDropped,
+      equipped: !this.held && !isAway && !phoneDropped,
+    }];
+    const carried = this.list();
+    for (const id of carried) {
+      if (id.startsWith('paper:')) continue;
+      const m = this.meta(id);
+      const note = id === 'coffee' && typeof Folk !== 'undefined' && (Folk.errand === 'coffee' || Folk.errand === 'carry') ? 'For Tuli · Reception' : m.note;
+      out.push({id, name: m.name, note, equipped: this.held === id});
+    }
+    if (this.paperOrder.length <= 2) {
+      for (const pid of this.paperOrder) {
+        if (!this.papers.has(pid)) continue;
+        const m = this.meta(pid);
+        out.push({id: pid, name: m.name, note: m.note, equipped: this.held === pid});
+      }
+    } else {
+      const idx = this.paperIdx % this.paperOrder.length;
+      const pid = this.paperOrder[idx];
+      const m = this.meta(pid);
+      out.push({
+        id: 'papers',
+        name: `Notes (${idx + 1}/${this.paperOrder.length})`,
+        note: `${m.name} · Q/E or scroll`,
+        equipped: this.held?.startsWith('paper:'),
+      });
+    }
+    out.push({
+      id: 'empty',
+      name: 'Empty hand',
+      note: 'Put away what you’re holding',
+      equipped: !this.held && (isAway || phoneDropped),
+    });
+    this.slots = out;
+    return out;
+  },
+
+  tabDown() {
+    if (this.on) { this.close(false); return; }
+    this.open('hold');
+  },
+  tabUp() {
+    if (!this.on || this.wheelMode !== 'hold') return;
+    const heldMs = performance.now() - this.tabAt;
+    if (heldMs >= 220 || hypot(this.aimX, this.aimY) > 18) this.commit();
+    else { this.wheelMode = 'tap'; this.w?.free?.(); this.render(); }
+  },
+  toggle() { this.on ? this.close(false) : this.open('tap'); },
+
+  open(mode = 'tap') {
     if (this.on || !this.el) return;
-    this.on = true; this.el.hidden = false; document.body.classList.add('bagging');
-    this.w?.free?.(); this.render();
-    this.el.querySelector('button')?.focus({preventScroll: true});
+    this.on = true; this.wheelMode = mode; this.tabAt = performance.now();
+    this.aimX = 0; this.aimY = 0;
+    const slots = this.buildSlots();
+    this.hoverIdx = max(0, slots.findIndex(s => s.equipped));
+    this.el.hidden = false; document.body.classList.add('bagging');
+    if (mode === 'tap') this.w?.free?.();
+    this.render();
   },
-  close() {
+  close(restoreLock = true) {
     if (!this.on || !this.el) return;
-    this.on = false; this.el.hidden = true; document.body.classList.remove('bagging');
-    this.w?.back?.();
+    this.on = false; this.wheelMode = '';
+    this.el.hidden = true; document.body.classList.remove('bagging');
+    if (restoreLock) this.w?.back?.();
   },
+  commit(idx = this.hoverIdx) {
+    const slot = this.slots[idx];
+    this.close(true);
+    if (slot && !slot.disabled) this.equip(slot.id);
+  },
+  cyclePaper(d) {
+    if (!this.paperOrder.length) return;
+    this.paperIdx = (this.paperIdx + d + this.paperOrder.length) % this.paperOrder.length;
+    this.buildSlots();
+    this.render();
+  },
+
+  angleToIdx(dx, dy) {
+    const n = this.slots.length;
+    if (!n) return 0;
+    let deg = Math.atan2(dy, dx) * 180 / PI + 90;
+    deg = ((deg % 360) + 360) % 360;
+    const step = 360 / n;
+    return floor(((deg + step / 2) % 360) / step) % n;
+  },
+  pointerMove(dx, dy, isLocked, clientX, clientY) {
+    if (!this.on) return;
+    let next = this.hoverIdx;
+    if (isLocked) {
+      this.aimX = cl(this.aimX + dx, -140, 140);
+      this.aimY = cl(this.aimY + dy, -140, 140);
+      if (hypot(this.aimX, this.aimY) > 16) next = this.angleToIdx(this.aimX, this.aimY);
+    } else {
+      const rx = clientX - innerWidth / 2, ry = clientY - innerHeight / 2;
+      if (hypot(rx, ry) > 38) next = this.angleToIdx(rx, ry);
+    }
+    if (next !== this.hoverIdx) { this.hoverIdx = next; this.updateHover(); }
+  },
+  stickSelect(rx, ry) {
+    if (!this.on || hypot(rx, ry) < .35) return;
+    const next = this.angleToIdx(rx, ry);
+    if (next !== this.hoverIdx) { this.hoverIdx = next; this.updateHover(); }
+  },
+
+  arcPath(cx, cy, rIn, rOut, a0, a1) {
+    const rad = d => d * PI / 180;
+    const p = (r, d) => [cx + r * cos(rad(d)), cy + r * sin(rad(d))];
+    const [x1, y1] = p(rOut, a0), [x2, y2] = p(rOut, a1);
+    const [x3, y3] = p(rIn, a1), [x4, y4] = p(rIn, a0);
+    const large = (a1 - a0) > 180 ? 1 : 0;
+    return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${rOut} ${rOut} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L${x3.toFixed(2)} ${y3.toFixed(2)} A${rIn} ${rIn} 0 ${large} 0 ${x4.toFixed(2)} ${y4.toFixed(2)} Z`;
+  },
+
+  updateHover() {
+    if (!this.el) return;
+    for (const g of this.el.querySelectorAll('.wheel-slice')) {
+      const i = +g.dataset.idx;
+      g.classList.toggle('hot', i === this.hoverIdx);
+    }
+    const hub = this.el.querySelector('.wheel-hub');
+    const cur = this.slots[this.hoverIdx];
+    if (hub && cur) {
+      const state = cur.disabled ? 'Unavailable' : cur.equipped ? (cur.id === 'empty' ? 'Active' : 'Equipped · click to unpick') : 'Select to equip';
+      hub.innerHTML = `<b>${this.esc(cur.name)}</b><small>${this.esc(cur.note)}</small><span class="w-state">${state}</span>`;
+    }
+  },
+
   render() {
-    const s = this.el?.firstElementChild; if (!s) return;
-    const all = this.list();
-    const head = `<header><h2>Bag</h2><button type="button" class="bag-x" aria-label="Close bag"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>`;
-    const body = all.length
-      ? `<div class="bag-list">${all.map(id => {
-          const it = this.ITEMS[id], inHand = this.held === id;
-          const note = id === 'coffee' && typeof Folk !== 'undefined' && (Folk.errand === 'coffee' || Folk.errand === 'carry') ? 'For Tuli · Reception' : it.note;
-          return `<button type="button" class="bag-item${inHand ? ' held' : ''}" data-id="${id}"><span class="bag-art">${this.svg(id, false)}</span><span class="bag-txt"><b>${it.name}</b><small>${note}</small></span><span class="bag-tag">${inHand ? 'In hand' : 'In bag'}</span></button>`;
-        }).join('')}</div><p class="bag-tip">Select to hold or stow · B quick swap · Tab close</p>`
-      : `<p class="bag-empty">Nothing in your bag.</p><p class="bag-tip">Tab or Esc to close</p>`;
-    s.innerHTML = head + body;
-    s.querySelector('.bag-x').onclick = () => this.close();
-    for (const b of s.querySelectorAll('.bag-item')) b.onclick = () => this.equip(b.dataset.id);
+    if (!this.el) return;
+    const slots = this.buildSlots();
+    if (this.hoverIdx >= slots.length) this.hoverIdx = 0;
+    const n = slots.length, step = 360 / n, cx = 220, cy = 220, rIn = 92, rOut = 206, gap = n > 2 ? 2.4 : 0;
+    const slices = slots.map((s, i) => {
+      const mid = -90 + i * step;
+      const d = this.arcPath(cx, cy, rIn, rOut, mid - step / 2 + gap / 2, mid + step / 2 - gap / 2);
+      const ir = (rIn + rOut) / 2, rad = mid * PI / 180;
+      const ix = cx + ir * cos(rad), iy = cy + ir * sin(rad);
+      const dr = rIn + 16, dx = cx + dr * cos(rad), dy = cy + dr * sin(rad);
+      const cls = `wheel-slice${s.equipped ? ' eq' : ''}${i === this.hoverIdx ? ' hot' : ''}${s.disabled ? ' dis' : ''}`;
+      return `<g class="${cls}" data-idx="${i}" role="button" tabindex="-1" aria-label="${this.esc(s.name)}">
+        <path class="wedge" d="${d}"/>
+        <g class="w-ico" transform="translate(${(ix - 16).toFixed(1)},${(iy - 16).toFixed(1)})">${this.iconSvg(s.id)}</g>
+        ${s.equipped ? `<circle class="w-dot" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.5"/>` : ''}
+      </g>`;
+    }).join('');
+    const tip = this.wheelMode === 'hold' ? 'Move mouse to choose · Release Tab to equip · Esc cancel' : 'Hover & click (or arrows + Enter) · Esc close';
+    this.el.innerHTML = `<div class="wheel-wrap"><svg class="wheel-svg" viewBox="0 0 440 440">${slices}</svg><div class="wheel-hub"></div></div><div class="wheel-tip">${tip}</div>`;
+    this.updateHover();
+    for (const g of this.el.querySelectorAll('.wheel-slice')) {
+      const i = +g.dataset.idx;
+      g.addEventListener('pointerenter', () => { this.hoverIdx = i; this.updateHover(); });
+      g.addEventListener('pointerdown', e => { e.stopPropagation(); if (!slots[i]?.disabled) this.commit(i); });
+    }
   },
+
   key(e) {
     if (!this.on) return false;
     const k = e.key.toLowerCase();
-    if (k === 'escape' || k === 'tab') { e.preventDefault(); if (!e.repeat) this.close(); return true; }
-    if (k === 'b') { e.preventDefault(); if (!e.repeat) this.stow(); return true; }
-    const all = [...this.el.querySelectorAll('button')];
-    const i = all.indexOf(document.activeElement);
-    if (k === 'arrowdown' || k === 'arrowright') { e.preventDefault(); all[(i + 1 + all.length) % all.length]?.focus(); return true; }
-    if (k === 'arrowup' || k === 'arrowleft') { e.preventDefault(); all[(i - 1 + all.length) % all.length]?.focus(); return true; }
+    if (k === 'escape') { e.preventDefault(); if (!e.repeat) this.close(true); return true; }
+    if (k === 'tab') { e.preventDefault(); if (!e.repeat) this.close(true); return true; }
+    if (k === 'enter' || k === ' ') { e.preventDefault(); if (!e.repeat) this.commit(); return true; }
+    if (k === 'b') { e.preventDefault(); if (!e.repeat) { this.close(true); this.stow(); } return true; }
+    if ((k === 'q' || k === 'e') && this.slots[this.hoverIdx]?.id === 'papers') {
+      e.preventDefault(); this.cyclePaper(k === 'e' ? 1 : -1); return true;
+    }
+    const n = this.slots.length;
+    if (n && (k === 'arrowright' || k === 'arrowdown' || k === 'd' || k === 's')) {
+      e.preventDefault(); this.hoverIdx = (this.hoverIdx + 1) % n; this.updateHover(); return true;
+    }
+    if (n && (k === 'arrowleft' || k === 'arrowup' || k === 'a' || k === 'w')) {
+      e.preventDefault(); this.hoverIdx = (this.hoverIdx - 1 + n) % n; this.updateHover(); return true;
+    }
     return false;
   },
-  paintHand() {
-    if (!this.handEl) return;
-    this.handEl.innerHTML = ''; this.handEl.dataset.item = ''; this.handEl.hidden = true;
-  },
-  syncBtn() {
-    if (!this.btn) return;
-    const hasAny = this.list().length > 0;
-    this.btn.hidden = !hasAny;
-  },
-  /** Called each frame from main.js to sync bag state & touch button (held item renders in 3D via draw3d). */
-  draw() {
-    this.list(); this.syncBtn();
-    if (this.handEl && !this.handEl.hidden) this.handEl.hidden = true;
-  },
-  /** Render the held item in real 3D locked rigidly to the lower-left of the view (never shown inside the phone lens). */
-  draw3d(r, p, cam) {
-    const id = this.held; if (!id || !p) return;
-    const h = cam?.yaw ?? p.h, sn = sin(h), cs = cos(h), pitch = cam?.pitch ?? .13;
-    const {gait = 0, go = 0} = p, calm = typeof Haunt !== 'undefined' && Haunt.calm;
-    const bob = calm ? 0 : go * (.009 * abs(cos(gait * PI / .72)) - .0045);
-    const sway = calm ? 0 : go * .008 * sin(gait * PI / 1.44);
-    const low = document.body.classList.contains('talking') ? -.055 : 0;
-    const k = cl((pitch - .13) / .85, 0, 1);
-    const fromCam = cam?.eye
-      ? (cx, cy, cz) => { const e = cam.eye, R = cam.r, U = cam.u, F = cam.f; return [e[0] + cx * R[0] + cy * U[0] + cz * F[0], e[1] + cx * R[1] + cy * U[1] + cz * F[1], -(e[2] + cx * R[2] + cy * U[2] + cz * F[2])]; }
-      : (cx, cy, cz) => [p.x + cx * cs + cz * sn, 1.62 + cy, p.v - cx * sn + cz * cs];
-    // Locked to the camera basis (with a fixed gentle tilt) so looking up, down, or sideways never twists or rolls the cup.
-    const ax = -.160 + sway, ay = -.148 + .046 * k + bob + low, az = .280;
-    const tilt = -.22, ct = cos(tilt), st = sin(tilt);
-    const loc = (lat, dy, fwd) => fromCam(ax + lat, ay + dy * ct - fwd * st, az + dy * st + fwd * ct);
-    // Forearm always extends off the bottom-left edge of the viewport so the blunt end can never appear.
-    const armEnd = fromCam(-.34, -.36, .14);
-    const skin = [.68, .44, .29];
-    r.rise = p.y ?? 0;
-    if (id === 'coffee') {
-      // Paper cup body, cardboard sleeve, upper lip, lid rim, raised dome & fixed sip spout.
-      r.bar(loc(0, -.136, 0), loc(0, -.104, 0), .035, [.90, .86, .77], .035);
-      r.bar(loc(0, -.106, 0), loc(0, -.050, 0), .043, [.58, .38, .22], .043);
-      r.bar(loc(0, -.053, 0), loc(0, -.018, 0), .045, [.92, .88, .79], .045);
-      r.bar(loc(0, -.020, 0), loc(0, -.005, 0), .050, [.17, .15, .14], .050);
-      r.bar(loc(0, -.006, 0), loc(0, .006, 0), .043, [.22, .20, .19], .043);
-      r.bar(loc(-.010, .008, .022), loc(.010, .008, .022), .007, [.15, .13, .12], .007);
-      // Continuous left forearm running off-screen + hand & fingers wrapping the sleeve.
-      r.bar(armEnd, loc(-.046, -.072, -.010), .028, skin, .024);
-      r.orb(...loc(-.044, -.068, -.006), .032, .028, skin, .034, h);
-      for (const dy of [-.088, -.070, -.054]) r.bar(loc(-.036, dy, .018), loc(.020, dy - .004, .038), .0095, skin);
-      return;
-    }
-    const up = (lat, dy, fwd) => { const a = fromCam(ax, ay, az); return [a[0] + lat * cs + fwd * sn, a[1] + dy, a[2] - lat * sn + fwd * cs]; };
-    if (id === 'card') {
-      const y0 = -.105;
-      r.cube(...up(0, y0, 0), .078, .100, .006, h + .14, [.91, .88, .80]);
-      r.cube(...up(0, y0 + .084, 0), .078, .022, .008, h + .14, [.14, .34, .54]);
-      r.cube(...up(-.018, y0 + .042, .004), .024, .032, .005, h + .14, [.66, .72, .76]);
-      r.cube(...up(.016, y0 + .048, .004), .030, .008, .004, h + .14, [.70, .24, .20]);
-      r.cube(...up(0, y0 + .108, 0), .020, .016, .010, h + .14, [.62, .67, .72]);
-      r.bar(up(-.01, y0 + .114, 0), armEnd, .005, [.17, .40, .68]);
-      r.bar(up(.01, y0 + .114, 0), fromCam(-.14, -.34, .12), .005, [.17, .40, .68]);
-      r.bar(armEnd, up(-.032, y0 + .018, -.010), .028, skin, .024);
-      r.orb(...up(-.030, y0 + .020, -.005), .028, .024, skin, .030, h);
-      return;
-    }
-    if (id === 'key') {
-      const y0 = -.055, gold = [.84, .63, .16], tag = [.90, .86, .76];
-      r.bar(up(-.005, y0, -.02), up(.032, y0 + .068, .04), .009, gold);
-      r.orb(...up(-.008, y0 - .008, -.022), .028, .028, gold, .010, h + .2);
-      r.cube(...up(.042, y0 + .058, .042), .026, .010, .012, h + .2, [.72, .52, .12]);
-      r.bar(up(-.01, y0 - .01, -.02), up(-.052, y0 - .040, -.01), .003, [.35, .36, .38]);
-      r.cube(...up(-.055, y0 - .052, -.008), .038, .054, .005, h - .25, tag);
-      r.bar(armEnd, up(-.024, y0 - .010, -.020), .028, skin, .024);
-      r.orb(...up(-.020, y0 - .008, -.016), .028, .026, skin, .030, h);
-      return;
-    }
-    // Phone charger: white adapter brick, metal prongs & coiled cord.
-    const y0 = -.095;
-    r.cube(...up(0, y0, 0), .068, .062, .044, h + .12, [.90, .91, .93]);
-    r.bar(up(-.016, y0 + .062, 0), up(-.016, y0 + .092, 0), .0055, [.68, .72, .76]);
-    r.bar(up(.016, y0 + .062, 0), up(.016, y0 + .092, 0), .0055, [.68, .72, .76]);
-    r.bar(up(.034, y0 + .022, 0), up(.066, y0 + .056, .018), .006, [.86, .87, .89]);
-    r.bar(up(.066, y0 + .056, .018), up(.046, y0 + .092, -.006), .006, [.86, .87, .89]);
-    r.bar(armEnd, up(-.030, y0 + .022, -.010), .028, skin, .024);
-    r.orb(...up(-.028, y0 + .024, -.005), .028, .024, skin, .030, h);
-  },
+
   /** Render a bag item lying on the floor after the player trips and drops it. */
   drawDropped(r, it) {
     if (!it) return;
@@ -264,7 +757,6 @@ const Bag = {
     const pt = (lat, dy, fwd) => [x + lat * cs + fwd * sn, y + dy, v - lat * sn + fwd * cs];
     r.rise = 0;
     if (id === 'coffee') {
-      // Tipped paper cup lying on its side with lid still snapped on.
       r.bar(pt(0, .038, -.072), pt(0, .040, -.038), .036, [.90, .86, .77], .036);
       r.bar(pt(0, .040, -.040), pt(0, .044, .016), .043, [.58, .38, .22], .043);
       r.bar(pt(0, .044, .014), pt(0, .046, .048), .045, [.92, .88, .79], .045);
@@ -291,13 +783,13 @@ const Bag = {
       r.cube(...pt(-.10, .006, -.07), .038, .006, .054, h - .3, tag);
       return;
     }
-    // Charger lying flat on the floor.
     r.cube(x, y + .022, v, .068, .044, .062, h, [.90, .91, .93]);
     r.bar(pt(-.016, .022, .032), pt(-.016, .022, .062), .0055, [.68, .72, .76]);
     r.bar(pt(.016, .022, .032), pt(.016, .022, .062), .0055, [.68, .72, .76]);
     r.bar(pt(.034, .016, .006), pt(.072, .010, -.028), .006, [.86, .87, .89]);
     r.bar(pt(.072, .010, -.028), pt(.046, .010, -.068), .006, [.86, .87, .89]);
   },
+
   /** Called by Sprint when a held item drops / is picked back up so story flags stay in sync. */
   dropOut(id) {
     if (id === 'card' && typeof Hostel !== 'undefined' && Hostel.card === 'have') Hostel.card = 'dropped';
@@ -313,5 +805,4 @@ const Bag = {
     if (id === 'charger' && typeof Trap !== 'undefined') Trap.plugged = true;
     this.take(id);
   },
-  LABEL: {card: 'ID card', coffee: 'coffee', key: 'key', charger: 'charger'},
 };

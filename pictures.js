@@ -67,4 +67,58 @@ const Pictures = {
   words(g, t, x, y, px, col, wide, weight = 700, face = 'Arial, sans-serif') { g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${weight} ${px}px ${face}`; g.fillText(t, x, y, wide); },
   board(g, W, H) { g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, W, H); this.mark(g, W * .235, H * .33, H * .12); this.words(g, 'रा.इ.सू.प्रौ.सं', W * .60, H * .19, H * .13, '#2a2a30', W * .5); this.words(g, 'XIELIT', W * .60, H * .345, H * .19, '#17181d', W * .5, 900); this.words(g, 'Deemed to be University', W * .60, H * .48, H * .055, '#8a3b2a', W * .5, 600); g.fillStyle = '#2b3f78'; g.fillRect(W * .10, H * .595, W * .80, H * .010); this.words(g, 'Agartala', W * .5, H * .76, H * .17, '#17181d', W * .8, 700, 'Georgia, "Times New Roman", serif'); },
   banner(g, W, H) { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#f7f6f8'); q.addColorStop(1, '#dcdfee'); g.fillStyle = q; g.fillRect(0, 0, W, H); this.mark(g, W * .28, H * .118, W * .070); this.words(g, 'XIELIT', W * .58, H * .115, W * .115, '#23264a', W * .4, 900); this.words(g, 'चिंतन शिविर', W / 2, H * .235, W * .125, '#4b3f8f', W * .84); this.words(g, 'CHINTAN SHIVIR', W / 2, H * .305, W * .105, '#2b3f78', W * .86, 700, 'Georgia, "Times New Roman", serif'); g.fillStyle = '#2f5f9e'; g.fillRect(W * .07, H * .350, W * .86, H * .026); this.words(g, 'INTERNAL · STRUCTURED · OUTCOME-ORIENTED', W / 2, H * .3635, W * .034, '#fff', W * .8, 700); this.words(g, 'Agartala', W / 2, H * .455, W * .085, '#2b3f78', W * .8, 700, 'Georgia, "Times New Roman", serif'); g.fillStyle = 'rgba(75,63,143,.16)'; for (const [y, k] of [[.54, .62], [.57, .70], [.60, .54]]) g.fillRect(W * (1 - k) / 2, H * y, W * k, H * .010); for (let i = 0; i < 5; i++) { const x = W * (.18 + .16 * i); g.fillStyle = ['#4b3f8f', '#2f5f9e', '#4fa345', '#d98a2b', '#c9372d'][i]; g.beginPath(); g.arc(x, H * .735, W * .052, 0, 7); g.fill(); g.beginPath(); g.arc(x, H * .82, W * .075, PI, 0); g.fill(); } g.fillStyle = '#4b3f8f'; g.fillRect(0, H * .955, W, H * .045); },
+  /** Traditional burgundy-and-cream lotus alpana painted directly onto the marble floor (transparent outside the motif). */
+  lotus(g, W, H) {
+    g.clearRect(0, 0, W, H);
+    const s = min(W, H) / 512, MAR = '#6d222b', CRM = '#f0e8d8', INK = '#1c2326';
+    g.save(); g.translate(W / 2, H / 2); g.scale(s, s); g.lineCap = g.lineJoin = 'round';
+    const petal = (r0, r1, w, fill, stroke, lw = 2.6) => {
+      g.beginPath(); g.moveTo(0, -r0);
+      g.bezierCurveTo(w, -r0 - (r1 - r0) * .28, w * .95, -r1 + (r1 - r0) * .16, 0, -r1);
+      g.bezierCurveTo(-w * .95, -r1 + (r1 - r0) * .16, -w, -r0 - (r1 - r0) * .28, 0, -r0);
+      g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+    };
+    const ring = (n, offset, fn) => { for (let i = 0; i < n; i++) { g.save(); g.rotate(i * 2 * PI / n + offset); fn(i); g.restore(); } };
+    // Outer 8-lobed floral vine scrolls, burgundy tips & cream teardrops
+    ring(8, 0, () => {
+      g.strokeStyle = INK; g.lineWidth = 4.2;
+      g.beginPath(); g.arc(0, -172, 24, PI * .12, PI * .88); g.stroke();
+      g.beginPath(); g.moveTo(-26, -162); g.quadraticCurveTo(-52, -196, -24, -220); g.stroke();
+      g.beginPath(); g.moveTo(26, -162); g.quadraticCurveTo(52, -196, 24, -220); g.stroke();
+      petal(162, 228, 22, MAR, INK, 2.8);
+      petal(168, 208, 11, CRM, MAR, 1.8);
+      g.fillStyle = CRM; g.strokeStyle = INK; g.lineWidth = 2.2;
+      for (const [x, y, rx, ry, a] of [[-28, -206, 7, 13, -.65], [28, -206, 7, 13, .65], [0, -240, 8, 10, 0]]) {
+        g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.fill(); g.stroke(); g.restore();
+      }
+    });
+    ring(8, PI / 8, () => {
+      petal(144, 198, 26, CRM, INK, 2.8);
+      petal(152, 186, 13, MAR, CRM, 1.8);
+      g.beginPath(); g.arc(0, -212, 8.5, 0, 7); g.fillStyle = MAR; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.2; g.stroke();
+      g.beginPath(); g.arc(0, -212, 3.2, 0, 7); g.fillStyle = CRM; g.fill();
+    });
+    // Scalloped mid-ring of burgundy half-moons and cream dots
+    g.beginPath(); g.arc(0, 0, 146, 0, 7); g.fillStyle = INK; g.fill();
+    g.beginPath(); g.arc(0, 0, 141, 0, 7); g.fillStyle = CRM; g.fill();
+    ring(16, 0, () => {
+      g.beginPath(); g.arc(0, -128, 14, PI, 0); g.closePath(); g.fillStyle = MAR; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
+      g.beginPath(); g.arc(0, -135, 3.4, 0, 7); g.fillStyle = CRM; g.fill();
+    });
+    // Ring of 8 rounded cream petals outlined in burgundy and dark ink
+    g.beginPath(); g.arc(0, 0, 114, 0, 7); g.fillStyle = MAR; g.fill(); g.strokeStyle = INK; g.lineWidth = 3.2; g.stroke();
+    ring(8, 0, () => {
+      petal(56, 114, 30, CRM, INK, 3);
+      petal(62, 106, 20, MAR, null);
+      petal(66, 100, 14, CRM, null);
+    });
+    // Center cream medallion with stylized burgundy lotus blossom inside
+    g.beginPath(); g.arc(0, 0, 58, 0, 7); g.fillStyle = CRM; g.fill(); g.strokeStyle = INK; g.lineWidth = 3.4; g.stroke();
+    g.beginPath(); g.arc(0, 0, 50, 0, 7); g.strokeStyle = MAR; g.lineWidth = 2.6; g.stroke();
+    ring(8, PI / 8, () => petal(14, 46, 12, MAR, INK, 2));
+    ring(8, 0, () => petal(12, 42, 10, CRM, MAR, 2));
+    g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fillStyle = MAR; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke();
+    g.beginPath(); g.arc(0, 0, 6.5, 0, 7); g.fillStyle = CRM; g.fill();
+    g.restore();
+  },
 };

@@ -1,10 +1,10 @@
 'use strict';
-// Ponit: a warm, overfriendly colleague who speaks plain everyday Indian English. He mostly comes and sits on the red
+// Pintu: a warm, overfriendly colleague who speaks plain everyday Indian English. He mostly comes and sits on the red
 // visitor chair right inside the player's cubicle (never the player's own chair), sometimes scrolling his phone there,
 // checking in if everything is fine even when you say you are fine, never wanting to go for tea or lunch alone, and
 // roaming around campus more than staying at his desk. He is humble and completely un-self-aware about his habits — he
 // never announces his own traits directly; his dialogues come naturally from his mindset.
-Talk.Ponit = {
+Talk.Pintu = {
   hi: [
     [['', 'Hey bro, everything fine na? Did you eat?']],
     [['', 'Hi hi. You okay? Anything needed, just tell me.']],
@@ -118,22 +118,23 @@ Talk.Ponit = {
     [['', 'Everything okay na? Tell me honestly if any problem is there, I will listen.']],
   ],
   any: [
-    ['Everything is fine, Ponit.', ['', 'Pakka na? Tell me properly if anything is bothering you.']],
+    ['Everything is fine, Pintu.', ['', 'Pakka na? Tell me properly if anything is bothering you.']],
     ['I need to focus on this.', ['', 'Yes yes, focus properly. I will just scroll on phone here quietly.']],
     ['Did you try pulling first?', ['', 'Wait I tried that, still showing some red text. Can you glance once when free?']],
     ['Let’s go for tea later.', ['', 'Done! Tell me when you get up, I will not go without you.']],
     ['Mm.', ['', 'Okay good. Tell me if you need anything.']],
   ],
 };
-Talk.Ponit.own = Talk.Ponit.ownCabin;
-Talk.Ponit.ask = Talk.Ponit.askCabin;
-Talk.Ponit.taunt = Talk.Ponit.tauntDesk;
-Talk.Ponit.dark = [...Talk.Ponit.askCabin, ...Talk.Ponit.odd];
+Talk.Pintu.own = Talk.Pintu.ownCabin;
+Talk.Ponit = Talk.Pintu;
+Talk.Pintu.ask = Talk.Pintu.askCabin;
+Talk.Pintu.taunt = Talk.Pintu.tauntDesk;
+Talk.Pintu.dark = [...Talk.Pintu.askCabin, ...Talk.Pintu.odd];
 Talk.mine.ritual = [[['Me', 'Do you know anything about a ritual?']], [['Me', 'Somebody is doing something here at night. Do you know what?']], [['Me', 'Really nothing about four in the morning?']], [['Me', 'I’m asking you again. The ritual.']]];
 Talk.chats.push(
-  {id: 30, who: ['Ponit', 'Mampi'], l: [['Ponit', 'Mampi, everything fine na?'], ['Mampi', 'Yes, Ponit.'], ['Ponit', 'Okay good, tell me if you want tea in ten minutes.']]},
-  {id: 31, who: ['Joy', 'Ponit'], l: [['Joy', 'How do I push this to Gitea?'], ['Ponit', 'Let us ask him together, I also get stuck on those commands.']]},
-  {id: 32, who: ['Ponit', 'Mampi'], l: [['Ponit', 'Did you get time to open my portfolio link?'], ['Mampi', 'Saw it, Ponit. Looks clean.'], ['Ponit', 'Thanks! Took me full Sunday to arrange everything.']]},
+  {id: 30, who: ['Pintu', 'Mampi'], l: [['Pintu', 'Mampi, everything fine na?'], ['Mampi', 'Yes, Pintu.'], ['Pintu', 'Okay good, tell me if you want tea in ten minutes.']]},
+  {id: 31, who: ['Joy', 'Pintu'], l: [['Joy', 'How do I push this to Gitea?'], ['Pintu', 'Let us ask him together, I also get stuck on those commands.']]},
+  {id: 32, who: ['Pintu', 'Mampi'], l: [['Pintu', 'Did you get time to open my portfolio link?'], ['Mampi', 'Saw it, Pintu. Looks clean.'], ['Pintu', 'Thanks! Took me full Sunday to arrange everything.']]},
 );
 Object.assign(Answers, {
   'Hey bro, I am unable to understand these git commands properly. Can you help me out once?': [
@@ -149,7 +150,7 @@ Object.assign(Answers, {
     ['I can restore it from Gitea.', ['', 'Good thing you set up that Gitea server. Sorry again yaar.']],
   ],
   'Bro, everything fine na? You are very quiet since morning.': [
-    ['I’m fine, Ponit.', ['', 'Pakka na? Usually you talk little bit. Tell me freely if anything is there.']],
+    ['I’m fine, Pintu.', ['', 'Pakka na? Usually you talk little bit. Tell me freely if anything is there.']],
     ['Just tired, focusing on code.', ['', 'Oh okay. Take small break also bro, drink water.']],
     ['Please let me work.', ['', 'Yes yes, sorry. I will just sit quietly here.']],
   ],
@@ -178,7 +179,7 @@ Object.assign(Answers, {
     ['Let’s test it together.', ['', 'Sounds good bro. I will write out the numbers cleanly for you.']],
   ],
   'Bro, I got cream biscuits from outside. Take two na, don’t say no.': [
-    ['Thanks, Ponit.', ['', 'Anytime bro!']],
+    ['Thanks, Pintu.', ['', 'Anytime bro!']],
     ['Maybe after tea.', ['', 'I will keep two aside on your corner then.']],
   ],
   'I typed git status like you showed, now twenty files are showing red. Did I break something?': [
@@ -216,32 +217,32 @@ Object.assign(Answers, {
 });
 const Ponit = {
   wait: 8, n: 0, act: '', t: 0, hits: 0, dirt: new Map(), kick: 0, HIT: .7, next: rnd(120, 280), DOOR: [-12.4, 5.5],
-  awayNext: rnd(58, 92), awayBack: 0, ROAM_SPOTS: ['lobbyB', 'tea', 'porch', 'lobbyA', 'ne'],
+  awayNext: rnd(70, 125), awayBack: 0, ROAM_SPOTS: ['lobbyB', 'tea', 'porch', 'lobbyA'], VISIT_SPOTS: ['lobbyB', 'tea', 'porch', 'lobbyA', 'myCabin'],
   SAYS: [
     'Arre sorry bro, my shoe went on your QR sticker. Still scanning fine na?',
     'Oops, again I stepped on the code. Everything fine na?',
     'Sorry bro, dirt came on the QR sticker from my shoe.',
   ],
-  get p() { return Folk.by.Ponit; },
+  get p() { return Folk.by.Pintu; },
   /** The only one he ever steps on: inside the door of their room. */
   get code() { return CODES.find(c => c.f === 0 && hypot(c.x - this.DOOR[0], c.v - this.DOOR[1]) < 1.2); },
   /** With his shoe on it no camera reads it (main.js, phone.js). */
   dirty(c) { return (this.dirt.get(c.node) || 0) > .5; },
   askPool(p) {
-    const T = Talk.Ponit;
+    const T = Talk.Pintu;
     if (p?.at === 'ne') return T.askDesk;
     if (p?.at === 'myCabin') return T.askCabin;
     return T.askRoam;
   },
   tauntPool(p) {
-    const T = Talk.Ponit;
+    const T = Talk.Pintu;
     return p?.at === 'myCabin' ? T.tauntCabin : T.tauntDesk;
   },
   own(p = this.p) {
-    const T = Talk.Ponit, at = p?.at || 'myCabin';
+    const T = Talk.Pintu, at = p?.at || 'myCabin';
     const odd = this.n > 3 && random() < (Folk.awake ? .36 : .16);
     const kind = odd ? 'odd' : at === 'myCabin' ? 'ownCabin' : at === 'ne' ? 'ownDesk' : 'ownRoam';
-    const all = T[kind], key = 'Ponit' + kind;
+    const all = T[kind], key = 'Pintu' + kind;
     const left = all.map((_, i) => i).filter(i => !Folk.told.has(key + i));
     if (!left.length) {
       for (const [i, q] of all.entries()) {
@@ -253,7 +254,7 @@ const Ponit = {
     }
     const i = !odd && kind === 'ownCabin' && this.n < 2 ? left[0] : left[floor(random() * left.length)];
     Folk.told.add(key + i); this.n++;
-    return all[i].map(t => Array.isArray(t) ? ['Ponit', t[1]] : t);
+    return all[i].map(t => Array.isArray(t) ? ['Pintu', t[1]] : t);
   },
   tick(dt, w) {
     const p = this.p, F = Folk; if (!p) return; if (p.off) { this.act = ''; return; }
@@ -261,19 +262,26 @@ const Ponit = {
     this.kick = 0;
     if (this.act) { this.step(dt, w, p, d, level, quiet); return; }
 
-    // During work hours he spends most of his time sitting on the red chair beside the player (myCabin),
-    // occasionally roaming or briefly checking his own desk (ne), then coming back to myCabin.
+    // During work hours he stays mostly at his own desk (ne), roams around campus often,
+    // and only drops by the red chair beside the player (myCabin) occasionally — even less once things are done.
     const m = Sky.shown(), workHrs = (m >= 590 && m < 772) || (m >= 830 && m < 1012);
+    const done = typeof Backend !== 'undefined' && Backend.finished;
     if (!workHrs) {
-      if (this.ROAM_SPOTS.includes(p.sent)) p.sent = '';
+      if (this.VISIT_SPOTS.includes(p.sent)) p.sent = '';
     } else if (!p.path && !p.legs?.length && !F.with?.g.includes(p)) {
-      if (p.at === 'myCabin' && !p.sent) {
+      if (p.at === 'ne' && !p.sent) {
         if ((this.awayNext -= dt) <= 0) {
-          p.sent = random() < .32 ? 'ne' : this.ROAM_SPOTS[floor(random() * this.ROAM_SPOTS.length)];
-          this.awayBack = p.sent === 'ne' ? rnd(26, 42) : rnd(22, 38);
-          this.awayNext = rnd(58, 92);
+          if (random() < (done ? .16 : .32)) {
+            p.sent = 'myCabin';
+            this.awayBack = done ? rnd(18, 28) : rnd(24, 40);
+            this.awayNext = done ? rnd(115, 180) : rnd(75, 130);
+          } else {
+            p.sent = this.ROAM_SPOTS[floor(random() * this.ROAM_SPOTS.length)];
+            this.awayBack = rnd(32, 55);
+            this.awayNext = done ? rnd(85, 140) : rnd(65, 110);
+          }
         }
-      } else if (this.ROAM_SPOTS.includes(p.sent)) {
+      } else if (this.VISIT_SPOTS.includes(p.sent)) {
         if ((this.awayBack -= dt) <= 0) p.sent = '';
       }
     }
@@ -303,7 +311,7 @@ const Ponit = {
       const k = (this.t - this.HIT) / .3;
       if (k > -2 && k <= 0) this.kick = .32 * sin(-k / 2 * PI);
       if (this.t - dt < this.HIT && this.t >= this.HIT) { this.dirt.set(c.node, .6); delete App.seen[c.node]; if (level) Night.step(c.x, c.v); }
-      if (this.t > 1.7) { this.act = 'says'; this.t = 0; if (quiet && level && d < 7 && F.free(w, p)) F.faces(p, w, 9, ['Ponit', this.SAYS[this.hits++ % 3]]); }
+      if (this.t > 1.7) { this.act = 'says'; this.t = 0; if (quiet && level && d < 7 && F.free(w, p)) F.faces(p, w, 9, ['Pintu', this.SAYS[this.hits++ % 3]]); }
       return;
     }
     if (quiet && this.t > 2) this.done(p);

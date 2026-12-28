@@ -37,7 +37,7 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
 
   // ---- The desktop ----
   make() {
-    this.clock = h_('time'); this.date = h_('span'); this.paper = h_('div', {class: 'wallpaper'}); this.paint(); this.tasks = h_('div', {class: 'tasks'}); const shot = k => h_('button', {'data-k': k, title: this.APPS[k][0]}, this.tile(k, 44), h_('span', {}, this.APPS[k][0])), list = h_('div', {class: 'icons'}, ['pc', 'files', 'bin', 'studio', 'web', 'xocial', 'chats', 'photos', 'term', 'server'].map(shot));
+    this.clock = h_('time'); this.date = h_('span'); this.paper = h_('div', {class: 'wallpaper'}); this.paint(); this.tasks = h_('div', {class: 'tasks'}); const shot = k => h_('button', {'data-k': k, title: this.APPS[k][0]}, this.tile(k, 44), h_('span', {}, this.APPS[k][0])), list = h_('div', {class: 'icons'}, ['pc', 'files', 'bin', 'studio', 'web', 'xocial', 'chats', 'photos', 'term'].map(shot));
     for (const b of list.children) { b.onclick = () => { this.shut(); for (const q of list.children) q.setAttribute('aria-pressed', q === b); if (matchMedia('(pointer:coarse)').matches) this.run(b.dataset.k); }; b.ondblclick = () => this.run(b.dataset.k); }
     this.desk = h_('div', {class: 'desk'}, this.paper, list, this.area = h_('div', {class: 'area'}), h_('div', {class: 'task'}, h_('button', {class: 'begin', 'aria-label': 'Start', on: e => this.start_(e)}, this.sign(24)), h_('button', {class: 'seek', on: e => this.start_(e)}, icon('search', 17), 'Search'), this.tasks, h_('div', {class: 'tray'}, h_('button', {'aria-label': 'Network, sound and battery', on: e => this.quick(e)}, icon('wifi', 17), icon('sound', 17), icon('charge', 19)), h_('button', {class: 'when', 'aria-label': 'Calendar', on: e => this.days(e)}, this.clock, this.date), h_('button', {class: 'bare', 'aria-label': 'Show the desktop', on: () => this.bare_()}))));
     this.screen = this.desk; this.desk.addEventListener('pointerdown', e => { if (this.menu && !e.target.closest('.fly,.task')) this.shut(); if (e.target === this.paper || e.target === list) for (const q of list.children) q.setAttribute('aria-pressed', false); }); this.desk.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); if (!e.target.closest('.window,.task,.fly')) this.right(e); }); this.bar();
@@ -55,7 +55,7 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
   },
   /** What is open, and what always lies on the bar. */
   bar() { const run = k => [...this.wins.values()].filter(w => w.k === k), all = [...this.PINNED, ...new Set([...this.wins.values()].map(w => w.k).filter(k => !this.PINNED.includes(k)))]; this.tasks.replaceChildren(...all.map(k => { const w = run(k), top = w.find(q => q === this.top); return h_('button', {'aria-label': this.APPS[k][0], title: this.APPS[k][0], class: (w.length ? 'runs' : '') + (top ? ' top' : ''), on: () => { this.shut(); if (!w.length) this.run(k); else if (top) this.hide_(top); else this.front(w.at(-1)); }}, this.tile(k, 28)); })); },
-  run(k, more) { this.shut(); this.desk.querySelector(`.toast[data-k=${k}]`)?.remove(); const S = {studio: [.80, .86], web: [.80, .88], xocial: [.78, .92], files: [.66, .70], pc: [.66, .66], bin: [.62, .62], chats: [.40, .84], photos: [.62, .74], term: [.60, .62], server: [.82, .80]}[k]; const w = this.window(k, k, this.APPS[k][0] + (k === 'studio' ? ': SmartQrNav' : ''), S, (box, w) => { if (k === 'web') w.browser = new Browser(box, {}); else if (k === 'xocial') w.xo = new Browser(box, {only: true, at: 'xocial'}); else if (k === 'chats') this.chatList(box); else if (k === 'files' || k === 'pc' || k === 'bin') this.explorer(box, more || k); else if (k === 'photos') this.gallery(box); else this[k](box); }); return w; },
+  run(k, more) { this.shut(); this.desk.querySelector(`.toast[data-k=${k}]`)?.remove(); const existing = this.wins.get(k); if (existing && k === 'chats' && more && this.waSelect) { this.front(existing); this.waSelect(more); return existing; } const S = {studio: [.80, .86], web: [.80, .88], xocial: [.78, .92], files: [.66, .70], pc: [.66, .66], bin: [.62, .62], chats: [.76, .84], photos: [.62, .74], term: [.68, .72]}[k]; if (!S) return null; const w = this.window(k, k, this.APPS[k][0] + (k === 'studio' ? ': SmartQrNav' : ''), S, (box, w) => { if (k === 'web') w.browser = new Browser(box, {}); else if (k === 'xocial') w.xo = new Browser(box, {only: true, at: 'xocial'}); else if (k === 'chats') this.xhatsapp(box, more); else if (k === 'files' || k === 'pc' || k === 'bin') this.explorer(box, more || k); else if (k === 'photos') this.gallery(box); else this[k](box); }); return w; },
 
   // ---- Windows ----
   window(id, k, name, [W, H], fill) {
@@ -70,7 +70,7 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
   next() { this.top?.el.classList.remove('top'); this.top = null; const q = [...this.wins.values()].filter(w => !w.away).sort((a, b) => b.z - a.z)[0]; if (q) this.front(q); else this.bar(); },
   hide_(w) { w.away = true; w.el.classList.add('away'); if (w.k === 'web') this.stopVideo(); this.next(); },
   wide(w) { w.wide = !w.wide; w.el.classList.toggle('wide', w.wide); w.size.setAttribute('aria-label', w.wide ? 'Restore' : 'Maximize'); w.size.replaceChildren(icon(w.wide ? 'unmax' : 'max', 14)); },
-  end(w) { if (w.k === 'web') this.stopVideo(); if (w.k === 'chats') this.log_ = null; w.el.remove(); this.wins.delete(w.id); this.next(); },
+  end(w) { if (w.k === 'web') this.stopVideo(); if (w.k === 'chats') { this.waDesk = null; this.waSelect = null; if (!this.app || this.app !== 'chats') { this.log_ = null; this.activeChat = null; } } if (w.k === 'term' && typeof Backend !== 'undefined') Backend.detachTerm?.(); w.el.remove(); this.wins.delete(w.id); this.next(); },
   bare_() { const all = [...this.wins.values()], some = all.some(w => !w.away); for (const w of all) { w.away = some; w.el.classList.toggle('away', some); } this.stopVideo(); this.next(); },
 
   // ---- What opens over the bar ----
@@ -78,7 +78,7 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
   shut() { this.menu?.el.remove(); this.menu = null; },
   start_(e) {
     const find = h_('input', {placeholder: 'Search for apps, files and the web', 'aria-label': 'Search', autocomplete: 'off', spellcheck: 'false'}), body = h_('div', {class: 'found'}), app = k => h_('button', {on: () => this.run(k)}, this.tile(k, 38), h_('span', {}, this.APPS[k][0])), row = (i, t, s, f) => h_('button', {on: f}, i, h_('div', {}, h_('b', {}, t), h_('small', {}, s)));
-    const show = () => { const q = find.value.trim().toLowerCase(); if (!q) { body.replaceChildren(h_('h4', {}, 'Pinned'), h_('div', {class: 'grid'}, ['web', 'xocial', 'files', 'studio', 'chats', 'photos', 'term', 'server'].map(app)), h_('h4', {}, 'Recommended'), h_('div', {class: 'rows'}, row(this.tile('note', 30), 'minutes_27_12.txt', 'Opened today. Not by you.', () => this.text('minutes_27_12.txt')), row(this.tile('studio', 30), 'commits.log', '03:03', () => { this.run('studio'); this.show_('commits.log'); }), row(this.tile('note', 30), 'todo.txt', 'Yesterday', () => this.text('todo.txt')), row(this.tile('photos', 30), 'photo_of_the_year.webp', 'Always', () => this.text('photo_of_the_year.webp')))); return; } const apps = Object.keys(this.APPS).filter(k => k !== 'note' && this.APPS[k][0].toLowerCase().includes(q)), files = [...this.FILES, ...this.GONE].map(f => f[0]).filter(n => n.includes(q)); body.replaceChildren(h_('div', {class: 'rows one'}, apps.map(k => row(this.tile(k, 30), this.APPS[k][0], 'App', () => this.run(k))), files.map(n => row(this.tile('note', 30), n, 'File', () => this.text(n))), row(this.tile('web', 30), find.value.trim(), 'Search the web', () => { this.run('web'); this.browser.search(find.value); }))); };
+    const show = () => { const q = find.value.trim().toLowerCase(); if (!q) { body.replaceChildren(h_('h4', {}, 'Pinned'), h_('div', {class: 'grid'}, ['web', 'xocial', 'files', 'studio', 'chats', 'photos', 'term'].map(app)), h_('h4', {}, 'Recommended'), h_('div', {class: 'rows'}, row(this.tile('note', 30), 'minutes_27_12.txt', 'Opened today. Not by you.', () => this.text('minutes_27_12.txt')), row(this.tile('studio', 30), 'commits.log', '03:03', () => { this.run('studio'); this.show_('commits.log'); }), row(this.tile('note', 30), 'todo.txt', 'Yesterday', () => this.text('todo.txt')), row(this.tile('photos', 30), 'photo_of_the_year.webp', 'Always', () => this.text('photo_of_the_year.webp')))); return; } const apps = Object.keys(this.APPS).filter(k => k !== 'note' && this.APPS[k][0].toLowerCase().includes(q)), files = [...this.FILES, ...this.GONE].map(f => f[0]).filter(n => n.includes(q)); body.replaceChildren(h_('div', {class: 'rows one'}, apps.map(k => row(this.tile(k, 30), this.APPS[k][0], 'App', () => this.run(k))), files.map(n => row(this.tile('note', 30), n, 'File', () => this.text(n))), row(this.tile('web', 30), find.value.trim(), 'Search the web', () => { this.run('web'); this.browser.search(find.value); }))); };
     find.oninput = show; find.onkeydown = q => { if (q.key === 'Enter') body.querySelector('.rows button,.grid button')?.click(); }; show(); if (this.fly('begin_', e, h_('label', {class: 'find'}, icon('search', 18), find), body, h_('footer', {}, h_('span', {class: 'who'}, this.sign(16), 'Xindows 11'), h_('button', {on: () => this.close()}, icon('power', 18), 'Stand up')))) find.focus();
   },
   quick(e) {
@@ -88,11 +88,11 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
   },
   /** How bright and how warm the screen is. Nearly dark it is only a sheet of glass, and shows what glass shows. */
   light_() { this.shade ??= h_('div', {class: 'shade'}); if (!this.shade.isConnected) this.desk.append(this.shade); const d = this.dim ?? 100; this.shade.style.background = `linear-gradient(rgba(255,150,40,${this.warm ? .17 : 0}) 0 0), rgba(4,6,10,${(1 - d / 100) * .9})`; const glass = d < 12; if (glass && !this.shade.firstChild) this.shade.append(this.photo('mirror')); this.shade.classList.toggle('glass', glass); },
-  days(e) { const PLAN = {3: 'Contrast check with four people', 9: 'Ponit’s birthday. They told everybody.', 14: 'New jacket: measurements', 20: 'Lunch with everybody. Everybody.', 25: 'Office closed. You came anyway.', 26: 'Charger!!', 27: '17:00 Cricket (declined)\nGroup photograph. You said yes.', 28: 'Home to Ma'}, plan = h_('small', {class: 'plan'}, 'Nothing planned after today.'), d = Sky.date(), Y = d.getFullYear(), M = d.getMonth(), first = (new Date(Y, M, 1).getDay() + 6) % 7, n = new Date(Y, M + 1, 0).getDate(); this.fly('days', e, h_('b', {}, d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})), h_('div', {class: 'month'}, ...'MTWTFSS'.split('').map(q => h_('small', {}, q)), ...Array.from({length: first}, () => h_('span')), ...Array.from({length: n}, (_, i) => h_('button', {class: i + 1 === d.getDate() ? 'now' : i + 1 > d.getDate() ? 'none' : '', on: () => { plan.textContent = PLAN[i + 1] || (i + 1 > d.getDate() ? 'Nothing planned after today.' : 'Nothing'); }}, i + 1))), plan); },
+  days(e) { const PLAN = {3: 'Contrast check with four people', 9: 'Pintu’s birthday. They told everybody.', 14: 'New jacket: measurements', 20: 'Lunch with everybody. Everybody.', 25: 'Office closed. You came anyway.', 26: 'Charger!!', 27: '17:00 Cricket (declined)\nGroup photograph. You said yes.', 28: 'Home to Ma'}, plan = h_('small', {class: 'plan'}, 'Nothing planned after today.'), d = Sky.date(), Y = d.getFullYear(), M = d.getMonth(), first = (new Date(Y, M, 1).getDay() + 6) % 7, n = new Date(Y, M + 1, 0).getDate(); this.fly('days', e, h_('b', {}, d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})), h_('div', {class: 'month'}, ...'MTWTFSS'.split('').map(q => h_('small', {}, q)), ...Array.from({length: first}, () => h_('span')), ...Array.from({length: n}, (_, i) => h_('button', {class: i + 1 === d.getDate() ? 'now' : i + 1 > d.getDate() ? 'none' : '', on: () => { plan.textContent = PLAN[i + 1] || (i + 1 > d.getDate() ? 'Nothing planned after today.' : 'Nothing'); }}, i + 1))), plan); },
   right(e) { const r = this.desk.getBoundingClientRect(), el = this.fly('right', e, h_('button', {on: () => { this.shut(); this.desk.classList.remove('new'); void this.desk.offsetWidth; this.desk.classList.add('new'); }}, 'Refresh'), h_('button', {on: () => { this.shut(); this.wall = (this.wall + 1) % this.WALLS.length; this.paint(); }}, 'Next desktop background'), h_('button', {on: () => this.run('term')}, 'Open in Terminal')); if (el) el.style.cssText = `left:${min(e.clientX - r.left, r.width - 250)}px;top:${min(e.clientY - r.top, r.height - 200)}px`; },
-  toast(k, who, t) { const el = h_('button', {class: 'toast', 'data-k': k, on: () => { el.remove(); this.run(k); }}, this.tile(k, 30), h_('div', {}, h_('b', {}, who), h_('small', {}, t)), h_('span', {class: 'no', role: 'button', 'aria-label': 'Close this message', on: e => { e.stopPropagation(); el.remove(); }}, icon('x', 15))); this.desk.querySelector('.toast')?.remove(); this.desk.append(el); setTimeout(() => el.remove(), 7000); },
+  toast(k, who, t, more) { const el = h_('button', {class: 'toast', 'data-k': k, on: () => { el.remove(); this.run(k, more); }}, this.tile(k, 30), h_('div', {}, h_('b', {}, who), h_('small', {}, t)), h_('span', {class: 'no', role: 'button', 'aria-label': 'Close this message', on: e => { e.stopPropagation(); el.remove(); }}, icon('x', 15))); this.desk.querySelector('.toast')?.remove(); this.desk.append(el); setTimeout(() => el.remove(), 7000); },
   /** Called with every picture while they sit there. */
-  sits(dt) { if (this.starts && (this.lit || innerWidth <= 760) && (this.starts[1] -= dt) <= 0) { this.starts[0].remove(); this.starts = null; } if (this.told_ > 0 && (this.told_ -= dt) <= 0) this.toast('chats', 'Ponit', 'Hey bro, everything fine na? Coming to sit beside you.'); },
+  sits(dt) { if (this.starts && (this.lit || innerWidth <= 760) && (this.starts[1] -= dt) <= 0) { this.starts[0].remove(); this.starts = null; } if (this.told_ > 0 && (this.told_ -= dt) <= 0) this.toast('chats', 'Pintu', 'Hey bro, everything fine na? Coming to sit beside you.', 'pintu'); },
 
   // ---- The apps ----
   studio(box) {
@@ -100,7 +100,7 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     box.append(h_('div', {class: 'studio'}, list, code, h_('div', {class: 'emu'}, h_('div', {class: 'handset', on: () => { const all = ['Where would you like to go?', 'You’re at the Startup Incubation Centre.', 'The way is clear.', 'Somebody is in front of you.', 'Somebody is behind you.', 'Just kidding. Probably.', 'This phone is on the second floor.', 'It’s moving. You aren’t.', 'You haven’t moved for a while. Are you okay?', 'It’s early. You could still go home.']; this.said_ = (this.said_ || 0) + 1; this.says.textContent = all[this.said_ % all.length]; }}, this.orb, this.says), h_('small', {}, 'Emulator: Pixie 9')))); open('SosDetector.kt');
   },
   GONE: [
-    ['resignation.txt', 'Dear Director,\n\nI would like to leave on the 28th.\n\n\nDeleted by: you\nRestored by: you\nDeleted by:'], ['cricket.ics', 'Every day, 17:00\nInvited by: Ponit\n\nYour answer: no\nYour answer: no\nYour answer: no\nYour answer: no'], ['no_more_pauses.patch', '- say("Turn left."); pause(0.8); say("Then the stairs.")\n+ say("turn left then the stairs")\n\nThree seconds saved, a thousand times a day! That’s an hour!\n\n(you took it back. you said people need the pause. okay! you know people! P.)'],
+    ['resignation.txt', 'Dear Director,\n\nI would like to leave on the 28th.\n\n\nDeleted by: you\nRestored by: you\nDeleted by:'], ['cricket.ics', 'Every day, 17:00\nInvited by: Pintu\n\nYour answer: no\nYour answer: no\nYour answer: no\nYour answer: no'], ['no_more_pauses.patch', '- say("Turn left."); pause(0.8); say("Then the stairs.")\n+ say("turn left then the stairs")\n\nThree seconds saved, a thousand times a day! That’s an hour!\n\n(you took it back. you said people need the pause. okay! you know people! P.)'],
     ['from_sujit.txt', 'If you read this: don’t write it into the app. They read the app.\n\nWrite it where nobody looks.'], ['measurements.txt', 'shoulders ... 44\nsleeve ...... 61\nneck ........ 38\n\nfor: jacket\nfor: rope'],
   ],
   /** A folder, or the whole computer. */
@@ -132,8 +132,64 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     el.onkeydown = e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d) go(d); else if (e.key === 'Escape') el.remove(); else return; e.preventDefault(); e.stopPropagation(); };
   },
   term(box) {
-    const log = h_('div'), at = 'C:\\Users\\you>', line = h_('input', {'aria-label': 'Command', autocomplete: 'off', spellcheck: 'false'}), put = t => log.append(h_('p', {}, t)), all = {help: 'logs   deploy   dir   whoami   date   ping   tasklist   type   cls   exit', whoami: 'xielit\\you\n(for the time being)', dir: () => this.FILES.map(f => '27/12/2026  03:03    ' + f[0]).join('\n'), date: () => `${Sky.date().toLocaleDateString('en-GB')}\nEnter the new date: (you can’t)`, tasklist: 'droid_studio.exe     you\nxoogle.exe           you\nxhatsapp.exe         you\nwatching.exe         somebody else', ipconfig: 'XIELIT_guest     ask again tomorrow\nXIELIT_guest_2   second floor', ls: 'This isn’t that kind of computer. Try dir.', git: '303c  "check the last picture"   (03:03)', astar: 'Ponit wrote this one. It has found the shortest way and is telling everybody about it.', cricket: 'no'};
-    put('Xindows Terminal [Version 11.0.303]\nType help for a list.'); line.onkeydown = e => { if (e.key !== 'Enter') return; const q = line.value.trim(), [c, ...r] = q.toLowerCase().split(/\s+/); line.value = ''; put(at + q); if (c === 'cls') log.replaceChildren(); else if (c === 'exit') { this.end(this.wins.get('term')); return; } else if (c === 'ping') put(/303/.test(r[0]) ? 'Pinging 303 ...\nReply from 303: time<1ms\nReply from 303: time<1ms\nReply from 303: who is this' : `Pinging ${r[0] || 'nobody'} ...\nRequest timed out.\nRequest timed out.`); else if (c === 'type') { const f = [...this.FILES, ...this.GONE].find(f => f[0] === r[0]); put(f ? f[1] ?? 'It’s a picture. Look at it.' : 'The system cannot find the file. Yet.'); } else if (/^(logs|deploy|test|status|rollback|stop|kill|ssh)$/.test(c)) { put('Opening campus-server …'); this.run('server'); if (Backend.el) Backend.run(q); } else if (c) { const a = all[c]; put(a ? typeof a === 'function' ? a() : a : `'${c}' is not recognized. Neither are you.`); } wrap.scrollTop = 1e6; }; const wrap = h_('div', {class: 'term', on: () => line.focus()}, log, h_('label', {}, at, line)); box.append(wrap); setTimeout(() => line.focus());
+    const log = h_('div'), promptEl = h_('span', {class: 'term-p'}, typeof Backend !== 'undefined' ? Backend.prompt() : 'C:\\Users\\you>');
+    const line = h_('input', {'aria-label': 'Command', autocomplete: 'off', spellcheck: 'false'});
+    const hist = this.termHist ||= [];
+    let hi = hist.length;
+    const put = (t, cls = '') => {
+      log.append(h_('p', cls ? {class: cls} : {}, t));
+      while (log.children.length > 140) log.firstChild.remove();
+      wrap.scrollTop = 1e6;
+    };
+    const clear = () => log.replaceChildren();
+    const setPrompt = p => { promptEl.textContent = p; };
+    const completes = ['docker ps', 'docker ps -a', 'docker logs smartqrnav-api', 'docker logs gitea', 'docker logs 303', 'docker exec -it smartqrnav-api sh', 'docker exec smartqrnav-api pytest', 'docker compose up -d --build', 'docker compose ps', 'docker compose logs', 'docker stop 303', 'docker stop smartqrnav-api', 'docker stats', 'docker images', 'git status', 'git log', 'git branch', 'help', 'dir', 'whoami', 'cls', 'exit'];
+    const all = {
+      help: 'docker ps | logs | exec | compose | stop | stats | images\ngit status | log | branch\ndir   whoami   date   ping   tasklist   ipconfig   type   cls   exit',
+      whoami: 'xielit\\you\n(for the time being)',
+      dir: () => ['docker-compose.yml', 'Makefile', ...this.FILES.map(f => f[0])].map(n => '28/12/2026  03:03    ' + n).join('\n'),
+      date: () => `${Sky.date().toLocaleDateString('en-GB')}\nEnter the new date: (you can’t)`,
+      tasklist: 'droid_studio.exe     you\nxoogle.exe           you\nxhatsapp.exe         you\ndockerd.exe          running\nwatching.exe         somebody else',
+      ipconfig: 'XIELIT_guest     ask again tomorrow\nXIELIT_guest_2   second floor',
+      ls: 'docker-compose.yml  Makefile  backend/  admin-web/  android-app/  simulator/',
+      astar: 'Pintu drew the turn-penalty idea on paper. Check Xhatsapp if routes loop.',
+      cricket: 'no',
+    };
+    put('Xindows Terminal [Version 11.0.303]\nDocker Desktop engine connected. Type "docker ps" or "help".', 'dim_');
+    if (typeof Backend !== 'undefined') Backend.attachTerm?.(put, setPrompt);
+    line.onkeydown = e => {
+      if (e.key === 'ArrowUp') {
+        if (hi > 0) { hi--; line.value = hist[hi]; }
+        e.preventDefault(); return;
+      }
+      if (e.key === 'ArrowDown') {
+        if (hi < hist.length - 1) { hi++; line.value = hist[hi]; } else { hi = hist.length; line.value = ''; }
+        e.preventDefault(); return;
+      }
+      if (e.key === 'Tab') {
+        const v = line.value.toLowerCase();
+        const hit = completes.find(c => c.startsWith(v) && c !== v);
+        if (hit) { line.value = hit; e.preventDefault(); }
+        return;
+      }
+      if (e.key !== 'Enter') return;
+      const q = line.value.trim();
+      line.value = '';
+      if (q) { hist.push(q); if (hist.length > 50) hist.shift(); hi = hist.length; }
+      put(`${promptEl.textContent} ${q}`, 'in_');
+      if (!q) return;
+      if (typeof Backend !== 'undefined' && Backend.exec?.(q, put, clear, setPrompt)) return;
+      const [c, ...r] = q.toLowerCase().split(/\s+/);
+      if (c === 'cls' || c === 'clear') clear();
+      else if (c === 'exit') { this.end(this.wins.get('term')); return; }
+      else if (c === 'ping') put(/303/.test(r[0]) ? 'Pinging 303 ...\nReply from 303: time<1ms\nReply from 303: time<1ms\nReply from 303: who is this' : `Pinging ${r[0] || 'nobody'} ...\nRequest timed out.\nRequest timed out.`);
+      else if (c === 'type' || c === 'cat') { const f = [...this.FILES, ...this.GONE].find(f => f[0] === r[0]); put(f ? f[1] ?? 'It’s a picture. Look at it.' : 'The system cannot find the file. Yet.'); }
+      else if (c) { const a = all[c]; put(a ? typeof a === 'function' ? a() : a : `'${c}' is not recognized. Try 'docker --help' or 'help'.`, a ? '' : 'bad_'); }
+      wrap.scrollTop = 1e6;
+    };
+    const wrap = h_('div', {class: 'term', on: () => { if (!getSelection?.().toString()) line.focus(); }}, log, h_('label', {}, promptEl, line));
+    box.append(wrap);
+    setTimeout(() => line.focus());
   },
 }));
 Object.assign(Desk.STILLS, {wall: () => ({x: 7.5, v: -47, y: 2.1, h: -.16, fov: .92}), wall2: () => ({x: 44, v: -33, y: 1.7, h: -.62, fov: 1}), wall3: () => ({f: 2, x: -9.6, v: 9.3, y: 1.7, h: 1.6, night: true, lamp: .8})});

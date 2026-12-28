@@ -258,7 +258,7 @@ void main(){
   }
   /** The cane as the one who holds it sees it, from the handle on; hand and handle are a picture of their own (hand-cane.webp), laid over it in main.js. */
   static caneAt(p) { const [a, b, d] = this.caneHeld(p), q = p.palm; if (!q) return [a, b]; const k = sm(q.k), up = q.hand.map((z, i) => z + q.dir[i] * .25); return [a.map((z, i) => mix(z, q.hand[i], k)), b.map((z, i) => mix(z, i === 1 ? .03 : q.hand[i], k)), a.map((z, i) => mix(mix(z, b[i], .25), up[i], k))]; }
-  static caneHeld(p) { const {x, v, h, gait} = p, s = sin(h), c = cos(h), at = (r, y, f) => [x + r * c + f * s, y, v - r * s + f * c]; return [at(-.33, .97 + .012 * abs(cos(gait * PI / .72)) * p.go, .32), at(.46 * sin(gait * PI / 1.44) - .30, .03, 1.5)]; }
+  static caneHeld(p) { if (typeof Cane !== 'undefined' && Cane.active) return Cane.tipPos(p); const {x, v, h, gait} = p, s = sin(h), c = cos(h), at = (r, y, f) => [x + r * c + f * s, y, v - r * s + f * c]; return [at(-.33, .97 + .012 * abs(cos(gait * PI / .72)) * p.go, .32), at(.46 * sin(gait * PI / 1.44) - .30, .03, 1.5)]; }
   ownCane(p) { const [hand, tip] = Renderer.caneAt(p), m = k => tip.map((q, i) => mix(q, hand[i], k)); if (p.palm?.k > .5) { this.bar(m(.84), m(1.06), .0150, [.07, .07, .09], .0125); this.bar(m(.80), m(.85), .0110, [.45, .47, .50]); } this.bar(m(.80), tip, .0085, [.96, .97, .95]); this.bar(m(.16), tip, .0105, [.86, .24, .16]); }
   sign(p) { const {x, v, h} = p, c = cos(h), s = sin(h); for (const f of [-1, 1]) this.bar([x + f * .2 * s, 0, v + f * .2 * c], [x, .72, v], .19, [.95, .66, .24], .02); }
   bag(p) { this.cube(p.x, .02, p.v, .42, .34, .24, p.h, [.28, .35, .55]); this.cube(p.x, .1, p.v, .3, .18, .3, p.h, [.22, .28, .46]); }
