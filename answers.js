@@ -224,6 +224,98 @@ const Answers = {
   'There you are again.': [['I went straight on.', ['', 'I know. I did, too.'], .6, ['', 'Don’t still be walking when it gets late. I was.'], {end: 1}], ['You walked round me.', ['', 'I haven’t moved. Have you?'], {end: 1}], ['How do I get out of here?', ['', 'By not coming back for anything.'], {k: 'charger', end: 1}]],
   'Is somebody there?': [['It’s me. We talked. Just now.', ['', 'Just now.'], .8, ['', 'What year is it?'], {end: 1}], ['What happened to your eyes?', ['', 'Nothing. It’s dark, that’s all.'], 1, ['', 'Isn’t it dark?'], {end: 1}], ['(Say nothing)', 1.4, ['', 'You’re wearing the jacket. I can hear it.'], {me: '', end: 1}]],
   'We are in a meeting. Close the door, please.': [['Sorry. I’ll close it.', ['', 'From the outside.'], {end: 1}], ['What’s the meeting about?', ['', 'The budget.'], ['Officer', 'Is that what we call it?'], ['Boss', 'The budget.'], {end: 1}], ['Is it about me?', 1.2, ['Officer', 'Well. That was quick.'], ['Boss', 'Close the door.'], {end: 1}]],
+  // ---- After 6:30 PM & badminton court ----
+  'Hey, why are you still here? Office closed at six.': [
+    ['Left my charger inside.', ['', 'Again? Grab it fast before they latch the grill.'], {k: 'charger', end: 1}],
+    ['Just watching for five minutes.', ['', 'Fair enough. Better than sitting in that room alone.'], {end: 1}],
+    ['Missed the six o’clock bus.', ['', 'Don’t walk that road alone in the dark, seriously.'], {end: 1}],
+    ['Thought I’d play one round.', ['', 'Nice — wait on the side, winner stays on.'], {deed: 'badmQueue', end: 1}],
+  ],
+  'Wait — you didn’t go home? The bus left half an hour ago.': [
+    ['I’ll manage.', ['', 'Don’t walk that road alone after dark.'], {end: 1}],
+    ['Just relaxing here a bit.', ['', 'Fair enough — grab a turn if you want.'], {deed: 'badmQueue', end: 1}],
+    ['Got held up inside.', ['', 'Most people run out right at six.'], {end: 1}],
+  ],
+  'Still on campus? Didn’t your work finish?': [
+    ['Almost done.', ['', 'Don’t stay too late, the main gate closes eventually.'], {end: 1}],
+    ['Left my charger on my desk.', ['', 'Go get it before the grill locks up.'], {k: 'charger', end: 1}],
+    ['Just taking a break.', ['', 'Watch a game then, it beats staring at a screen.'], {end: 1}],
+  ],
+  'Bro, it’s past six-thirty. Won’t you go home?': [
+    ['Waiting for my turn.', ['', 'Alright, stand by the side — you’re after this guy.'], {deed: 'badmQueue', end: 1}],
+    ['Had a bug to fix.', ['', 'Classic. Even Pintu packed up before six.'], {end: 1}],
+    ['Going in a minute.', ['', 'Take the main gate, the side grill’s probably shut by now.'], {end: 1}],
+  ],
+  'You’re still here? Everyone from the Admin block left ages ago.': [
+    ['Just winding down.', ['', 'Alright, just don’t be the last one left in there.'], {end: 1}],
+    ['Forgot something inside.', ['', 'Take it and head straight out.'], {k: 'charger', end: 1}],
+    ['Waiting for next game.', ['', 'Stick around on the side, you’re in next.'], {deed: 'badmQueue', end: 1}],
+  ],
+  'Hey, why not come at midnight instead?': [
+    ['Don’t tempt me.', ['', 'Haha, relax. Nobody actually comes here at midnight.'], {end: 1}],
+    ['Maybe I will.', ['', 'Good luck with the guard. And whatever’s on the second floor.'], {k: 'walk', end: 1}],
+    ['I’m heading out soon.', ['', 'Good call. Before the road gets pitch black.'], {end: 1}],
+  ],
+  'Still here? Even the staff don’t stay past six-thirty.': [
+    ['Just catching my breath.', ['', 'Catch it outside the gate, seriously.'], {end: 1}],
+    ['Is something wrong after six?', ['', 'Nothing. It’s just quieter than it should be.'], {end: 1}],
+    ['I’ll leave soon.', ['', 'Good. Don’t stay till the lights go out.'], {end: 1}],
+  ],
+  'Hey, why not come at midnight instead? Half the lights are out by then anyway.': [
+    ['I was joking.', ['', '…You’re not actually planning to, right?'], {end: 1}],
+    ['What happens when they go out?', ['', 'Nothing good. Ask the guard, not me.'], {k: 'walk', end: 1}],
+    ['No thanks.', ['', 'Smart.'], {end: 1}],
+  ],
+  'You’re staying late again? Don’t forget your charger this time.': [
+    ['Good catch.', ['', 'Every time, man. Pack it first.'], {k: 'charger', end: 1}],
+    ['It’s in my bag.', ['', 'Check again before you leave the gate.'], {k: 'charger', end: 1}],
+    ['I’ll come back if I do.', ['', 'No. Just buy a new one.'], {k: 'charger', end: 1}],
+  ],
+  'Hey, I’m playing right now — don’t disturb!': [
+    ['Sorry, carry on.', ['', 'All good — grab the next rotation.'], {end: 1}],
+    ['Who’s winning?', ['', 'Me, if you stop standing in my line of sight!'], {end: 1}],
+    ['Give me next game.', ['', 'Wait on the sideline, you’re up after this.'], {deed: 'badmQueue', end: 1}],
+  ],
+  'Hold on, mid-rally! Talk to the guys waiting on the side.': [
+    ['Sorry, carry on.', ['', 'Thanks — winner stays on.'], {end: 1}],
+    ['Give me next game.', ['', 'Tell the guy on the side, I’ll call you in.'], {deed: 'badmQueue', end: 1}],
+  ],
+  'Not now, 18–19! Ask me after this point.': [
+    ['Oh, sorry — match point!', ['', 'Shh! Watch the serve!'], {end: 1}],
+    ['Put me in next.', ['', 'After this game — wait on the side.'], {deed: 'badmQueue', end: 1}],
+  ],
+  'Watch out, shuttle’s coming — wait till this game finishes!': [
+    ['Stepping back!', ['', 'Good, stay clear of the line.'], {end: 1}],
+    ['Count me in for next.', ['', 'You got it, stand on the side.'], {deed: 'badmQueue', end: 1}],
+  ],
+  'Hey, want next game?': [
+    ['Yeah, put me in next.', ['', 'Cool, wait on the side — you’re up after this point.'], {deed: 'badmQueue', end: 1}],
+    ['Just watching for now.', ['', 'No rush, jump in whenever you feel like it.'], {end: 1}],
+  ],
+  'Come, one round before it gets too dark.': [
+    ['Alright, put me in.', ['', 'Stand by the side — next rotation is yours.'], {deed: 'badmQueue', end: 1}],
+    ['Maybe another time.', ['', 'Your loss — it’s getting cooler now.'], {end: 1}],
+  ],
+  'Nice throw — want next game?': [
+    ['Yeah, put me in next.', ['', 'Awesome — wait on the side, next point’s almost done.'], {deed: 'badmQueue', end: 1}],
+    ['Just watching for now.', ['', 'Fair enough. Thanks for the shuttle!'], {end: 1}],
+  ],
+  'Your turn! Step in — take my racket when you’re ready.': [
+    ['Give me a minute, warming up.', ['', 'Take your time — we’ll hold this side for you.'], {end: 1}],
+    ['Actually I’ll just watch this one.', ['', 'No worries, next guy in!'], {end: 1}],
+  ],
+  'Alright, game’s over — you’re up next!': [
+    ['Give me a minute, warming up.', ['', 'Alright, call when you’re ready.'], {end: 1}],
+    ['Actually I’ll just watch this one.', ['', 'Cool, we’ll keep the rotation going.'], {end: 1}],
+  ],
+  'We’re heading back to the hostel. You’re really staying here alone?': [
+    ['Heading straight to the main gate.', ['', 'Good. Walk fast.'], {end: 1}],
+    ['Just five more minutes.', ['', 'Don’t make it ten. Nobody’s left after this.'], {end: 1}],
+  ],
+  'Packing up before ten — don’t stay out by that wall.': [
+    ['Heading straight to the main gate.', ['', 'See you tomorrow then.'], {end: 1}],
+    ['Just five more minutes.', ['', 'Suit yourself. We’re locking up our room.'], {end: 1}],
+  ],
 };
 /** For whatever has no answers of its own. */
 const AnswersAny = {

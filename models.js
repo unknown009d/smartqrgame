@@ -66,7 +66,7 @@ class Kit extends Mesh {
     const at = (i, j) => { const a = 2 * PI * i / n, b = 2 * PI * j / k, d = R + r * cos(b), e = r * sin(b), q = axis === 'x' ? [e, d * cos(a), d * sin(a)] : axis === 'z' ? [d * cos(a), d * sin(a), e] : [d * cos(a), e, d * sin(a)], w = axis === 'x' ? [sin(b), cos(b) * cos(a), cos(b) * sin(a)] : axis === 'z' ? [cos(b) * cos(a), cos(b) * sin(a), sin(b)] : [cos(b) * cos(a), sin(b), cos(b) * sin(a)]; return {p: [x + q[0], y + q[1], v + q[2]], n: w}; };
     for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const q = at(i + a, j + b); this.v(q.p, q.n, col); }
   }
-  round(x, y, v, rx, ry, col, rv = rx, P = 6, Q = 10) { const at = (i, j) => { const a = PI * i / P, b = 2 * PI * j / Q, n = [sin(a) * cos(b), cos(a), sin(a) * sin(b)]; return {p: [x + n[0] * rx, y + n[1] * ry, v + n[2] * rv], n}; }; for (let i = 0; i < P; i++) for (let j = 0; j < Q; j++) for (const [a, b] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const q = at(i + a, j + b); this.v(q.p, q.n, col); } }
+  round(x, y, v, rx, ry, col, rv = rx, P = 6, Q = 10, m = 0) { const at = (i, j) => { const a = PI * i / P, b = 2 * PI * j / Q, n = [sin(a) * cos(b), cos(a), sin(a) * sin(b)]; return {p: [x + n[0] * rx, y + n[1] * ry, v + n[2] * rv], n}; }; for (let i = 0; i < P; i++) for (let j = 0; j < Q; j++) for (const [a, b] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const q = at(i + a, j + b); this.v(q.p, q.n, col, m); } }
   /** Where words or a picture go: the middle, how large; its front looks to +v unless it's turned. [fit]: as wide as the words need, up to w. */
   tag(x, y, v, w, h, more = {}) { const t = this.T; let p = [x, y, v], r = more.r || 0; if (t) { p = t.R.map((q, i) => q[0] * x + q[1] * y + q[2] * v + t.o[i]); r += atan2(t.R[0][2], t.R[2][2]); } this.tags.push({...more, x: p[0], y: p[1], v: p[2], r, w, h}); }
   /** What can't be walked through. step: may be stepped onto. */
@@ -113,7 +113,7 @@ add('lift', 'Lift', B, {c: [.52, .64, .68], tall: true, lift: true, hole: [1.7, 
   b.stop(-W / 2, -D / 2, W / 2, -D / 2 + .08, 0, top); for (const s of [-1, 1]) { b.stop(s > 0 ? W / 2 - .08 : -W / 2, -D / 2, s > 0 ? W / 2 : -W / 2 + .08, D / 2, 0, top); b.stop(s > 0 ? w : -W / 2, D / 2 - .1, s > 0 ? W / 2 : -w, D / 2, 0, top); }
   for (let k = 0; k + 1 < ys.length; k++) { const y = ys[k]; b.box(-w, D / 2 - .1, w, D / 2, y + 2.1, ys[k + 1] - .02, face); for (const s of [-1, 1]) b.b(s * (w + .03), y, D / 2 - .03, .07, 2.14, .1, side); b.b(0, y + 2.1, D / 2 - .03, 1.13, .07, .1, side); b.b(w + .2, y + 1.0, D / 2 + .012, .09, .2, .025, STEEL); b.b(w + .2, y + 1.1, D / 2 + .027, .04, .04, .01, LAMP, 5); b.b(0, y + 2.22, D / 2 + .012, .34, .16, .03, BLACK); b.tag(0, y + 2.3, D / 2 + .03, .3, .13, {of: k, ink: '#ffb347', ground: '#111417'}); }
   const f = b.part('leaf', [0, 0, 0]), g = b.part('leaf2', [0, 0, 0]); f.box(-w, D / 2 - .075, -.004, D / 2 - .035, 0, 2.1, C()); g.box(.004, D / 2 - .075, w, D / 2 - .035, 0, 2.1, C());
-  const c = b.part('cabin', [0, 0, 0]); c.box(-W / 2 + .09, -D / 2 + .09, W / 2 - .09, D / 2 - .11, -.06, 0, [.45, .47, .48]); c.box(-W / 2 + .09, -D / 2 + .09, W / 2 - .09, D / 2 - .11, 2.3, 2.36, WHITE); c.b(0, 2.28, -.02, .8, .02, .8, LAMP, 5); c.box(-W / 2 + .09, -D / 2 + .09, W / 2 - .09, -D / 2 + .11, 0, 2.3, [.72, .76, .78]); for (const s of [-1, 1]) c.b(s * (W / 2 - .1), 0, -.02, .02, 2.3, 1.48, [.68, .72, .74]); c.rod([-.6, .95, -D / 2 + .16], [.6, .95, -D / 2 + .16], .018, STEEL); c.b(W / 2 - .13, .95, .35, .03, .4, .2, DARK); for (let i = 0; i < 4; i++) c.b(W / 2 - .15, 1 + i * .08, .35, .01, .045, .045, LAMP, 5);
+  const c = b.part('cabin', [0, 0, 0]); c.box(-W / 2 + .09, -D / 2 + .09, W / 2 - .09, D / 2 - .11, -.06, 0, [.45, .47, .48]); c.box(-W / 2 + .09, -D / 2 + .09, W / 2 - .09, D / 2 - .11, 2.3, 2.36, WHITE); c.b(0, 2.28, -.02, .8, .02, .8, LAMP, 5); c.box(-W / 2 + .09, -D / 2 + .09, W / 2 - .09, -D / 2 + .11, 0, 2.3, [.72, .76, .78]); for (const s of [-1, 1]) c.b(s * (W / 2 - .1), 0, -.02, .02, 2.3, 1.48, [.68, .72, .74]); c.rod([-.6, .95, -D / 2 + .16], [.6, .95, -D / 2 + .16], .018, STEEL); const nf = max(1, ys.length - 1); c.b(-(W / 2 - .12), .98, .35, .03, .18 + nf * .13, .22, DARK); c.b(-(W / 2 - .136), 1.00, .35, .008, .14 + nf * .13, .185, [.28, .30, .33]); for (let k = 0; k < nf; k++) { c.b(-(W / 2 - .145), 1.06 + k * .13, .35, .014, .086, .086, STEEL); b.tag(-(W / 2 - .155), 1.103 + k * .13, .35, .080, .080, {r: PI / 2, btn: k}); }
 });
 add('ramp', 'Ramp', B, {c: CEMENT, opts: {plain: 'Without railings'}, tags: 'wheelchair slope'}, (b, o) => { const D = 3.6, h = .45, W = 1.5; b.prism([[-D / 2, 0], [D / 2, 0], [D / 2, h]], -W / 2, W / 2, C()); if (!o.plain) for (const s of [-1, 1]) rail(b, [s * (W / 2 - .04), 0, -D / 2 + .1], [s * (W / 2 - .04), h, D / 2 - .05], GREY); for (let i = 0; i < 12; i++) b.stop(-W / 2, -D / 2 + i * D / 12, W / 2, -D / 2 + (i + 1) * D / 12, 0, h * (i + .6) / 12, true); });
 add('steps', 'Front steps', B, {c: CEMENT, opts: {pale: 'White edges', marble: 'Dark marble risers, pale marble treads'}, tags: 'stairs entrance'}, (b, o) => {
@@ -142,6 +142,7 @@ add('doorglass', 'Glass doors', B, {...DOOR, c: DARK, cut: [2.2, 0, 2.4], tags: 
 const pair = (b, W, make) => { for (const s of [-1, 1]) { const l = b.part(s < 0 ? 'leaf' : 'leaf2', [s * W / 2, 0, 0]), at = (a, c, y1, y2, t, col, kit = l, m = 0) => kit.box(min(-s * a, -s * c), -t / 2, max(-s * a, -s * c), t / 2, y1, y2, col, m); make(l, at, W / 2 - .006, s); } };
 add('doorfree', 'Glass doors without a frame', B, {...DOOR, c: STEEL, cut: [2.2, 0, 2.4], tags: 'entrance main recessed'}, b => { b.b(0, 2.4, 0, 2.2, .06, .08, DARK); pair(b, 2.2, (l, at, w) => { at(.01, w, .02, 2.38, .014, [.66, .84, .86], l.part('glass'), 15); at(.02, .16, .02, .09, .05, C()); at(.02, .16, 2.3, 2.37, .05, C()); for (const q of [-1, 1]) for (const x of [w - .1, w - .2]) { const s = l === b.parts.leaf ? 1 : -1; l.rod([s * x, .75, q * .06], [s * x, 1.45, q * .06], .013, C()); if (x === w - .1) for (const y of [.95, 1.25]) l.rod([s * x, y, q * .06], [s * (x - .1), y, q * .06], .01, C()); } }); over(b, 2.68); });
 add('dooralu', 'Aluminium double door with glass', B, {...DOOR, opts: {...DOOR.opts, bars: 'Black bars across the glass', bar: 'Long upright handles'}, c: [.66, .68, .70], cut: [1.7, 0, 2.2], tags: 'metal office incubation'}, (b, o) => { b.b(0, 2.2, 0, 1.84, .08, .28, C(.9)); for (const s of [-1, 1]) b.b(s * .89, 0, 0, .08, 2.28, .28, C(.9)); pair(b, 1.7, (l, at, w, s) => { for (const [a, c] of [[0, .1], [w - .1, w]]) at(a, c, .01, 2.19, .045, C()); for (const [y1, y2] of [[.01, .16], [.88, 1.02], [2.06, 2.19]]) at(0, w, y1, y2, .045, C()); for (const [y1, y2] of [[.16, .88], [1.02, 2.06]]) at(.1, w - .1, y1, y2, .012, GLASS, l.part('glass'), 15); for (const q of [-1, 1]) if (o.bar) { const x = -s * (w - .05); l.rod([x, .72, q * .075], [x, 1.38, q * .075], .013, STEEL); for (const y of [.80, 1.30]) l.rod([x, y, q * .02], [x, y, q * .075], .010, STEEL); } else l.b(-s * (w - .08), .82, q * .045, .09, .24, .05, C(.8)); if (o.bars) for (const q of [-1, 1]) for (let y = .26; y < 2.05; y += .12) if (y < .87 || y > 1.04) l.rod([-s * .09, y, q * .016], [-s * (w - .09), y, q * .016], .008, [.05, .05, .06]); }); over(b, 2.46); });
+add('irongate', 'Black iron bar security gate', B, {on: 'floor', solid: 0, door: true, cut: [1.7, 0, 2.2], c: [.10, .11, .12], opts: {locked: 'Locked', open: 'Stands open'}, tags: 'gate iron bars exit security'}, b => { pair(b, 1.7, (l, at, w, s) => { for (const [a, c] of [[0, .04], [w - .04, w], [w * .48, w * .52]]) at(a, c, .02, 2.18, .034, C()); for (const [y1, y2] of [[.02, .06], [2.14, 2.19]]) at(0, w, y1, y2, .034, C()); for (let y = .17; y < 2.12; y += .14) at(.03, w - .03, y, y + .022, .02, C(1.2)); l.b(-s * (w - .06), 1.02, -.03, .08, .04, .05, C(.8)); }); });
 add('doorply', 'Double door, half wood, half frosted glass', B, {...DOOR, c: [.80, .54, .25], cut: [1.7, 0, 2.1], tags: 'library partition office'}, b => { frame(b, 1.7, 2.1, 0, .12, C(.72)); pair(b, 1.7, (l, at, w, s) => { at(0, w, .01, .98, .036, C()); for (const [a, c] of [[0, .08], [w - .08, w]]) at(a, c, .98, 2.09, .04, C(.85)); for (const [y1, y2] of [[.98, 1.05], [2.02, 2.09]]) at(0, w, y1, y2, .04, C(.85)); at(.08, w - .08, 1.05, 2.02, .012, [.86, .92, .92], l.part('glass'), 21); for (const q of [-1, 1]) l.rod([-s * (w - .06), .85, q * .05], [-s * (w - .06), 1.15, q * .05], .011, STEEL); }); over(b, 2.33); });
 add('opening', 'Doorway without a door', B, {on: 'opening', solid: 0, text: '', words: 'Name over it', cut: [1.4, 0, 2.1], tags: 'gap passage arch'}, b => { frame(b, 1.4, 2.1); over(b, 2.33); });
 add('shutter', 'Rolling shutter', B, {...DOOR, opts: {open: 'Rolled up'}, c: STEEL, cut: [2.6, 0, 2.4], rolls: true, tags: 'garage shop'}, (b, o) => { frame(b, 2.6, 2.4); b.b(0, 2.35, 0, 2.6, .3, .36, C(.8)); if (!o.open) for (let i = 0; i < 16; i++) b.b(0, i * .15, 0, 2.6, .14, i % 2 ? .05 : .07, C(.95)); over(b, 2.8); });
@@ -265,6 +266,7 @@ add('logobanner', 'Tall banner of an event, with logos', S, {on: 'floor', solid:
 add('liftsheet', 'Blue notice beside a lift', S, {...SIGN, y: 1.0, c: '#2f86c4', ink: '#eef5f8', text: 'LIFT', tags: 'elevator instructions'}, b => { b.b(0, 0, .006, .30, .86, .010, C()); b.tag(0, .66, .0125, .24, .14); for (let i = 0; i < 6; i++) b.b(-.02 + (i % 2) * .008, .56 - i * .085, .0125, .20 - (i % 3) * .03, .016, .002, [.80, .90, .95]); });
 add('smoking', 'Warning sign', S, {...SIGN, y: 1.5, c: YEL, ink: '#1c1a14', text: 'CAUTION\nWet floor', tags: 'danger no smoking'}, b => b.tag(0, .16, .012, .34, .32));
 add('tag3d', 'Letters on a wall', S, {...SIGN, y: 2.2, c: [.77, .31, .18], ink: null, text: 'XIELIT', tags: 'text words building name'}, b => b.tag(0, .3, .055, 12, .6, {fit: true, bare: true, raised: .045}));
+add('wallpaint', 'Painted wall writing', S, {...SIGN, y: 1.15, c: [.56, .20, .15], ink: null, text: 'PARKING', tags: 'graffiti stencil wall text'}, b => b.tag(0, .25, .012, 4.5, .5, {fit: true, bare: true, graffiti: true}));
 
 // ---- Vehicles ----
 const V = 'Vehicles';
@@ -278,6 +280,58 @@ const car = (b, L, W, H, {hood = .9, boot = .4, belt = .82, R = .31, van = false
 add('car', 'Car', V, {...NUM, c: [.72, .22, .18], seen: 'Car', tags: 'hatchback auto'}, b => car(b, 3.7, 1.62, 1.48));
 add('sedan', 'Car, long', V, {...NUM, c: [.78, .80, .80], seen: 'Car', tags: 'sedan'}, b => car(b, 4.4, 1.7, 1.44, {hood: 1.05, boot: 1.5}));
 add('suv', 'Car, tall', V, {...NUM, c: [.18, .26, .30], seen: 'Car', tags: 'suv jeep'}, b => { car(b, 4.2, 1.78, 1.75, {hood: 1, belt: 1, R: .37, van: true}); for (const s of [-1, 1]) b.b(s * .6, 1.76, -.35, .04, .05, 1.7, STEEL); });
+add('jeep', 'White official jeep', V, {...NUM, c: [.94, .93, .90], seen: 'Car', tags: 'jeep gypsy official duty xielit'}, b => {
+  const L = 3.76, W = 1.54, c = L / 2, W2 = W / 2, G = [.13, .20, .24];
+  // Lower boxy body + flat bonnet (Gypsy King silhouette)
+  b.prism([[-c + .04, .46], [c - .04, .46], [c, .56], [c - .04, .96], [.58, 1.08], [-c + .04, 1.08], [-c, .92]], -W2, W2, C());
+  b.b(0, 1.00, 1.18, 1.08, .085, 1.12, C(1.02)); // slight raised hood center panel
+  // Chassis underside, rocker trim & black steel bumpers
+  b.b(0, .38, 0, W - .20, .12, L - .26, BLACK);
+  for (const s of [-1, 1]) {
+    b.b(s * (W2 + .005), .42, .03, .02, .07, L - .36, BLACK);
+    for (const v of [-1.12, 1.18]) {
+      wheel(b, s * (W2 - .10), v, .36, .11);
+      b.b(s * (W2 + .018), .74, v, .05, .07, .64, C(.96)); // fender flare top arch
+      for (const dv of [-.34, .34]) b.b(s * (W2 + .018), .52, v + dv, .05, .24, .06, C(.96));
+    }
+    b.b(s * (W2 - .08), .34, -1.52, .04, .22, .22, BLACK); // rear mudflaps
+  }
+  b.b(0, .38, c + .01, W + .08, .16, .15, DARK); // front bumper
+  b.b(0, .38, -c - .01, W + .06, .16, .14, DARK); // rear bumper
+  for (const s of [-1, 1]) b.b(s * (W2 - .22), .43, c + .085, .17, .075, .02, [.92, .48, .12]); // bumper indicators
+  // Black recessed grille, round headlights (off/parked), rear tail lamps & side markers
+  b.b(0, .56, c - .03, W - .24, .32, .05, DARK);
+  for (const y of [.64, .72, .80]) b.b(0, y, c - .002, W - .64, .022, .012, [.08, .09, .10]);
+  for (const s of [-1, 1]) {
+    b.rod([s * .52, .72, c - .02], [s * .52, .72, c + .012], .115, STEEL, .115, 12);
+    b.rod([s * .52, .72, c + .005], [s * .52, .72, c + .02], .092, [.84, .86, .88], .092, 12);
+    b.b(s * (W2 + .01), .82, 1.38, .016, .06, .08, [.88, .44, .12]); // side repeater
+    b.b(s * (W2 - .18), .60, -c - .015, .18, .10, .035, RED); // rear tail lamps
+  }
+  // Upper hardtop cabin shell (stepped fiberglass roof rising smoothly behind front windshield)
+  b.prism([[.58, 1.08], [.34, 1.66], [-.12, 1.84], [-1.76, 1.84], [-1.86, 1.08]], -W2 + .04, W2 - .04, C());
+  b.b(0, 1.66, .34, W - .08, .055, .10, C(1.02)); // windshield top brow
+  // Raked front windshield glass, wipers & official duty banner across top
+  b.at(0, 1.37, .46, 0, -.392, 0, () => {
+    b.b(0, -.25, .018, W - .24, .50, .02, G);
+    for (const sx of [-.26, .22]) b.rod([sx, -.22, .036], [sx + .28, -.16, .036], .009, BLACK, .009, 5);
+  });
+  b.tag(0, 1.565, .40, 1.18, .125, {p: -.392, text: 'XIELIT Official Duty', ground: '#f4f1e8', ink: '#a81f18', plain: true});
+  // Side windows (front door window + large trapezoidal rear side window), door handles & wing mirrors
+  for (const s of [-1, 1]) {
+    b.b(s * (W2 - .032), 1.10, .02, .02, .50, .54, G); // front door window
+    b.prism([[-.62, 1.12], [-.62, 1.64], [-1.62, 1.64], [-1.72, 1.12]], s * (W2 - .045), s * (W2 - .025), G); // rear side window
+    b.b(s * (W2 + .005), .96, -.20, .022, .04, .11, BLACK); // door handle
+    b.rod([s * W2, 1.08, .38], [s * (W2 + .08), 1.11, .34], .014, BLACK, .014, 5);
+    b.b(s * (W2 + .095), 1.05, .32, .05, .17, .12, BLACK); // wing mirror
+  }
+  // Rear tailgate window & spare tyre
+  b.b(0, 1.14, -1.845, W - .42, .48, .025, G);
+  b.ring(0, .92, -1.91, .28, .085, TYRE, 'z');
+  b.rod([0, .92, -1.86], [0, .92, -1.97], .18, STEEL, .18, 10);
+  // Front & rear number plates
+  num(b, .46, c + .09); num(b, .48, -c - .09, .5, PI);
+});
 add('van', 'Van', V, {...NUM, c: [.92, .91, .87], seen: 'Car', tags: 'omni minibus ambulance'}, b => car(b, 4.1, 1.66, 1.95, {hood: .45, belt: 1.02, van: true}));
 add('bus', 'Bus', V, {...NUM, c: [.93, .74, .26], seen: 'Bus', tags: 'college'}, b => { const L = 8.6, W = 2.35; b.b(0, .4, 0, W, 2.3, L, C()); b.b(0, 1.35, 0, W + .02, .85, L - 1, [.14, .22, .26]); b.b(0, 1.25, L / 2, W - .2, 1.05, .03, [.14, .22, .26]); b.b(0, 1.45, -L / 2, W - .5, .75, .03, [.14, .22, .26]); for (let i = 0; i < 7; i++) b.b(0, 1.35, -3.6 + i * 1.18, W + .035, .85, .09, C()); b.b(0, 2.7, 0, W - .2, .08, L - .3, C(.9)); b.b(0, 1.06, 0, W + .03, .1, L + .01, RED); for (const s of [-1, 1]) { for (const v of [-2.6, 2.8]) wheel(b, s * (W / 2 - .13), v, .46, .14); b.b(s * .9, .66, L / 2 + .01, .3, .18, .04, [1, .97, .86], 5); b.b(s * 1, .8, -L / 2 - .01, .2, .25, .04, RED); } num(b, .56, L / 2 + .02); num(b, .62, -L / 2 - .02, .5, PI); });
 add('truck', 'Small truck', V, {...NUM, c: [.24, .46, .56], seen: 'Truck', tags: 'pickup lorry delivery'}, b => { b.b(0, .5, 1.35, 1.6, .65, 1.3, C()); b.taper(0, 1.15, 1.3, 1.56, 1.15, 1.4, .8, .68, [.13, .20, .24], -.1); b.b(0, 1.82, 1.2, 1.42, .06, .86, C()); b.b(0, .55, -.75, 1.6, .1, 2.7, DARK); for (const s of [-1, 1]) { b.b(s * .78, .65, -.75, .05, .42, 2.7, C(.9)); for (const v of [-1.35, 1.35]) wheel(b, s * .7, v, .31, .1); b.b(s * .6, .7, 2, .22, .13, .04, [1, .97, .86], 5); } for (const v of [.58, -2.08]) b.b(0, .65, v, 1.6, .42, .05, C(.9)); num(b, .56, 2.015); num(b, .56, -2.12, .5, PI); });
@@ -433,6 +487,62 @@ add('fin', 'Tall slanted wall with round holes', N, {c: [.70, .62, .52], opts: {
 });
 add('bay', 'Two windows with air conditioners', N, {on: 'opening', solid: 0, c: [.66, .27, .19], cut: [3.8, .75, 2.55], wide: true, tags: 'window red facade'}, b => { windowed(b, 3.8, .75, 1.8, [[.02, .06, C()], [-.05, .04, WHITE]], [-1.12, 1.12], 1.24, .92, 1.46, .02); for (const s of [-1, 1]) { const x = s * 1.12; for (const q of [-.19, .19]) b.b(x + q, .95, .02, .045, 1.4, .09, WHITE); b.b(x, 1.72, .02, 1.14, .045, .08, WHITE); } for (const [x, y] of [[0, 1.05], [0, 1.72]]) { b.b(x, y, .3, .78, .52, .32, PAPER); b.rod([x - .1, y + .26, .46], [x - .1, y + .26, .475], .2, DARK, .2, 14); } b.b(0, .68, .1, 3.9, .07, .3, BEIGE); });
 add('solarlamp', 'Solar street lamp', N, {opts: {off: 'Switched off'}, c: STEEL, light: 1, seen: 'Post', solid: [-.12, -.12, .12, .12, 0, 5], tags: 'light panel road'}, (b, o) => { b.b(0, 0, 0, .5, .12, .5, CEMENT); b.up(0, 0, .055, .1, 5, C(), .045, 8); for (const s of [-1, 1]) b.at(s * .52, 4.9, 0, 0, .35, 0, () => { b.b(0, 0, 0, .95, .04, .62, [.12, .18, .34]); b.b(0, .041, 0, .02, .004, .6, STEEL); }); b.rod([-1, 4.86, 0], [1, 4.86, 0], .025, C()); b.b(0, 1.3, .06, .95, .42, .42, PAPER); b.b(0, 1.24, .06, 1, .05, .46, [.42, .22, .16]); for (const s of [-1, 1]) b.rod([s * .44, 1.25, .1], [0, .85, .04], .02, [.42, .22, .16], .02, 5); b.rod([0, 4.4, 0], [0, 4.55, .7], .025, C()); b.b(0, 4.5, .8, .18, .06, .4, C(.8)); b.b(0, 4.487, .8, .13, .015, .32, o.off ? GREY : LAMP, o.off ? 0 : 5); });
+add('badmintonnet', 'Badminton net', N, {c: [.92, .91, .87], seen: 'Post', solid: 0, tags: 'badminton court net sport'}, b => {
+  const Z = 3.1, sag = (z, drop) => -drop * (1 - (z / Z) ** 2);
+  for (const s of [-1, 1]) {
+    b.up(0, s * Z, .07, 0, .08, CEMENT, .06, 7);
+    b.rod([0, 0, s * Z], [0, 1.76, s * (Z - .09)], .025, STEEL, .022, 7);
+    b.stop(-.08, s * Z - .08, .08, s * Z + .08, 0, 1.85);
+  }
+  const N = 10;
+  for (let i = 0; i < N; i++) {
+    const z0 = mix(-Z + .09, Z - .09, i / N), z1 = mix(-Z + .09, Z - .09, (i + 1) / N);
+    b.rod([0, 1.68 + sag(z0, .08), z0], [0, 1.68 + sag(z1, .08), z1], .017, C(), .017, 4);
+    b.rod([0, .94 + sag(z0, .05), z0], [0, .94 + sag(z1, .05), z1], .013, C(.94), .013, 4);
+    for (const f of [.25, .5, .75]) {
+      const y0 = mix(.94 + sag(z0, .05), 1.68 + sag(z0, .08), f), y1 = mix(.94 + sag(z1, .05), 1.68 + sag(z1, .08), f);
+      b.rod([0, y0, z0], [0, y1, z1], .006, [.20, .22, .25], .006, 4);
+    }
+  }
+  for (let z = -Z + .34; z < Z - .24; z += .40) {
+    b.rod([0, .94 + sag(z, .05), z], [0, 1.68 + sag(z, .08), z], .006, [.20, .22, .25], .006, 4);
+  }
+});
+add('volleyballnet', 'Volleyball net', N, {c: [.92, .91, .87], seen: 'Post', solid: 0, tags: 'volleyball court net sport'}, b => {
+  const Z = 4.45, sag = (z, drop) => -drop * (1 - (z / Z) ** 2);
+  for (const s of [-1, 1]) {
+    b.up(0, s * Z, .08, 0, .09, CEMENT, .07, 7);
+    b.rod([0, 0, s * Z], [0, 2.38, s * (Z - .13)], .03, STEEL, .025, 7);
+    b.stop(-.09, s * Z - .09, .09, s * Z + .09, 0, 2.42);
+  }
+  const N = 12;
+  for (let i = 0; i < N; i++) {
+    const z0 = mix(-Z + .13, Z - .13, i / N), z1 = mix(-Z + .13, Z - .13, (i + 1) / N);
+    b.rod([0, 2.28 + sag(z0, .10), z0], [0, 2.28 + sag(z1, .10), z1], .02, C(), .02, 4);
+    b.rod([0, 1.34 + sag(z0, .07), z0], [0, 1.34 + sag(z1, .07), z1], .015, C(.94), .015, 4);
+    for (const f of [.25, .5, .75]) {
+      const y0 = mix(1.34 + sag(z0, .07), 2.28 + sag(z0, .10), f), y1 = mix(1.34 + sag(z1, .07), 2.28 + sag(z1, .10), f);
+      b.rod([0, y0, z0], [0, y1, z1], .006, [.20, .22, .25], .006, 4);
+    }
+  }
+  for (let z = -Z + .38; z < Z - .28; z += .44) {
+    b.rod([0, 1.34 + sag(z, .07), z], [0, 2.28 + sag(z, .10), z], .006, [.20, .22, .25], .006, 4);
+  }
+});
+add('courtlight', 'Makeshift court bulb pole', N, {opts: {off: 'Switched off'}, c: [.48, .50, .52], light: .65, seen: 'Post', solid: [-.09, -.09, .09, .09, 0, 4.4], tags: 'light bulb pole court budget'}, (b, o) => {
+  b.up(0, 0, .12, 0, .14, CEMENT, .10, 7);
+  b.rod([0, 0, 0], [.06, 4.35, .04], .038, C(), .028, 7);
+  b.rod([.06, 4.25, .04], [.06, 4.42, .52], .02, C(), .018, 6);
+  b.rod([.03, 1.4, .05], [.08, 2.8, .08], .008, DARK, .008, 4);
+  b.rod([.08, 2.8, .08], [.06, 4.38, .45], .008, DARK, .008, 4);
+  b.taper(.06, 4.28, .54, .26, .26, .08, .08, .12, DARK);
+  b.up(.06, .54, .11, 4.27, 4.282, o.off ? GREY : LAMP, .11, 10, o.off ? 0 : 5);
+  b.round(.06, 4.22, .54, .068, .085, o.off ? GREY : LAMP, .068, 6, 10, o.off ? 0 : 5);
+  b.b(.015, 1.24, .052, .085, .13, .055, WHITE);
+  b.b(.015, 1.285, .082, .035, .045, .016, o.off ? DARK : [.78, .22, .16]);
+  b.b(.015, 1.24, .048, .095, .022, .062, BLACK);
+  b.b(.015, 1.35, .048, .095, .022, .062, BLACK);
+});
 add('islandlamp', 'Lamp post, shield shape', N, {opts: {off: 'Switched off'}, c: DARK, light: .8, seen: 'Post', solid: [-.08, -.08, .08, .08, 0, 3], tags: 'garden light'}, (b, o) => { b.up(0, 0, .035, 0, 2.7, WHITE); b.taper(0, 2.7, 0, .16, .16, .46, .46, .5, o.off ? GREY : LAMP, 0, o.off ? 0 : 5); for (const s of [-1, 1]) for (const v of [-1, 1]) b.rod([s * .09, 2.7, v * .09], [s * .24, 3.22, v * .24], .02, C()); b.b(0, 3.2, 0, .54, .06, .54, C()); });
 add('arrowpost', 'Signpost with four arrows', N, {c: [.12, .46, .42], ink: '#ffffff', text: 'Admin Block\nAcademic Block\nLibrary\nGate', words: 'One place on each line', perLine: true, seen: 'Post', solid: [-.05, -.05, .05, .05, 0, 2.6], tags: 'direction way'}, b => { b.up(0, 0, .035, 0, 2.75, STEEL); for (let i = 0; i < 4; i++) for (const r of [0, PI]) b.tag(i % 2 ? -.3 : .3, 2.5 - i * .3, r ? -.045 : .045, 1.1, .24, {r, line: i, arrow: i % 2 !== (r ? 1 : 0) ? 'right' : 'left'}); });
 add('standing', 'Statue, standing figure', N, {c: [.70, .66, .54], tags: 'monument silver leader'}, b => { b.b(0, 0, 0, 1.7, .5, 1.7, CEMENT); b.b(0, .5, 0, 1.15, 1.3, 1.15, WHITE); const y = 1.8; b.b(0, y, 0, .7, .06, .6, C(.8)); for (const s of [-1, 1]) { b.rod([s * .13, y + .06, 0], [s * .12, y + 1.05, 0], .11, C(.95), .13); b.b(s * .14, y + .06, .08, .14, .09, .32, C(.8)); b.rod([s * .33, y + 1.72, 0], [s * .4, y + 1.3, .04], .1, C(), .085); b.rod([s * .4, y + 1.3, .04], [s * .06, y + 1.12, .24], .08, C(), .06); } b.taper(0, y + .85, 0, .5, .34, .66, .34, .95, C()); b.b(0, y + .92, .175, .02, .8, .01, C(.7)); b.up(0, 0, .09, y + 1.78, y + 1.92, C()); b.round(0, y + 2.06, .02, .15, .19, C(1.08), .16); b.round(0, y + 2.12, -.04, .19, .2, C(.8), .18); b.round(0, y + 1.1, .27, .08, .06, C(1.1)); });

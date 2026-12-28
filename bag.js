@@ -12,7 +12,7 @@ const Bag = {
   el: null, btn: null, rightEl: null, stageEl: null, objEl: null, tipEl: null, hand3dEl: null,
   tex: new Map(), gl: null, told: false,
   ITEMS: {
-    note: {name: 'Note to self', note: 'Written on your desk notepad'},
+    note: {name: 'Your note', note: 'From your desk'},
     card: {name: 'Dipu’s ID card', note: 'Hostel card · Room 7'},
     coffee: {name: 'Hot coffee', note: 'Hot cup from the pantry'},
     key: {name: 'Main Gate key', note: 'Spare brass key'},
@@ -28,7 +28,9 @@ const Bag = {
     if (id === 'empty') return {name: 'Empty hand', note: 'Put away what you’re holding'};
     if (id?.startsWith('paper:')) {
       const p = this.papers.get(id);
-      return {name: p?.who || 'Note', note: 'Campus note'};
+      const first = (p?.t || '').replace(/~~/g, '').split('\n').map(s => s.trim()).find(Boolean) || 'Note';
+      const name = p?.who || (first.length > 24 ? first.slice(0, 23).trimEnd() + '…' : first);
+      return {name, note: 'Campus note'};
     }
     return this.ITEMS[id] || {name: id, note: ''};
   },
@@ -60,7 +62,7 @@ const Bag = {
       const isMy = id === 'note';
       const p = isMy ? null : this.papers.get(id);
       const night = isMy && (this.noteNight || (typeof Haunt !== 'undefined' && Haunt.on));
-      const who = isMy ? (typeof Lore !== 'undefined' ? Lore.NOTE_WHO : 'Note to self') : (p?.who || 'Note');
+      const who = isMy ? (typeof Lore !== 'undefined' ? Lore.NOTE_WHO : '') : (p?.who || '');
       const raw = isMy
         ? (typeof Lore !== 'undefined' ? Lore.NOTE_DAY + (night ? Lore.NOTE_NIGHT_ADD : '') : '')
         : (p?.t || '');
@@ -68,7 +70,7 @@ const Bag = {
       const backNote = night ? `<div class="hr-night-mark">03:03 · don’t look back</div>` : '';
       return `<div class="hr-note" style="--sheet:${this.esc(col)}">
         <div class="hr-edge" style="transform:translateZ(0px)"></div>
-        <div class="hr-face hr-front"><p class="hr-who">${this.esc(who)}</p><p class="hr-body">${this.richText(raw)}</p></div>
+        <div class="hr-face hr-front">${who ? `<p class="hr-who">${this.esc(who)}</p>` : ''}<p class="hr-body">${this.richText(raw)}</p></div>
         <div class="hr-face hr-back">
           <div class="hr-bleed">${this.esc(raw.replace(/~~/g, '').slice(0, 210))}</div>
           ${backNote}

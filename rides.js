@@ -87,7 +87,9 @@ const Rides = {
   setStatic(r, on) {
     r.shown = on;
     if (!r.o) return;
+    const had = Folk.absent.has(r.o.id);
     if (on) Folk.absent.delete(r.o.id); else Folk.absent.add(r.o.id);
+    if (had === on && Own.scene) Own.scene.sunAt = [1e9, 0];
     for (const b of r.boxes || []) b.off = !on;
   },
   /** Build a campus driveway path from any starting point out through the big gate onto the main road. */

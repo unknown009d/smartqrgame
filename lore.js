@@ -5,7 +5,7 @@ const Lore = {
   /** Their own desk in the Startup Incubation Centre. 'arrow': beside the door of the Technical Officer; 'poster': under the SmartQrNav poster. Whoever sits in the other one is Ponit (ponit.js). */
   MINE: 'arrow', SEATS: {arrow: [-8.08, 3.18], poster: [-8.08, 5.8]}, get SEAT() { return Object.values(this.SEATS); }, get mine() { return this.SEATS[this.MINE]; },
   papers: null, reading: null, read: new Set(), tex: new Map(), visits: 0, VISITS: 4, note: 0, noteWritten: true, noteSeen: false,
-  NOTE_WHO: 'Note to self',
+  NOTE_WHO: '',
   NOTE_DAY: 'Office gave me this white cane today. Said if I’m building SmartQrNav, I should walk like a blind person does.\n\nMakes sense, I suppose. Except nobody else on the team got one. Pintu just laughed when I asked.\n\nAnd when I took it from the Boss’s assistant, she didn’t say it was for testing.\nShe said, “Keep it close. You’ll get used to it faster than you think.”',
   NOTE_NIGHT_ADD: '\n\n~~Keep it close.~~\nYou’ll need it in the morning.',
   /** The notepad on the side desk right next to the player's chair in Startup Incubation Centre. */
@@ -58,7 +58,10 @@ const Lore = {
     const [x, v] = this.mine, y = w.y; if (!w.f && !Sky.powerOff()) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
     if (!w.f) { const d = this.deskSpot(); if (d) { if (!this.noteHeld()) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(false)}); else if (Bag.held === 'note') try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Put note back', do: () => this.putNote()}); } }
     if (w.f === 1 && !Bag.has('coffee')) try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { Bag.take('coffee'); if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot. Now down to Tuli, before it isn’t.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});
-    if (Folk.awake) for (const p of this.papers || []) if (p.f === w.f && !(typeof Bag !== 'undefined' && Bag.hasPaper?.(p.n))) try_(p.x, p.v, p.hang ? w.y : p.y - .7, 1.5, {p: [p.x, p.y + .06, p.v], text: 'Pick up note', do: () => this.open(p)});
+    for (const p of this.papers || []) if (p.f === w.f && !(typeof Bag !== 'undefined' && Bag.hasPaper?.(p.n))) {
+      const ox = p.hang ? p.x + sin(p.h) * .08 : p.x, ov = p.hang ? p.v + cos(p.h) * .08 : p.v;
+      try_(ox, ov, p.hang ? w.y : p.y - .7, 1.75, {p: [p.x, p.y + .06, p.v], text: 'Pick up note', do: () => this.open(p)});
+    }
   },
   nightOffer(w, at) {
     const d = this.deskSpot();

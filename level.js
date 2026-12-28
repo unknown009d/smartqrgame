@@ -184,9 +184,9 @@ class Place {
       if (d.walks) { const m = (o.o?.far || 6), q = local(o, 0, m); this.folk.push({kind: 'person', id: o.id, x: o.x, v: o.v, y, f: o.f, h: r, to: [[o.x, o.v], q], gait: random() * 3, go: 0, shirt: colour(o.c || d.c)}); continue; }
       const oMat = d.seen === 'Person' ? 'person' : d.step || (d.hole && !d.lift) || /stair|step/i.test(o.m) ? 'stair' : d.lift || /metal|steel|pole|gate|rail|bike|car|bus|truck|locker|almirah|fridge|cooler|ac|server|rack/i.test(o.m) ? 'metal' : d.seen === 'Plant' || /tree|plant|bush|palm|conifer|pot/i.test(o.m) ? 'foliage' : /desk|table|chair|bench|bed|shelf|book|cupboard|wardrobe|counter|podium|door/i.test(o.m) ? 'wood' : 'object';
       for (const [x1, v1, x2, v2, y1, y2, step] of e.solid) this.add({...base, x1: x1 * s[0], x2: x2 * s[0], v1: v1 * s[2], v2: v2 * s[2], y1: y + y1 * (d.tall ? 1 : s[1]), y2: y + y2 * (d.tall ? 1 : s[1]), step, id: o.id, who: d.seen === 'Person', see: d.on === 'opening', mat: oMat, kind: d.seen ? d.seen.toLowerCase() : ''});
-      if (d.door) { const w = d.cut[0] / 2 * s[0], shut = o.o?.locked || d.rolls && !o.o?.open; this.doors.push({o, y, f: o.f, shut, open: o.o?.open}); this.swing.set(o.id, o.o?.open ? 1 : 0); if (shut) this.add(this.doors[this.doors.length - 1].bar = {...base, x1: -w, x2: w, v1: -.06, v2: .06, y1: y, y2: y + d.cut[2] * s[1], step: false, mat: 'door', door: true}); }
+      if (d.door) { const w = d.cut[0] / 2 * s[0], shut = o.o?.locked || d.rolls && !o.o?.open; this.doors.push({o, y, f: o.f, shut, open: o.o?.open}); this.swing.set(o.id, o.o?.open ? 1 : 0); if (shut || o.m === 'irongate') this.add(this.doors[this.doors.length - 1].bar = {...base, x1: -w, x2: w, v1: -.06, v2: .06, y1: y, y2: y + d.cut[2] * s[1], step: false, mat: o.m === 'irongate' ? 'metal' : 'door', door: true, off: !shut}); }
       if (d.gate && o.o?.side) { const box = (x1, v1, x2, v2) => { const q = {...base, x1: x1 * s[0], x2: x2 * s[0], v1: v1 * s[2], v2: v2 * s[2], y1: y, y2: y + 2.2 * s[1], step: false, mat: 'metal'}; this.add(q); return q; }; this.gates.push({o, y, wing: box(4.86, -1.9, 5.3, -.26), bar: Object.assign(box(3.3, -.05, 5.4, .05), {off: true}), mainBar: Object.assign(box(-2.9, -.05, 2.9, .05), {off: !o.o?.closed})}); this.swing.set(o.id, 1); this.bigSwing.set(o.id, o.o?.closed ? 0 : 1); }
-      if (d.lift) this.lifts.push({o, ...base, z: s, ys: ys.slice(o.f, topOf(L, o) + 1).map((q, i) => i ? q : y), names: L.floors.slice(o.f, topOf(L, o) + 1).map(q => q.name), y, open: 0, to: null, ask: null});
+      if (d.lift) this.lifts.push({o, ...base, z: s, ys: ys.slice(o.f, topOf(L, o) + 1).map((q, i) => i ? q : y), names: L.floors.slice(o.f, topOf(L, o) + 1).map(q => q.name), y, open: 0, to: null, ask: null, hover: -1});
     }
   }
   reach = 1.7; // how near a door opens by itself
@@ -480,13 +480,69 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
       }
       return w;
     }
+    if (t.btn !== undefined) {
+      const st = off ? 'off' : t.st || 'idle', label = String(t.text ?? ''), bkey = ['btn', label, st].join('|');
+      let bw = this.words.get(bkey); if (bw) return bw;
+      const gl = this.gl, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128;
+      const pal = {
+        hover: ['#fff3cc', '#e86c2c', '#14191e'],
+        active: ['#f29a34', '#ffe39a', '#1a120a'],
+        at: ['#e4d9b5', '#b88b3a', '#1e2428'],
+        idle: ['#c6cbd0', '#444b52', '#1e262c'],
+        off: ['#2a2e32', '#1b1e22', '#54595e'],
+      }[st] || ['#c6cbd0', '#444b52', '#1e262c'];
+      const rr = (x, y, w_, h_, rad) => { g.beginPath(); g.moveTo(x + rad, y); g.arcTo(x + w_, y, x + w_, y + h_, rad); g.arcTo(x + w_, y + h_, x, y + h_, rad); g.arcTo(x, y + h_, x, y, rad); g.arcTo(x, y, x + w_, y, rad); g.closePath(); };
+      g.fillStyle = '#202429'; g.fillRect(0, 0, 128, 128);
+      rr(10, 10, 108, 108, 16); g.fillStyle = pal[0]; g.fill();
+      g.lineWidth = 8; g.strokeStyle = pal[1]; g.stroke();
+      g.fillStyle = st === 'off' ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.28)'; g.fillRect(22, 18, 84, 12);
+      g.fillStyle = pal[2]; g.font = '800 66px Arial, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 64, 68);
+      bw = {tex: gl.createTexture(), ratio: 1, ground: colour(pal[0])};
+      gl.bindTexture(gl.TEXTURE_2D, bw.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      this.words.set(bkey, bw); return bw;
+    }
     if (t.paint) { const key = 'paint ' + t.paint; let w = this.words.get(key); if (!w) { const gl = this.gl, c = document.createElement('canvas'), W = c.width = ratio > 1 ? 768 : 512, H = c.height = round(W / ratio); Pictures[t.paint](c.getContext('2d'), W, H); w = {tex: gl.createTexture(), ratio, ground: [.9, .88, .82]}; gl.bindTexture(gl.TEXTURE_2D, w.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); this.words.set(key, w); } return w; } // pictures.js
-    const img = t.img ?? (d.image ? o.img : null), plain = t.text ?? (t.line === undefined ? o.t ?? d.text ?? '' : (o.t ?? d.text).split('\n')[t.line] ?? ''), text = this.twist ? this.twist(plain) : plain, arrow = t.arrow ?? o.o?.arrow, ground = t.ground ?? hex(o.c || d.c), light = colour(ground).reduce((a, q, i) => a + q * [.3, .59, .11][i], 0) > .56, ink = t.ink || (o.ink ?? (!o.c && d.ink)) || (light ? '#1b2a30' : '#ffffff'), key = [text, arrow, ground, ink, t.fit ? 'fit' : ratio.toFixed(2), t.bare, t.plain, img, t.mirror, t.raised].join('|');
+    const img = t.img ?? (d.image ? o.img : null), plain = t.text ?? (t.line === undefined ? o.t ?? d.text ?? '' : (o.t ?? d.text).split('\n')[t.line] ?? ''), text = this.twist ? this.twist(plain) : plain, arrow = t.arrow ?? o.o?.arrow, ground = t.ground ?? hex(o.c || d.c), light = colour(ground).reduce((a, q, i) => a + q * [.3, .59, .11][i], 0) > .56, ink = t.ink || (o.ink ?? (!o.c && d.ink)) || (light ? '#1b2a30' : '#ffffff'), key = [text, arrow, ground, ink, t.fit ? 'fit' : ratio.toFixed(2), t.bare, t.plain, img, t.mirror, t.raised, t.graffiti].join('|');
     let w = this.words.get(key); if (w) return w; if (!text && !img && !t.always && !d.image && (!arrow || t.line !== undefined)) { this.words.set(key, w = {}); return w; }
-    const gl = this.gl, c = document.createElement('canvas'), g = c.getContext('2d'); if (text.includes?.('\uE000')) turned(g); const lines = String(text).split('\n'), face = t.plain ? '"Arial Narrow", Arial, sans-serif' : t.raised ? 'Arial, Helvetica, sans-serif' : FONT, heavy = t.raised ? 800 : 600, caps = t.raised && text === String(text).toUpperCase(); let H = lines.length > 2 ? 320 : lines.length > 1 ? 224 : 128;
+    const gl = this.gl, c = document.createElement('canvas'), g = c.getContext('2d');
+    const put = () => { gl.bindTexture(gl.TEXTURE_2D, w.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); };
+    if (t.graffiti && text) { // weathered hand-painted brush lettering directly on the wall
+      const raw = String(text), gL = raw.trimStart().startsWith('←'), gR = raw.trimEnd().endsWith('→'), core = raw.replace(/^←\s*|\s*→$/g, '').trim();
+      const H = 192, px = H * .62, font = `800 ${px}px "Arial Narrow", Arial, sans-serif`; g.font = font;
+      const chars = [...core], widths = chars.map(ch => g.measureText(ch).width + px * .10), leftM = gL ? H * .68 : H * .2, rightM = gR ? H * .95 : H * .2;
+      const W = c.width = min(2048, max(64, round(leftM + widths.reduce((a, b) => a + b, 0) + rightM))); c.height = H;
+      let seed = 2166136261; for (let i = 0; i < raw.length; i++) seed = Math.imul(seed ^ raw.charCodeAt(i), 16777619) >>> 0;
+      const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+      g.font = font; g.fillStyle = ground; g.strokeStyle = ground; g.lineCap = 'round'; g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const midY = H * .52;
+      let cx = leftM;
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i], cw = widths[i], jy = (rnd() - .5) * H * .055, tilt = (rnd() - .5) * .075;
+        g.save(); g.translate(cx + cw / 2, midY + jy); g.rotate(tilt);
+        g.lineWidth = H * .018; g.globalAlpha = .95; g.strokeText(ch, 0, 0); g.fillText(ch, 0, 0);
+        g.globalAlpha = .65; g.fillText(ch, (rnd() - .5) * 3.5, (rnd() - .5) * 3.0);
+        g.restore(); cx += cw;
+      }
+      if (gL) { // bold hand-painted left arrowhead with short tail
+        const x1 = leftM - H * .14, x0 = x1 - H * .44, y = midY + (rnd() - .5) * 4;
+        g.globalAlpha = .94; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y - H * .17); g.lineTo(x1 - H * .10, y - H * .02); g.lineTo(x1 + H * .02, y - H * .015); g.lineTo(x1 + H * .02, y + H * .035); g.lineTo(x1 - H * .10, y + H * .04); g.lineTo(x1 - H * .02, y + H * .18); g.closePath(); g.fill();
+        g.lineWidth = H * .02; g.stroke();
+      }
+      if (gR) { // slightly uneven brush shaft and rough right arrowhead
+        const x0 = cx + H * .10, x1 = W - H * .14, hx = x1 - H * .28, y = midY + (rnd() - .5) * 4;
+        g.globalAlpha = .94; g.lineWidth = H * .068; g.beginPath(); g.moveTo(x0, y + 2); g.quadraticCurveTo((x0 + hx) / 2, y - 3, hx + 4, y + 1); g.stroke();
+        g.beginPath(); g.moveTo(x1, y); g.lineTo(hx, y - H * .15); g.lineTo(hx + H * .05, y + H * .01); g.lineTo(hx - H * .02, y + H * .16); g.closePath(); g.fill();
+        g.lineWidth = H * .018; g.stroke();
+      }
+      g.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < round(W * .16); i++) { const rx = rnd() * W, ry = rnd() * H; g.globalAlpha = .12 + rnd() * .28; g.fillRect(rx, ry, 1 + rnd() * 2.4, 1 + rnd() * 4.5); }
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      w = {tex: gl.createTexture(), ratio: W / H, ground: colour(ground)}; put(); this.words.set(key, w); return w;
+    }
+    if (text.includes?.('\uE000')) turned(g); const lines = String(text).split('\n'), face = t.plain ? '"Arial Narrow", Arial, sans-serif' : t.raised ? 'Arial, Helvetica, sans-serif' : FONT, heavy = t.raised ? 800 : 600, caps = t.raised && text === String(text).toUpperCase(); let H = lines.length > 2 ? 320 : lines.length > 1 ? 224 : 128;
     const size = caps ? .95 : .62; if (t.fit) { if (t.raised) g.letterSpacing = `${H * size * .09 | 0}px`; g.font = `${heavy} ${H * size / lines.length}px ${face}`; ratio = max(...lines.map(l => g.measureText(l).width)) / H + .5; } if (ratio > 12) H = min(H, 1800 / ratio); if (ratio < 1) H = 420; c.width = min(2048, max(16, H * ratio)) | 0; c.height = H | 0; const W = c.width; H = c.height; if (t.raised) g.letterSpacing = `${H * size * .09 | 0}px`;
     if (!t.bare) { g.fillStyle = ground; g.fillRect(0, 0, W, H); } g.fillStyle = t.bare ? ground : ink; g.strokeStyle = g.fillStyle; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const put = () => { gl.bindTexture(gl.TEXTURE_2D, w.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); };
     let x0 = 0, x1 = W; const dir = {left: PI, right: 0, up: -PI / 2, back: PI / 2}[arrow]; if (dir !== undefined) { const a = min(H * .8, W * .3), left = arrow !== 'right' !== !!t.mirror, m = left ? a * .62 : W - a * .62; g.save(); g.translate(m, H / 2); g.rotate(t.mirror && (arrow === 'left' || arrow === 'right') ? PI - dir : dir); g.lineWidth = a * .11; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-a * .3, 0); g.lineTo(a * .3, 0); g.moveTo(a * .06, -a * .24); g.lineTo(a * .3, 0); g.lineTo(a * .06, a * .24); g.stroke(); g.restore(); left ? x0 = a : x1 = W - a; }
     if (text) { // as large as fits, over as many lines as it needs
       const wide = (x1 - x0) * .93, wrap = px => { g.font = `${t.plain ? 700 : 600} ${px}px ${face}`; return lines.flatMap(l => { const out = []; let s = ''; for (const q of l.split(' ')) { if (s && g.measureText(`${s} ${q}`).width > wide) { out.push(s); s = q; } else s = s ? `${s} ${q}` : q; } out.push(s); return out; }); }; let px = H * .74 / (lines.length > 1 ? lines.length * 1.05 : 1), ls = t.fit ? (g.font = `${heavy} ${px * size / .74}px ${face}`, lines) : wrap(px); if (t.fit) px *= size / .74; else for (let i = 0; i < 40 && (ls.length * px * 1.12 > H * .92 || max(...ls.map(l => g.measureText(l).width)) > wide); i++) { px *= .92; ls = wrap(px); }
@@ -506,18 +562,18 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
     cam.look = [0, 0]; this.sunAt = [0, 0]; this.sunShow = 99; this.draw(cam, w, h, {bare: back, mist: 0}); [this.L, this.ys, this.storeys, this.light, this.sunAt, this.area, this.sunShow] = keep; this.pose.delete(o);
   }
   /** Everything that throws a shadow, seen from the sun, around where one is. */
-  shine(x, v, S = 62) {
+  shine(x, v, S = 62, hide) {
     const gl = this.gl, L = this.sun, r = (d => { const l = hypot(...d); return d.map(q => q / l); })([L[2], 0, -L[0]]), u = [L[1] * r[2] - L[2] * r[1], L[2] * r[0] - L[0] * r[2], L[0] * r[1] - L[1] * r[0]], c = [x, 0, -v], D = 130, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     this.light = new Float32Array([r[0] / S, u[0] / S, -L[0] / D, 0, r[1] / S, u[1] / S, -L[1] / D, 0, r[2] / S, u[2] / S, -L[2] / D, 0, -dot(r, c) / S, -dot(u, c) / S, dot(L, c) / D, 1]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeTo); gl.viewport(0, 0, this.size, this.size); gl.disable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); const {p, u: U} = this.stage3; gl.useProgram(p); Leaves.bind(gl, U.leafy);
     const go = (m, q, stuff = 0) => { if (!q?.n) return; gl.uniformMatrix4fv(U.vp, false, m ? times(this.light, m) : this.light); gl.uniform1f(U.stuff, stuff); gl.bindVertexArray(q.vao); gl.drawArrays(gl.TRIANGLES, 0, q.n); };
     this.storeys.forEach((s, f) => { if (f > this.show) return; go(null, s.b); if (f < this.show || this.show > 50) go(null, s.top); });
-    for (const o of this.L.objects) { if (o.f > this.show || o.hidden) continue; const q = this.at(o); if (!q || q.r < (LIGHT ? .6 : .25) || q.inner && !q.d.tall && q.d.on !== 'opening' || hypot(o.x - x, o.v - v) > S * 1.5 || q.d.walks) continue; go(q.m, q.e.gpu, q.stuff); if (q.e.parts.swivel) go(times(q.m, matrixOf(...q.e.parts.swivel.at, this.swivel?.get(o.id) ?? 0)), q.e.parts.swivel.gpu); if (q.d.door && !isGlass(o.k)) for (const k of ['leaf', 'leaf2']) { const z = q.e.parts[k]; if (z) go(times(q.m, matrixOf(...z.at, 0)), z.gpu); } if (q.d.gate) go(times(q.m, matrixOf(...q.e.parts.leaf.at, this.gate(o))), q.e.parts.leaf.gpu); }
+    for (const o of this.L.objects) { if (o.f > this.show || o.hidden || hide?.(o)) continue; const q = this.at(o); if (!q || q.r < (LIGHT ? .6 : .25) || q.inner && !q.d.tall && q.d.on !== 'opening' || hypot(o.x - x, o.v - v) > S * 1.5 || q.d.walks) continue; go(q.m, q.e.gpu, q.stuff); if (q.e.parts.swivel) go(times(q.m, matrixOf(...q.e.parts.swivel.at, this.swivel?.get(o.id) ?? 0)), q.e.parts.swivel.gpu); if (q.d.door && !isGlass(o.k)) for (const k of ['leaf', 'leaf2']) { const z = q.e.parts[k]; if (z) go(times(q.m, matrixOf(...z.at, 0)), z.gpu); } if (q.d.gate) go(times(q.m, matrixOf(...q.e.parts.leaf.at, this.gate(o))), q.e.parts.leaf.gpu); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.sunAt = [x, v];
   }
   /** [upTo]: the highest storey shown; [cut]: walls only so high; [open]: seen from above, without a roof. */
   draw(cam, w, h, {people, dots, mist = .012, wind = [.8, -.3, 0], upTo = 99, cut = 99, open = false, lift = 0, sel, ghost, codes = true, skip, grid = 0, bare, hide, day, over} = {}) {
-    const gl = this.gl, {p: prog, u} = this.lit, L = this.L, sky = Sky.now(day || !!bare || undefined), deep = Weather.deep(mist, sky.mist); mist = mist * sky.mist + (sky.wx ? Weather.haze(mist) : 0); if (!bare && this.moved(sky)) { this.sun = sky.sun; this.sunAt = [1e9, 0]; } this.show = upTo; { const x = cam.look?.[0] ?? cam.x, v = cam.look?.[1] ?? cam.v; if (hypot(this.sunAt[0] - x, this.sunAt[1] - v) > 18 || this.sunShow !== upTo) { this.sunShow = upTo; this.shine(round(x / 6) * 6, round(v / 6) * 6, cam.look ? 80 : 62); } }
+    const gl = this.gl, {p: prog, u} = this.lit, L = this.L, sky = Sky.now(day || !!bare || undefined), deep = Weather.deep(mist, sky.mist); mist = mist * sky.mist + (sky.wx ? Weather.haze(mist) : 0); if (!bare && this.moved(sky)) { this.sun = sky.sun; this.sunAt = [1e9, 0]; } this.show = upTo; { const x = cam.look?.[0] ?? cam.x, v = cam.look?.[1] ?? cam.v, hasHide = !!hide; if (hypot(this.sunAt[0] - x, this.sunAt[1] - v) > 18 || this.sunShow !== upTo || this.sunHasHide !== hasHide) { this.sunShow = upTo; this.sunHasHide = hasHide; this.shine(round(x / 6) * 6, round(v / 6) * 6, cam.look ? 80 : 62, hide); } }
     if (lift) { const m = cam.vp, vp = m.slice(); for (let i = 0; i < 4; i++) vp[12 + i] = m[12 + i] - m[4 + i] * lift; cam = {...cam, vp, eye: [cam.eye[0], cam.eye[1] + lift, cam.eye[2]]}; } this.cam = cam;
     const ink = !bare && this.ink?.ok && this.ink; if (ink) ink.begin(w, h);
     gl.viewport(0, 0, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
@@ -539,11 +595,11 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
     const lifts = (o, q, see) => { const t = this.lifts.get(o.id), base = q.y, y = (t?.y ?? base) - base; if (!see) part(q.e.parts.cabin.gpu, times(q.m, matrixOf(0, y, 0, 0)), q.s2); if (see) return; for (let f = o.f; f <= topOf(L, o) && f <= upTo; f++) { const k = f === o.f ? 0 : this.ys[f] - base, d = t && abs(t.y - base - k) < .05 ? sm(t.open) * .46 : 0; gl.uniform1f(u.clip, f === upTo && open ? topY : 1e6); part(q.e.parts.leaf.gpu, times(q.m, matrixOf(-d, k, 0, 0)), q.s2); part(q.e.parts.leaf2.gpu, times(q.m, matrixOf(d, k, 0, 0)), q.s2); } };
     for (const [o, q] of seen) { own(o, q); part(q.e.gpu, q.m, q.s2); if (q.d.lift) { lifts(o, q); continue; } for (const k in q.e.parts) if (!/glass/.test(k)) part(q.e.parts[k].gpu, swung(o, q, k), q.s2); }
     gl.uniform1f(u.clip, 1e6); gl.uniform1f(u.stuff, 0); gl.uniform3f(u.glow, 0, 0, 0);
-    for (const [o, q] of seen) if (q.e.tags.length && q.far < 90) for (const t of q.e.tags) { if (q.d.lift && o.f + t.of > upTo || cut < 9 && o.f === upTo && (q.d.on === 'opening' || q.d.lift) && q.y + t.y * q.s[1] > topY) continue; const s = q.s; let txt = t; if (q.d.lift) { const lt = this.lifts?.get(o.id); let at = t.of || 0, arrow; if (lt?.ys?.length) { let bd = 1e9; for (let i = 0; i < lt.ys.length; i++) { const d = abs(lt.ys[i] - lt.y); if (d < bd) { bd = d; at = i; } } if (lt.to !== null && lt.ys[lt.to] !== undefined) arrow = lt.ys[lt.to] > lt.y + .02 ? 'up' : lt.ys[lt.to] < lt.y - .02 ? 'back' : undefined; } txt = {...t, text: String(o.f + at || 'G'), ...(arrow ? {arrow} : {})}; } const y = q.d.lift ? {...t, y: t.y} : t, scrOff = pwrOff && (t.live || t.bio || t.glow), wd = this.wording(txt, o, q.d, t.w * s[0] / (t.h * s[1]), scrOff); if (!wd.tex) continue; const hh = t.h, ww = t.fit ? min(t.w, hh * s[1] * wd.ratio / s[0]) : t.w, k = (t.v < 0 ? -1 : 1);
+    for (const [o, q] of seen) if (q.e.tags.length && q.far < 90) for (const t of q.e.tags) { const lt = q.d.lift ? this.lifts?.get(o.id) : null; if (q.d.lift && (t.btn !== undefined ? cut < 9 && lt && lt.y + t.y * q.s[1] > topY : o.f + t.of > upTo || cut < 9 && o.f === upTo && q.y + t.y * q.s[1] > topY) || !q.d.lift && cut < 9 && o.f === upTo && q.d.on === 'opening' && q.y + t.y * q.s[1] > topY) continue; const s = q.s; let txt = t, litBtn = false; if (q.d.lift && t.btn !== undefined) { const st = pwrOff ? 'off' : lt?.to === t.btn ? 'active' : lt?.hover === t.btn ? 'hover' : lt && lt.to === null && abs((lt.ys[t.btn] ?? -99) - lt.y) < .05 ? 'at' : 'idle'; litBtn = !pwrOff && (st === 'hover' || st === 'active' || st === 'at'); txt = {...t, text: String(o.f + t.btn || 'G'), st}; } else if (q.d.lift) { let at = t.of || 0, arrow; if (lt?.ys?.length) { let bd = 1e9; for (let i = 0; i < lt.ys.length; i++) { const d = abs(lt.ys[i] - lt.y); if (d < bd) { bd = d; at = i; } } if (lt.to !== null && lt.ys[lt.to] !== undefined) arrow = lt.ys[lt.to] > lt.y + .02 ? 'up' : lt.ys[lt.to] < lt.y - .02 ? 'back' : undefined; } txt = {...t, text: String(o.f + at || 'G'), ...(arrow ? {arrow} : {})}; } const y = q.d.lift && t.btn !== undefined ? {...t, y: t.y + (lt ? lt.y - q.y : 0)} : t, scrOff = pwrOff && (t.live || t.bio || t.glow || t.btn !== undefined), wd = this.wording(txt, o, q.d, t.btn !== undefined ? 1 : t.w * s[0] / (t.h * s[1]), scrOff); if (!wd.tex) continue; const hh = t.h, ww = t.fit ? min(t.w, hh * s[1] * wd.ratio / s[0]) : t.w, k = (t.v < 0 ? -1 : 1);
       if (u.devOff) gl.uniform1f(u.devOff, scrOff ? 1 : 0);
       if (t.thick) { gl.uniform4f(u.paint, ...wd.ground.map(z => z * .7), 1); part(this.block, times(q.m, times(matrixOf(y.x, y.y - hh / 2 - .012, y.v - .012 * cos(t.r || 0), t.r || 0, t.p || 0), matrixOf(0, 0, 0, 0, 0, 0, [ww + .024, hh + .024, .02]))), q.s2); gl.uniform4f(u.paint, 0, 0, 0, 0); }
       gl.bindTexture(gl.TEXTURE_2D, wd.tex); if (t.raised) for (let k = q.far < 40 ? 6 : 2, i = 1; i <= k; i++) part(this.quad, times(q.m, matrixOf(y.x, y.y, y.v - t.raised * i / k * cos(t.r || 0), t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]);
-      if ((t.live || t.bio) && !scrOff) gl.uniform3f(u.glow, -1, 0, 0); /* it shines by itself */ part(this.quad, times(q.m, matrixOf(y.x, y.y, y.v, t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]); if ((t.live || t.bio) && !scrOff) gl.uniform3f(u.glow, 0, 0, 0); }
+      if ((t.live || t.bio || litBtn) && !scrOff) gl.uniform3f(u.glow, -1, 0, 0); /* it shines by itself */ part(this.quad, times(q.m, matrixOf(y.x, y.y, y.v, t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]); if ((t.live || t.bio || litBtn) && !scrOff) gl.uniform3f(u.glow, 0, 0, 0); }
     if (u.devOff) gl.uniform1f(u.devOff, 0);
     gl.bindTexture(gl.TEXTURE_2D, this.sheet); if (codes && this.qr) { gl.bindTexture(gl.TEXTURE_2D, this.qr); for (const p of L.points) if (p.code && p.f <= upTo) part(this.code, matrixOf(p.code[0], this.ys[p.f] + .014 + upAt(L, p.f, ...p.code), p.code[1], 0), [1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, this.sheet); }
     if (people) { gl.uniform2f(u.snow, 0, 0); gl.uniform1f(u.facet, LOOK ? 0 : 1); people(this); gl.uniform1f(u.facet, 0); gl.uniform4f(u.paint, 0, 0, 0, 0); }

@@ -64,6 +64,14 @@ Talk.Pintu = {
     [['', 'Was checking if canteen samosas came out fresh. Should I pick two?']],
     [['', 'I like walking around once in a while. Gives my mind fresh ideas for the project.']],
   ],
+  // Visiting the badminton/volleyball court sideline (mostly watches & chats; prefers cricket)
+  badm: [
+    [['', 'Badminton? No bro, I am cricket person. Just watching these guys play for five minutes.']],
+    [['', 'This net is volleyball height yaar, smash goes straight into the wire.']],
+    [['', 'Dipu has good serve though. Tell him to play one over of cricket tomorrow.']],
+    [['', 'One bulb only for the whole court… budget campus life, bro.']],
+    [['', 'Everyone heads back before ten. Good exercise before dinner na?']],
+  ],
   // Shown something: polite, curious, checks in
   show: [
     [['Me', 'Look at this.'], .5, ['', 'Wait, where should I see? Oh, this screen. Looks really neat bro.']],
@@ -230,6 +238,7 @@ const Ponit = {
   dirty(c) { return (this.dirt.get(c.node) || 0) > .5; },
   askPool(p) {
     const T = Talk.Pintu;
+    if (p?.at === 'badmPintu') return T.badm;
     if (p?.at === 'ne') return T.askDesk;
     if (p?.at === 'myCabin') return T.askCabin;
     return T.askRoam;
@@ -241,7 +250,7 @@ const Ponit = {
   own(p = this.p) {
     const T = Talk.Pintu, at = p?.at || 'myCabin';
     const odd = this.n > 3 && random() < (Folk.awake ? .36 : .16);
-    const kind = odd ? 'odd' : at === 'myCabin' ? 'ownCabin' : at === 'ne' ? 'ownDesk' : 'ownRoam';
+    const kind = odd ? 'odd' : at === 'badmPintu' ? 'badm' : at === 'myCabin' ? 'ownCabin' : at === 'ne' ? 'ownDesk' : 'ownRoam';
     const all = T[kind], key = 'Pintu' + kind;
     const left = all.map((_, i) => i).filter(i => !Folk.told.has(key + i));
     if (!left.length) {
@@ -266,6 +275,10 @@ const Ponit = {
     // and only drops by the red chair beside the player (myCabin) occasionally — even less once things are done.
     const m = Sky.shown(), workHrs = (m >= 590 && m < 772) || (m >= 830 && m < 1012);
     const done = typeof Backend !== 'undefined' && Backend.finished;
+    if (p.at === 'badmPintu' || m >= 1028) {
+      if (this.VISIT_SPOTS.includes(p.sent)) p.sent = '';
+      return;
+    }
     if (!workHrs) {
       if (this.VISIT_SPOTS.includes(p.sent)) p.sent = '';
     } else if (!p.path && !p.legs?.length && !F.with?.g.includes(p)) {

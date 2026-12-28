@@ -122,6 +122,80 @@ const Talk = {
     dark: [{k: 'four', l: [['', 'Somebody wrote “4” on the inside of the cover. In every book on this shelf.']]}, {k: 'chair', l: [['', 'I looked for the yearbook. There’s a card in its place, and my name isn’t the last one on it.'], .6, ['', 'It’s a name I’ve heard today.']]}, {l: [['', 'This book was due back a year ago. The one who had it never came.']]}, {k: 'charger', l: [['', 'There’s a charger in the lost and found. Nobody dares to take it.']]}],
     taunt: [[['', 'Shh!']], [['', 'Say that to Mr. Saha.']], [['', 'I’m trying to fail this exam in peace.']]],
   },
+  after630: [
+    [['', 'Hey, why are you still here? Office closed at six.']],
+    [['', 'Wait — you didn’t go home? The bus left half an hour ago.']],
+    [['', 'Still on campus? Didn’t your work finish?']],
+    [['', 'Bro, it’s past six-thirty. Won’t you go home?']],
+    [['', 'You’re still here? Everyone from the Admin block left ages ago.']],
+    [['', 'Hey, why not come at midnight instead?']],
+  ],
+  after630Dark: [
+    [['', 'Still here? Even the staff don’t stay past six-thirty.']],
+    [['', 'Hey, why not come at midnight instead? Half the lights are out by then anyway.']],
+    [['', 'You’re staying late again? Don’t forget your charger this time.']],
+  ],
+  badminton: {
+    hi: [[['', 'Hey, want next game?']], [['', 'Come, one round before it gets too dark.']], [['', 'Watch the shuttle!']]],
+    ask: [
+      [['', 'We share the net with volleyball. A bit high for badminton, you get used to it.']],
+      [['', 'No playing at noon, too hot and everyone’s in class. Morning and evening only.']],
+      [['', 'Only that one bulb by the post works properly. Rest of the light comes from the road lamp.']],
+      [['', 'We wrap up before ten and walk back to the hostel.']],
+      [['', 'Dipu takes this way too seriously for a bent pole and half a court.']],
+    ],
+    dark: [
+      {l: [['', 'We leave before ten. Nobody wants to be out by that wall after ten.']]},
+      {l: [['', 'Those two lamps by the lawn never turn on. Even the electrician won’t come after dark.']]},
+      {k: 'walk', l: [['', 'Sometimes the shuttle lands on the grass and… stays still for a second too long.']]},
+    ],
+    taunt: [[['', 'Take a racket and try yourself, then.']], [['', 'Better than sitting in front of a screen all evening.']]],
+    busy: [
+      'Hey, I’m playing right now — don’t disturb!',
+      'Hold on, mid-rally! Talk to the guys waiting on the side.',
+      'Not now, 18–19! Ask me after this point.',
+      'Watch out, shuttle’s coming — wait till this game finishes!',
+    ],
+    cutIn: [
+      'Hey, match is on!',
+      'Side, side! You’ll get hit!',
+      'Careful — middle of the court!',
+      'Hold on, wait till the point finishes!',
+    ],
+    strayAsk: [
+      'Hey, pass that shuttle back!',
+      'Mind tossing that shuttle back over?',
+      'Shuttle’s right by your feet — toss it back!',
+    ],
+    strayThanks: [
+      'Thanks! Good throw.',
+      'Nice throw — want next game?',
+      'Cheers! Stand on the side if you want next turn.',
+    ],
+    lightOff: [
+      'Hey! Who turned off the light?!',
+      'Bro, switch it back on — can’t see the shuttle!',
+      'Arre, leave the switch alone! Match is on!',
+    ],
+    packUp: [
+      'We’re heading back to the hostel. You’re really staying here alone?',
+      'Packing up before ten — don’t stay out by that wall.',
+    ],
+    yourTurn: [
+      'Your turn! Step in — take my racket when you’re ready.',
+      'Alright, game’s over — you’re up next!',
+    ],
+  },
+  volleyball: {
+    hi: [[['', 'Six on the court, wait a minute!']], [['', 'Hey, join the next rotation?']]],
+    ask: [
+      [['', 'Usually it’s badminton here, tonight enough of us turned up for volleyball.']],
+      [['', 'Same net, same bent pipe. Works fine for a budget court.']],
+      [['', 'Packing up before ten so everyone gets back to the hostel in time.']],
+    ],
+    dark: [{l: [['', 'Don’t hit it past the dark corner lamp. Let it go.']]}],
+    taunt: [[['', 'Bold talk from outside the court.']]],
+  },
   plain: {
     hi: [[['', 'Hi.']], [['', 'Hello. Looking for someone?']], [['', 'Yes?']], [['', 'Good day.']]], ask: [[['', 'I’m only here for the printer.']], [['', 'Second door. Or the third.']], [['', 'The Wi-Fi? Ask for the password. Then ask again tomorrow.']], [['', 'Startup Centre is downstairs, on the left.']], [['', 'Is it one yet?']]],
     dark: [{k: 'walk', l: [['', 'It’s a drunk man. Everybody knows it’s a drunk man. We agreed on that.']]}, {l: [['', 'I never stay after six. Neither should you.']]}, {k: 'charger', l: [['', 'Is that your charger on the desk? Pack it. Pack it now, or you’ll forget.']]}, {l: [['', 'I hear the lift at night. I live eight kilometres away.']]}, {k: 'glasses', l: [['', 'Don’t buy dark glasses. Just… don’t.']]}, {l: [['', 'Somebody has moved my chair again. Always a little nearer to the wall.']]}, {k: 'chair', l: [['', 'We were all in the photo. Except… no. Forget it.']]}, {l: [['', 'I found my own handwriting on a note. “Don’t answer it.” Answer what?']]}],
@@ -145,16 +219,16 @@ const Talk = {
 };
 /** What lies about: another handful in other places on every visit. [who]: at the top; [k]: one of the things to know; [c]: the paper's colour. */
 const PAPERS = [
-  {t: 'Gather at 4.\nBring nothing that shines.', k: 'four', c: '#f3e58f'}, {who: 'Page from a diary', t: 'The names were read out again.\n\nThank God, I wasn’t the chosen one.\n\nI clapped with the others. I clapped the loudest.', k: 'four'}, {who: 'Note, folded twice', t: 'Meeting at 4 am. Gather for the sacrifice.\n\nThen burn this.', k: 'four', c: '#e9dcc0'},
+  {t: 'Gather at 4.\nBring nothing that shines.', k: 'four', c: '#f3e58f'}, {t: 'The names were read out again.\n\nThank God, I wasn’t the chosen one.\n\nI clapped with the others. I clapped the loudest.', k: 'four'}, {t: 'Meeting at 4 am. Gather for the sacrifice.\n\nThen burn this.', k: 'four', c: '#e9dcc0'},
   {t: 'DON’T FORGET YOUR CHARGER\nDON’T FORGET YOUR CHARGER\nDON’T FORGET YOUR CHA', k: 'charger', c: '#f3e58f'}, {who: 'Lost and found', t: 'Charger, white\nCharger, black\nCharger, black\nCharger, white, cable bitten\nUmbrella\nCharger\n\nNot collected: all', k: 'charger'}, {t: '3:03\n3:03\n3:03\nit isn’t the clock', k: '303', c: '#f7b8c8'},
   {who: 'Bet', t: 'I, Rana, will stand in the lobby at 3:03, alone, for one minute.\n\nStake: 200 and a biryani.\n\nResult: Rana has a headache.', k: '303'}, {who: 'Photo order', t: 'Group picture, as every year.\n10 chairs in front.\n9 people sitting.\n\nPlease don’t ask again whether that is a mistake.', k: 'chair'}, {t: 'who sits on the last chair?', k: 'chair', c: '#bfe3c6'},
-  {who: 'To the photographer', t: 'The glasses stay on.\nYes, also indoors.\nNo, the eyes can’t be “added later”.', k: 'glasses'}, {who: 'Seen by a security guard', t: '02:10  Light on second floor\n02:11  Light off\n02:11  Light on\n02:12  Waved\n02:12  It waved', k: 'walk'}, {t: 'IT IS A DRUNK MAN.\n(please tell visitors)', k: 'walk', c: '#f3e58f'},
+  {who: 'To the photographer', t: 'The glasses stay on.\nYes, also indoors.\nNo, the eyes can’t be “added later”.', k: 'glasses'}, {who: 'Security log', t: '02:10  Light on second floor\n02:11  Light off\n02:11  Light on\n02:12  Waved\n02:12  It waved', k: 'walk'}, {t: 'IT IS A DRUNK MAN.\n(please tell visitors)', k: 'walk', c: '#f3e58f'},
   {who: 'IT service desk', t: 'Ticket 303: “My phone switched itself on in the corridor and the noise stopped.”\n\nStatus: closed. Works as designed.', k: 'phone'}, {t: 'keep the phone ON\nkeep it ON\nit doesn’t like the voice', k: 'phone', c: '#bfd9f0'}, {who: 'Cleaning plan, second floor', t: 'Mon  footprints\nTue  footprints\nWed  footprints, small\nThu  nothing\nFri  handprints (ceiling)'},
-  {who: 'Library slip', t: '“Circuits for Beginners”\ntaken out: 27 December\ndue back: 27 December\n\nborrower: same as every year'}, {who: 'Shopping list', t: 'milk\nsoap\nbulbs\nblue lamp\nred lamp\nrope (long)\nbiscuits'}, {who: 'Letter, never sent', t: 'Ma, they are very kind to me here.\n\nThey asked for my measurements. They say it’s for a jacket.'}, {who: 'Attendance', t: 'present: 30\ncounted: 31\n\ncounted again: 31\n\nleft it at 30.'},
+  {who: 'Library slip', t: '“Circuits for Beginners”\ntaken out: 27 December\ndue back: 27 December\n\nborrower: same as every year'}, {who: 'Shopping list', t: 'milk\nsoap\nbulbs\nblue lamp\nred lamp\nrope (long)\nbiscuits'}, {t: 'Ma, they are very kind to me here.\n\nThey asked for my measurements. They say it’s for a jacket.'}, {who: 'Attendance', t: 'present: 30\ncounted: 31\n\ncounted again: 31\n\nleft it at 30.'},
   {t: 'If you can read this, you’re standing in its place.', c: '#f7b8c8'}, {who: 'Minutes', t: '1. Tea\n2. Parking\n3. The usual\n4. Date of the usual: as usual\n5. Any other business: none, please'}, {who: 'Survey', t: 'Do you feel safe at work?\n\n( ) yes\n( ) mostly\n( ) by day\n(x) who is asking'}, {who: 'Lift, service report', t: 'Called to floor 2 at 03:03 by nobody.\nReplaced button.\nCalled to floor 2 at 03:03 by nobody.\nReplaced technician.'},
-  {who: 'Birthday card', t: 'All the best from all of us!\n\n(below, in pencil)\nyou won’t need the calendar'}, {who: 'Phone message', t: 'For: you\nFrom: you\nTime: 03:03\nMessage: “Don’t come back for it.”', k: 'charger'}, {who: 'Homework', t: 'My weekend.\n\nI saw my teacher at the hostel fire. He did not see me. He was counting us.'}, {t: 'the washroom mirror is one second late', c: '#bfe3c6'},
-  {who: 'Tailor’s receipt', t: '1 jacket, blue\nmeasured from a photograph\nto be worn once'}, {who: 'Notice', t: 'The photo wall is not a list.\nPlease stop taking pictures of it.\n\nThe office', k: 'chair'}, {who: 'Bus timetable', t: 'arrives 09:45 to 10:00\nleaves 18:00\n\nThere is no bus after 18:00.\nIf there is a bus after 18:00, don’t get in.'}, {who: 'Torn page', t: '…always somebody who works late, somebody who is good at what they do, somebody nobody would…'},
+  {t: 'All the best from all of us!\n\nyou won’t need the calendar'}, {who: 'Phone message', t: 'For: you\nFrom: you\nTime: 03:03\nMessage: “Don’t come back for it.”', k: 'charger'}, {t: 'My weekend.\n\nI saw my teacher at the hostel fire. He did not see me. He was counting us.'}, {t: 'the washroom mirror is one second late', c: '#bfe3c6'},
+  {who: 'Tailor’s receipt', t: '1 jacket, blue\nmeasured from a photograph\nto be worn once'}, {who: 'Notice', t: 'The photo wall is not a list.\nPlease stop taking pictures of it.\n\nThe office', k: 'chair'}, {who: 'Bus timetable', t: 'arrives 09:45 to 10:00\nleaves 18:00\n\nThere is no bus after 18:00.\nIf there is a bus after 18:00, don’t get in.'}, {t: '…always somebody who works late, somebody who is good at what they do, somebody nobody would…'},
   {t: 'Mampi, did you lock up?\n\nM: yes\n\nThen who switched it on again?\n\nM: you wrote this', c: '#bfd9f0'}, {who: 'Weather log', t: 'cold on floor 2\ncold on floor 2\ncold on floor 2\nwarm on floor 2, smells of candles'}, {who: 'Test report, SmartQrNav', t: 'Route from gate to lobby: ok\nRoute from lobby to lift: ok\nRoute home: not found'}, {who: 'Test report, SmartQrNav', t: 'Obstacle detected: person\nObstacle detected: person\nRoom empty, says tester.\nObstacle detected: person, 0.4 m'},
-  {who: 'Exam paper, last question', t: '5. A corridor is 24 m long. Somebody walks behind you at exactly your speed.\n\nWhen do you turn round? (2 marks)'}, {t: 'they stop talking when I come in\nthey smile\nthey never used to smile', c: '#f7b8c8'}, {who: 'Inventory', t: 'chairs: 41\nchairs last year: 41\nbroken: 1\nbought: 1\nused: 1'}, {who: 'Recipe for tea', t: 'water, milk, two spoons of sugar.\n\nFor thirty people. For four in the morning.', k: 'four'}, {who: 'Seat plan', t: 'Joy: by the wall\nMampi: by the wall\nBikram: by the wall\nyou: by the door\n\n(they moved your desk in spring)'},
-  {who: 'Postcard', t: 'Greetings from home! Transfer went through. I sleep again.\n\nDon’t let them take your picture.', k: 'glasses'}, {who: 'Optician', t: '1 pair, dark, no strength\nfor: “the one of this year”\npaid by: office', k: 'glasses'}, {who: 'Sticker on a drawer', t: 'nothing in here\n(there was)', c: '#f3e58f'}, {who: 'Speech, draft', t: 'Dear colleagues, this year again one of us has given everything.\n\n~~literally~~'}, {t: 'I’m on leave until the 28th.\nNobody should be here on the night of the 27th.\nNobody told the new one.', c: '#bfd9f0'},
+  {t: '5. A corridor is 24 m long. Somebody walks behind you at exactly your speed.\n\nWhen do you turn round? (2 marks)'}, {t: 'they stop talking when I come in\nthey smile\nthey never used to smile', c: '#f7b8c8'}, {who: 'Inventory', t: 'chairs: 41\nchairs last year: 41\nbroken: 1\nbought: 1\nused: 1'}, {who: 'Recipe for tea', t: 'water, milk, two spoons of sugar.\n\nFor thirty people. For four in the morning.', k: 'four'}, {who: 'Seat plan', t: 'Joy: by the wall\nMampi: by the wall\nBikram: by the wall\nyou: by the door\n\n(they moved your desk in spring)'},
+  {t: 'Greetings from home! Transfer went through. I sleep again.\n\nDon’t let them take your picture.', k: 'glasses'}, {who: 'Optician', t: '1 pair, dark, no strength\nfor: “the one of this year”\npaid by: office', k: 'glasses'}, {t: 'nothing in here\n(there was)', c: '#f3e58f'}, {t: 'Dear colleagues, this year again one of us has given everything.\n\n~~literally~~'}, {t: 'I’m on leave until the 28th.\nNobody should be here on the night of the 27th.\nNobody told the new one.', c: '#bfd9f0'},
 ];

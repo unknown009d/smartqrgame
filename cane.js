@@ -155,6 +155,9 @@ const Cane = {
       (typeof Trap === 'undefined' || !Trap.hide) &&
       (typeof Desk === 'undefined' || !Desk.on) &&
       (typeof Pause === 'undefined' || !Pause.on) &&
+      (typeof Folk === 'undefined' || !Folk.with) &&
+      (typeof Wash === 'undefined' || !Wash.on) &&
+      !document.body.classList.contains('talking') &&
       !document.body.classList.contains('title') &&
       !document.body.classList.contains('touring') &&
       !document.body.classList.contains('given') &&

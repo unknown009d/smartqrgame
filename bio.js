@@ -2,8 +2,9 @@
 // Diegetic 3D wall-screen biometric attendance device rendered directly on the facepad model in WebGL.
 // Styled in the same hand-inked, warm matte cel-shaded palette as the rest of the campus so it feels physically
 // mounted on the lobby pillar instead of pasted from a separate digital screen.
-// Each punch session randomly succeeds on try 1 (sudden), 2, 3, or 4, and failures show varied red error messages
-// (keeping the intentional header text overflow & overlapping Hindi/English parser fault box).
+// Each punch session randomly succeeds on try 1 (sudden), 2, 3, or 4, and failures rotate between three styles:
+// varied red server/parser cards (keeping the intentional header overflow & overlapping Hindi/English fault box),
+// inline red scanner feedback, and a center Capture Error dialog with a bottom dark scanner toast pill.
 const Bio = {
   W: 512, H: 698,
   states: new Map(),
@@ -24,6 +25,12 @@ const Bio = {
     'Sensor damp. Wipe thumb and retry.',
     'Partial print detected. Try again.',
   ],
+  CAPTURE_ERRS: [
+    {title: 'Capture Error', line1: '720 - Device not ready -Pl connect', line2: 'Scanner! !', toast: 'Pl connect L1 Scanner'},
+    {title: 'Capture Error', line1: '700 - Capture timeout -Place finger', line2: 'again! !', toast: 'L1 Scanner timed out'},
+    {title: 'Capture Error', line1: '740 - Scanner disconnected -Check', line2: 'USB cable! !', toast: 'Pl reconnect L1 Scanner'},
+    {title: 'Capture Error', line1: '730 - RD Service busy -Wait and', line2: 'retry! !', toast: 'RD Service not ready'},
+  ],
 
   keyOf(o) {
     if (o?.id !== undefined && o?.id !== null) return String(o.id);
@@ -33,7 +40,7 @@ const Bio = {
     const k = this.keyOf(o);
     let st = this.states.get(k);
     if (!st) {
-      st = {tries: 0, needTries: 0, errIdx: 0, errMsg: '', failKind: '', phase: 'idle', agreed: false, idVal: '0313', exitTime: '', loadT: 0, loadDur: 0, spinT: 0, okT: 0, resetAt: 0, npc: false, x: o?.x ?? 0, v: o?.v ?? 0};
+      st = {tries: 0, needTries: 0, errIdx: 0, capIdx: -1, errMsg: '', failKind: '', phase: 'idle', agreed: false, idVal: '0313', exitTime: '', loadT: 0, loadDur: 0, spinT: 0, okT: 0, resetAt: 0, npc: false, x: o?.x ?? 0, v: o?.v ?? 0};
       this.states.set(k, st);
     }
     return st;
@@ -52,15 +59,51 @@ const Bio = {
     const ap = h >= 12 ? (upper ? 'PM' : 'pm') : (upper ? 'AM' : 'am');
     return `${h % 12 || 12}:${m} ${ap}`;
   },
+  pickCapture(st) {
+    const n = this.CAPTURE_ERRS.length;
+    if (n <= 1) return 0;
+    if (st.capIdx < 0) return random() < .55 ? 0 : 1 + floor(random() * (n - 1));
+    let next = floor(random() * (n - 1));
+    if (next >= st.capIdx) next++;
+    return next;
+  },
+  pickFail(st) {
+    const opts = ['caperr', 'neterr', 'err2'].filter(k => k !== st.failKind);
+    return opts[floor(random() * opts.length)];
+  },
+  applyFail(st, resetAt) {
+    const kind = this.pickFail(st);
+    if (kind === 'err2') {
+      st.agreed = true;
+      st.phase = 'err2';
+      st.failKind = 'err2';
+      st.errMsg = this.INLINE_ERRS[floor(random() * this.INLINE_ERRS.length)];
+      st.resetAt = resetAt;
+    } else if (kind === 'caperr') {
+      st.agreed = true;
+      st.capIdx = this.pickCapture(st);
+      st.phase = 'caperr';
+      st.failKind = 'caperr';
+      st.resetAt = resetAt;
+    } else {
+      let next = floor(random() * this.ERRORS.length);
+      if (next === st.errIdx && this.ERRORS.length > 1) next = (next + 1) % this.ERRORS.length;
+      st.errIdx = next;
+      st.phase = 'neterr';
+      st.failKind = 'neterr';
+      st.resetAt = resetAt;
+    }
+  },
   label(b) {
     const ph = this.stateOf(b?.o).phase;
     if (ph === 'modal') return 'Ok proceed';
+    if (ph === 'caperr') return 'OK';
     if (ph === 'neterr' || ph === 'err2') return 'Try again';
     if (ph === 'load' || ph === 'ok') return 'Scanning…';
     return 'Put finger';
   },
   resetState(st) {
-    st.tries = 0; st.needTries = 0; st.errIdx = 0; st.errMsg = ''; st.failKind = '';
+    st.tries = 0; st.needTries = 0; st.errIdx = 0; st.capIdx = -1; st.errMsg = ''; st.failKind = '';
     st.phase = 'idle'; st.agreed = false; st.exitTime = ''; st.npc = false;
     st.loadT = 0; st.loadDur = 0; st.spinT = 0; st.okT = 0; st.resetAt = 0;
   },
@@ -75,15 +118,7 @@ const Bio = {
     const st = this.stateOf(o);
     if (!st.npc && st.phase !== 'idle') return;
     st.npc = true; st.agreed = true;
-    if (random() < .42) {
-      st.phase = 'err2'; st.failKind = 'err2';
-      st.errMsg = this.INLINE_ERRS[floor(random() * this.INLINE_ERRS.length)];
-    } else {
-      let next = floor(random() * this.ERRORS.length);
-      if (next === st.errIdx && this.ERRORS.length > 1) next = (next + 1) % this.ERRORS.length;
-      st.errIdx = next; st.phase = 'neterr'; st.failKind = 'neterr';
-    }
-    st.resetAt = 1.6;
+    this.applyFail(st, 1.8);
   },
   npcOk(o) {
     if (!o || this.touch || (typeof Sky !== 'undefined' && Sky.powerOff())) return;
@@ -101,7 +136,14 @@ const Bio = {
       this.resetState(st);
       return;
     }
+    if (st.phase === 'caperr') {
+      st.phase = 'idle';
+      st.npc = false;
+      st.resetAt = st.tries ? 20 : 0;
+      return;
+    }
     if (st.phase === 'load' || st.phase === 'ok') return;
+    st.npc = false;
     if (st.tries === 0 || !st.needTries) st.needTries = this.pickNeed();
     st.tries++;
     st.phase = 'load';
@@ -154,20 +196,8 @@ const Bio = {
             st.resetAt = 20;
           } else {
             if (typeof Folk !== 'undefined') Folk.bioBeep?.(st.x, st.v, false);
-            if (st.failKind !== 'err2' && random() < .32) {
-              st.agreed = true;
-              st.phase = 'err2';
-              st.failKind = 'err2';
-              st.errMsg = this.INLINE_ERRS[floor(random() * this.INLINE_ERRS.length)];
-              st.resetAt = 18;
-            } else {
-              let next = floor(random() * this.ERRORS.length);
-              if (next === st.errIdx && this.ERRORS.length > 1) next = (next + 1) % this.ERRORS.length;
-              st.errIdx = next;
-              st.phase = 'neterr';
-              st.failKind = 'neterr';
-              st.resetAt = 20;
-            }
+            this.applyFail(st, 20);
+            if (st.phase === 'err2') st.resetAt = 18;
           }
         }
         continue;
@@ -190,9 +220,9 @@ const Bio = {
         }
         continue;
       }
-      if (st.phase === 'idle' || st.resetAt <= 0) continue;
+      if ((st.phase === 'idle' && !st.tries) || st.resetAt <= 0) continue;
       const far = !w || hypot(w.x - st.x, w.v - st.v) > 3.5;
-      if (far || st.phase !== 'modal' || st.npc) {
+      if (far || (st.phase !== 'modal' && st.phase !== 'idle') || st.npc) {
         st.resetAt -= dt;
         if (st.resetAt <= 0) this.resetState(st);
       }
@@ -204,7 +234,8 @@ const Bio = {
     const dead = off || (typeof Sky !== 'undefined' && Sky.powerOff());
     const id = this.keyOf(o), st = this.stateOf(o), nowStr = this.fmt12(true);
     const spin = !dead && st.phase === 'load' ? Math.floor(st.spinT * 8) % 12 : 0;
-    const sig = dead ? 'OFF' : `${st.npc ? 1 : 0}|${st.phase}|${st.agreed ? 1 : 0}|${st.idVal}|${nowStr}|${st.exitTime}|${spin}|${st.tries}|${st.phase === 'neterr' ? st.errIdx : st.phase === 'err2' ? st.errMsg : ''}`;
+    const detail = st.phase === 'neterr' ? st.errIdx : st.phase === 'caperr' ? st.capIdx : st.phase === 'err2' ? st.errMsg : '';
+    const sig = dead ? 'OFF' : `${st.npc ? 1 : 0}|${st.phase}|${st.agreed ? 1 : 0}|${st.idVal}|${nowStr}|${st.exitTime}|${spin}|${st.tries}|${detail}`;
     let entry = this.texs.get(id);
     if (!entry) {
       const c = document.createElement('canvas');
@@ -259,6 +290,20 @@ const Bio = {
     this.inkLine(g, x + w, y, x + w, y + h, lw, col, seed + 2.3);
     this.inkLine(g, x + w, y + h, x, y + h, lw, col, seed + 3.7);
     this.inkLine(g, x, y + h, x, y, lw, col, seed + 5.3);
+  },
+  pillPath(g, x, y, w, h, r) {
+    const rr = min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + rr, y);
+    g.lineTo(x + w - rr, y);
+    g.arcTo(x + w, y, x + w, y + rr, rr);
+    g.lineTo(x + w, y + h - rr);
+    g.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+    g.lineTo(x + rr, y + h);
+    g.arcTo(x, y + h, x, y + h - rr, rr);
+    g.lineTo(x, y + rr);
+    g.arcTo(x, y, x + rr, y, rr);
+    g.closePath();
   },
 
   paintOff(g, W, H) {
@@ -560,7 +605,94 @@ const Bio = {
       return;
     }
 
-    // 4c. "Special Night Shift" / "Goodbye" popup drawn in matte inked paper style
+    // 4c. Center Capture Error dialog + bottom dark scanner toast pill (hand-inked matte paper style)
+    if (st.phase === 'caperr') {
+      const cap = this.CAPTURE_ERRS[max(0, st.capIdx) % this.CAPTURE_ERRS.length];
+      g.fillStyle = 'rgba(22, 18, 14, 0.56)';
+      g.fillRect(0, 0, W, H);
+      const dx = 34, dy = 322, dw = 444, dh = 190;
+      g.fillStyle = 'rgba(18, 14, 10, 0.54)';
+      g.fillRect(dx + 7, dy + 8, dw, dh);
+      g.fillStyle = '#f2e8d6';
+      g.fillRect(dx, dy, dw, dh);
+      g.fillStyle = '#f8f1e4';
+      g.fillRect(dx, dy, dw, 9);
+      g.fillStyle = '#e4d5ba';
+      g.fillRect(dx, dy + dh - 9, dw, 9);
+      this.inkRect(g, dx, dy, dw, dh, 3.2, ink, 68);
+
+      // Top-left matte red [X] square badge
+      const ix = dx + 26, iy = dy + 24;
+      g.fillStyle = 'rgba(24, 18, 14, 0.28)';
+      g.fillRect(ix + 2, iy + 2, 30, 30);
+      g.fillStyle = '#c22c24';
+      g.fillRect(ix, iy, 30, 30);
+      g.fillStyle = '#971e18';
+      g.fillRect(ix, iy + 26, 30, 4);
+      this.inkRect(g, ix, iy, 30, 30, 2.2, ink, 69);
+      g.save();
+      g.strokeStyle = '#f5ede0'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(ix + 8, iy + 8); g.lineTo(ix + 22, iy + 22);
+      g.moveTo(ix + 22, iy + 8); g.lineTo(ix + 8, iy + 22);
+      g.stroke();
+      g.restore();
+
+      g.fillStyle = ink;
+      g.font = `700 24px ${sans}`;
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(cap.title, ix + 44, iy + 15.5);
+
+      g.fillStyle = '#28211b';
+      g.font = `600 18.5px ${sans}`;
+      g.fillText(cap.line1, dx + 26, dy + 86);
+      g.fillText(cap.line2, dx + 26, dy + 112);
+
+      g.fillStyle = '#246652';
+      g.font = `700 21px ${sans}`;
+      g.textAlign = 'right'; g.textBaseline = 'middle';
+      g.fillText('OK', dx + dw - 30, dy + dh - 28);
+
+      // Bottom dark rounded toast pill
+      const ty = 612, th = 42;
+      g.font = `600 16.5px ${sans}`;
+      const tw = max(210, min(W - 56, Math.ceil(g.measureText(cap.toast).width) + 64));
+      const tx = (W - tw) / 2, r = th / 2;
+      g.fillStyle = 'rgba(14, 10, 8, 0.48)';
+      this.pillPath(g, tx + 3, ty + 4, tw, th, r);
+      g.fill();
+      g.save();
+      this.pillPath(g, tx, ty, tw, th, r);
+      g.fillStyle = '#252a2f';
+      g.fill();
+      g.clip();
+      g.fillStyle = '#1a1e22';
+      g.fillRect(tx, ty + th - 10, tw, 10);
+      g.restore();
+      g.strokeStyle = '#14110e'; g.lineWidth = 2.4;
+      this.pillPath(g, tx, ty, tw, th, r);
+      g.stroke();
+
+      // Small scanner/device badge icon
+      const sx = tx + 18, sy = ty + 12;
+      g.fillStyle = '#e6dfd0';
+      g.fillRect(sx, sy, 18, 18);
+      g.strokeStyle = '#14110e'; g.lineWidth = 1.6;
+      g.strokeRect(sx, sy, 18, 18);
+      g.fillStyle = '#252a2f';
+      g.fillRect(sx + 3, sy + 3, 12, 7);
+      g.fillRect(sx + 7, sy + 12, 4, 3);
+
+      g.fillStyle = '#f2eadc';
+      g.font = `600 16.5px ${sans}`;
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(cap.toast, tx + 46, ty + th / 2 + 0.5);
+
+      this.paintPatina(g, W, H);
+      return;
+    }
+
+    // 4d. "Special Night Shift" / "Goodbye" popup drawn in matte inked paper style
     if (st.phase === 'modal') {
       g.fillStyle = 'rgba(22, 18, 14, 0.62)';
       g.fillRect(0, 0, W, H);
