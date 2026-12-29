@@ -32,6 +32,11 @@ const Answers = {
     ['I’ll catch it.', ['', 'Good. Don’t walk the road alone.'], {end: 1}],
     ['I might stay a bit longer.', ['', 'I wouldn’t advise that.'], {end: 1}],
   ],
+  '…Just remember. The night is ours.': [
+    ['What night?', ['', 'You’ll find out soon enough.'], {deed: 'bossKickFinal'}],
+    ['What do you mean “ours”?', ['', 'Some things don’t belong to the day.'], {deed: 'bossKickFinal'}],
+    ['Are you threatening me?', ['', 'No. Just reminding you.'], {deed: 'bossKickFinal'}],
+  ],
   // ---- Students outside and in the Library ----
   'Oh, hi. Are you the one with the app?': [['That’s me.', ['', 'It told me good morning. At four in the afternoon.']], ['Did it help you?', ['', 'It found the toilet. That’s more than the teachers do.']]],
   'My phone says turn right. It has said that since the gate.': [['Then you’ve been round four times.', ['', 'Five. I thought it knew something.']], ['Scan a code on the floor.', ['', 'Oh. I thought those were tiles.']]],

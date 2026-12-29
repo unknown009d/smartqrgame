@@ -278,7 +278,10 @@ const Wash = {
   basins() {
     if (this.of === Own.L) return this.taps; this.of = Own.L; const L = Own.L, P = Own.place, all = []; for (const o of L.objects) if (/^basins?$/.test(o.m)) {
       const m = L.objects.filter(q => q.m === 'mirror' && q.f === o.f && hypot(q.x - o.x, q.v - o.v) < .85)[0] || null, s = scaleOf(o), y = P.ys[o.f] + upAt(L, o.f, ...local(o, 0, .8));
-      const findStand = lx => { let p = null; for (let z = .45; z <= 1.15 && !p; z += .05) { const c = local(o, lx, z); if (!P.hit(...c, .22, y)) p = c; } return p || local(o, lx, .65 * s[2]); };
+      const findStand = lx => {
+        for (const ox of [0, .12, -.12, .24, -.24]) for (let z = .55; z <= 1.2; z += .05) { const c = local(o, lx + ox, z); if (!P.hit(...c, .30, y)) return c; }
+        return local(o, 0, .75 * s[2]);
+      };
       const stand = findStand(0), xs = o.m === 'basin' ? [0] : [0, -.7 * s[0], .7 * s[0]];
       const taps = xs.map(lx => { const sp = lx ? findStand(lx) : stand, tp = local(o, lx, (o.m === 'basin' ? -.02 : -.06) * s[2]), bv = local(o, lx, (o.m === 'basin' ? .02 : .03) * s[2]); return {lx, x: sp[0], v: sp[1], h: atan2(tp[0] - sp[0], tp[1] - sp[1]), tap: tp, bowl: [...bv, .142 * s[0], .142 * s[2] * (o.m === 'basin' ? .8 : 1), o.r * RAD]}; });
       const info = {o, f: o.f, y, x: stand[0], v: stand[1], h: atan2(o.x - stand[0], o.v - stand[1]), tap: taps[0].tap, bowl: taps[0].bowl, taps, hasMirror: !!m, room: Own.roomAt?.({x: stand[0], v: stand[1], f: o.f}) || null};

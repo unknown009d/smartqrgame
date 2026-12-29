@@ -20,7 +20,7 @@ const Pause = {
   get still() { return this.on && !this.dev && performance.now() - this.at > 500; },
   open(page = 'menu') { if (this.on || !this.w.may()) return; this.on = true; this.began = this.at = performance.now(); this.w.stop(); this.root.hidden = false; { const m = Sky.shown(); this.root.classList.toggle('dusk', m < 330 || m > 1080); } this.root.offsetWidth; document.body.classList.add('paused'); this.show(page); },
   /** [grab]: the mouse looks around again at once. */
-  close(grab = true) { if (!this.on) return; this.on = false; this.panel(false); this.page = ''; document.body.classList.remove('paused'); const dt = performance.now() - this.began; Sky.began += dt; Sky.pickAt += dt; setTimeout(() => { if (!this.on) this.root.hidden = true; }, 260); this.w.go(grab); },
+  close(grab = true) { if (!this.on) return; this.on = false; this.panel(false); this.page = ''; document.body.classList.remove('paused'); const now = performance.now(), dt = now - this.began; Sky.began = min(now, Sky.began + dt); Sky.pickAt = min(now, Sky.pickAt + dt); setTimeout(() => { if (!this.on) this.root.hidden = true; }, 260); this.w.go(grab); },
   panel(on) { this.dev = on; this.at = performance.now(); document.body.classList.toggle('menu', on); this.root.inert = on; if (on) document.querySelector('#menu button')?.focus({preventScroll: true}); },
   key(e) {
     const k = e.key.toLowerCase(), all = [...this.sheet.querySelectorAll('button:not(:disabled)')], i = all.indexOf(document.activeElement);

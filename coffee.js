@@ -11,8 +11,9 @@ const Coffee = {
   AUTO_AT: [-18.35, 12.76],
   PRO_AT: [-19.75, 12.74],
   GRIND_AT: [-20.44, 12.76],
-  MAT_AT: [-20.14, 12.66],
-  TAMPER_AT: [-20.02, 12.62],
+  MAT_AT: [-19.95, 12.64],
+  TAMPER_AT: [-19.81, 12.64],
+  MAT_Y_OFF: .46, // sits on top of the espresso machine cup warmer tray (completely visible!)
   GROUP_AT: [-19.59, 12.56],
   SHOT_AT: [-19.59, 12.48],
   WAND_AT: [-19.40, 12.52],
@@ -57,6 +58,11 @@ const Coffee = {
   steamT: 0,
   purgeT: 0,
   frothed: false,
+  pitcherMilk: false,
+  pitcherSteamed: false,
+  steamReturnPitcher: false,
+  milkPourT: 0,
+  milkCupT: 0,
   aimId: '',
   aimT: 0,
 
@@ -195,6 +201,8 @@ const Coffee = {
     this.pfTamped = false; this.tampAnimT = 0; this.lockAnimT = 0;
     this.trayCup = ''; this.brewT = 0; this.brewed = false; this.brewBean = ''; this.flushT = 0;
     this.pressure = 0; this.steamT = 0; this.purgeT = 0; this.frothed = false;
+    this.pitcherMilk = false; this.pitcherSteamed = false; this.steamReturnPitcher = false;
+    this.milkPourT = 0; this.milkCupT = 0;
     this.aimId = ''; this.aimT = 0;
     this.autoPour = 0; this.autoOn = false; this.autoDrink = 'coffee';
     this.waterPour = 0; this.waterOn = false; this.waterFloor = -1;
@@ -381,9 +389,62 @@ const Coffee = {
     this.tone(320, 440, .10, .05, 'sine');
     this.burst(3.8, 1700, 1050, .055, 1.4, .08);
   },
+  takeMilk() {
+    if (this.steamT > 0 || this.milkPourT > 0 || this.milkCupT > 0) return;
+    if (this.pfState === 'held') { if (this.pfDose < .05) this.pfState = 'mat'; else { this.say('Put the portafilter down first.'); return; } }
+    this.heldTool = 'milk'; this.heldBean = '';
+    this.syncToolClass();
+    this.tone(240, 320, .07, .04, 'sine');
+  },
+  putMilkBack() {
+    if (this.heldTool !== 'milk') return;
+    this.heldTool = '';
+    this.syncToolClass();
+    this.tone(220, 170, .06, .035, 'sine');
+  },
+  pourMilkIntoPitcher() {
+    if (this.heldTool !== 'milk' || this.steamT > 0 || this.milkPourT > 0) return;
+    this.pitcherMilk = true;
+    this.pitcherSteamed = false;
+    this.milkPourT = 1.05;
+    this.heldTool = '';
+    this.syncToolClass();
+    this.burst(.95, 620, 340, .055, 1.3, .04);
+  },
+  takePitcher() {
+    if (this.steamT > 0 || this.milkPourT > 0 || this.milkCupT > 0) return;
+    if (this.pfState === 'held') { if (this.pfDose < .05) this.pfState = 'mat'; else { this.say('Put the portafilter down first.'); return; } }
+    this.heldTool = 'pitcher'; this.heldBean = '';
+    this.syncToolClass();
+    this.tone(310, 420, .06, .035, 'sine');
+  },
+  putPitcherDown() {
+    if (this.heldTool !== 'pitcher') return;
+    this.heldTool = '';
+    this.syncToolClass();
+    this.tone(280, 210, .06, .035, 'sine');
+  },
+  pourMilkOverCup() {
+    if (this.heldTool !== 'pitcher' || !this.pitcherMilk || !this.trayCup || this.brewT > 0 || this.steamT > 0 || this.milkCupT > 0) return;
+    this.milkCupT = 1.1;
+    this.frothed = true;
+    this.pitcherMilk = false;
+    this.pitcherSteamed = false;
+    this.heldTool = '';
+    this.syncToolClass();
+    this.burst(1.0, 560, 300, .055, 1.2, .05);
+  },
   steamWand() {
     if (this.steamT > 0 || this.purgeT > 0) return;
-    if (this.brewed && this.trayCup && this.trayCup !== 'espresso' && !this.frothed) {
+    if (this.pitcherMilk && !this.pitcherSteamed) {
+      if (this.heldTool === 'pitcher') { this.heldTool = ''; this.steamReturnPitcher = true; this.syncToolClass(); }
+      else this.steamReturnPitcher = false;
+      this.steamT = 2.8;
+      this.startSteamSound(.085);
+      if (typeof Haunt !== 'undefined' && Haunt.on && typeof Trap !== 'undefined') Trap.hear(...this.WAND_AT, this.FLOOR);
+    } else if (this.brewed && this.trayCup && this.trayCup !== 'espresso' && !this.frothed && !this.pitcherMilk) {
+      this.pitcherMilk = true;
+      this.steamReturnPitcher = false;
       this.steamT = 2.8;
       this.startSteamSound(.085);
       if (typeof Haunt !== 'undefined' && Haunt.on && typeof Trap !== 'undefined') Trap.hear(...this.WAND_AT, this.FLOOR);
@@ -500,6 +561,13 @@ const Coffee = {
     Bag.unequipAll?.({quiet: true});
     if (typeof Folk !== 'undefined' && Folk.errand === 'carry') Folk.errand = 'coffee';
     const sn = sin(w.h), cs = cos(w.h);
+    // Track if the player is aiming toward the Boss on the 2nd floor so the Assistant doesn't accidentally eat the throw
+    let aimedAtBoss = false;
+    if ((w.f || 0) === 2 && typeof Folk !== 'undefined' && Folk.by?.Director && !Folk.by.Director.off) {
+      const dir = Folk.by.Director;
+      const dx = dir.x - w.x, dv = dir.v - w.v, dist = hypot(dx, dv);
+      if (dist < 8.5 && abs(ang(atan2(dx, dv) - w.h)) < .62) aimedAtBoss = true;
+    }
     const pitch = -(w.tilt ?? 0); // positive = looking up, negative = looking down
     const thrownUp = pitch > .35;
     let horiz = 3.2, vy = 1.05;
@@ -526,6 +594,7 @@ const Coffee = {
       hitSelf: false,
       hitNpc: false,
       thrownByPlayer: true,
+      aimedAtBoss,
       cupType, drink, roast, fill, fromBoss,
       landed: false, scoldedBy: '', scoldAt: 0, reminded: false, resolved: false,
     });
@@ -555,13 +624,31 @@ const Coffee = {
       }
       this.bossCupHits++;
       Folk.lines = []; Folk.line = 0; Folk.now = null;
-      if (aidNear) {
-        if (this.bossCupHits >= 2) {
-          Folk.say([p.name, 'What is this? Again?'], .35, [aid.name, 'That’s too much now. Out, before we complain.']);
+      if (this.bossCupHits >= 3) {
+        // 3rd throw (after the 2.5h ban & firing warning): unlock the eerie "night is ours" exchange
+        p.gesture = '';
+        p.gestureT = 0;
+        p.kickedT = 40;
+        Folk.awake = true;
+        Folk.know.add('nightOurs');
+        Folk.bossFinalKickT = 14;
+        Folk.faces(p, w, 10, ['Boss', '…Just remember. The night is ours.']);
+        return;
+      }
+      if (this.bossCupHits === 2) {
+        // 2nd throw: Assistant pulls player out and locks both Director entry doors + Conference Room for 2.5 in-game hours
+        p.kickedT = 40;
+        if (aidNear) {
+          Folk.say([p.name, 'Enough. Get him out of here.'], .3, [aid.name, 'Come out. Right now.']);
         } else {
-          const [aLine, bLine] = pick(this.CUP_LINES.boss);
-          Folk.say([p.name, 'What is this?'], .3, [aid.name, aLine], .25, [p.name, bLine]);
+          Folk.say([p.name, 'Enough. Get out of my office right now.']);
         }
+        Folk.bossKickSoon = 1.9;
+        return;
+      }
+      if (aidNear) {
+        const [aLine, bLine] = pick(this.CUP_LINES.boss);
+        Folk.say([p.name, 'What is this?'], .3, [aid.name, aLine], .25, [p.name, bLine]);
       } else {
         Folk.say([p.name, 'What is this?'], .3, [p.name, pick(this.CUP_LINES.bossSolo)]);
       }
@@ -644,11 +731,14 @@ const Coffee = {
             c.vx = (random() - .5) * .9; c.vv = (random() - .5) * .9;
           }
         }
-        // NPC hit check (Boss gets angry + gesture + Assistant rages; others get annoyed)
+        // NPC hit check (check Director first and spare Assistant when aiming at Boss)
         if (!c.hitNpc && c.age > .08 && c.thrownByPlayer && !(typeof Haunt !== 'undefined' && Haunt.on) && typeof Folk !== 'undefined' && Array.isArray(Folk.all)) {
-          for (const p of Folk.all) {
+          const dir = Folk.by?.Director;
+          const ordered = dir ? [dir, ...Folk.all.filter(q => q !== dir)] : Folk.all;
+          for (const p of ordered) {
             if (!p || p.off || (p.f ?? 0) !== c.f || abs((p.y ?? 0) - floorY) > 1.3) continue;
-            const hr = p.id === 'Director' ? .72 : .54;
+            if (p.id === 'Assistant' && c.f === 2 && (c.aimedAtBoss || (dir && !dir.off && dir.f === 2 && hypot(dir.x - c.x, dir.v - c.v) < 5.5))) continue;
+            const hr = p.id === 'Director' ? .82 : .54;
             if (hypot(c.x - p.x, c.v - p.v) < hr && ny >= (p.y ?? 0) + .35 && ny <= (p.y ?? 0) + 1.88) {
               c.hitNpc = true;
               c.hadFill = c.fill > .05;
@@ -765,6 +855,30 @@ const Coffee = {
     }
     return this.npcDesks = out;
   },
+  findTables(w) {
+    if (!w || typeof Own === 'undefined' || !Own.L) return [];
+    const npcDesks = this.findNpcDesks().filter(d => d.f === w.f);
+    const out = [];
+    for (const o of Own.L.objects) {
+      if (o.f !== w.f || !/^(table|table2|table3|desk|readingdesk|pcdesk|frontdesk|sidetop|clothtable|utable|blackdesk|boarddesk|execdesk|coffeetable|slab|posh_slab)$/.test(o.m)) continue;
+      if (hypot(o.x - w.x, o.v - w.v) > 2.6) continue;
+      const e = typeof made === 'function' ? made(Own.L, o) : null;
+      if (!e?.box) continue;
+      const s = typeof scaleOf === 'function' ? scaleOf(o) : [1, 1, 1];
+      const bx1 = e.box[0] * s[0], bx2 = e.box[3] * s[0], bv1 = e.box[2] * s[2], bv2 = e.box[5] * s[2];
+      const rad = o.r * RAD, cs = cos(rad), sn = sin(rad);
+      const dx = w.x - o.x, dv = w.v - o.v;
+      const lx = cl(dx * cs - dv * sn, bx1 + .14, bx2 - .14);
+      const lv = cl(dx * sn + dv * cs, bv1 + .14, bv2 - .14);
+      const cx = o.x + lx * cs + lv * sn, cv = o.v - lx * sn + lv * cs;
+      if (npcDesks.some(d => hypot(d.x - cx, d.v - cv) < .55)) continue;
+      if (this.deskCups.some(c => c.f === w.f && hypot(c.x - cx, c.v - cv) < .28)) continue;
+      const topH = cl((e.box[4] ?? .76) * s[1], .38, 1.12);
+      const y = (typeof footOf === 'function' ? footOf(Own.L, o, Own.ys) : w.y) + topH;
+      out.push({npcId: '', name: '', f: w.f, x: cx, y, v: cv, h: rad, generic: true});
+    }
+    return out;
+  },
   placeOnDesk(d, w) {
     if (typeof Bag === 'undefined' || Bag.held !== 'coffee') return;
     const m = Bag.coffeeMeta || {};
@@ -772,13 +886,14 @@ const Coffee = {
     const sipped = !!m.sipped || fill < .92;
     this.deskCups.push({
       id: Date.now() + random(),
-      npcId: d.npcId, name: d.name, f: d.f,
+      npcId: d.npcId || '', name: d.name || '', f: d.f,
       x: d.x, y: d.y, v: d.v, h: d.h,
       cupType: m.cupType || 'paper',
       drink: m.drink === 'water' ? 'water' : m.drink === 'tea' ? 'tea' : 'coffee',
       roast: m.roast || '',
       fill, sipped,
-      state: 'placed', msgMode: '', noticeIn: 14 + random() * 12,
+      generic: !!d.generic,
+      state: d.generic ? 'noticed' : 'placed', msgMode: '', noticeIn: 14 + random() * 12,
     });
     Bag.drop('coffee');
     Bag.unequipAll?.({quiet: true});
@@ -986,11 +1101,18 @@ const Coffee = {
     } else if (this.ghostHissT <= 0) {
       this.pressure = max(0, this.pressure - dt * .9);
     }
-    // Steam wand cycle & purge
+    // Steam wand cycle, milk pours & purge
+    if (this.milkPourT > 0) this.milkPourT = max(0, this.milkPourT - dt);
+    if (this.milkCupT > 0) this.milkCupT = max(0, this.milkCupT - dt);
     if (this.steamT > 0) {
       this.steamT = max(0, this.steamT - dt);
       if (this.steamT === 0) {
-        this.frothed = true;
+        this.pitcherSteamed = true;
+        if (this.steamReturnPitcher && !this.heldTool) {
+          this.heldTool = 'pitcher';
+          this.syncToolClass();
+        }
+        this.steamReturnPitcher = false;
         this.stopAudio();
         this.tone(820, 1080, .12, .045, 'sine');
       }
@@ -1069,16 +1191,16 @@ const Coffee = {
         : () => this.startGrind();
       aimTry('grinder', this.GRIND_AT[0], this.GRIND_AT[1], .30, 1.95, gTxt, gFn);
 
-      // Portafilter on tamping mat (or put back if holding empty)
+      // Portafilter on tamping mat (on top of espresso machine — visible & easy to grab)
       if (this.pfState === 'mat') {
-        aimTry('portafilter', this.MAT_AT[0], this.MAT_AT[1], .08, 1.85, 'Take portafilter', () => this.takePortafilter());
+        aimTry('portafilter', this.MAT_AT[0], this.MAT_AT[1], this.MAT_Y_OFF + .06, 2.0, 'Take portafilter', () => this.takePortafilter());
       } else if (this.pfState === 'held' && this.pfDose < .05) {
-        aimTry('portafilter', this.MAT_AT[0], this.MAT_AT[1], .08, 1.85, 'Set portafilter down', () => this.putDownPortafilter());
+        aimTry('portafilter', this.MAT_AT[0], this.MAT_AT[1], this.MAT_Y_OFF + .06, 2.0, 'Set portafilter down', () => this.putDownPortafilter());
       }
 
-      // Tamper on mat
+      // Tamper on mat (on top of espresso machine beside portafilter)
       if (this.pfState === 'held' && this.pfDose >= .95 && !this.pfTamped) {
-        aimTry('tamper', this.TAMPER_AT[0], this.TAMPER_AT[1], .12, 1.85, 'Tamp coffee puck', () => this.tampPortafilter());
+        aimTry('tamper', this.TAMPER_AT[0], this.TAMPER_AT[1], this.MAT_Y_OFF + .09, 2.0, 'Tamp coffee puck', () => this.tampPortafilter());
       }
 
       // Group head (lock portafilter OR knock out spent puck)
@@ -1094,8 +1216,10 @@ const Coffee = {
         aimTry('cup_' + c.id, c.pos[0], c.pos[1], .14, 1.95, this.trayCup === c.id ? `Return ${c.name}` : `Place ${c.name}`, () => this.placeCup(c.id));
       }
 
-      // Finished cup on drip tray
-      if (this.trayCup && this.brewed && this.brewT <= 0 && this.steamT <= 0) {
+      // Finished cup on drip tray (pour steamed milk over it when holding milk pitcher!)
+      if (this.trayCup && this.heldTool === 'pitcher' && this.pitcherMilk && this.brewT <= 0 && this.steamT <= 0) {
+        aimTry('traycup', this.GROUP_AT[0], this.GROUP_AT[1] - .02, .16, 1.95, this.pitcherSteamed ? 'Pour steamed milk' : 'Pour milk', () => this.pourMilkOverCup());
+      } else if (this.trayCup && this.brewed && this.brewT <= 0 && this.steamT <= 0) {
         aimTry('traycup', this.GROUP_AT[0], this.GROUP_AT[1] - .02, .16, 1.95, `Take ${this.CUPS[this.trayCup]?.name || 'coffee'}`, () => this.takeTrayCup());
       }
 
@@ -1106,9 +1230,27 @@ const Coffee = {
         : 'Pull espresso shot';
       aimTry('shotbtn', this.SHOT_AT[0], this.SHOT_AT[1], .09, 1.9, sTxt, () => this.pullShot());
 
-      // Steam wand / milk pitcher
+      // xmul MILK carton (pick up / return)
+      if (this.heldTool === 'milk') {
+        aimTry('milk', this.MILK_AT[0], this.MILK_AT[1], .16, 1.95, 'Put milk back', () => this.putMilkBack());
+      } else if (this.milkPourT <= 0) {
+        aimTry('milk', this.MILK_AT[0], this.MILK_AT[1], .16, 1.95, 'Take xmul milk', () => this.takeMilk());
+      }
+
+      // Stainless milk pitcher (pour milk in, pick up, or set down)
+      if (this.heldTool === 'milk') {
+        aimTry('pitcher', this.PITCHER_AT[0], this.PITCHER_AT[1], .10, 1.95, 'Pour milk into pitcher', () => this.pourMilkIntoPitcher());
+      } else if (this.heldTool === 'pitcher') {
+        aimTry('pitcher', this.PITCHER_AT[0], this.PITCHER_AT[1], .10, 1.95, 'Set pitcher down', () => this.putPitcherDown());
+      } else if (this.steamT <= 0) {
+        const pTxt = this.pitcherSteamed ? 'Take steamed milk' : 'Take milk pitcher';
+        aimTry('pitcher', this.PITCHER_AT[0], this.PITCHER_AT[1], .10, 1.95, pTxt, () => this.takePitcher());
+      }
+
+      // Steam wand
       const wTxt = this.steamT > 0 ? 'Steaming milk…'
-        : (this.brewed && this.trayCup && this.trayCup !== 'espresso' && !this.frothed) ? 'Steam milk'
+        : (this.pitcherMilk && !this.pitcherSteamed) ? 'Steam milk'
+        : (this.brewed && this.trayCup && this.trayCup !== 'espresso' && !this.frothed && !this.pitcherMilk) ? 'Steam milk'
         : 'Purge steam wand';
       aimTry('steamwand', this.WAND_AT[0], this.WAND_AT[1], .22, 1.9, wTxt, () => this.steamWand());
 
@@ -1146,12 +1288,15 @@ const Coffee = {
         try_(-15.81, 14.19, w.y, 1.95, {p: [-15.81, w.y + 1.05, 14.19], text: this.waterOn ? 'Filling…' : (hasCup ? 'Refill water' : 'Get water'), do: () => this.startWater(w)});
       }
     }
-    // Place held cup on an NPC's desk, or pick up a cup previously left on a desk
+    // Place held cup on an NPC's desk or any regular table/desk, or pick up a placed cup
     if (!(typeof Haunt !== 'undefined' && Haunt.on)) {
       if (typeof Bag !== 'undefined' && Bag.held === 'coffee') {
         for (const d of this.findNpcDesks()) {
           if (d.f !== w.f || this.deskCups.some(c => c.npcId === d.npcId)) continue;
           try_(d.x, d.v, w.y, 2.0, {p: [d.x, d.y + .14, d.v], text: `Place cup on ${d.name}’s desk`, do: () => this.placeOnDesk(d, w)});
+        }
+        for (const t of this.findTables(w)) {
+          try_(t.x, t.v, w.y, 1.9, {p: [t.x, t.y + .14, t.v], text: 'Place cup', do: () => this.placeOnDesk(t, w)});
         }
       }
       if (typeof Bag !== 'undefined' && !Bag.has('coffee')) {
@@ -1182,16 +1327,20 @@ const Coffee = {
       if (this.pfState === 'held' && this.groundBean && this.pfDose < .95) return {p: [this.GRIND_AT[0], cy + .30, this.GRIND_AT[1]], text: 'Dose grounds into portafilter', do: () => this.dosePortafilter()};
       if (this.hopperBean && !this.groundBean) return {p: [this.GRIND_AT[0], cy + .30, this.GRIND_AT[1]], text: 'Grind beans', do: () => this.startGrind()};
     }
-    if (this.pfState === 'mat' && at(this.MAT_AT[0], this.MAT_AT[1], 1.8, .9)) { this.setAim('portafilter'); return {p: [this.MAT_AT[0], cy + .08, this.MAT_AT[1]], text: 'Take portafilter', do: () => this.takePortafilter()}; }
-    if (this.pfState === 'held' && this.pfDose >= .95 && !this.pfTamped && at(this.TAMPER_AT[0], this.TAMPER_AT[1], 1.85, .9)) { this.setAim('tamper'); return {p: [this.TAMPER_AT[0], cy + .12, this.TAMPER_AT[1]], text: 'Tamp coffee puck', do: () => this.tampPortafilter()}; }
+    if (this.pfState === 'mat' && at(this.MAT_AT[0], this.MAT_AT[1], 1.95, .95)) { this.setAim('portafilter'); return {p: [this.MAT_AT[0], cy + this.MAT_Y_OFF + .06, this.MAT_AT[1]], text: 'Take portafilter', do: () => this.takePortafilter()}; }
+    if (this.pfState === 'held' && this.pfDose >= .95 && !this.pfTamped && at(this.TAMPER_AT[0], this.TAMPER_AT[1], 1.95, .95)) { this.setAim('tamper'); return {p: [this.TAMPER_AT[0], cy + this.MAT_Y_OFF + .09, this.TAMPER_AT[1]], text: 'Tamp coffee puck', do: () => this.tampPortafilter()}; }
     if (this.pfState === 'held' && at(this.GROUP_AT[0], this.GROUP_AT[1], 1.9, .9)) { this.setAim('grouphead'); return {p: [this.GROUP_AT[0], cy + .28, this.GROUP_AT[1]], text: 'Lock portafilter', do: () => this.lockPortafilter()}; }
     for (const c of Object.values(this.CUPS)) {
       if (this.trayCup === c.id && this.brewed) continue;
       if (at(c.pos[0], c.pos[1], 1.85, .85)) { this.setAim('cup_' + c.id); return {p: [c.pos[0], cy + .14, c.pos[1]], text: `Place ${c.name}`, do: () => this.placeCup(c.id)}; }
     }
+    if (this.trayCup && this.heldTool === 'pitcher' && this.pitcherMilk && this.brewT <= 0 && this.steamT <= 0 && at(this.GROUP_AT[0], this.GROUP_AT[1], 1.9, .9)) { this.setAim('traycup'); return {p: [this.GROUP_AT[0], cy + .16, this.GROUP_AT[1] - .02], text: this.pitcherSteamed ? 'Pour steamed milk' : 'Pour milk', do: () => this.pourMilkOverCup()}; }
     if (this.trayCup && this.brewed && this.brewT <= 0 && at(this.GROUP_AT[0], this.GROUP_AT[1], 1.9, .9)) { this.setAim('traycup'); return {p: [this.GROUP_AT[0], cy + .16, this.GROUP_AT[1] - .02], text: `Take ${this.CUPS[this.trayCup]?.name || 'coffee'}`, do: () => this.takeTrayCup()}; }
     if (at(this.SHOT_AT[0], this.SHOT_AT[1], 1.85, .9) && this.pfState === 'locked' && this.trayCup && !this.brewed) { this.setAim('shotbtn'); return {p: [this.SHOT_AT[0], cy + .09, this.SHOT_AT[1]], text: 'Pull espresso shot', do: () => this.pullShot()}; }
-    if (at(this.WAND_AT[0], this.WAND_AT[1], 1.85, .9)) { this.setAim('steamwand'); return {p: [this.WAND_AT[0], cy + .22, this.WAND_AT[1]], text: 'Purge steam wand', do: () => this.steamWand()}; }
+    if (this.heldTool === 'milk' && at(this.PITCHER_AT[0], this.PITCHER_AT[1], 1.9, .9)) { this.setAim('pitcher'); return {p: [this.PITCHER_AT[0], cy + .10, this.PITCHER_AT[1]], text: 'Pour milk into pitcher', do: () => this.pourMilkIntoPitcher()}; }
+    if (this.heldTool !== 'milk' && this.milkPourT <= 0 && at(this.MILK_AT[0], this.MILK_AT[1], 1.9, .9)) { this.setAim('milk'); return {p: [this.MILK_AT[0], cy + .16, this.MILK_AT[1]], text: 'Take xmul milk', do: () => this.takeMilk()}; }
+    if (this.heldTool === '' && this.steamT <= 0 && at(this.PITCHER_AT[0], this.PITCHER_AT[1], 1.9, .9)) { this.setAim('pitcher'); return {p: [this.PITCHER_AT[0], cy + .10, this.PITCHER_AT[1]], text: this.pitcherSteamed ? 'Take steamed milk' : 'Take milk pitcher', do: () => this.takePitcher()}; }
+    if (at(this.WAND_AT[0], this.WAND_AT[1], 1.85, .9)) { this.setAim('steamwand'); return {p: [this.WAND_AT[0], cy + .22, this.WAND_AT[1]], text: (this.pitcherMilk && !this.pitcherSteamed) ? 'Steam milk' : 'Purge steam wand', do: () => this.steamWand()}; }
     if (at(this.AUTO_AT[0], this.AUTO_AT[1], 1.8, .9)) { this.setAim('auto_coffee'); return {p: [this.AUTO_AT[0], cy + .30, this.AUTO_AT[1]], text: 'Check dispenser', do: () => this.startAuto(w, 'coffee')}; }
     if (typeof Bag !== 'undefined' && !Bag.has('coffee')) {
       for (const c of this.litterCups) {
@@ -1399,16 +1548,17 @@ const Coffee = {
       r.bar([gx, baseY + .14, gv - .12], [gx, baseY + .04, gv - .14], .012, bc, .022);
     }
 
-    // 4. Tamping mat, physical portafilter (on mat OR twist-locked on group head), and tamper
-    const [mx, mv] = this.MAT_AT, [tx, tv] = this.TAMPER_AT;
-    r.cube(mx + .06, baseY, mv, .26, .008, .18, PI, [.11, .11, .13]);
+    // 4. Tamping mat, smooth hollow portafilter (on top of espresso machine OR twist-locked on group head), and tamper
+    const [mx, mv] = this.MAT_AT, [tx, tv] = this.TAMPER_AT, my = baseY + this.MAT_Y_OFF;
+    r.cube(mx + .07, my, mv, .26, .008, .14, PI, [.11, .11, .13]);
     if (this.pfState === 'mat') {
-      if (this.aimId === 'portafilter') ring(mx, mv, .085, baseY + .010);
-      r.bar([mx, baseY + .012, mv], [mx, baseY + .044, mv], .032, [.78, .80, .82], .035);
-      r.bar([mx + .03, baseY + .028, mv], [mx + .13, baseY + .024, mv - .08], .013, [.11, .11, .13], .010);
+      if (this.aimId === 'portafilter') ring(mx, mv, .078, my + .010);
+      const pfM = this.getPfMesh(r);
+      r.bar([mx + .035, my + .034, mv - .015], [mx + .125, my + .028, mv - .095], .012, [.11, .11, .13], .010);
+      r.put(pfM, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, mx, my + .034, -mv, 1], [1, 1, 1], [.78, .81, .85]);
       if (this.pfDose > .05) {
         const bc = this.BEANS[this.pfBean || 'xestle']?.col || [.16, .08, .04];
-        r.orb(mx, baseY + (this.pfTamped ? .040 : .052), mv, .029, this.pfTamped ? .008 : .018, bc);
+        r.orb(mx, my + (this.pfTamped ? .048 : .058), mv, .031, this.pfTamped ? .008 : .018, bc);
       }
     } else if (this.pfState === 'locked') {
       const [gpx, gpv] = this.GROUP_AT;
@@ -1416,30 +1566,46 @@ const Coffee = {
       r.bar([gpx, baseY + .21, gpv], [gpx, baseY + .242, gpv], .038, [.78, .80, .82], .040);
       r.bar([gpx + sin(a) * .03, baseY + .22, gpv - cos(a) * .03], [gpx + sin(a) * .16, baseY + .205, gpv - cos(a) * .16], .014, [.11, .11, .13], .011);
     }
-    if (this.aimId === 'tamper') ring(tx, tv, .055, baseY + .010);
+    if (this.aimId === 'tamper') ring(tx, tv, .052, my + .010);
     const tampDip = this.tampAnimT > 0 ? sin(this.tampAnimT * PI) * .045 : 0;
-    r.bar([tx, baseY + .008 + tampDip, tv], [tx, baseY + .024 + tampDip, tv], .028, steel, .028);
-    r.bar([tx, baseY + .024 + tampDip, tv], [tx, baseY + .095 + tampDip, tv], .014, [.36, .20, .12], .022);
+    r.bar([tx, my + .008 + tampDip, tv], [tx, my + .024 + tampDip, tv], .028, steel, .028);
+    r.bar([tx, my + .024 + tampDip, tv], [tx, my + .095 + tampDip, tv], .014, [.36, .20, .12], .022);
 
     // 5. Highlight rings for group head, shot button, steam wand
     if (this.aimId === 'grouphead') ring(this.GROUP_AT[0], this.GROUP_AT[1], .075, baseY + .245);
     if (this.aimId === 'shotbtn') ring(this.SHOT_AT[0], this.SHOT_AT[1], .045, baseY + .088);
     if (this.aimId === 'steamwand') ring(this.WAND_AT[0], this.WAND_AT[1], .065, baseY + .11);
 
-    // 6. Stainless milk pitcher next to steam wand (tilts underneath during steaming!)
+    // 6. Stainless milk pitcher next to steam wand (docks under wand while steaming; hides while held)
     const [ptx, ptv] = this.PITCHER_AT;
+    if (this.aimId === 'pitcher' && this.heldTool !== 'pitcher') ring(ptx, ptv, .058, baseY + .008);
     if (this.steamT > 0) {
       const wx = this.WAND_AT[0], wv = this.WAND_AT[1], wob = calm ? 0 : sin(this.t * 16) * .004;
       r.bar([wx + wob, baseY + .065, wv - .01], [wx + wob, baseY + .155, wv - .01], .038, steel, .034);
-      r.bar([wx + wob, baseY + .142, wv - .01], [wx + wob, baseY + .150, wv - .01], .032, [.95, .94, .90], .032);
-    } else {
+      r.bar([wx + wob, baseY + .142, wv - .01], [wx + wob, baseY + .154, wv - .01], .032, [.97, .96, .93], .032);
+    } else if (this.heldTool !== 'pitcher') {
       r.bar([ptx, baseY, ptv], [ptx, baseY + .10, ptv], .038, steel, .034);
       r.bar([ptx + .036, baseY + .078, ptv], [ptx + .052, baseY + .022, ptv], .007, steel);
+      if (this.pitcherMilk) {
+        const mCol = this.pitcherSteamed ? [.98, .97, .94] : [.93, .92, .88];
+        r.bar([ptx, baseY + .088, ptv], [ptx, baseY + (this.pitcherSteamed ? .104 : .097), ptv], .030, mCol, .030);
+        if (this.pitcherSteamed) r.orb(ptx, baseY + .103, ptv, .029, .010, [.99, .98, .96]);
+      }
+    }
+    // White milk pour stream into pitcher
+    if (this.milkPourT > 0) {
+      r.bar([ptx + .04, baseY + .24, ptv - .03], [ptx, baseY + .09, ptv], .009, [.96, .95, .92], .007);
+    }
+    // White steamed milk pour stream into cup on drip tray
+    if (this.milkCupT > 0 && this.trayCup) {
+      const cx_ = this.GROUP_AT[0], cv_ = this.GROUP_AT[1] - .01;
+      r.bar([cx_ + .035, baseY + .29, cv_ - .04], [cx_, baseY + .17, cv_], .0085, [.98, .97, .94], .0065);
     }
 
-    // 6b. "xmul milk" blue-and-white gable-top milk packet beside the milk pitcher
-    {
+    // 6b. "xmul milk" blue-and-white gable-top milk packet beside the milk pitcher (hides while held)
+    if (this.heldTool !== 'milk') {
       const [mx, mv] = this.MILK_AT, mw = .088, md = .088, mh = .175;
+      if (this.aimId === 'milk') ring(mx, mv, .072, baseY + .008);
       r.cube(mx, baseY, mv, mw, mh, md, 0, [.95, .96, .98]);
       r.put(this.milkRoof(r), matrixOf(mx, baseY, mv, 0, 0, 0, [1, 1, 1]), [1, 1, 1], [.10, .54, .95]);
       // Upright folded heat-seal ridge fin
@@ -1773,6 +1939,41 @@ void main(){
     }
   },
 
+  /** Smooth seamless hollow stainless-steel portafilter basket lathe mesh (single ink silhouette, zero ring seams). */
+  getPfMesh(r) {
+    if (this.pfMesh && this.pfMeshGl === r.gl) return this.pfMesh;
+    this.pfMeshGl = r.gl;
+    // Cross-section [radius, y, nr, ny]: outer bottom -> outer wall -> rounded lip -> deep inner wall -> recessed shiny floor
+    const prof = [
+      [0,     -.026,   0,   -1],
+      [.018,  -.025,   .35, -.94],
+      [.031,  -.018,   .72, -.69],
+      [.0375, -.008,   .96, -.28],
+      [.039,   .006,   1,    0],
+      [.041,   .016,   .96,  .28],
+      [.0435,  .021,   .70,  .71],
+      [.0420,  .0235,  0,    1],
+      [.0365,  .0235,  0,    1],
+      [.0340,  .021,  -.70,  .71],
+      [.0335,  .006,  -1,    0],
+      [.0325, -.004,  -.90,  .44],
+      [.026,  -.007,  -.25,  .97],
+      [0,     -.0075,  0,    1],
+    ];
+    const m = new Mesh(), Q = 22;
+    for (let i = 0; i < prof.length - 1; i++) {
+      for (let j = 0; j < Q; j++) {
+        for (const [p, q] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
+          const [rad, y, nr, ny] = prof[i + p], b = 2 * PI * (j + q) / Q;
+          const cb = cos(b), sb = sin(b);
+          m.v([rad * cb, y, rad * sb], [nr * cb, ny, nr * sb], [1, 1, 1]);
+        }
+      }
+    }
+    this.pfMesh = r.upload(m);
+    return this.pfMesh;
+  },
+
   /** Render first-person perspective dosing scoop (beans) or chrome portafilter (with live mound / tamped puck) while walking freely! */
   drawFirstPerson(r, p, cam) {
     if (!this.heldTool || !cam?.eye) return;
@@ -1821,23 +2022,28 @@ void main(){
       const grip = [.10, .10, .12];
       // Basket axis tilted slightly toward the player so the top rim & grounds read cleanly
       const bAt = (h, ox = 0, oz = 0) => pt(gx + ox, gy + h * .92 + oz * .38, gz - h * .38 + oz * .92);
-      // 1. Chrome basket body, rounded bottom belly & flared top rim
-      r.bar(bAt(-.026), bAt(-.012), .024, chromeDk, .0365);
-      r.bar(bAt(-.012), bAt(.014), .0365, chrome, .0385);
-      r.bar(bAt(.013), bAt(.021), .0425, chromeLt, .0425);
-      // Recessed dark interior bed so grounds/empty cup always look hollow & deep
-      r.bar(bAt(.012), bAt(.022), .0345, [.14, .12, .11], .0345);
-      // 2. Two bayonet locking ears protruding cleanly at rim sides
+      // 1. Smooth seamless hollow stainless-steel basket (zero seams, deep shiny interior)
+      const o = bAt(0, 0, 0), ux = bAt(0, 1, 0), uy = bAt(1, 0, 0), uz = bAt(0, 0, 1);
+      const ax = [ux[0] - o[0], ux[1] - o[1], -(ux[2] - o[2])];
+      const ay = [uy[0] - o[0], uy[1] - o[1], -(uy[2] - o[2])];
+      const az = [uz[0] - o[0], uz[1] - o[1], -(uz[2] - o[2])];
+      const pfMat = [ax[0], ax[1], ax[2], 0, ay[0], ay[1], ay[2], 0, az[0], az[1], az[2], 0, o[0], o[1], -o[2], 1];
+      r.put(this.getPfMesh(r), pfMat, [1, 1, 1], [.78, .81, .85]);
+      // Subtle specular sheen down on the recessed inner steel bottom
+      if (this.pfDose <= .04) {
+        r.bar(bAt(-.0072), bAt(-.0065), .021, [.90, .93, .97], .021);
+      }
+      // 2. Two bayonet locking ears protruding cleanly from the outer wall
       for (const s of [-1, 1]) {
-        r.bar(bAt(.013, s * .034, 0), bAt(.013, s * .051, 0), .0052, chromeLt, .0048);
+        r.bar(bAt(.013, s * .038, 0), bAt(.013, s * .051, 0), .0052, chromeLt, .0048);
       }
       // 3. Twin pouring spouts underneath the basket belly
       r.bar(bAt(-.025), bAt(-.036), .010, chromeDk, .0075);
       for (const s of [-1, 1]) {
         r.bar(bAt(-.033, s * .003, 0), bAt(-.039, s * .018, -.002), .0042, chromeDk, .0032);
       }
-      // 4. Solid chrome neck/ferrule starting INSIDE the basket wall (zero gap at any angle)
-      const n0 = pt(gx + .012, gy - .004, gz - .006);
+      // 4. Solid chrome neck/ferrule starting at outer wall (zero gap, never pokes inside hollow bowl)
+      const n0 = pt(gx + .032, gy - .012, gz - .017);
       const n1 = pt(gx + .056, gy - .022, gz - .030);
       r.bar(n0, n1, .0115, chrome, .0105);
       // Bolster collar ring joining ferrule to handle
@@ -1856,14 +2062,39 @@ void main(){
         const bc = this.BEANS[this.pfBean || 'xestle']?.col || [.16, .08, .04];
         const bcDk = [bc[0] * .72, bc[1] * .70, bc[2] * .70];
         if (this.pfTamped) {
-          r.bar(bAt(.012), bAt(.0218), .034, bcDk, .034);
-          r.bar(bAt(.0215), bAt(.0230), .0335, bc, .033);
+          r.bar(bAt(-.006), bAt(.0165), .0328, bcDk, .0328);
+          r.bar(bAt(.0160), bAt(.0178), .0324, bc, .0320);
         } else {
           const k = cl(this.pfDose, .2, 1);
-          r.bar(bAt(.012), bAt(.0225), .034, bcDk, .033);
-          r.bar(bAt(.022), bAt(.022 + .011 * k), .030 * (.65 + .35 * k), bc, .021 * (.65 + .35 * k));
-          r.bar(bAt(.022 + .010 * k), bAt(.022 + .018 * k), .019 * (.65 + .35 * k), bcDk, .009 * k);
+          r.bar(bAt(-.006), bAt(.020), .0328, bcDk, .0324);
+          r.bar(bAt(.0195), bAt(.0195 + .011 * k), .0295 * (.65 + .35 * k), bc, .021 * (.65 + .35 * k));
+          r.bar(bAt(.0195 + .010 * k), bAt(.0195 + .018 * k), .0185 * (.65 + .35 * k), bcDk, .009 * k);
         }
+      }
+    } else if (this.heldTool === 'milk') {
+      // Blue-and-white xmul MILK gable-top carton in hand
+      const yaw = atan2(F[0], F[2]), mP = pt(.095, -.105, .315);
+      r.cube(mP[0], mP[1] - .055, mP[2], .068, .122, .068, yaw, [.95, .96, .98]);
+      r.cube(mP[0], mP[1] + .028, mP[2], .070, .038, .070, yaw, [.10, .54, .95]);
+      r.cube(mP[0], mP[1] + .064, mP[2], .068, .022, .042, yaw, [.10, .54, .95]);
+      r.cube(mP[0], mP[1] + .084, mP[2], .070, .014, .010, yaw, [.08, .48, .88]);
+      r.cube(mP[0], mP[1] - .050, mP[2], .070, .016, .070, yaw, [.10, .54, .95]);
+    } else if (this.heldTool === 'pitcher') {
+      // Stainless steel milk pitcher in hand (shows white milk or steamed microfoam inside!)
+      const px = .085, py = -.095, pz = .315;
+      const steel = [.76, .79, .83], steelLt = [.89, .91, .94];
+      r.bar(pt(px, py - .048, pz), pt(px, py + .046, pz), .038, steel, .034);
+      r.bar(pt(px, py + .040, pz), pt(px, py + .048, pz), .036, steelLt, .036);
+      // Side handle
+      r.bar(pt(px + .035, py + .028, pz - .005), pt(px + .055, py + .005, pz - .008), .006, steel, .006);
+      r.bar(pt(px + .055, py + .005, pz - .008), pt(px + .035, py - .030, pz - .005), .006, steel, .006);
+      // Live milk / steamed microfoam inside
+      if (this.pitcherMilk) {
+        const mCol = this.pitcherSteamed ? [.98, .97, .94] : [.93, .92, .88];
+        r.bar(pt(px, py + .038, pz), pt(px, py + (this.pitcherSteamed ? .053 : .047), pz), .029, mCol, .029);
+        if (this.pitcherSteamed) r.orb(...pt(px, py + .052, pz), .028, .011, [.99, .98, .96]);
+      } else {
+        r.bar(pt(px, py + .038, pz), pt(px, py + .044, pz), .029, [.54, .58, .62], .029);
       }
     }
   },

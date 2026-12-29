@@ -1125,7 +1125,7 @@ const Folk = {
   /** One of the answers (answers.js), and what comes back. */
   answer(q, key) {
     const g = this.with, o = typeof q.at(-1) === 'object' && !Array.isArray(q.at(-1)) ? q.at(-1) : {}, l = q.slice(1).filter(t => t !== o), me = this.sayer || g.p.name, mine = o.me ?? q[0]; if (key) this.told.add(key); g.n++; if (g.p?.id === 'Guard' && this.gateAsked === 1) this.gateAsked = 2; if (o.k) this.know.add(o.k); if (o.r) g.next = o.r; if (o.deed === 'sorry') for (const p of g.g) { this.cross.delete(p.id); p.cross = 0; } if (o.deed === 'badmQueue' && typeof Badminton !== 'undefined') Badminton.joinQueue(g.p); if (o.x && g.p.id && (g.p.cross = (g.p.cross || 0) + 1) > 2) this.cross.add(g.p.id);
-    this.words(...(mine ? [['Me', mine], .25] : []), ...l.map(t => Array.isArray(t) && !t[0] ? [me, t[1]] : t)); if (o.deed === 'badmPlay' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, false); }); return; } if (o.deed === 'badmPlayPintu' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, true); }); return; } if (o.deed === 'badmHandover' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.handOver(this.w, p_, true); }); return; } if (o.end) this.say(() => this.close());
+    this.words(...(mine ? [['Me', mine], .25] : []), ...l.map(t => Array.isArray(t) && !t[0] ? [me, t[1]] : t)); if (o.deed === 'badmPlay' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, false); }); return; } if (o.deed === 'badmPlayPintu' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, true); }); return; } if (o.deed === 'badmHandover' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.handOver(this.w, p_, true); }); return; } if (o.deed === 'bossKickFinal') { this.bossFinalKickT = 0; this.say(() => { this.close(); this.kickFromBoss(this.w, true); }); return; } if (o.end) this.say(() => this.close());
   },
   ritual() { const g = this.with; g.n++; g.kind = 'dark'; this.words(...this.one('mineritual', Talk.mine.ritual), .25, ...this.one('Pinturitual', Talk.Pintu.ritual).map(t => Array.isArray(t) ? [g.p.name, t[1]] : t)); },
   /** About something they have heard of elsewhere: whoever knows more says it. */
@@ -1227,12 +1227,169 @@ const Folk = {
     let p = null; for (const q of this.all) if (q.path && !q.off && !q.runs && abs(q.y - w.y) < 1 && hypot(q.x - w.x, q.v - w.v) < 5.5 && w.go > .3 && (w.x - q.x) * sin(q.h) + (w.v - q.v) * cos(q.h) < 0 && !this.blocked(w, q.x, q.v, q.y)) { p = q; break; } for (const q of this.all) if (q.held && (q.held -= dt) <= 0) q.held = 0; if (!p) { this.tail = max(0, (this.tail || 0) - dt); return; } if (this.tailed !== p) { this.tailed = p; this.tail = 0; } this.tail += dt; if (this.tail < 8 || this.now) return; this.tail = 0; p.n_ = (p.n_ || 0) + 1; const late = Sky.shown() > this.CLOSE, l = Talk.follow[min(p.n_, 3) - 1]; p.held = 2.2; p.h = atan2(w.x - p.x, w.v - p.v); { const what = late && p.n_ > 1 ? 'I’m going to sleep. Stop following me.' : l[floor(random() * l.length)]; if (p.n_ < 3 && this.answers(what).length) this.faces(p, w, 7, [p.name, what]); else this.say([p.name, what]); }
     if (p.n_ > 2) { p.held = .5; p.runs = true; this.shove = {t: .32, x: sin(p.h) * 3.4, v: cos(p.h) * 3.4}; }
   },
+  /** Director entry & Conference Room doors locked when banned after throwing cups. */
+  BOSS_KNOCK_LINES: [
+    ['Assistant', 'Don’t you dare come back here after what you did.'],
+    ['Assistant', 'You’re not coming inside. Go back to your desk.'],
+    ['Assistant', 'Seriously, knocking again? Leave before I call the guard.'],
+    ['Assistant', 'He doesn’t want to see your face right now. Go away.'],
+    ['Boss', 'Who is it? If it’s that guy, tell him to get out.'],
+    ['Boss', 'Stop knocking. Leave right now.'],
+    ['Boss', 'You have a lot of nerve coming back here. Go.'],
+    ['Assistant', 'Nothing to talk about. Move along, please.'],
+  ],
+  bossBanLeft: 0, bossLastM: null, bossWarned: false, bossWarnedSaid: false, bossKickSoon: 0, bossFinalKickT: 0, bossStayKick: false, bossCupBan: false, bossLastKnock: -1,
+  isBossBanned() { return this.bossBanLeft > 0; },
+  bossDoors() {
+    if (typeof Own === 'undefined' || !Own.place?.doors) return [];
+    return Own.place.doors.filter(d => d.f === 2 && (
+      (d.o.m === 'doorhalf' && hypot(d.o.x - 8.25, d.o.v - 7.8) < .3) ||
+      (d.o.m === 'doorflat' && hypot(d.o.x - 8.25, d.o.v - 5.32) < .3) ||
+      (d.o.m === 'doorhalf' && hypot(d.o.x - 9.6, d.o.v - 10.05) < .3)
+    ));
+  },
+  conferenceDoor() {
+    if (typeof Own === 'undefined' || !Own.place?.doors) return null;
+    return Own.place.doors.find(d => d.f === 2 && d.o.m === 'doorhalf' && hypot(d.o.x - 9.6, d.o.v - 10.05) < .3) || null;
+  },
+  ensureDoorBar(d) {
+    if (d.bar) return d.bar;
+    const s = typeof scaleOf === 'function' ? scaleOf(d.o) : [1, 1, 1];
+    const w_ = (MODELS[d.o.m]?.cut?.[0] || .95) / 2 * s[0], h_ = (MODELS[d.o.m]?.cut?.[2] || 2.15) * s[1];
+    const rad = d.o.r * RAD;
+    d.bar = {x: d.o.x, v: d.o.v, c: cos(rad), s: sin(rad), x1: -w_, x2: w_, v1: -.06, v2: .06, y1: d.y, y2: d.y + h_, step: false, mat: 'door', door: true, off: false};
+    Own.place.add(d.bar);
+    return d.bar;
+  },
+  setBossLock(on) {
+    for (const d of this.bossDoors()) {
+      d.shut = !!on;
+      d.open = false;
+      if (on) {
+        this.ensureDoorBar(d).off = false;
+        Own.place.swing.set(d.o.id, 0);
+      } else {
+        d.dayShut = false;
+        if (d.bar) d.bar.off = true;
+      }
+    }
+  },
+  toggleConferenceDoor() {
+    const d = this.conferenceDoor();
+    if (!d || d.shut) return;
+    const shut = !d.dayShut;
+    d.dayShut = shut;
+    d.open = !shut;
+    d.slow = 0;
+    this.ensureDoorBar(d).off = !shut;
+    this.bossSfx(shut ? 'close' : 'open');
+  },
+  bossSfx(kind) {
+    if (typeof Voice !== 'undefined' && !Voice.on) return;
+    if (typeof Night === 'undefined' || !Night.c) return;
+    const o = Night.from(kind === 'close' || kind === 'open' ? 9.6 : 8.25, kind === 'close' || kind === 'open' ? 10.05 : 7.8, .22);
+    if (kind === 'slam') {
+      Night.tone(o, 110, 42, .22, .35, {type: 'triangle', cut: 420, soft: .004});
+      Night.tone(o, 65, 32, .32, .28, {type: 'sine', cut: 220, at: .02, soft: .008});
+    } else if (kind === 'knock') {
+      for (let i = 0; i < 3; i++) Night.tone(o, 180 + i * 12, 85, .07, .24, {type: 'triangle', cut: 580, at: i * .16, soft: .003});
+    } else if (kind === 'close') {
+      Night.tone(o, 150, 68, .11, .20, {type: 'triangle', cut: 480, soft: .004});
+      Night.tone(o, 320, 210, .05, .12, {type: 'square', cut: 900, at: .09, soft: .002});
+    } else if (kind === 'open') {
+      Night.tone(o, 290, 190, .05, .11, {type: 'square', cut: 820, soft: .002});
+    }
+  },
+  kickFromBoss(w, finalThrow = false, fromCup = true) {
+    if (!w) return;
+    this.close();
+    this.bossKickSoon = 0;
+    this.bossFinalKickT = 0;
+    this.bossStayKick = false;
+    this.in_ = 0;
+    if (typeof Bag !== 'undefined') Bag.unequipAll?.({quiet: true});
+    const blk = document.getElementById('black');
+    if (blk && !Haunt.calm) {
+      blk.style.transition = 'opacity .12s';
+      blk.style.opacity = '1';
+      setTimeout(() => { blk.style.transition = 'opacity .55s'; blk.style.opacity = '0'; }, 380);
+    }
+    this.bossSfx('slam');
+    w.x = 8.25; w.v = 9.45; w.h = PI; w.f = 2;
+    w.y = Own.place.ground(8.25, 9.45, (Own.ys?.[2] ?? 7) + .6);
+    this.setBossLock(true);
+    this.bossBanLeft = 150; // 2.5 in-game hours
+    this.bossCupBan = !!fromCup;
+    this.bossLastM = Sky.shown();
+    if (finalThrow) {
+      this.say(1.15, ['Boss', 'Make sure he deserves that.'], .45, ['Assistant', 'Sure sir. Noted.']);
+    }
+  },
+  knockBossDoor() {
+    this.bossSfx('knock');
+    const m = Sky.shown();
+    if (m > this.CLOSE || m < this.OPEN) {
+      this.say(['', 'No answer.']);
+      return;
+    }
+    let idx = floor(random() * this.BOSS_KNOCK_LINES.length);
+    if (idx === this.bossLastKnock) idx = (idx + 1) % this.BOSS_KNOCK_LINES.length;
+    this.bossLastKnock = idx;
+    this.say(this.BOSS_KNOCK_LINES[idx]);
+  },
+  offerBossDoor(w, try_) {
+    if (w.f !== 2) return;
+    if (this.isBossBanned()) {
+      for (const d of this.bossDoors()) {
+        try_(d.o.x, d.o.v, w.y, 1.9, {p: [d.o.x, d.y + 1.15, d.o.v], text: 'Knock', do: () => this.knockBossDoor()});
+      }
+      return;
+    }
+    const cd = this.conferenceDoor();
+    if (cd && !cd.shut) {
+      try_(cd.o.x, cd.o.v, w.y, 1.9, {p: [cd.o.x, cd.y + 1.15, cd.o.v], text: cd.dayShut ? 'Open door' : 'Close door', do: () => this.toggleConferenceDoor()});
+    }
+  },
   /** He sits at his laptop, never alone, and looks up when somebody comes in. */
   boss(dt, w) {
-    const d = this.by.Director, a = this.by.Assistant; if (d.off || d.path || w.f !== 2 || abs(w.y - d.y) > 1) { this.in_ = 0; return; } const inn = d.at === 'boss' ? w.x > 7 && w.x < 15.6 && w.v > .2 && w.v < 5.1 : w.x > 9.6 && w.v > 5.6 && w.v < 11; if (d.kickedT > 0) { d.kickedT = max(0, d.kickedT - dt); if (!inn) this.in_ = 0; return; } if (!inn) { this.in_ = 0; return; }
-    const t = this.in_, n = this.in_ += dt; if (this.with || this.now) { const hi = d.at === 'head' ? .5 : .9; if (n > 9) this.in_ = 9; else if (t < hi) this.in_ = min(n, hi - .05); /* first they finish talking */ return; } const said = at => t < at && n >= at;
-    if (d.at === 'head') { if (said(.5)) { this.faces(d, w, 9, 1.2, ['Officer', '…'], ['Boss', 'We are in a meeting. Close the door, please.']); } if (said(9)) this.say(['Assistant', 'You heard him.']); if (n > 20) this.in_ = 8; return; }
-    if (said(.9)) { this.faces(d, w, 8, ['Boss', this.met ? 'You again. Do you need anything?' : 'Yes, good day. Do you need anything?']); this.met = true; } if (said(12)) this.say(['Boss', 'Please leave now. I’m working.']); if (said(24)) this.say(['Assistant', 'He has a meeting. Later, please.']); if (said(36)) this.say(['Boss', 'Leave. Right now.']); if (n > 48) this.in_ = 11;
+    const mNow = Sky.shown();
+    if (this.bossBanLeft > 0) {
+      if (this.bossLastM !== null) {
+        const dm = (mNow - this.bossLastM + 1440) % 1440;
+        if (dm > 0 && dm < 720) this.bossBanLeft = max(0, this.bossBanLeft - dm);
+      }
+      this.bossLastM = mNow;
+      if (this.bossBanLeft <= 0) {
+        this.setBossLock(false);
+        if (this.bossCupBan) {
+          this.bossWarned = true;
+          this.bossWarnedSaid = false;
+        }
+        this.bossCupBan = false;
+      }
+    } else {
+      this.bossLastM = mNow;
+    }
+    if (this.bossKickSoon > 0 && (this.bossKickSoon -= dt) <= 0) {
+      this.kickFromBoss(w, false, !this.bossStayKick);
+      return;
+    }
+    if (this.bossFinalKickT > 0 && (this.bossFinalKickT -= dt) <= 0) {
+      this.kickFromBoss(w, true, true);
+      return;
+    }
+    const d = this.by.Director, a = this.by.Assistant; if (d.off || d.path || w.f !== 2 || abs(w.y - d.y) > 1) { this.in_ = 0; if (this.bossStayKick) { this.bossKickSoon = 0; this.bossStayKick = false; } return; } const inn = d.at === 'boss' ? w.x > 7 && w.x < 15.6 && w.v > .2 && w.v < 5.1 : w.x > 9.6 && w.v > 5.6 && w.v < 11; if (d.kickedT > 0) { d.kickedT = max(0, d.kickedT - dt); if (!inn) this.in_ = 0; return; } if (!inn) { this.in_ = 0; if (this.bossStayKick) { this.bossKickSoon = 0; this.bossStayKick = false; } return; }
+    const holdingCup = typeof Bag !== 'undefined' && Bag.held === 'coffee';
+    const holdingWet = holdingCup && (Bag.coffeeMeta?.fill ?? 0) > .05;
+    if (this.bossWarned && !this.bossWarnedSaid && holdingWet && !this.now && !this.with) {
+      this.bossWarnedSaid = true;
+      this.in_ = 13;
+      this.say(['Boss', 'So you brought it again to throw? I’ll fire you if you do so again.']);
+      return;
+    }
+    const t = this.in_, n = this.in_ += dt; if (this.with || this.now) { this.in_ = t; /* pause timer while dialogue plays */ return; } const said = at => t < at && n >= at;
+    if (d.at === 'head') { if (said(.5)) { holdingCup ? this.say(['Officer', '…'], .4, ['Boss', 'We are in a meeting. Close the door, please.']) : this.faces(d, w, 9, 1.2, ['Officer', '…'], ['Boss', 'We are in a meeting. Close the door, please.']); } if (said(9)) this.say(['Assistant', 'You heard him.']); if (said(18) && !this.bossKickSoon && !this.bossFinalKickT) { this.say(['Assistant', 'Get out right now. We’re in a meeting.']); this.bossStayKick = true; this.bossKickSoon = 1.9; } return; }
+    if (said(.9)) { const line = this.met ? 'You again. Do you need anything?' : 'Yes, good day. Do you need anything?'; holdingCup ? this.say(['Boss', line]) : this.faces(d, w, 8, ['Boss', line]); this.met = true; } if (said(12)) this.say(['Boss', 'Please leave now. I’m working.']); if (said(24)) this.say(['Assistant', 'He has a meeting. Later, please.']); if (said(36)) this.say(['Boss', 'Leave. Right now.']); if (said(44) && !this.bossKickSoon && !this.bossFinalKickT) { this.say(['Assistant', 'Out. Now. I’m not asking again.']); this.bossStayKick = true; this.bossKickSoon = 1.9; }
   },
   school(dt, w, m) {
     this.class_ = null; if (w.x < 30 || !w.f) return; for (const k of this.classes) if (k.f === w.f && abs(k.x - w.x) + abs(k.v - w.v) < 26 && k.on) { const r = Own.roomAt(w), inn = r?.set?.has(floor(k.key[0] / .25) + ',' + floor(k.key[1] / .25)); k.look = (k.look || 0) + ((inn ? 1 : 0) - (k.look || 0)) * min(1, dt * 3); if (inn && !k.in && this.t - k.seen > 8 && !this.now && !this.with) { const l = this.one('class', this.awake ? [...Talk.class, ...Talk.classDark] : Talk.class), z = l.at(-1); if (k.t && z[0] === 'Teacher' && this.answers(z[1]).length) this.faces(k.t, w, 10, ...l); else this.say(...l); } if (inn) k.seen = this.t; k.in = inn; } else k.in = false;
@@ -1382,7 +1539,7 @@ const Folk = {
       ]),
       ...this.extras.filter((p, i) => p.on && p.f === w.f && this.isCrowdDrawn('extra', i, p)),
       ...this.classes.filter(k => k.f === w.f && k.t && k.on && this.isCrowdDrawn('teacher', 0, k.t)).map(k => k.t),
-    ]; if (!busy) for (const p of folk) if (p.id === 'Woman') { const q = !p.off && Fortune.offer(p); if (q && this.free(w, p)) try_(p.x, p.v, p.y, 2.6, q); } else if (!p.off && !(p.path && p.runs) && this.free(w, p)) try_(p.x, p.v, p.y, 2.5, {p: [p.x, p.y + (p.sit ? 1.05 : 1.35), p.v], text: 'Talk', do: () => this.open(p, w)}); if (!busy && this.unseenOn(w)) { const [ux, uv] = this.unseen.spot, uy = Own.place.ground(ux, uv, .2); try_(ux, uv, uy, 2.2, {p: [ux, uy + 1.25, uv], text: 'Talk', do: () => this.openUnseen(w)}); } if (!busy && !w.f && !Sky.powerOff()) for (const b of this.bio) if (!b.q.length) try_(b.x, b.v, w.y, 1.6, {p: [b.x, w.y + 1.25, b.v], text: Bio.label(b), do: () => Bio.press(b, w)}); if (!busy && !w.f && this.dogsOn()) for (const d of this.dogs) try_(d.x, d.v, d.y, 2.0, {p: [d.x, d.y + .65, d.v], text: 'Pet dog', do: () => this.petDog(d)}); Lore.offers(w, try_); if (typeof Coffee !== 'undefined') Coffee.offers(w, try_); if (typeof Wash !== 'undefined') { Wash.offerStall?.(w, try_); Wash.offerPee?.(w, try_); } Ponit.offers(w, try_); if (typeof Badminton !== 'undefined') Badminton.offers(w, try_); if (typeof Volleyball !== 'undefined') Volleyball.offers(w, try_); Hostel.offers(w, try_); Home.offers(w, try_); if (best && busy) { const f = best.do; best = {...best, do: () => { this.close(); f(); }}; } return best;
+    ]; if (!busy) for (const p of folk) if (p.id === 'Woman') { const q = !p.off && Fortune.offer(p); if (q && this.free(w, p)) try_(p.x, p.v, p.y, 2.6, q); } else if (!p.off && !(p.path && p.runs) && this.free(w, p)) try_(p.x, p.v, p.y, 2.5, {p: [p.x, p.y + (p.sit ? 1.05 : 1.35), p.v], text: 'Talk', do: () => this.open(p, w)}); if (!busy && this.unseenOn(w)) { const [ux, uv] = this.unseen.spot, uy = Own.place.ground(ux, uv, .2); try_(ux, uv, uy, 2.2, {p: [ux, uy + 1.25, uv], text: 'Talk', do: () => this.openUnseen(w)}); } if (!busy && !w.f && !Sky.powerOff()) for (const b of this.bio) if (!b.q.length) try_(b.x, b.v, w.y, 1.6, {p: [b.x, w.y + 1.25, b.v], text: Bio.label(b), do: () => Bio.press(b, w)}); if (!busy && !w.f && this.dogsOn()) for (const d of this.dogs) try_(d.x, d.v, d.y, 2.0, {p: [d.x, d.y + .65, d.v], text: 'Pet dog', do: () => this.petDog(d)}); this.offerBossDoor(w, try_); Lore.offers(w, try_); if (typeof Coffee !== 'undefined') Coffee.offers(w, try_); if (typeof Wash !== 'undefined') { Wash.offerStall?.(w, try_); Wash.offerPee?.(w, try_); } Ponit.offers(w, try_); if (typeof Badminton !== 'undefined') Badminton.offers(w, try_); if (typeof Volleyball !== 'undefined') Volleyball.offers(w, try_); Hostel.offers(w, try_); Home.offers(w, try_); if (best && busy) { const f = best.do; best = {...best, do: () => { this.close(); f(); }}; } return best;
   },
   /** True if a wall, pillar, closed door, or cubicle divider (height > 1.17 m) lies between the player and (x, v). Desks (0.76 m) and counters (1.07 m) do not block. */
   blocked(w, x, v, y) {
