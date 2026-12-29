@@ -17,6 +17,7 @@ const Coffee = {
   SHOT_AT: [-19.59, 12.48],
   WAND_AT: [-19.40, 12.52],
   PITCHER_AT: [-19.32, 12.66],
+  MILK_AT: [-19.16, 12.82],
   DOOR_AT: [-17.0, 11.1],
   COOLER_AT: [-15.95, 14.52],
   COUNTER_Y: .86,
@@ -85,6 +86,96 @@ const Coffee = {
   ghostHissT: 0,
   ghostCurtainGone: false,
   cupsSaid: false,
+  bossCupHits: 0,
+  wisps: [],
+  wispP: null,
+  wispVao: null,
+  wispGl: null,
+
+  CUP_LINES: {
+    boss: [
+      ['Excuse me! Did you just throw a cup at the Boss?!', 'Get out of my cabin. Right now.'],
+      ['Are you mad or what?! Pick that up and get out!', 'I don’t want to hear a word. Out.'],
+      ['Sir, should I call the guard? You — leave right now.', 'What nonsense is this. Clean this up and go.'],
+      ['Have you lost your mind?! That’s the Boss sitting there!', 'Enough. Just leave my room.'],
+    ],
+    bossSolo: ['Pick it up and get out of my cabin.', 'Do you think this is a joke? Leave right now.', 'What nonsense. Get out.'],
+    Pintu: {
+      wet: ['Arre bhai, my shirt! Are you bowling bouncer at me or what?', 'Hey hey, chill yaar! What was that for?', 'Bhai, this is not cricket ball. Fully wet now!'],
+      empty: ['Wah, great aim, Kohli. Now pick it up yaar.', 'Bhai, why like this? Dustbin is right outside.'],
+    },
+    Tuli: {
+      wet: ['Excuse me! Are you blind or what?', 'Oh, very smart. Now who will clean this?', 'Arre! Straight on me only, seriously?'],
+      empty: ['Kya yaar, dustbin is not here. Pick it up.', 'What is wrong with you? Go throw it properly.'],
+    },
+    Hradhe: {
+      wet: ['Arre, easy bhai! What happened to you?', 'Whoa — careful yaar! You missed the bin by full ten feet.', 'Hey, not done yaar. Good thing it’s not boiling hot.'],
+      empty: ['Full wrong target, bhai. Pick it up.', 'Arre, you threw your cup on me only.'],
+    },
+    Dipu: {
+      wet: ['Oye! Want to fight or what?', 'Arre bhai, kya kar raha hai? I’m not your practice wall!', 'Hey! Watch your hand yaar!'],
+      empty: ['Oye, throw in the dustbin, not on my head.', 'Very nice shot. Pick it up now.'],
+    },
+    Rana: {
+      wet: ['Oye, gone mad or what?', 'Bhai, seriously? Move before I throw back.', 'What is your problem yaar?'],
+      empty: ['Pick it up. Not funny at all.', 'Don’t try this drama with me.'],
+    },
+    Joy: {
+      wet: ['Arre! What is wrong with you yaar?', 'Hey! Look what you did now!', 'Seriously? Right during office time?', 'You are cleaning this, not me.'],
+      empty: ['Excuse me? Dustbin is sitting right there.', 'Arre, watch it yaar!', 'Really? You threw a cup at me?'],
+    },
+    Mampi: {
+      wet: ['Arre! What is wrong with you yaar?', 'Hey! Look what you did now!', 'Seriously? Right during office time?', 'You are cleaning this, not me.'],
+      empty: ['Excuse me? Dustbin is sitting right there.', 'Arre, watch it yaar!', 'Really? You threw a cup at me?'],
+    },
+    Bikram: {
+      wet: ['Arre! What is wrong with you yaar?', 'Hey! Look what you did now!', 'Seriously? Right during office time?', 'You are cleaning this, not me.'],
+      empty: ['Excuse me? Dustbin is sitting right there.', 'Arre, watch it yaar!', 'Really? You threw a cup at me?'],
+    },
+    Rupa: {
+      wet: ['Excuse me! What nonsense is this?', 'Look at my desk now! Clean it up right away.', 'Have you gone completely mad?'],
+      empty: ['Do I look like a dustbin? Pick it up.', 'Very childish. Take it from here.'],
+    },
+    'Mr. Saha': {
+      wet: ['Quiet. And pick that up right now.', 'This is a library, not a playground.', 'Look at the mess. Clean and go.'],
+      empty: ['Pick it up. Don’t disturb here.', 'Not in the library.'],
+    },
+    Officer: {
+      wet: ['Excuse me? Is this how you behave in office?', 'Stop right there. Pick that cup up immediately.', 'Watch your manners. Completely out of line.'],
+      empty: ['Do I look like a dustbin to you?', 'Pick it up right now.'],
+    },
+    'Officer 2': {
+      wet: ['Excuse me? Is this how you behave in office?', 'Stop right there. Pick that cup up immediately.', 'Watch your manners. Completely out of line.'],
+      empty: ['Do I look like a dustbin to you?', 'Pick it up right now.'],
+    },
+    'Officer 3': {
+      wet: ['Excuse me? Is this how you behave in office?', 'Stop right there. Pick that cup up immediately.', 'Watch your manners. Completely out of line.'],
+      empty: ['Do I look like a dustbin to you?', 'Pick it up right now.'],
+    },
+    Guard: {
+      wet: ['Oye! Kya tamasha hai?', 'Hey! Behave yourself and pick that up.', 'Don’t do this drama here. Move along.'],
+      empty: ['Oye, pick it up right now.', 'Keep the campus clean, yaar.'],
+    },
+    'Hostel guard': {
+      wet: ['Oye! Kya tamasha hai?', 'Hey! Behave yourself and pick that up.', 'Don’t do this drama here. Move along.'],
+      empty: ['Oye, pick it up right now.', 'Keep the campus clean, yaar.'],
+    },
+    Sweeper: {
+      wet: ['Arre, I just mopped here! Pick it up!', 'Why do you people throw everywhere like this?', 'Now who will clean this? You?'],
+      empty: ['Dustbin is two steps away. Use it!', 'Don’t throw garbage on my floor.'],
+    },
+    Sage: {
+      wet: ['Arre, slow down, beta. Let it go.', 'Still rushing around? Pick it up.'],
+      empty: ['Throwing things won’t fix anything.'],
+    },
+    Woman: {
+      wet: ['Don’t. Leave me alone.'],
+      empty: ['Don’t. Leave me alone.'],
+    },
+    wet: ['Arre! Look at my clothes!', 'Oye, watch where you’re throwing!', 'Bhai, what the hell?', 'Mad or what yaar?', 'Do you have eyes or not?', 'Excuse me?! Threw it straight on me!', 'Kya problem hai, yaar?'],
+    water: ['Arre! Fully wet now!', 'Oye, it’s cold yaar — watch it!'],
+    empty: ['Arre, use the dustbin yaar.', 'Oye, watch it!', 'Pick it up, bhai.', 'Really? Threw an empty cup at me?', 'Full nice aim. Now pick it up.'],
+  },
 
   t: 0,
   wHooks: null,
@@ -111,6 +202,11 @@ const Coffee = {
     this.binTrash = []; this.litterCups = [];
     this.deskCups = []; this.npcDesks = null; this.npcDesksOf = null; this.pendingMsgs = [];
     this.ghostHissDone = false; this.ghostHissT = 0; this.ghostCurtainGone = false; this.cupsSaid = false;
+    this.bossCupHits = 0; this.wisps = [];
+    this.syncToolClass();
+  },
+  syncToolClass() {
+    if (typeof document !== 'undefined') document.body.classList.toggle('holding-coffee-tool', !!this.heldTool);
   },
 
   audioOk() {
@@ -188,6 +284,7 @@ const Coffee = {
     const b = this.BEANS[id]; if (!b) return;
     if (this.pfState === 'held') this.pfState = 'mat';
     this.heldTool = 'beans'; this.heldBean = id;
+    this.syncToolClass();
     this.burst(.16, 1400, 900, .06, 2.2);
   },
   pourBeans() {
@@ -196,6 +293,7 @@ const Coffee = {
     this.pourBeansT = 1.0;
     this.heldTool = ''; this.heldBean = '';
     this.groundBean = '';
+    this.syncToolClass();
     for (let i = 0; i < 4; i++) this.burst(.05, 1600 + i * 180, 900, .045, 2.8, i * .09);
   },
   startGrind() {
@@ -210,12 +308,14 @@ const Coffee = {
     if (this.pfState !== 'mat') return;
     this.heldTool = 'portafilter';
     this.pfState = 'held';
+    this.syncToolClass();
     this.tone(420, 560, .06, .045, 'triangle');
   },
   putDownPortafilter() {
     if (this.pfState !== 'held') return;
     this.heldTool = '';
     this.pfState = 'mat';
+    this.syncToolClass();
     this.tone(280, 190, .07, .05, 'triangle');
   },
   dosePortafilter() {
@@ -242,6 +342,7 @@ const Coffee = {
     this.pfState = 'locked';
     this.heldTool = '';
     this.lockAnimT = 0;
+    this.syncToolClass();
     this.tone(360, 220, .10, .09, 'square');
     this.burst(.08, 1200, 600, .07, 2.2, .16);
   },
@@ -365,12 +466,14 @@ const Coffee = {
       Volleyball.focusHud?.();
     }
     this.sipSound();
+    if (typeof Wash !== 'undefined' && Wash.onDrink) Wash.onDrink(isWater ? 'water' : isTea ? 'tea' : 'coffee');
     if (m.fill <= .05) { m.fill = 0; Bag.paintHand?.(); }
     return true;
   },
   rinse() {
     if (typeof Bag === 'undefined' || !Bag.has('coffee')) return;
     Bag.drop('coffee');
+    Bag.unequipAll?.({quiet: true});
     this.burst(.20, 1800, 900, .06, 1.2);
   },
   tossInBin(o) {
@@ -380,6 +483,7 @@ const Coffee = {
     this.binTrash.push({f: o.f || 0, x: o.x + (random() - .5) * .08, v: o.v + (random() - .5) * .08, y: by, h: random() * PI * 2, cupType: m.cupType || 'paper'});
     while (this.binTrash.length > 12) this.binTrash.shift();
     Bag.drop('coffee');
+    Bag.unequipAll?.({quiet: true});
     if (typeof Folk !== 'undefined' && Folk.errand === 'carry') Folk.errand = 'coffee';
     this.tone(190, 95, .09, .065, 'triangle');
     this.burst(.12, 820, 380, .055, 1.2, .05);
@@ -393,24 +497,87 @@ const Coffee = {
     const fill = cl(m.fill ?? 0, 0, 1);
     const fromBoss = !!m.fromBoss;
     Bag.drop('coffee');
+    Bag.unequipAll?.({quiet: true});
     if (typeof Folk !== 'undefined' && Folk.errand === 'carry') Folk.errand = 'coffee';
     const sn = sin(w.h), cs = cos(w.h);
+    const pitch = -(w.tilt ?? 0); // positive = looking up, negative = looking down
+    const thrownUp = pitch > .35;
+    let horiz = 3.2, vy = 1.05;
+    if (pitch > .15) {
+      const a = cl(pitch, .15, 1.38);
+      const speed = 5.4;
+      horiz = cos(a) * speed;
+      vy = sin(a) * speed + 1.0;
+    } else if (pitch < -.35) {
+      horiz = 2.8; vy = .25;
+    }
     this.litterCups.push({
       f: w.f || 0,
       x: w.x + sn * .34 + cs * .12,
-      y: w.y + 1.15,
+      y: w.y + (thrownUp ? 1.48 : 1.18),
       v: w.v + cs * .34 - sn * .12,
-      vx: sn * 3.1,
-      vy: 1.05,
-      vv: cs * 3.1,
+      vx: sn * horiz,
+      vy,
+      vv: cs * horiz,
       h: w.h + (random() - .5) * .6,
       spin: 0,
+      age: 0,
+      thrownUp,
+      hitSelf: false,
+      hitNpc: false,
+      thrownByPlayer: true,
       cupType, drink, roast, fill, fromBoss,
       landed: false, scoldedBy: '', scoldAt: 0, reminded: false, resolved: false,
     });
     while (this.litterCups.length > this.MAX_LITTER) this.litterCups.shift();
     this.burst(.08, 700, 320, .035, 1.3);
     return true;
+  },
+  reactNpcCup(p, c, w) {
+    if (!p || !w || typeof Folk === 'undefined' || (typeof Haunt !== 'undefined' && Haunt.on)) return;
+    const pick = a => a[floor(random() * a.length)];
+    p.to = atan2(w.x - p.x, w.v - p.v);
+    p.held = max(p.held || 0, 5.2);
+    const wet = c.hadFill;
+    if (p.id === 'Director') {
+      p.gesture = 'what';
+      p.gestureT = 5.5;
+      p.kickedT = 25;
+      p.held = max(p.held || 0, 6.2);
+      Folk.met = true;
+      Folk.in_ = 13;
+      Folk.close?.();
+      const aid = Folk.by?.Assistant;
+      const aidNear = aid && !aid.off && (aid.f ?? 0) === (p.f ?? 0) && hypot(aid.x - p.x, aid.v - p.v) < 6.5;
+      if (aidNear) {
+        aid.to = atan2(w.x - aid.x, w.v - aid.v);
+        aid.held = max(aid.held || 0, 6.2);
+      }
+      this.bossCupHits++;
+      Folk.lines = []; Folk.line = 0; Folk.now = null;
+      if (aidNear) {
+        if (this.bossCupHits >= 2) {
+          Folk.say([p.name, 'What is this? Again?'], .35, [aid.name, 'That’s too much now. Out, before we complain.']);
+        } else {
+          const [aLine, bLine] = pick(this.CUP_LINES.boss);
+          Folk.say([p.name, 'What is this?'], .3, [aid.name, aLine], .25, [p.name, bLine]);
+        }
+      } else {
+        Folk.say([p.name, 'What is this?'], .3, [p.name, pick(this.CUP_LINES.bossSolo)]);
+      }
+      return;
+    }
+    if (Folk.with || Folk.now) return;
+    const pool = this.CUP_LINES[p.id];
+    let line = '';
+    if (pool) {
+      line = pick(wet ? pool.wet : pool.empty);
+    } else if (wet) {
+      line = c.drink === 'water' && random() < .5 ? pick(this.CUP_LINES.water) : pick(this.CUP_LINES.wet);
+    } else {
+      line = pick(this.CUP_LINES.empty);
+    }
+    Folk.say([p.name, line]);
   },
   findSecondFloorWitness(c, w) {
     if (!c || !w || c.f !== 2 || (typeof Haunt !== 'undefined' && Haunt.on)) return null;
@@ -434,7 +601,9 @@ const Coffee = {
     for (let i = this.litterCups.length - 1; i >= 0; i--) {
       const c = this.litterCups[i];
       if (!c.landed) {
-        const nx = c.x + c.vx * dt, nv = c.v + c.vv * dt, ny = c.y + c.vy * dt;
+        c.age = (c.age || 0) + dt;
+        const nx = c.x + c.vx * dt, nv = c.v + c.vv * dt;
+        let ny = c.y + c.vy * dt;
         c.vy -= 9.8 * dt;
         c.spin += dt * 7.5;
         const wy = max(c.y, (typeof Own !== 'undefined' ? (Own.ys?.[c.f] ?? 0) : 0) + .2);
@@ -444,6 +613,59 @@ const Coffee = {
           c.x = nx; c.v = nv;
         }
         const floorY = typeof Own !== 'undefined' && Own.place?.ground ? Own.place.ground(c.x, c.v, c.y) : (typeof Own !== 'undefined' ? (Own.ys?.[c.f] ?? 0) : 0);
+        // Indoor ceiling bounce so upward throws drop cleanly back into the room
+        const inBuilding = typeof Own !== 'undefined' && Own.place?.inside ? Own.place.inside(c.x, c.v) : (c.x > -22.5 && c.x < 17 && c.v > -4 && c.v < 21);
+        if (inBuilding && c.vy > 0) {
+          const ceilY = (typeof Own !== 'undefined' ? (Own.ys?.[c.f] ?? 0) : 0) + (c.f === 0 ? 3.25 : 2.95);
+          if (ny >= ceilY - .06) {
+            ny = ceilY - .06;
+            c.vy = -abs(c.vy) * .35;
+            c.vx *= .6; c.vv *= .6;
+            this.tone(220, 140, .05, .04, 'triangle');
+          }
+        }
+        // Self-hit on descent after throwing upward -> stains shirt!
+        if (c.thrownUp && !c.hitSelf && c.age > .25 && c.vy < 0 && w && c.f === (w.f || 0)) {
+          if (hypot(c.x - w.x, c.v - w.v) < .52 && ny <= w.y + 1.72 && ny >= w.y + .55) {
+            c.hitSelf = true;
+            if (c.fill > .05) {
+              if (typeof Sprint !== 'undefined') {
+                Sprint.shirtStain = 1;
+                Sprint.shirtStainDrink = c.drink;
+              }
+              c.fill = 0;
+              this.spills.push({f: c.f, x: w.x, y: floorY, v: w.v, r: .10 + random() * .03, h: random() * PI * 2, drink: c.drink, cupType: c.cupType, ruined: false, shattered: false, life: 42});
+              while (this.spills.length > (this.MAX_SPILLS || 6)) this.spills.shift();
+              this.burst(.16, 1100, 360, .09, 1.2);
+              this.say('Oh shit, my shirt is stained.');
+            } else {
+              this.tone(260, 140, .05, .04, 'triangle');
+            }
+            c.vx = (random() - .5) * .9; c.vv = (random() - .5) * .9;
+          }
+        }
+        // NPC hit check (Boss gets angry + gesture + Assistant rages; others get annoyed)
+        if (!c.hitNpc && c.age > .08 && c.thrownByPlayer && !(typeof Haunt !== 'undefined' && Haunt.on) && typeof Folk !== 'undefined' && Array.isArray(Folk.all)) {
+          for (const p of Folk.all) {
+            if (!p || p.off || (p.f ?? 0) !== c.f || abs((p.y ?? 0) - floorY) > 1.3) continue;
+            const hr = p.id === 'Director' ? .72 : .54;
+            if (hypot(c.x - p.x, c.v - p.v) < hr && ny >= (p.y ?? 0) + .35 && ny <= (p.y ?? 0) + 1.88) {
+              c.hitNpc = true;
+              c.hadFill = c.fill > .05;
+              if (c.fill > .05) {
+                this.spills.push({f: c.f, x: c.x, y: floorY, v: c.v, r: .11 + random() * .03, h: c.h, drink: c.drink, cupType: c.cupType, ruined: false, shattered: false, life: 42});
+                while (this.spills.length > (this.MAX_SPILLS || 6)) this.spills.shift();
+                c.fill = 0;
+                this.burst(.14, 1050, 350, .08, 1.2);
+              } else {
+                this.tone(240, 120, .06, .05, 'triangle');
+              }
+              c.vx *= -.35; c.vv *= -.35; c.vy = max(-.4, c.vy * .25);
+              this.reactNpcCup(p, c, w);
+              break;
+            }
+          }
+        }
         if (ny <= floorY + .035) {
           const bin = typeof Own !== 'undefined' && Own.L ? Own.L.objects.find(o => o.f === c.f && (o.m === 'bin' || o.m === 'bins') && hypot(o.x - c.x, o.v - c.v) < .48) : null;
           if (bin) {
@@ -465,15 +687,22 @@ const Coffee = {
             c.fill = 0;
           }
           if (c.f === 2 && w) {
-            const wit = this.findSecondFloorWitness(c, w);
-            if (wit) {
-              c.scoldedBy = wit.id; c.scoldAt = this.t;
-              wit.to = atan2(w.x - wit.x, w.v - wit.v);
-              wit.held = max(wit.held || 0, 4.5);
-              const line = wit.id === 'Director'
-                ? pick(['Excuse me — pick that cup up and put it in the dustbin.', 'Don’t throw cups on the floor up here. Pick it up and put it in the bin.'])
-                : pick(['Hey — pick that up and throw it in the dustbin, please.', 'Don’t leave your cup on the floor here. Pick it up and put it in the bin.', 'Excuse me, pick that cup up. The dustbin is right near the toilet.', 'Hey! Pick up that cup and throw it in the dustbin.']);
-              if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say([wit.name, line]);
+            const dir = typeof Folk !== 'undefined' ? Folk.by?.Director : null;
+            if (!c.hitNpc && c.thrownByPlayer && dir && !dir.off && (dir.f ?? 0) === 2 && hypot(c.x - dir.x, c.v - dir.v) < 1.35) {
+              c.hitNpc = true;
+              c.hadFill = false;
+              this.reactNpcCup(dir, c, w);
+            } else if (!c.hitNpc) {
+              const wit = this.findSecondFloorWitness(c, w);
+              if (wit) {
+                c.scoldedBy = wit.id; c.scoldAt = this.t;
+                wit.to = atan2(w.x - wit.x, w.v - wit.v);
+                wit.held = max(wit.held || 0, 4.5);
+                const line = wit.id === 'Director'
+                  ? pick(['Excuse me — pick that cup up and put it in the dustbin.', 'Don’t throw cups on the floor up here. Pick it up and put it in the bin.'])
+                  : pick(['Hey — pick that up and throw it in the dustbin, please.', 'Don’t leave your cup on the floor here. Pick it up and put it in the bin.', 'Excuse me, pick that cup up. The dustbin is right near the toilet.', 'Hey! Pick up that cup and throw it in the dustbin.']);
+                if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say([wit.name, line]);
+              }
             }
           }
         } else {
@@ -552,6 +781,7 @@ const Coffee = {
       state: 'placed', msgMode: '', noticeIn: 14 + random() * 12,
     });
     Bag.drop('coffee');
+    Bag.unequipAll?.({quiet: true});
     if (typeof Folk !== 'undefined' && Folk.errand === 'carry') Folk.errand = 'coffee';
     this.tone(420, 260, .06, .04, 'sine');
   },
@@ -717,6 +947,7 @@ const Coffee = {
     if (this.heldTool && w && (w.f !== this.FLOOR || hypot(w.x + 19.75, w.v - 12.6) > 4.6)) {
       if (this.pfState === 'held') this.pfState = 'mat';
       this.heldTool = ''; this.heldBean = '';
+      this.syncToolClass();
     }
     // Decay puddles & shards oldest-first
     if (this.spills.length) {
@@ -893,10 +1124,11 @@ const Coffee = {
         try_(o.x, o.v, w.y, 2.1, {p: [o.x, w.y + .68, o.v], text: 'Throw cup in dustbin', do: () => this.tossInBin(o)});
       }
     }
-    // Look down while holding a cup to throw it anywhere (works on PC, Touch, Controller)
-    if (typeof Bag !== 'undefined' && Bag.held === 'coffee' && (w.tilt ?? 0) > .52) {
-      const tx = w.x + sin(w.h) * .85, tv = w.v + cos(w.h) * .85;
-      try_(tx, tv, w.y, 1.5, {p: [tx, w.y + .18, tv], text: 'Throw cup', do: () => this.throwCup(w)});
+    // Look down or up while holding a cup to throw it anywhere (works on PC, Touch, Controller)
+    if (typeof Bag !== 'undefined' && Bag.held === 'coffee' && ((w.tilt ?? 0) > .52 || (w.tilt ?? 0) < -.45)) {
+      const up = (w.tilt ?? 0) < -.45;
+      const tx = w.x + sin(w.h) * (up ? .65 : .85), tv = w.v + cos(w.h) * (up ? .65 : .85);
+      try_(tx, tv, w.y, 1.5, {p: [tx, w.y + (up ? 2.15 : .18), tv], text: up ? 'Throw cup up' : 'Throw cup', do: () => this.throwCup(w)});
     }
     // Pick up any landed thrown cup on this floor
     if (typeof Bag !== 'undefined' && !Bag.has('coffee')) {
@@ -990,12 +1222,72 @@ const Coffee = {
     return null;
   },
 
+  milkTex(gl, side = false) {
+    const key = side ? 'xmulMilkSideV1' : 'xmulMilkFrontV1';
+    if (typeof Bag === 'undefined' || !Bag.decalTex) return null;
+    return Bag.decalTex(key, gl, (g, w, h) => {
+      g.fillStyle = '#f6f8fb'; g.fillRect(0, 0, w, h);
+      // Top blue wave header
+      g.fillStyle = '#1584f2';
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, h * .18);
+      g.bezierCurveTo(w * .72, h * .12, w * .34, h * .24, 0, h * .16); g.closePath(); g.fill();
+      // Bottom blue splash wave
+      g.beginPath(); g.moveTo(0, h); g.lineTo(w, h); g.lineTo(w, h * .72);
+      g.bezierCurveTo(w * .74, h * .64, w * .52, h * .80, w * .28, h * .71);
+      g.bezierCurveTo(w * .14, h * .66, w * .05, h * .78, 0, h * .73); g.closePath(); g.fill();
+      // Little splash droplets
+      g.beginPath(); g.arc(w * .24, h * .63, 7, 0, PI * 2); g.arc(w * .76, h * .61, 6, 0, PI * 2); g.arc(w * .48, h * .66, 5, 0, PI * 2); g.fill();
+      if (!side) {
+        g.fillStyle = '#1170d6'; g.textAlign = 'center';
+        g.font = '800 50px Hind,sans-serif';
+        g.fillText('xmul', w * .5, h * .40);
+        g.font = '700 40px Hind,sans-serif';
+        g.fillText('MILK', w * .5, h * .55);
+        g.fillStyle = '#f4f8ff';
+        g.font = '600 18px Hind,sans-serif';
+        g.fillText('FRESH · 500 ml', w * .5, h * .88);
+      } else {
+        // Minimal nutrition facts panel + tiny barcode matching reference carton
+        const bx = w * .14, by = h * .23, bw = w * .72, bh = h * .42;
+        g.fillStyle = '#ffffff'; g.fillRect(bx, by, bw, bh);
+        g.strokeStyle = '#1b2634'; g.lineWidth = 3; g.strokeRect(bx, by, bw, bh);
+        g.fillStyle = '#1b2634'; g.textAlign = 'left';
+        g.font = '700 17px Hind,sans-serif';
+        g.fillText('Nutrition Facts', bx + 10, by + 24);
+        g.fillRect(bx + 8, by + 32, bw - 16, 4);
+        for (let i = 0; i < 6; i++) g.fillRect(bx + 10, by + 46 + i * 14, bw - 20 - (i % 2) * 18, 3);
+        // Tiny barcode
+        const cx = w * .28, cy = h * .77;
+        g.fillStyle = '#ffffff'; g.fillRect(cx, cy, w * .44, h * .14);
+        g.fillStyle = '#18202c';
+        for (let i = 0; i < 14; i++) g.fillRect(cx + 8 + i * 6.5, cy + 5, i % 3 === 0 ? 4 : 2, h * .10);
+      }
+    });
+  },
+  milkRoof(r) {
+    if (this.milkRoofGl === r.gl && this.milkRoofMesh) return this.milkRoofMesh;
+    const m = new Mesh(), hw = .044, hd = .044, rh = .048, b = .175, blue = [.10, .54, .95], lt = [.18, .62, .98], dk = [.07, .42, .80];
+    const tri = (a, c, d, col) => {
+      const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+      let nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0];
+      const l = hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      for (const p of [a, c, d]) m.v(p, [nx, ny, nz], col);
+    };
+    const fl = [-hw, b, hd], fr = [hw, b, hd], bl = [-hw, b, -hd], br = [hw, b, -hd], ml = [-hw, b + rh, 0], mr = [hw, b + rh, 0];
+    tri(fl, fr, mr, lt); tri(fl, mr, ml, lt);
+    tri(br, bl, ml, blue); tri(br, ml, mr, blue);
+    tri(bl, fl, ml, dk);
+    tri(fr, br, mr, dk);
+    this.milkRoofGl = r.gl;
+    return this.milkRoofMesh = r.upload(m);
+  },
   /** Render live physical world: bean bags, mat/tamper/portafilter, cups, highlight ring, smoke/steam, shards, midnight hooks. */
   draw(r, w) {
     if (!w) return;
     r.rise = 0;
 
     // 1. Spilled coffee/tea/water puddles + scattered porcelain shards when a ceramic mug/espresso shatters
+    this.wisps.length = 0;
     this.drawDeskCups(r, w);
     this.drawCoolerCups(r, w);
     this.drawLitterCups(r, w);
@@ -1029,7 +1321,7 @@ const Coffee = {
       }
     }
 
-    if (w.f !== this.FLOOR || typeof Own === 'undefined' || !Own.on) return;
+    if (w.f !== this.FLOOR || typeof Own === 'undefined' || !Own.on) { this.drawWisps(r); return; }
     const baseY = (Own.ys?.[this.FLOOR] ?? 0) + this.COUNTER_Y;
     const steel = [.66, .70, .72];
     const night = typeof Haunt !== 'undefined' && Haunt.on;
@@ -1060,28 +1352,46 @@ const Coffee = {
       }
     }
 
-    // 3. Grinder physical state: hopper fill, vibration jitter, roast smoke puffs, falling beans & powder stream
+    // 3. Grinder physical state: hopper fill, vibration jitter, roast smoke wisps, falling beans & powder stream
     const [gx, gv] = this.GRIND_AT;
     const gVib = (this.grindingT > 0 && !calm) ? sin(this.t * 64) * .006 : 0;
     if (this.aimId === 'grinder') ring(gx, gv, .12);
     if (this.hopperBean || this.grindingT > 0) {
       const bc = this.BEANS[this.hopperBean || 'xestle']?.col || [.17, .085, .04];
+      const bc2 = [min(1, bc[0] * 1.45), min(1, bc[1] * 1.40), min(1, bc[2] * 1.35)];
       const hFrac = this.grindingT > 0 ? this.grindingT / 2.8 : 1;
-      r.orb(gx + gVib, baseY + .30 + hFrac * .045, gv + .01, .064, .028 + hFrac * .022, bc);
+      const topY = baseY + .30 + hFrac * .045;
+      r.orb(gx + gVib, topY, gv + .01, .062, .022 + hFrac * .018, bc);
+      for (let i = 0; i < 7; i++) {
+        const a = i * 2.39996, rad = i === 0 ? 0 : .034 * (.55 + .45 * ((i % 2) * .6 + .4));
+        const bx = gx + gVib + cos(a) * rad, bv = gv + .01 + sin(a) * rad, by = topY + .016 + (i === 0 ? .01 : .004);
+        const col = i % 2 ? bc2 : bc;
+        r.orb(bx, by, bv, .0115, .0065, col, .0075, a + .4);
+      }
     }
     if (this.grindingT > 0 && !calm) {
-      // Shaking housing highlight strip + rising roast dust / light smoke puffs
+      // Shaking housing highlight strip + soft translucent warm-grey roast haze wisps
       r.cube(gx + gVib * 1.4, baseY + .01, gv - .01, .185, .21, .215, PI, [.18, .19, .21]);
-      for (let i = 0; i < 6; i++) {
-        const ph = (this.t * 1.9 + i * .17) % 1;
-        r.orb(gx + sin(this.t * 4 + i * 2) * .045, baseY + .18 + ph * .34, gv - .12 - ph * .05, .026 + ph * .038, .022 + ph * .02, [.78, .73, .66]);
+      for (let i = 0; i < 5; i++) {
+        const ph = (this.t * .85 + i * .20) % 1;
+        this.wisps.push({
+          x: gx + sin(this.t * 1.8 + i * 2.3) * (.018 + ph * .042),
+          y: baseY + .20 + ph * .34,
+          v: gv - .08 - ph * .06 + cos(this.t * 1.4 + i) * .016,
+          size: .065 + ph * .14,
+          alpha: sin(ph * PI) * .24,
+          col: [.80, .74, .67],
+          seed: i * 1.7 + ph * .6,
+        });
       }
     }
     if (this.pourBeansT > 0 && !calm) {
       const bc = this.BEANS[this.hopperBean || 'xestle']?.col || [.16, .08, .04];
-      for (let i = 0; i < 5; i++) {
-        const ph = (this.t * 6 + i * .2) % 1;
-        r.orb(gx + sin(i * 3) * .02, baseY + .54 - ph * .20, gv + .01, .009, .007, bc);
+      const bc2 = [min(1, bc[0] * 1.45), min(1, bc[1] * 1.40), min(1, bc[2] * 1.35)];
+      for (let i = 0; i < 7; i++) {
+        const ph = (this.t * 3.8 + i * .143) % 1;
+        const bx = gx + sin(i * 2.7 + ph * 4) * .026, by = baseY + .56 - ph * .24, bv = gv + .01 + cos(i * 3.1) * .018;
+        r.orb(bx, by, bv, .012, .0065, i % 2 ? bc2 : bc, .008, i * 1.1 + ph * 5);
       }
     }
     if (this.doseAnimT > 0 && !calm) {
@@ -1127,6 +1437,33 @@ const Coffee = {
       r.bar([ptx + .036, baseY + .078, ptv], [ptx + .052, baseY + .022, ptv], .007, steel);
     }
 
+    // 6b. "xmul milk" blue-and-white gable-top milk packet beside the milk pitcher
+    {
+      const [mx, mv] = this.MILK_AT, mw = .088, md = .088, mh = .175;
+      r.cube(mx, baseY, mv, mw, mh, md, 0, [.95, .96, .98]);
+      r.put(this.milkRoof(r), matrixOf(mx, baseY, mv, 0, 0, 0, [1, 1, 1]), [1, 1, 1], [.10, .54, .95]);
+      // Upright folded heat-seal ridge fin
+      r.cube(mx, baseY + mh + .046, mv, mw + .002, .016, .009, 0, [.09, .50, .91]);
+      if (gl && u && r.quad) {
+        const fTex = this.milkTex(gl, false), sTex = this.milkTex(gl, true);
+        if (fTex) {
+          gl.bindTexture(gl.TEXTURE_2D, fTex);
+          gl.uniformMatrix4fv(u.model, false, matrixOf(mx, baseY + mh / 2, mv - md / 2 - .0016, PI, 0, 0, [mw * .98, mh * .98, 1]));
+          gl.uniform3f(u.stretch, 1, 1, 1); gl.uniform4f(u.paint, 0, 0, 0, 0);
+          gl.bindVertexArray(r.quad.vao); gl.drawArrays(gl.TRIANGLES, 0, r.quad.n);
+        }
+        if (sTex) {
+          gl.bindTexture(gl.TEXTURE_2D, sTex);
+          for (const [ox, ang_] of [[mw / 2 + .0016, PI / 2], [-mw / 2 - .0016, -PI / 2]]) {
+            gl.uniformMatrix4fv(u.model, false, matrixOf(mx + ox, baseY + mh / 2, mv, ang_, 0, 0, [md * .98, mh * .98, 1]));
+            gl.uniform3f(u.stretch, 1, 1, 1); gl.uniform4f(u.paint, 0, 0, 0, 0);
+            gl.bindVertexArray(r.quad.vao); gl.drawArrays(gl.TRIANGLES, 0, r.quad.n);
+          }
+        }
+        gl.bindTexture(gl.TEXTURE_2D, r.sheet);
+      }
+    }
+
     // 7. Three selectable physical cups on the counter rack (skip whichever is currently on drip tray)
     for (const c of Object.values(this.CUPS)) {
       if (this.trayCup === c.id) continue;
@@ -1162,9 +1499,18 @@ const Coffee = {
         r.bar([cx, gy + .012 + (h - .016) * fillFrac, cv], [cx, gy + .016 + (h - .016) * fillFrac, cv], r1 * .82, this.frothed ? [.78, .66, .52] : bc, r1 * .84);
       }
       if ((this.brewed || this.brewT > 0) && !calm) {
-        for (let i = 0; i < (this.brewT > 0 ? 5 : 3); i++) {
-          const ph = (this.t * (this.brewT > 0 ? 1.8 : 1.0) + i * .22) % 1;
-          r.orb(cx + sin(this.t * 3 + i * 2) * .022, gy + h + ph * .24, cv, .016 + ph * .026, .014 + ph * .014, [.94, .93, .91]);
+        const n = this.brewT > 0 ? 4 : 3;
+        for (let i = 0; i < n; i++) {
+          const ph = (this.t * (this.brewT > 0 ? .95 : .55) + i / n) % 1;
+          this.wisps.push({
+            x: cx + sin(this.t * 1.6 + i * 2.1) * (.008 + ph * .028),
+            y: gy + h + .02 + ph * .28,
+            v: cv + cos(this.t * 1.3 + i) * (.006 + ph * .016),
+            size: .048 + ph * .11,
+            alpha: sin(ph * PI) * (this.brewT > 0 ? .24 : .16),
+            col: [.95, .94, .92],
+            seed: i * 2.3 + .4,
+          });
         }
       }
     }
@@ -1174,13 +1520,21 @@ const Coffee = {
       for (const ox of [-.013, .013]) r.bar([cx + ox, baseY + .210, cv], [cx + ox, baseY + .115, cv], .0034, sc_, .0026);
     }
 
-    // 9. Billowing white steam jet (manual steam / purge OR midnight self-hiss!)
+    // 9. Soft translucent white steam wisps (manual steam / purge OR midnight self-hiss!)
     if ((this.steamT > 0 || this.purgeT > 0 || this.ghostHissT > 0) && !calm) {
       const wx = this.WAND_AT[0], wv = this.WAND_AT[1], wy0 = baseY + .115;
-      const n = this.steamT > 0 ? 8 : 6;
+      const n = this.steamT > 0 ? 7 : 5;
       for (let i = 0; i < n; i++) {
-        const ph = (this.t * 3.6 + i / n) % 1;
-        r.orb(wx + sin(i * 2.1 + this.t * 5) * .032, wy0 - .02 + ph * .22, wv - ph * .09, .022 + ph * .050, .020 + ph * .030, [.95, .94, .92]);
+        const ph = (this.t * 1.7 + i / n) % 1;
+        this.wisps.push({
+          x: wx + sin(i * 2.1 + this.t * 2.8) * (.012 + ph * .045),
+          y: wy0 + ph * .28,
+          v: wv - ph * .11 + cos(i * 1.7 + this.t * 2.1) * .014,
+          size: .062 + ph * .17,
+          alpha: sin(ph * PI) * (this.steamT > 0 ? .34 : .26),
+          col: [.96, .95, .93],
+          seed: i * 1.9 + 3.1,
+        });
       }
     }
 
@@ -1214,8 +1568,16 @@ const Coffee = {
         r.bar([cx, baseY, cv], [cx, baseY + .082, cv], .028, [.93, .92, .88], .035);
         r.bar([cx, baseY + .076, cv], [cx, baseY + .082, cv], .031, i === 0 ? [.52, .48, .44] : [.20, .10, .06], .032);
         if (i === 2 && !calm) for (let j = 0; j < 2; j++) {
-          const ph = (this.t * .9 + j * .5) % 1;
-          r.orb(cx + sin(this.t * 2 + j) * .012, baseY + .095 + ph * .16, cv, .016 * (1 - ph * .3), .010, [.92, .92, .90]);
+          const ph = (this.t * .5 + j * .5) % 1;
+          this.wisps.push({
+            x: cx + sin(this.t * 1.4 + j * 2.5) * (.008 + ph * .020),
+            y: baseY + .10 + ph * .20,
+            v: cv,
+            size: .042 + ph * .078,
+            alpha: sin(ph * PI) * .18,
+            col: [.93, .92, .90],
+            seed: j * 3.1 + 5.2,
+          });
         }
       }
       if (!this.ghostCurtainGone && w.x > -12.5 && w.x < -2.0) {
@@ -1224,6 +1586,72 @@ const Coffee = {
         r.orb(sx, sy + 1.66, sv, .11, .13, [.06, .06, .08]);
       }
     }
+    this.drawWisps(r);
+  },
+  makeWisp(r) {
+    const gl = this.wispGl = r.gl;
+    this.wispP = r.program(`#version 300 es
+layout(location=0) in vec2 q;
+uniform mat4 vp; uniform vec3 pos, right, up; uniform float size;
+out vec2 U;
+void main(){ U = q; vec3 P = pos + right * (q.x - .5) * size + up * (q.y - .5) * size; gl_Position = vp * vec4(P, 1.); }`, `#version 300 es
+precision highp float;
+in vec2 U; layout(location=0) out vec4 O;
+uniform vec3 col; uniform float alpha, seed, t;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + 1.), f.x), f.y); }
+void main(){
+  vec2 p = U - .5;
+  float r = length(p * vec2(1.18, 1.0));
+  float curl = n(U * 3.8 + vec2(seed, -t * .45)) * .65 + n(U * 7.2 - vec2(t * .25, seed * 1.3)) * .35;
+  float edge = smoothstep(.50, .10, r + (curl - .45) * .28);
+  float a = edge * edge * alpha;
+  if (a < .004) discard;
+  O = vec4(col, a);
+}`);
+    this.wispVao = gl.createVertexArray();
+    gl.bindVertexArray(this.wispVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+  },
+  drawWisps(r) {
+    if (!this.wisps.length || !r?.gl || !r?.cam) return;
+    const gl = r.gl, cam = r.cam;
+    if (this.wispGl !== gl || !this.wispP) this.makeWisp(r);
+    const {u} = this.wispP, ink = r.ink?.ok && r.ink;
+    const R = cam.r || [1, 0, 0], U = cam.u || [0, 1, 0], rise = r.rise || 0;
+    const prevCull = gl.isEnabled(gl.CULL_FACE);
+    const prevBlend = gl.isEnabled(gl.BLEND);
+    const prevDepthMask = gl.getParameter(gl.DEPTH_WRITEMASK);
+    if (ink) ink.shapes(false);
+    gl.useProgram(this.wispP.p);
+    gl.uniformMatrix4fv(u.vp, false, cam.vp);
+    gl.uniform3f(u.right, R[0], R[1], R[2]);
+    gl.uniform3f(u.up, U[0], U[1], U[2]);
+    gl.uniform1f(u.t, this.t);
+    if (prevCull) gl.disable(gl.CULL_FACE);
+    gl.depthMask(false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindVertexArray(this.wispVao);
+    for (const w of this.wisps) {
+      if (w.alpha <= .005) continue;
+      gl.uniform3f(u.pos, w.x, w.y - rise, -w.v);
+      gl.uniform1f(u.size, w.size);
+      gl.uniform3f(u.col, w.col[0], w.col[1], w.col[2]);
+      gl.uniform1f(u.alpha, w.alpha);
+      gl.uniform1f(u.seed, w.seed || 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+    gl.bindVertexArray(null);
+    if (!prevBlend) gl.disable(gl.BLEND);
+    gl.depthMask(prevDepthMask);
+    if (prevCull) gl.enable(gl.CULL_FACE);
+    if (ink) ink.shapes(true);
+    gl.useProgram(r.lit.p);
   },
 
   drawCoolerCups(r, w) {
@@ -1329,8 +1757,16 @@ const Coffee = {
         }
         if (!isWater && c.fill > .1 && !calm) {
           for (let i = 0; i < 2; i++) {
-            const ph = (this.t * 1.1 + i * .5) % 1;
-            r.orb(cx + sin(this.t * 2.6 + i * 2) * .014, cy + h + ph * .18, cv, .012 + ph * .016, .010 + ph * .010, [.94, .93, .91]);
+            const ph = (this.t * .55 + i * .5) % 1;
+            this.wisps.push({
+              x: cx + sin(this.t * 1.5 + i * 2.2) * (.006 + ph * .020),
+              y: cy + h + .02 + ph * .22,
+              v: cv,
+              size: .042 + ph * .085,
+              alpha: sin(ph * PI) * .17,
+              col: [.95, .94, .92],
+              seed: i * 2.7 + cx * .1,
+            });
           }
         }
       }
@@ -1351,18 +1787,83 @@ const Coffee = {
     r.rise = rise;
 
     if (this.heldTool === 'beans') {
+      // Handleless tapered ceramic/steel dosing cup filled with distinct low-poly coffee beans
       const bc = this.BEANS[this.heldBean]?.col || [.16, .08, .04];
-      r.bar(pt(.16, -.16, .22), pt(.09, -.10, .30), .010, [.58, .58, .60], .009);
-      r.bar(pt(.08, -.105, .32), pt(.08, -.08, .32), .028, [.78, .80, .82], .032);
-      r.orb(...pt(.08, -.076, .32), .026, .016, bc, .026);
+      const bc2 = [min(1, bc[0] * 1.55), min(1, bc[1] * 1.48), min(1, bc[2] * 1.40)];
+      const crease = [bc[0] * .38, bc[1] * .35, bc[2] * .35];
+      const cx = .085, cy = -.095, cz = .315;
+      // Cup body & subtle inner lip (tilted slightly toward camera so beans read clearly)
+      r.bar(pt(cx + .004, cy - .046, cz - .010), pt(cx, cy + .018, cz + .004), .028, [.24, .25, .28], .040);
+      r.bar(pt(cx, cy + .014, cz + .003), pt(cx, cy + .022, cz + .005), .0415, [.86, .87, .89], .0415);
+      // Dark interior recessed bed so beans sit inside the cup rather than floating on top
+      r.bar(pt(cx, cy + .008, cz + .002), pt(cx, cy + .016, cz + .004), .035, crease, .036);
+      // 13 distinct chunky low-poly oval coffee beans with dark center creases
+      const yaw = atan2(F[0], F[2]);
+      const beans = [
+        [0, 0, .016, .012, 0], [.018, .005, .015, .010, .6], [-.017, .006, .015, .011, -.5],
+        [.008, -.016, .015, .009, 1.1], [-.010, -.015, .014, .010, -.9], [.014, .017, .013, .007, .3],
+        [-.013, .018, .014, .008, -.7], [.025, -.007, .012, .006, 1.4], [-.024, -.004, .012, .006, -1.3],
+        [.002, .021, .013, .007, .1], [-.002, -.023, .012, .006, .8], [.009, .009, .021, .011, -.4],
+        [-.009, -.004, .020, .010, .5],
+      ];
+      for (let i = 0; i < beans.length; i++) {
+        const [ox, oz, oy, r_, a] = beans[i];
+        const bp = pt(cx + ox, cy + oy, cz + .004 + oz);
+        const col = i % 3 === 0 ? bc2 : bc;
+        r.orb(...bp, .0095, .0062, col, .0068, yaw + a);
+        const dx = cos(yaw + a) * .0058, dv = -sin(yaw + a) * .0058;
+        r.bar([bp[0] - dx, bp[1] + .0052, bp[2] - dv], [bp[0] + dx, bp[1] + .0052, bp[2] + dv], .0016, crease, .0016);
+      }
     } else if (this.heldTool === 'portafilter') {
-      const gx = .08, gy = -.10, gz = .33;
-      r.bar(pt(gx + .13, gy - .09, gz - .11), pt(gx + .035, gy - .012, gz - .02), .016, [.11, .11, .13], .013);
-      r.bar(pt(gx, gy - .022, gz), pt(gx, gy + .018, gz), .036, [.78, .80, .82], .039);
+      // Properly joined espresso portafilter built in camera-local space (tilted slightly toward eye)
+      const gx = .065, gy = -.095, gz = .325;
+      const chrome = [.78, .80, .82], chromeLt = [.88, .90, .92], chromeDk = [.54, .57, .60];
+      const grip = [.10, .10, .12];
+      // Basket axis tilted slightly toward the player so the top rim & grounds read cleanly
+      const bAt = (h, ox = 0, oz = 0) => pt(gx + ox, gy + h * .92 + oz * .38, gz - h * .38 + oz * .92);
+      // 1. Chrome basket body, rounded bottom belly & flared top rim
+      r.bar(bAt(-.026), bAt(-.012), .024, chromeDk, .0365);
+      r.bar(bAt(-.012), bAt(.014), .0365, chrome, .0385);
+      r.bar(bAt(.013), bAt(.021), .0425, chromeLt, .0425);
+      // Recessed dark interior bed so grounds/empty cup always look hollow & deep
+      r.bar(bAt(.012), bAt(.022), .0345, [.14, .12, .11], .0345);
+      // 2. Two bayonet locking ears protruding cleanly at rim sides
+      for (const s of [-1, 1]) {
+        r.bar(bAt(.013, s * .034, 0), bAt(.013, s * .051, 0), .0052, chromeLt, .0048);
+      }
+      // 3. Twin pouring spouts underneath the basket belly
+      r.bar(bAt(-.025), bAt(-.036), .010, chromeDk, .0075);
+      for (const s of [-1, 1]) {
+        r.bar(bAt(-.033, s * .003, 0), bAt(-.039, s * .018, -.002), .0042, chromeDk, .0032);
+      }
+      // 4. Solid chrome neck/ferrule starting INSIDE the basket wall (zero gap at any angle)
+      const n0 = pt(gx + .012, gy - .004, gz - .006);
+      const n1 = pt(gx + .056, gy - .022, gz - .030);
+      r.bar(n0, n1, .0115, chrome, .0105);
+      // Bolster collar ring joining ferrule to handle
+      const c0 = pt(gx + .052, gy - .020, gz - .028);
+      const c1 = pt(gx + .062, gy - .025, gz - .033);
+      r.bar(c0, c1, .0145, chromeLt, .0145);
+      // 5. Ergonomic tapered matte-black handle firmly seated inside the bolster
+      const h0 = pt(gx + .056, gy - .022, gz - .030);
+      const h1 = pt(gx + .168, gy - .088, gz - .122);
+      r.bar(h0, h1, .0128, grip, .0178);
+      // End cap ring on grip tail
+      const h2 = pt(gx + .174, gy - .092, gz - .127);
+      r.bar(h1, h2, .0178, chromeDk, .012);
+      // 6. Coffee grounds / tamped puck aligned to the exact basket axis (never floats off!)
       if (this.pfDose > .04) {
         const bc = this.BEANS[this.pfBean || 'xestle']?.col || [.16, .08, .04];
-        const mound = this.pfTamped ? .008 : .024 * this.pfDose;
-        r.orb(...pt(gx, gy + .016 + mound * .4, gz), .032, .009 + mound * .55, bc, .032);
+        const bcDk = [bc[0] * .72, bc[1] * .70, bc[2] * .70];
+        if (this.pfTamped) {
+          r.bar(bAt(.012), bAt(.0218), .034, bcDk, .034);
+          r.bar(bAt(.0215), bAt(.0230), .0335, bc, .033);
+        } else {
+          const k = cl(this.pfDose, .2, 1);
+          r.bar(bAt(.012), bAt(.0225), .034, bcDk, .033);
+          r.bar(bAt(.022), bAt(.022 + .011 * k), .030 * (.65 + .35 * k), bc, .021 * (.65 + .35 * k));
+          r.bar(bAt(.022 + .010 * k), bAt(.022 + .018 * k), .019 * (.65 + .35 * k), bcDk, .009 * k);
+        }
       }
     }
   },

@@ -1,8 +1,8 @@
 'use strict';
 // Outdoor side-by-side multipurpose courts on the west lawn beside the Admin Building exit:
-// - South court (worn earth, lower net): Badminton (-33.5, 4.2). Active constantly 16:45–18:00 (and
+// - South court (worn earth, lower net): Badminton (-33.5, 4.2). Active constantly 16:00–18:00 (and
 //   morning 06:00–09:45, evening/night until 21:45), alternating singles & doubles with players waiting
-//   along the sideline for their turn. Dipu joins morning & evening; colleagues join 16:45–19:05;
+//   along the sideline for their turn. Dipu joins morning & evening; colleagues join 16:00–19:05;
 //   Pintu mostly visits the sideline to chat (prefers cricket) and only occasionally picks up a racket.
 // - North court (lightly worn grass, higher wider net): Volleyball (-33.5, 14.5), played occasionally
 //   by a separate group of 5–6 students in front of the Electric Sub Station.
@@ -64,11 +64,11 @@ const Badminton = {
   NET_Y: 1.55,
   COURT: {x0: -39.6, x1: -27.4, v0: 1.2, v1: 7.2},
   PINTU_ACAD_RUN: [[-22.2, -4.45], [-9, -5.9], [12, -5.9], [24, -3.4]],
-  MORNING: [360, 590], LUNCH: [780, 835], EVENING: [1005, 1310],
+  MORNING: [360, 590], LUNCH: [780, 835], EVENING: [960, 1310],
   SESSIONS: {
     morning: {name: 'morning', start: 360, wind: 570, nomEnd: 585, hardEnd: 590, clearEnd: 602},
     lunch: {name: 'lunch', start: 780, wind: 815, nomEnd: 830, hardEnd: 835, clearEnd: 845},
-    evening: {name: 'evening', start: 1005, wind: 1290, nomEnd: 1305, hardEnd: 1310, clearEnd: 1322},
+    evening: {name: 'evening', start: 960, wind: 1290, nomEnd: 1305, hardEnd: 1310, clearEnd: 1322},
   },
   GEAR_SPOTS: [
     {id: 'startup_racket', kind: 'racket', x: -12.53, dy: .76, v: .59, h: .12, label: 'Badminton racket'},
@@ -1991,10 +1991,10 @@ const Badminton = {
       if (sess && m >= sess.wind + 6) this.doubles = false;
     }
 
-    // ---- South Badminton Court (Morning 06:00–09:50, Lunch 13:00–13:55, Evening 16:45–21:50) ----
+    // ---- South Badminton Court (Morning 06:00–09:50, Lunch 13:00–13:55, Evening 16:00–21:50) ----
     const dipu = this.activeFolkPlayer('Dipu', 'badmDipu');
     const pintu = m < 1085 ? this.activeFolkPlayer('Pintu', 'badmPintu') : null;
-    const peakHour = m >= 1005 && m <= 1085;
+    const peakHour = m >= 960 && m <= 1085;
     const colOn = (win === 'lunch') || (win === 'evening' && m < 1105 && (peakHour || this.eveColleagues));
     const colLeave = win === 'evening' && m >= 1105 && m < 1110;
 

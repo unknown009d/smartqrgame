@@ -273,14 +273,14 @@ const Bag = {
   },
 
   /** Stow any item and holster/pocket the phone (Empty hand). */
-  unequipAll() {
+  unequipAll(opts = {}) {
     if (this.held) this.last = this.held;
     this.held = '';
     this.yaw = this.pitch = this.tyaw = this.tpitch = 0;
     this.raised = false; this.raiseK = 0;
     this.w?.raise?.(false);
     document.body.classList.add('holstered');
-    this.w?.pocket?.(true);
+    this.w?.pocket?.(true, !!opts.quiet);
     this.paintHand(); this.syncBtn();
     if (this.on) this.render();
   },

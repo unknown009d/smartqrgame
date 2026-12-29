@@ -61,7 +61,7 @@ body:not([data-view=eyes]) #right,body.title #right{left:calc(100vw - 250px)}
 body.away:not(.holding-item) #right,body.away:not(.holding-item):not([data-view=eyes]) #right{left:calc(100vw - 105px);bottom:calc(-.42*min(100dvh - 120px,760px));transform:translateX(-50%) perspective(1500px) rotateX(20deg) rotate(12deg) scale(.7);transition-delay:.18s}
 body.holding-item #phone{display:none}
 body.holding-item #held-right{display:grid}
-body.holding-3d #right{display:none!important}
+body.holding-3d #right,body.holding-coffee-tool #right{display:none!important}
 body.holding-item.raised .palm{opacity:0!important;transition:opacity .18s}
 body.holstered:not(.holding-item) #right{translate:0 90vh;opacity:0;pointer-events:none}
 #screen::after{content:"";position:absolute;inset:0;z-index:5;background:#020203;opacity:0;pointer-events:none;transition:opacity .16s}body.away #screen::after{opacity:1;pointer-events:auto;cursor:pointer}
@@ -173,6 +173,8 @@ body.cinema :is(#right,#cane,#mapCard,#pause-button,#keys,#sheet,#lamp,#pocket,#
 #goal{position:fixed;left:16px;top:16px;z-index:6;display:flex;align-items:center;gap:8px;max-width:min(320px,34vw);padding:5px 11px;border-radius:9px;background:#0b1f2678;border:1.5px solid #14323a99;color:#f4efe6;font-size:13.5px;line-height:1.25;font-weight:500;text-shadow:0 1px 2px #000c;pointer-events:none;opacity:.34;transition:opacity .8s ease}#goal[hidden]{display:none}#goal.fresh{opacity:.90;transition:opacity .18s ease}#goal i{flex:none;width:6px;height:6px;border-radius:50%;background:#f2c66d;box-shadow:0 0 6px #f2c66d88}@media(max-width:900px),(hover:none){#goal{left:72px;max-width:calc(100vw - 156px);font-size:12.5px}body:has(#goal:not([hidden])) #keys{top:62px;left:auto;right:16px;translate:none;max-width:calc(100vw - 150px);text-align:right}}body.touch:has(#goal:not([hidden])) #keys{top:62px;left:auto;right:16px;translate:none;max-width:calc(100vw - 150px);text-align:right}
 #spot{position:fixed;left:0;top:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:3px;translate:-50% -50%;pointer-events:none}#spot[hidden]{display:none}#spot i{width:8px;height:8px;rotate:45deg;border:1.5px solid #11181b;background:#f2c66d;box-shadow:0 0 8px #f2c66daa;animation:spotBob 1.7s ease-in-out infinite}#spot span{font-size:11px;line-height:1;font-weight:600;color:#f4efe6;white-space:nowrap;-webkit-text-stroke:3px #11181b;paint-order:stroke;opacity:.85}@keyframes spotBob{0%,100%{translate:0 0}50%{translate:0 -4px}}
 #nosebleed{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;opacity:0;transition:opacity .45s}
+#pee-vignette{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;background:radial-gradient(ellipse at 50% 50%,#0000 28%,#5e310c66 64%,#2d1404e8 100%);transition:opacity .35s ease}
+body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.unseeing,.going-home) #pee-vignette{opacity:0!important}
 body:is(.title,.touring,.given,.wasted,.dragged,.waking,.atpc,.hiding,.unseeing,.going-home) :is(#stamina,#goal,#spot,#nosebleed),body.bigmap #goal{opacity:0!important;pointer-events:none}
 body.going-home :is(#right,#cane,#mapCard,#pause-button,#keys,#sheet,#lamp,#pocket,#quiet,#smash,#goal,#spot,#stamina){opacity:0!important;pointer-events:none!important}
 body.playing-badminton :is(#right,#cane,#hand3d,#goal,#spot){opacity:0!important;pointer-events:none!important;translate:0 100vh}
@@ -211,11 +213,11 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
 .home-end button::before{clip-path:inset(-20% -10%);background:#c24f26}
 @media(prefers-reduced-motion:reduce){#phone.buzz{animation:none}#spot i{animation:none}#last,#screen[data-hurt] :is(#glass,#app){animation:none!important}.home-card,.home-end{animation:none}*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="pause.css?v=1820"><link rel="stylesheet" href="controls.css?v=1763"><link rel="stylesheet" href="touch.css?v=1823"><link rel="stylesheet" href="pad.css?v=1764"><link rel="stylesheet" href="inspect.css?v=1806"><link rel="stylesheet" href="pc.css?v=1827"><link rel="stylesheet" href="desktop.css?v=1795"><link rel="stylesheet" href="wheel.css?v=1803"><link rel="stylesheet" href="bag.css?v=1809">
+<link rel="stylesheet" href="pause.css?v=1820"><link rel="stylesheet" href="controls.css?v=1763"><link rel="stylesheet" href="touch.css?v=1823"><link rel="stylesheet" href="pad.css?v=1764"><link rel="stylesheet" href="inspect.css?v=1806"><link rel="stylesheet" href="pc.css?v=1828"><link rel="stylesheet" href="desktop.css?v=1795"><link rel="stylesheet" href="wheel.css?v=1803"><link rel="stylesheet" href="bag.css?v=1809">
 </head>
 <body class="title" data-view="eyes">
 <canvas id="stage" role="img" aria-label="The campus from above, with a person walking through it holding a phone and a white cane"></canvas>
-<div id="mood"></div><canvas id="cane-sense" aria-hidden="true" hidden></canvas><div id="daze" aria-hidden="true"></div><canvas id="nosebleed" aria-hidden="true"></canvas>
+<div id="mood"></div><canvas id="cane-sense" aria-hidden="true" hidden></canvas><div id="daze" aria-hidden="true"></div><div id="pee-vignette" aria-hidden="true"></div><canvas id="nosebleed" aria-hidden="true"></canvas>
 <button id="pause-button" class="card" aria-label="Pause"></button>
 <button id="quiet" class="card" aria-label="Silence the app (Q)" title="Silence the app (Q)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="aloud" d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><g class="still"><path d="M20.5 14.9A9 9 0 0 0 9.1 3.5"/><path d="m2 2 20 20"/><path d="M5.6 5.6C3 8.3 2.2 12.5 4 16l-2 6 6-2c3.4 1.8 7.6 1.1 10.3-1.7"/></g></svg></button>
 <button id="pocket" class="card" aria-label="Put the phone away (P)" title="Put the phone away (P)" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="on"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></g><g class="off"><path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04"/></g></svg></button>
@@ -271,7 +273,7 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
 <div id="fail" hidden></div>
 <script src="world.js?v=1758"></script>
 <script src="sky.js?v=1792"></script><script src="weather.js?v=1815"></script><script src="look.js?v=1869"></script><script src="render.js?v=1807"></script>
-<script>if (new URLSearchParams(location.search).get('campus') !== 'simulator') for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=${f === 'level' ? 1867 : f === 'models' ? 1866 : f === 'campus' ? 1868 : 1800}"><\/script>`);</script>
+<script>if (new URLSearchParams(location.search).get('campus') !== 'simulator') for (const f of ['pictures', 'leaf', 'models', 'level', 'campus']) document.write(`<script src="${f}.js?v=${f === 'level' ? 1868 : f === 'models' ? 1867 : f === 'campus' ? 1873 : 1800}"><\/script>`);</script>
 <script src="own.js?v=1801"></script>
 <script src="phone.js?v=1757"></script>
 <script src="her.js?v=1757"></script>
@@ -279,15 +281,15 @@ body.going-home #lines{z-index:13!important;left:50%!important;bottom:18vh!impor
 <script src="trap.js?v=1860"></script><script src="snap.js?v=1757"></script><script src="stare.js?v=1839"></script><script src="stray.js?v=1779"></script><script src="waves.js?v=1757"></script><script src="splinter.js?v=1757"></script><script src="wreck.js?v=1757"></script><script src="gust.js?v=1757"></script>
 <script src="offer.js?v=1757"></script>
 <script src="photos.js?v=1861"></script>
-<script src="wash.js?v=1851"></script>
+<script src="wash.js?v=1856"></script>
 <script src="cctv.js?v=1812"></script>
 <script src="dawn.js?v=1795"></script>
 <script src="flesh.js?v=1757"></script>
 <script src="gouge.js?v=1757"></script>
 <script src="loose.js?v=1783"></script><script src="blind.js?v=1823"></script><script src="cane.js?v=1864"></script>
 <script src="pause.js?v=1820"></script><script src="controls.js?v=1805"></script><script src="gyro.js?v=1757"></script><script src="ear.js?v=1757"></script><script src="inspect.js?v=1886"></script><script src="touch.js?v=1823"></script><script src="pad.js?v=1809"></script>
-<script src="talk.js?v=1888"></script><script src="answers.js?v=1877"></script><script src="wheel.js?v=1803"></script><script src="ponit.js?v=1851"></script><script src="more.js?v=1848"></script><script src="folk.js?v=1887"></script><script src="badminton.js?v=1889"></script><script src="volleyball.js?v=7"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1851"></script><script src="hostel.js?v=1793"></script><script src="bus.js?v=1840"></script><script src="endings.js?v=3"></script><script src="rides.js?v=1862"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1865"></script><script src="web.js?v=1825"></script><script src="pc.js?v=1836"></script><script src="desktop.js?v=1822"></script><script src="xocial.js?v=1823"></script><script src="backend.js?v=1816"></script><script src="bag.js?v=1856"></script><script src="coffee.js?v=10"></script><script src="bio.js?v=1847"></script>
-<script src="main.js?v=1899"></script>
+<script src="talk.js?v=1888"></script><script src="answers.js?v=1877"></script><script src="wheel.js?v=1803"></script><script src="ponit.js?v=1851"></script><script src="more.js?v=1848"></script><script src="folk.js?v=1892"></script><script src="badminton.js?v=1890"></script><script src="volleyball.js?v=7"></script><script src="fortune.js?v=1757"></script><script src="lore.js?v=1851"></script><script src="hostel.js?v=1793"></script><script src="bus.js?v=1840"></script><script src="endings.js?v=3"></script><script src="rides.js?v=1862"></script><script src="loop.js?v=1757"></script><script src="murmur.js?v=1865"></script><script src="web.js?v=1825"></script><script src="pc.js?v=1840"></script><script src="desktop.js?v=1822"></script><script src="xocial.js?v=1823"></script><script src="backend.js?v=1816"></script><script src="bag.js?v=1857"></script><script src="coffee.js?v=16"></script><script src="bio.js?v=1847"></script>
+<script src="main.js?v=1904"></script>
 <script src="voice.js?v=1757" async></script>
 </body>
 </html>

@@ -179,7 +179,7 @@ Before you go home: charger!`,
   frame(dt) {
     if (!Own.scene) return; this.t += dt; if (this.on) { if (typeof Sky !== 'undefined' && Sky.powerOff()) this.close(); else this.sits(dt); } if (this.clock) { const d = Sky.date(), t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; if (this.clock.textContent !== t) this.clock.textContent = t; } if (this.orb?.isConnected) this.spin();
     this.calls(dt); this.chatting(dt); const q = this.wait.shift(); if (q) { const [k, c] = q; let had = this.shots.get(k); if (!had) { if (/frame$/.test(k)) { had = Photos.paint(Photos.FROM + Photos.N - 1); } else { const spec = this.STILLS[k.replace('big_', '')]?.(); if (!spec) return; const big = /^(wall|big_)/.test(k) ? 8 / 3 : 1, z = big * min(1, Own.scene.gl.canvas.width / 480 / big, Own.scene.gl.canvas.height / 270 / big), s = h_('canvas', {width: 480 * z | 0, height: 270 * z | 0}); if (!this.shoot(spec, s)) { this.wait.push(q); return; } had = s; } this.shots.set(k, had); } this.copy(had, c); if (/frame$/.test(k)) c.classList.add('whole'); return; }
-    const v = this.vid; if (!v) return; if (!v.c.isConnected) { this.vid = null; return; } if (!v.play) return; v.t += dt; if ((v.due -= dt) > 0) return; v.due = 1 / 18; const L = v.long; if (v.t >= L) { v.t = 0; v.play = v.k !== 'corridor'; if (!v.play) { v.box.classList.add('stopped'); v.playBtn?.setAttribute('aria-label', 'Play'); v.playBtn?.replaceChildren(icon('play', 16)); this.watched.add(v.k); return; } } this.fitVidCanvas(v.c, this.vidFs ? 960 : 640, this.vidFs ? 540 : 360); const s = this['clip_' + v.k](v.t, v); if (s) this.shoot(s, v.c); v.done.style.width = `${v.t / L * 100}%`; if (v.timeEl && !Web.VIDEOS[v.k].live) v.timeEl.textContent = `${v.fmtT(v.t)} / ${v.fmtT(L)}`; if (v.t > L * .6) this.watched.add(v.k); const w = (v.words || []).findLast(q => v.t > q[0]); v.sub.textContent = w && v.t < w[0] + 2.6 ? w[1] : '';
+    const v = this.vid; if (!v) return; if (!v.c.isConnected) { this.vid = null; return; } if (!v.play) return; v.t += dt; if ((v.due -= dt) > 0) return; v.due = 1 / 18; const L = v.long; if (v.t >= L) { v.t = 0; v.play = v.k !== 'corridor'; if (!v.play) { v.box.classList.add('stopped'); v.playBtn?.setAttribute('aria-label', 'Play'); v.playBtn?.replaceChildren(icon('play', 16)); this.watched.add(v.k); return; } } this.fitVidCanvas(v.c, this.vidFs ? 960 : 640, this.vidFs ? 540 : 360); const s = this['clip_' + v.k](v.t, v); if (s) this.shoot(s, v.c); v.done.style.width = `${v.t / L * 100}%`; if (v.timeEl && !Web.VIDEOS[v.k].live) v.timeEl.textContent = `${v.fmtT(v.t)} / ${v.fmtT(L)}`; if (v.t > (v.k === 'road' ? 20 : L * .6)) this.watched.add(v.k); const w = (v.words || []).findLast(q => v.t > q[0]); v.sub.textContent = w && v.t < w[0] + 2.6 ? w[1] : '';
   },
   fitVidCanvas(c, maxW, maxH) {
     const glC = Own.scene?.gl?.canvas;
@@ -190,8 +190,8 @@ Before you go home: charger!`,
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   },
   video(k, of) {
-    const long = {corridor: 27, road: 40, app: 34, badminton: 30, volleyball: 30, coffee: 28, hradhe_room: 26, hradhe_seminar: 24, hradhe_stage: 28, live: 60}[k];
-    const fmtT = s => `${floor(s / 60)}:${String(floor(s % 60)).padStart(2, '0')}`;
+    const long = {corridor: 27, road: 36000, app: 34, badminton: 30, volleyball: 30, coffee: 28, hradhe_room: 26, hradhe_seminar: 24, hradhe_stage: 28, live: 60}[k];
+    const fmtT = s => { const h = floor(s / 3600), m = floor(s / 60) % 60, sec = floor(s % 60); return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`; };
     const c = h_('canvas', {width: 640, height: 360, role: 'img', 'aria-label': Web.VIDEOS[k].t}), done = h_('i'), sub = h_('p');
     const prog = h_('div', {class: 'p-prog'}, h_('div', {class: 'line'}, done));
     const playBtn = h_('button', {type: 'button', class: 'p-play', 'aria-label': 'Pause', title: 'Play / Pause (Space)'}, icon('pause', 16));
@@ -199,7 +199,7 @@ Before you go home: charger!`,
     const fsBtn = h_('button', {type: 'button', class: 'fs-btn', 'aria-label': 'Fullscreen (F)', title: 'Fullscreen (F)'}, icon('full', 17));
     const bar = h_('div', {class: 'p-bar'}, prog, h_('div', {class: 'p-ctrl'}, playBtn, timeEl, fsBtn));
     const box = h_('div', {class: 'player'}, c, sub, Web.VIDEOS[k].live ? h_('em', {}, 'LIVE') : null, h_('span', {class: 'go'}, icon('play', 44)), bar);
-    this.vid = {k, c, of, box, playBtn, timeEl, fsBtn, fmtT, t: 0, due: 0, play: true, long, done, sub, words: {corridor: [[1, 'Rana: Is it on?'], [4, 'Dipu: It’s only a corridor.'], [8, 'Rana: Then you go first.'], [13, 'Dipu: Did you leave that door open?'], [17, 'Rana: Which door?'], [20.4, 'Rana: …Dipu.'], [22.6, 'Dipu: Run. Run!']], app: [[1, '“Good morning! Where would you like to go?”'], [6, '“The gate is right in front of you.”'], [16, '“Keep to the left. The way is clear.”'], [28, '“Somebody is behind you.”']], badminton: [[0.5, 'Dipu: Quick guide to playing on the XIELIT west court.'], [4.2, 'Tap Space for soft drops, hold for power clears, look up for high lobs.'], [8.5, 'High shuttle? Press Left Click or F for Slow-Mo Smash!'], [12.0, 'Hit Space or Click right on the golden ring for a blazing smash.'], [16.2, 'Ball dropping wide? Sprint toward it (Shift+WASD) and press Space (or B/Circle) to Dive Save!'], [20.0, 'Low balls automatically trigger clutch Slow-Mo if Focus is ready.'], [23.8, 'Press Right Click or V for 360 spins, figure-8s and shuttle bounces.'], [27.0, 'Walk to the sideline or press B to hand over your racket.']], volleyball: [[0.5, 'Dipu: North grass court 3v3 — forgiving campus rules, 4th touch faults.'], [4.2, 'Tap Space to bump or set to a teammate; hold Space for deeper serves.'], [8.5, 'Teammate sets near the net? Left Click or F for Jump Spike QTE!'], [12.0, 'Close to the tape against a spike? Press Smash to Roof Block!'], [16.2, 'Ball dropping wide? Sprint toward it (Shift+WASD) and press Space (or B/Circle) for a Dive Dig!'], [20.0, 'Low falling balls trigger clutch Slow-Mo when Focus is ready.'], [23.8, 'Right Click or V spins the ball before serving.'], [27.0, 'Walk to the sideline watcher or press B to sub out.']], coffee: [[0.5, 'Tuli: Top-floor espresso bar — just aim at the real props and use them.'], [4.0, 'Pick a roast bag first: Xtarbuks, Xestle, or Xontinental. Pour into the grinder.'], [8.0, 'The grinder shakes and lets off light roast smoke while grinding fresh.'], [11.5, 'Dose into the chrome portafilter, tamp flat on the mat, then lock 45° into the group head.'], [15.5, 'Choose your cup: Espresso, Ceramic Mug, or Takeaway. Hit the Shot Button.'], [19.5, '9-bar pressure climbs — twin honey-brown streams pour with rising steam.'], [22.8, 'Purge the steam wand or froth milk in the steel pitcher.'], [25.4, 'Tip: stumble with a ceramic mug and it shatters. Knock out the spent puck.']], hradhe_room: [[0.8, 'Hradhe: Mic check… one, two.'], [18.5, 'Hradhe: Hope you liked it!']], hradhe_seminar: [[0.8, 'Hradhe: Let me test this once…'], [18.0, 'Hradhe: Okay, sound is good.']], hradhe_stage: [[0.8, 'Host: Please welcome Hradhe!'], [18.5, 'Hradhe: Thank you everyone!']], live: [[9, '(somebody comes in)'], [40, '(nobody has gone out)']], road: []}[k]};
+    this.vid = {k, c, of, box, playBtn, timeEl, fsBtn, fmtT, t: 0, due: 0, play: true, long, done, sub, words: {corridor: [[1, 'Rana: Is it on?'], [4, 'Dipu: It’s only a corridor.'], [8, 'Rana: Then you go first.'], [13, 'Dipu: Did you leave that door open?'], [17, 'Rana: Which door?'], [20.4, 'Rana: …Dipu.'], [22.6, 'Dipu: Run. Run!']], app: [[1, '“Good morning! Where would you like to go?”'], [6, '“The gate is right in front of you.”'], [16, '“Keep to the left. The way is clear.”'], [28, '“Somebody is behind you.”']], badminton: [[0.4, 'Dipu: West court — quick look at how we play.'], [4.0, 'POV — tap Space for drops, hold for power clears, look up to lob.'], [8.5, 'High shuttle? Hit Left Click or F for the smash!'], [12.0, 'Wait for the gold ring and smash it down.'], [16.0, 'Wide drop? Sprint with Shift and hit Space to dive save!'], [20.2, 'Right Click or V spins the racket for quick tricks.'], [24.8, 'Walk to the sideline or press B to hand it over.']], volleyball: [[0.4, 'Dipu: North grass court — 3v3, fourth touch is a fault.'], [4.0, 'POV — tap Space to bump or set, hold for a deeper serve.'], [8.5, 'Set near the net? Left Click or F to jump spike!'], [12.0, 'Time it right on the ring — slam it past the block.'], [16.0, 'Spike coming wide? Sprint and hit Space to dive dig!'], [20.2, 'Right Click or V spins the ball before you serve.'], [24.8, 'Walk to the sideline or press B to sub out.']], coffee: [[0.4, 'Tuli: Quick look at the bar upstairs — just grab what you need.'], [3.8, 'Pick a roast bag first: Xtarbuks, Xestle, or Xontinental.'], [6.4, 'Pour the beans into the grinder and hit start.'], [9.6, 'Take the portafilter, catch the grounds, and tamp it flat.'], [12.4, 'Lock it straight into the left group head.'], [15.4, 'Pick a cup — Espresso, Mug, or Takeaway — and pull the shot.'], [20.6, 'Grab the wand to froth with the xmul milk if you want it creamy.'], [24.8, 'Knock out the old puck after. Careful, the ceramic mugs break.']], hradhe_room: [[0.8, 'Hradhe: Mic check… one, two.'], [18.5, 'Hradhe: Hope you liked it!']], hradhe_seminar: [[0.8, 'Hradhe: Let me test this once…'], [18.0, 'Hradhe: Okay, sound is good.']], hradhe_stage: [[0.8, 'Host: Please welcome Hradhe!'], [18.5, 'Hradhe: Thank you everyone!']], live: [[9, '(somebody comes in)'], [40, '(nobody has gone out)']], road: []}[k]};
     const v = this.vid;
     bar.onclick = e => e.stopPropagation();
     prog.onpointerdown = e => {
@@ -279,55 +279,153 @@ Before you go home: charger!`,
   clip_coffee(t) { return this.coffeeFrame(t, false); },
   coffeeFrame(t, thumb = false) {
     const calm = typeof Haunt !== 'undefined' && Haunt.calm;
-    const tuliLook = (typeof Folk !== 'undefined' && Folk.CAST?.find(p => p.id === 'Tuli')?.look) || {hair: 'long', skin: '#c48f62', c: '#6e3a4c', wear: 'kurta', she: true, wide: .86};
-    const phase = t < 9.5 ? 0 : t < 15.0 ? 1 : t < 22.5 ? 2 : 3;
-    const labels = ['1. Beans & Grinder Smoke', '2. Dose, Tamp & Lock 45°', '3. Cup & 9-Bar Pour', '4. Steam Wand & Milk'];
-    const cx = phase === 0 ? -20.05 : phase === 1 ? -19.62 : phase === 2 ? -19.12 : -18.92;
-    const cv = phase === 0 ? 11.42 : phase === 1 ? 11.46 : 11.38;
-    const tx = phase === 0 ? -20.52 : phase === 1 ? -19.86 : phase === 2 ? -19.56 : -19.38;
-    const camH = atan2(tx - cx, 12.66 - cv);
-    const px = phase === 0 ? -20.88 : phase === 1 ? -20.28 : phase === 2 ? -19.98 : -18.82;
-    const pv = 11.96;
-    const pHead = atan2(tx - px, 12.66 - pv);
+    const tuliLook = (typeof Folk !== 'undefined' && Folk.CAST?.find(p => p.id === 'Tuli')?.look) || {hair: 'long', skin: '#b87f52', c: '#6b4a8c', c2: '#d8c9e6', wear: 'kurta', she: true, wide: .86};
+    const skin = colour(tuliLook.skin || '#b87f52'), sleeve = colour(tuliLook.c || '#6b4a8c');
+    const phase = t < 3.4 ? -1 : t < 9.0 ? 0 : t < 14.8 ? 1 : t < 20.4 ? 2 : t < 24.6 ? 3 : 4;
+    const labels = {'-1': 'Intro', 0: '1. POV · Beans & Grinder', 1: '2. POV · Dose, Tamp & Lock', 2: '3. Cup & Pour', 3: '4. POV · Steam & Milk', 4: 'Finished Cup'};
+    // Smooth eased camera path: Intro (Tuli) -> POV Beans -> POV Portafilter/Tamp -> Tuli + Pour -> POV Steam/xmul -> Outro (Tuli)
+    const keys = [
+      [0.0,  -18.92, 1.50, 11.08, -19.58, 1.24, 12.18],
+      [2.8,  -19.25, 1.50, 11.24, -19.65, 1.20, 12.26],
+      [4.0,  -20.46, 1.48, 11.82, -20.66, 1.04, 12.72],
+      [8.6,  -20.40, 1.47, 11.84, -20.52, 1.04, 12.72],
+      [9.6,  -19.86, 1.46, 11.80, -19.86, 1.02, 12.62],
+      [14.3, -19.72, 1.44, 11.72, -19.68, 1.04, 12.56],
+      [15.4, -19.12, 1.46, 11.34, -19.66, 1.08, 12.48],
+      [20.0, -19.18, 1.45, 11.38, -19.62, 1.08, 12.48],
+      [21.1, -19.22, 1.46, 11.74, -19.34, 1.02, 12.66],
+      [24.2, -19.18, 1.46, 11.72, -19.30, 1.03, 12.66],
+      [25.3, -18.95, 1.50, 11.16, -19.52, 1.20, 12.14],
+      [28.0, -18.88, 1.52, 11.08, -19.52, 1.22, 12.10],
+    ];
+    let a = keys[0], b = keys.at(-1), u = 0;
+    for (let i = 0; i < keys.length - 1; i++) {
+      if (t >= keys[i][0] && t <= keys[i + 1][0]) {
+        a = keys[i]; b = keys[i + 1];
+        u = sm((t - a[0]) / max(.01, b[0] - a[0]));
+        break;
+      }
+    }
+    const cx = mix(a[1], b[1], u), cy = mix(a[2], b[2], u), cv = mix(a[3], b[3], u);
+    const tx = mix(a[4], b[4], u), ty = mix(a[5], b[5], u), tv = mix(a[6], b[6], u);
+    const dx = tx - cx, dv = tv - cv, dy = ty - cy, horiz = hypot(dx, dv) || 1;
+    const camH = atan2(dx, dv);
+    const camP = -atan2(dy, horiz); // positive = looking DOWN in Renderer.camera
+    // Camera-local basis for crisp first-person POV hands/props inside the video!
+    const cp = cos(camP), sp = sin(camP), ch = cos(camH), sh = sin(camH);
+    const F = [sh * cp, -sp, ch * cp], R = [ch, 0, -sh], U = [sh * sp, cp, ch * sp];
+    const gpx = -19.59, gpv = 12.56;
+    const inPovBeans = t >= 3.6 && t < 8.8;
+    const inPovPf = t >= 9.2 && t < 14.4;
+    const inPovSteam = t >= 20.7 && t < 24.4;
+    const showBody = !inPovBeans && !inPovPf && !inPovSteam;
+    const pfLocked = t >= 13.2;
+    const mugPlaced = t >= 15.0;
+    const pouring = t >= 15.4 && t < 20.4;
+    const steaming = t >= 21.0 && t < 24.3;
+    const outro = t >= 24.7;
     return {
-      f: 2, x: cx, v: cv, y: 1.50, h: camH, p: -.18, fov: .92,
+      f: 2, x: cx, v: cv, y: cy, h: camH, p: camP, fov: .88,
       who: (r, yBase) => {
-        const by = yBase + .86;
+        const by = yBase + .86, gl = r.gl, u_ = r.lit?.u;
+        const eye = [cx, yBase + cy, cv];
+        const pt = (lx, ly, lz) => [
+          eye[0] + lx * R[0] + ly * U[0] + lz * F[0],
+          eye[1] + lx * R[1] + ly * U[1] + lz * F[1],
+          eye[2] + lx * R[2] + ly * U[2] + lz * F[2],
+        ];
+        const savedWisps = typeof Coffee !== 'undefined' ? Coffee.wisps.slice() : null;
+        if (typeof Coffee !== 'undefined') Coffee.wisps.length = 0;
+        const pushWisp = (wx, wy, wv, size, alpha, col, seed) => {
+          if (typeof Coffee !== 'undefined' && !calm) Coffee.wisps.push({x: wx, y: wy, v: wv, size, alpha, col, seed});
+        };
         // Three branded bean pouches (Xtarbuks, Xestle, Xontinental)
-        for (const [bx, bv, col, acc] of [[-21.02, 12.70, [.09, .36, .24], [.95, .95, .92]], [-20.86, 12.74, [.62, .14, .13], [.90, .74, .34]], [-20.70, 12.70, [.30, .17, .10], [.86, .62, .20]]]) {
+        for (const [id, bx, bv, col, acc] of [['xtarbuks', -21.02, 12.70, [.09, .36, .24], [.95, .95, .92]], ['xestle', -20.86, 12.74, [.62, .14, .13], [.90, .74, .34]], ['xontinental', -20.70, 12.70, [.30, .17, .10], [.86, .62, .20]]]) {
           r.cube(bx, by, bv, .105, .19, .062, PI, col);
           r.cube(bx, by + .19, bv, .108, .022, .026, PI, acc);
-        }
-        // Grinder fill, shake & roast smoke in phase 0
-        const gx = -20.44, gv = 12.76;
-        const gVib = (phase === 0 && !calm) ? sin(t * 58) * .006 : 0;
-        if (phase === 0) {
-          r.orb(gx + gVib, by + .33, gv + .01, .064, .042, [.14, .07, .032]);
-          if (!calm) {
-            r.cube(gx + gVib * 1.4, by + .01, gv - .01, .185, .21, .215, PI, [.18, .19, .21]);
-            for (let i = 0; i < 6; i++) {
-              const ph = (t * 1.8 + i * .17) % 1;
-              r.orb(gx + sin(t * 4 + i * 2) * .045, by + .18 + ph * .34, gv - .12 - ph * .05, .026 + ph * .038, .022 + ph * .02, [.78, .73, .66]);
+          if (typeof Coffee !== 'undefined' && Coffee.BEANS[id] && gl && u_ && r.quad) {
+            const tex = Coffee.bagTex(Coffee.BEANS[id], gl);
+            if (tex) {
+              gl.bindTexture(gl.TEXTURE_2D, tex);
+              gl.uniformMatrix4fv(u_.model, false, matrixOf(bx, by + .098, bv - .032, PI, 0, 0, [.092, .14, 1]));
+              gl.uniform3f(u_.stretch, 1, 1, 1); gl.uniform4f(u_.paint, 0, 0, 0, 0);
+              gl.bindVertexArray(r.quad.vao); gl.drawArrays(gl.TRIANGLES, 0, r.quad.n);
+              gl.bindTexture(gl.TEXTURE_2D, r.sheet);
             }
           }
         }
-        // Tamping mat, tamper & portafilter (mat in phase 0/1, locked 45° in phase 2/3)
-        const mx = -20.14, mv = 12.66, tax = -20.02, tav = 12.62, gpx = -19.59, gpv = 12.56;
+        // Grinder fill with distinct oval beans, pouring beans & soft translucent roast haze wisps
+        const gx = -20.44, gv = 12.76;
+        const grinding = t >= 6.4 && t < 9.2;
+        const pouringBeans = t >= 4.9 && t < 6.6;
+        const gVib = (grinding && !calm) ? sin(t * 58) * .005 : 0;
+        const bc = [.17, .085, .04], bc2 = [.26, .13, .06], crease = [.07, .035, .02];
+        if (t >= 5.2 && t < 11.5) {
+          const topY = by + .33;
+          r.orb(gx + gVib, topY, gv + .01, .060, .022, bc);
+          for (let i = 0; i < 7; i++) {
+            const ang_ = i * 2.39996, rad = i === 0 ? 0 : .032;
+            r.orb(gx + gVib + cos(ang_) * rad, topY + .016 + (i === 0 ? .01 : .004), gv + .01 + sin(ang_) * rad, .0115, .0065, i % 2 ? bc2 : bc, .0075, ang_ + .4);
+          }
+        }
+        if (pouringBeans && !calm) {
+          for (let i = 0; i < 7; i++) {
+            const ph = (t * 3.8 + i * .143) % 1;
+            r.orb(gx + sin(i * 2.7 + ph * 4) * .025, by + .56 - ph * .24, gv + .01 + cos(i * 3.1) * .018, .012, .0065, i % 2 ? bc2 : bc, .008, i * 1.1 + ph * 5);
+          }
+        }
+        if (grinding && !calm) {
+          r.cube(gx + gVib * 1.4, by + .01, gv - .01, .185, .21, .215, PI, [.18, .19, .21]);
+          for (let i = 0; i < 5; i++) {
+            const ph = (t * .85 + i * .20) % 1;
+            pushWisp(gx + sin(t * 1.8 + i * 2.3) * (.018 + ph * .04), by + .20 + ph * .34, gv - .08 - ph * .06, .065 + ph * .14, sin(ph * PI) * .24, [.80, .74, .67], i * 1.7);
+          }
+        }
+        // Tamping mat, tamper & counter portafilter (when not held in POV!)
+        const mx = -20.14, mv = 12.66, tax = -20.02, tav = 12.62;
         r.cube(mx + .06, by, mv, .26, .008, .18, PI, [.11, .11, .13]);
-        const tampDip = (phase === 1 && !calm) ? max(0, sin(t * 4)) * .045 : 0;
-        r.bar([tax, by + .008 + tampDip, tav], [tax, by + .024 + tampDip, tav], .028, [.72, .74, .78], .028);
-        r.bar([tax, by + .024 + tampDip, tav], [tax, by + .095 + tampDip, tav], .014, [.36, .20, .12], .022);
-        if (phase <= 1) {
-          r.bar([mx, by + .012, mv], [mx, by + .044, mv], .032, [.78, .80, .82], .035);
-          r.bar([mx + .03, by + .028, mv], [mx + .13, by + .024, mv - .08], .013, [.11, .11, .13], .010);
-          r.orb(mx, by + (phase === 1 ? .040 : .052), mv, .029, phase === 1 ? .008 : .018, [.14, .07, .032]);
-        } else {
+        const tampDown = inPovPf && t >= 10.6 && t < 12.2;
+        if (!tampDown) {
+          r.bar([tax, by + .008, tav], [tax, by + .024, tav], .028, [.72, .74, .78], .028);
+          r.bar([tax, by + .024, tav], [tax, by + .095, tav], .014, [.36, .20, .12], .022);
+        }
+        if (!pfLocked && !inPovPf) {
+          r.bar([mx, by + .012, mv], [mx, by + .044, mv], .032, [.78, .80, .82], .037);
+          r.bar([mx + .01, by + .028, mv - .005], [mx + .052, by + .027, mv - .028], .011, [.78, .80, .82], .010);
+          r.bar([mx + .048, by + .027, mv - .026], [mx + .145, by + .020, mv - .095], .013, [.11, .11, .13], .016);
+        } else if (pfLocked) {
           r.bar([gpx, by + .21, gpv], [gpx, by + .242, gpv], .038, [.78, .80, .82], .040);
-          r.bar([gpx + .005, by + .22, gpv - .03], [gpx + .01, by + .205, gpv - .16], .014, [.11, .11, .13], .011);
+          r.bar([gpx + .004, by + .22, gpv - .01], [gpx + .008, by + .215, gpv - .05], .011, [.78, .80, .82], .010);
+          r.bar([gpx + .008, by + .215, gpv - .046], [gpx + .014, by + .202, gpv - .168], .013, [.11, .11, .13], .016);
+        }
+        // "xmul milk" blue-and-white carton matching the live counter
+        if (typeof Coffee !== 'undefined' && Coffee.MILK_AT) {
+          const [kmx, kmv] = Coffee.MILK_AT, mw = .088, md = .088, mh = .175;
+          r.cube(kmx, by, kmv, mw, mh, md, 0, [.95, .96, .98]);
+          r.put(Coffee.milkRoof(r), matrixOf(kmx, by, kmv, 0, 0, 0, [1, 1, 1]), [1, 1, 1], [.10, .54, .95]);
+          r.cube(kmx, by + mh + .046, kmv, mw + .002, .016, .009, 0, [.09, .50, .91]);
+          if (gl && u_ && r.quad) {
+            const fTex = Coffee.milkTex(gl, false), sTex = Coffee.milkTex(gl, true);
+            if (fTex) {
+              gl.bindTexture(gl.TEXTURE_2D, fTex);
+              gl.uniformMatrix4fv(u_.model, false, matrixOf(kmx, by + mh / 2, kmv - md / 2 - .0016, PI, 0, 0, [mw * .98, mh * .98, 1]));
+              gl.uniform3f(u_.stretch, 1, 1, 1); gl.uniform4f(u_.paint, 0, 0, 0, 0);
+              gl.bindVertexArray(r.quad.vao); gl.drawArrays(gl.TRIANGLES, 0, r.quad.n);
+            }
+            if (sTex) {
+              gl.bindTexture(gl.TEXTURE_2D, sTex);
+              for (const [ox, ang_] of [[mw / 2 + .0016, PI / 2], [-mw / 2 - .0016, -PI / 2]]) {
+                gl.uniformMatrix4fv(u_.model, false, matrixOf(kmx + ox, by + mh / 2, kmv, ang_, 0, 0, [md * .98, mh * .98, 1]));
+                gl.uniform3f(u_.stretch, 1, 1, 1); gl.uniform4f(u_.paint, 0, 0, 0, 0);
+                gl.bindVertexArray(r.quad.vao); gl.drawArrays(gl.TRIANGLES, 0, r.quad.n);
+              }
+            }
+            gl.bindTexture(gl.TEXTURE_2D, r.sheet);
+          }
         }
         // Physical cups on rack (Espresso, Mug, Takeaway)
         for (const [id, cupX, cupV] of [['espresso', -19.16, 12.62], ['mug', -19.01, 12.62], ['takeaway', -18.86, 12.62]]) {
-          if (phase >= 2 && id === 'mug') continue;
+          if (mugPlaced && id === 'mug') continue;
           if (id === 'espresso') {
             r.bar([cupX, by, cupV], [cupX, by + .008, cupV], .044, [.92, .92, .90], .050);
             r.bar([cupX, by + .005, cupV], [cupX, by + .058, cupV], .024, [.96, .96, .94], .033);
@@ -340,48 +438,141 @@ Before you go home: charger!`,
             r.bar([cupX, by + .110, cupV], [cupX, by + .124, cupV], .044, [.16, .14, .13], .042);
           }
         }
-        // Placed mug under group head + twin honey-brown pour streams + steam (phase 2+)
-        if (phase >= 2) {
-          const mx2 = gpx, mv2 = gpv - .01, gy = by + .102;
+        // Placed mug under group head (hidden during outro when Tuli holds it!)
+        if (mugPlaced && !outro) {
+          const slide = sm((t - 15.0) / .5);
+          const mx2 = mix(-19.01, gpx, slide), mv2 = mix(12.62, gpv - .01, slide), gy = mix(by, by + .102, slide);
           r.bar([mx2, gy + .004, mv2], [mx2, gy + .095, mv2], .032, [.93, .91, .87], .040);
           r.bar([mx2, gy + .035, mv2], [mx2, gy + .055, mv2], .036, [.18, .20, .24], .037);
-          const fill = phase === 2 ? cl((t - 15.0) / 6.5, .15, 1) : 1;
-          r.bar([mx2, gy + .012 + .079 * fill, mv2], [mx2, gy + .016 + .079 * fill, mv2], .032, phase === 3 ? [.78, .66, .52] : [.16, .08, .04], .034);
-          if (phase === 2) {
-            for (const ox of [-.013, .013]) r.bar([mx2 + ox, by + .210, mv2], [mx2 + ox, by + .115, mv2], .0036, [.24, .11, .05], .0028);
+          const fill = t < 15.4 ? 0 : cl((t - 15.4) / 5.0, .1, 1);
+          if (fill > .03) {
+            r.bar([mx2, gy + .012 + .079 * fill, mv2], [mx2, gy + .016 + .079 * fill, mv2], .032, t >= 22.8 ? [.78, .66, .52] : [.16, .08, .04], .034);
           }
-          if (!calm) {
+          if (pouring) {
+            for (const ox of [-.013, .013]) r.bar([gpx + ox, by + .210, mv2], [gpx + ox, by + .115, mv2], .0036, [.24, .11, .05], .0028);
+          }
+          if (fill > .1 && !calm) {
             for (let i = 0; i < 4; i++) {
-              const ph = (t * 1.6 + i * .25) % 1;
-              r.orb(mx2 + sin(t * 3 + i * 2) * .022, gy + .095 + ph * .24, mv2, .016 + ph * .026, .014 + ph * .014, [.94, .93, .91]);
+              const ph = (t * .8 + i * .25) % 1;
+              pushWisp(mx2 + sin(t * 1.6 + i * 2.1) * (.008 + ph * .025), gy + .10 + ph * .26, mv2, .05 + ph * .11, sin(ph * PI) * .22, [.95, .94, .92], i * 2.1);
             }
           }
         }
-        // Milk pitcher & billowing white steam wand jet (phase 3)
+        // Milk pitcher on counter (hidden while held in POV steaming)
         const wx = -19.40, wv = 12.52;
-        if (phase === 3) {
-          r.bar([wx, by + .065, wv - .01], [wx, by + .155, wv - .01], .038, [.74, .76, .80], .034);
-          if (!calm) {
-            for (let i = 0; i < 8; i++) {
-              const ph = (t * 3.4 + i / 8) % 1;
-              r.orb(wx + sin(i * 2.1 + t * 5) * .032, by + .095 + ph * .22, wv - ph * .09, .022 + ph * .050, .020 + ph * .030, [.95, .94, .92]);
+        if (!inPovSteam) {
+          r.bar([-19.32, by, 12.66], [-19.32, by + .10, 12.66], .038, [.74, .76, .80], .034);
+        } else if (steaming && !calm) {
+          for (let i = 0; i < 7; i++) {
+            const ph = (t * 1.7 + i / 7) % 1;
+            pushWisp(wx + sin(i * 2.1 + t * 2.8) * (.012 + ph * .045), by + .12 + ph * .28, wv - ph * .10, .062 + ph * .16, sin(ph * PI) * .32, [.96, .95, .93], i * 1.9 + 3.1);
+          }
+        }
+        // ---- First-person POV hands & tools ----
+        if (inPovBeans) {
+          const tilt = sm((t - 4.7) / .5) * (1 - sm((t - 6.3) / .5));
+          const cpos = pt(.10 - tilt * .06, -.10 + tilt * .08, .35 + tilt * .08);
+          r.bar(pt(.28, -.28, .22), pt(.14 - tilt * .05, -.13 + tilt * .07, .33 + tilt * .07), .028, sleeve, .024);
+          r.orb(...pt(.12 - tilt * .05, -.11 + tilt * .07, .34 + tilt * .07), .026, .024, skin, .026, camH);
+          // Handleless dosing cup filled with distinct oval coffee beans
+          const dTop = pt(.10 - tilt * .06, -.075 + tilt * .08, .35 + tilt * .08 + tilt * .03);
+          r.bar(pt(.104 - tilt * .06, -.135 + tilt * .08, .345 + tilt * .08), dTop, .028, [.24, .25, .28], .040);
+          r.bar(dTop, pt(.10 - tilt * .06, -.068 + tilt * .08, .35 + tilt * .08 + tilt * .032), .0415, [.86, .87, .89], .0415);
+          r.bar(pt(.10 - tilt * .06, -.08 + tilt * .08, .35 + tilt * .08 + tilt * .028), pt(.10 - tilt * .06, -.072 + tilt * .08, .35 + tilt * .08 + tilt * .03), .035, crease, .035);
+          for (let i = 0; i < 10; i++) {
+            const ang_ = i * 2.39996, rad = i === 0 ? 0 : .022;
+            const bp = pt(.10 - tilt * .06 + cos(ang_) * rad, -.069 + tilt * .08, .35 + tilt * .08 + tilt * .03 + sin(ang_) * rad);
+            r.orb(...bp, .009, .006, i % 3 === 0 ? bc2 : bc, .0065, camH + ang_);
+          }
+        } else if (inPovPf) {
+          const slide = sm((t - 12.2) / 1.0);
+          const lx = .06 - slide * .04, ly = -.11 + slide * .06, lz = .34 + slide * .08;
+          const bAt = (h, ox = 0, oz = 0) => pt(lx + ox, ly + h * .92 + oz * .38, lz - h * .38 + oz * .92);
+          // Hand & kurta sleeve holding portafilter
+          r.bar(pt(lx + .28, ly - .18, lz - .20), pt(lx + .13, ly - .07, lz - .10), .028, sleeve, .024);
+          r.orb(...pt(lx + .13, ly - .07, lz - .095), .028, .024, skin, .026, camH);
+          // Properly joined portafilter (basket + rim + ears + spout + solid ferrule + black grip)
+          r.bar(bAt(-.026), bAt(-.012), .024, [.54, .57, .60], .0365);
+          r.bar(bAt(-.012), bAt(.014), .0365, [.78, .80, .82], .0385);
+          r.bar(bAt(.013), bAt(.021), .0425, [.88, .90, .92], .0425);
+          r.bar(bAt(.012), bAt(.022), .0345, [.14, .12, .11], .0345);
+          for (const s of [-1, 1]) r.bar(bAt(.013, s * .034, 0), bAt(.013, s * .051, 0), .0052, [.88, .90, .92], .0048);
+          r.bar(bAt(-.025), bAt(-.036), .010, [.54, .57, .60], .0075);
+          r.bar(pt(lx + .012, ly - .004, lz - .006), pt(lx + .056, ly - .022, lz - .030), .0115, [.78, .80, .82], .0105);
+          r.bar(pt(lx + .052, ly - .020, lz - .028), pt(lx + .168, ly - .088, lz - .122), .013, [.10, .10, .12], .0175);
+          // Grounds -> Tamp press -> Flat puck
+          if (t >= 9.4) {
+            const tamped = t >= 11.4;
+            if (tamped) {
+              r.bar(bAt(.012), bAt(.022), .034, bc, .0335);
+            } else {
+              r.bar(bAt(.012), bAt(.023), .034, bc, .032);
+              r.bar(bAt(.022), bAt(.034), .028, bc2, .016);
             }
           }
-        } else {
-          r.bar([-19.32, by, 12.66], [-19.32, by + .10, 12.66], .038, [.74, .76, .80], .034);
+          if (tampDown) {
+            const press = calm ? .5 : max(0, sin((t - 10.6) * 2.8));
+            const ty0 = .08 - press * .055;
+            r.bar(pt(lx - .18, ly + .14 - press * .04, lz - .08), pt(lx, ly + ty0 + .065, lz - .015), .024, sleeve, .022);
+            r.bar(bAt(ty0), bAt(ty0 + .016), .029, [.72, .74, .78], .029);
+            r.bar(bAt(ty0 + .016), bAt(ty0 + .085), .014, [.36, .20, .12], .022);
+          }
+        } else if (inPovSteam) {
+          // Right hand holds stainless steel pitcher up beneath the steam wand
+          const wob = calm ? 0 : sin(t * 14) * .004;
+          r.bar(pt(.26, -.24, .22), pt(.10, -.09, .34), .027, sleeve, .023);
+          r.orb(...pt(.08, -.08, .35), .025, .023, skin, .025, camH);
+          r.bar(pt(.04 + wob, -.12, .37), pt(.04 + wob, -.03, .37), .038, [.74, .76, .80], .034);
+          r.bar(pt(.04 + wob, -.036, .37), pt(.04 + wob, -.029, .37), .032, [.95, .94, .90], .032);
         }
-        // Top-floor presenter (Tuli) standing off-center demonstrating the machine
-        const arms = s => s > 0
-          ? [[.12, 1.05 + (calm ? 0 : sin(t * 2.5) * .03), .34], [.22, 1.12, .14]]
-          : [[-.18, .98, .22], [-.24, 1.10, .08]];
-        Photos.figure(r, px, yBase, pv, tuliLook, {h: pHead, arms});
+        // ---- Full-body Tuli presenting in Intro, Pour (reaching to button), and Outro (holding mug!) ----
+        if (showBody) {
+          let tx_ = -19.55, tv_ = 11.98, th_ = atan2(cx - tx_, cv - tv), arms;
+          if (phase === -1) {
+            // Intro: Tuli faces camera warmly, right hand waves/gestures toward the bar
+            const wv = calm ? 0 : sin(t * 4.5) * .05;
+            arms = s => s > 0
+              ? [[.28, 1.32 + wv, .28], [.26, 1.14, .10]]
+              : [[-.22, .98, .18], [-.25, 1.10, .06]];
+          } else if (phase === 2) {
+            // Pour: Tuli stands left of frame, reaching forward to press the espresso button
+            tx_ = -20.14; tv_ = 12.06; th_ = atan2(gpx - tx_, gpv - tv);
+            arms = s => s > 0
+              ? [[.16, 1.10 + (calm ? 0 : sin(t * 2.2) * .02), .36], [.22, 1.12, .16]]
+              : [[-.18, .98, .20], [-.24, 1.10, .06]];
+          } else {
+            // Outro: Tuli smiles & holds the finished steaming mug toward the camera!
+            tx_ = -19.52; tv_ = 11.92; th_ = atan2(cx - tx_, cv - tv);
+            arms = s => s > 0
+              ? [[.12, 1.24, .34], [.22, 1.14, .14]]
+              : [[-.20, .98, .18], [-.24, 1.10, .06]];
+          }
+          Photos.figure(r, tx_, yBase, tv_, tuliLook, {h: th_, arms, squint: phase === -1 || phase === 4});
+          if (outro) {
+            const sn = sin(th_), cs = cos(th_);
+            const hx = tx_ + .12 * cs + .34 * sn, hy = yBase + 1.24, hv = tv_ - .12 * sn + .34 * cs;
+            r.bar([hx, hy - .02, hv], [hx, hy + .075, hv], .032, [.93, .91, .87], .039);
+            r.bar([hx, hy + .015, hv], [hx, hy + .035, hv], .036, [.18, .20, .24], .037);
+            r.bar([hx, hy + .064, hv], [hx, hy + .070, hv], .032, [.78, .66, .52], .033);
+            if (!calm) for (let i = 0; i < 3; i++) {
+              const ph = (t * .8 + i * .33) % 1;
+              pushWisp(hx + sin(t * 1.6 + i * 2) * .016, hy + .08 + ph * .22, hv, .048 + ph * .09, sin(ph * PI) * .20, [.95, .94, .92], i * 2.5);
+            }
+          }
+        }
+        if (typeof Coffee !== 'undefined') {
+          Coffee.drawWisps(r);
+          Coffee.wisps.length = 0;
+          if (savedWisps) Coffee.wisps.push(...savedWisps);
+        }
       },
       hud: thumb ? null : (g, W, H) => {
+        if (!labels[phase]) return;
         g.save();
         g.fillStyle = 'rgba(28,18,12,0.74)';
         g.beginPath(); g.roundRect(W * .035, H * .045, W * .44, H * .082, 8); g.fill();
         g.fillStyle = '#f5dfb0'; g.font = `600 ${round(H * .034)}px "Segoe UI", system-ui, sans-serif`; g.textBaseline = 'middle';
-        g.fillText(`3RD FLOOR BAR · ${labels[phase]}`, W * .055, H * .086);
+        g.fillText(`EXECUTIVE BAR · ${labels[phase]}`, W * .055, H * .086);
         g.restore();
       },
     };
@@ -498,66 +689,104 @@ Before you go home: charger!`,
     };
   },
   volleyFrame(t, thumb = false) {
+    const calm = typeof Haunt !== 'undefined' && Haunt.calm;
     const dipuLook = {hair: 'short', skin: '#b4784a', c: '#2e6a7c', wear: 'shirt', legs: '#2b3242', tall: .55};
     const stuLook = {hair: 'curly', skin: '#c18556', c: '#b84b36', wear: 'shirt', legs: '#26303d', tall: .5};
     const oppLook = {hair: 'short', skin: '#aa7046', c: '#e0b040', wear: 'shirt', legs: '#2b3242', tall: .5};
-    const phase = t < 7.5 ? 0 : t < 15.5 ? 1 : t < 23.0 ? 2 : 3;
-    const u = phase === 0 ? t / 7.5 : phase === 1 ? (t - 7.5) / 8.0 : phase === 2 ? (t - 15.5) / 7.5 : (t - 23.0) / 7.0;
+    const skin = colour('#b4784a'), sleeve = colour('#2e6a7c');
+    // Hard cuts with J-cut (spike sub leads 0.7s before cut at 9.2s) & L-cut (dive sub trails past cut at 19.6s)
+    const shot = t < 4.0 ? 0 : t < 9.2 ? 1 : t < 15.2 ? 2 : t < 19.6 ? 3 : t < 24.4 ? 4 : 5;
+    const phase = shot <= 1 ? 0 : shot === 2 ? 1 : shot === 3 ? 2 : 3;
+    const isPov = shot === 1 || shot === 3 || shot === 4;
     let cam = {x: -25.8, v: 14.5, y: 2.05, h: -PI / 2, p: .02, fov: 1.04};
     let mPos = [-31.2, 14.5, -PI / 2, 0, 0], oPos = [-36.6, 14.5, PI / 2, 0, 0];
-    let ball = [-33.5, 3.0, 14.5], blazing = false, slowOn = false, qteU = -1, qteHit = false, powerVal = 0, bank = 0;
+    let ball = [-33.5, 2.8, 14.5], blazing = false, slowOn = false, qteU = -1, qteHit = false, powerVal = 0, bank = 0;
 
-    if (phase === 0) {
-      const k = (u * 2.0) % 1.0, goingW = floor(u * 2.0) % 2 === 0;
-      const bx = goingW ? mix(-31.2, -36.5, k) : mix(-36.5, -31.2, k);
-      const by = mix(1.4, 1.5, k) + 4 * k * (1 - k) * (goingW ? 2.5 : 2.1);
-      ball = [bx, by, 14.5 + sin(k * PI) * .45];
+    if (shot === 0) {
+      // Wide sideline intro cut
+      const k = (t / 4.0) % 1;
+      ball = [mix(-31.2, -36.5, k), 1.5 + 4 * k * (1 - k) * 2.2, 14.5];
+      mPos = [-31.2, 14.5, -PI / 2, k < .2 ? 1 - k / .2 : 0, 0];
+      oPos = [-36.6, 14.5, PI / 2, k > .8 ? sm((k - .8) / .2) : 0, 0];
+      cam = {x: -25.6, v: 18.6, y: 1.95, h: atan2(-33.5 + 25.6, 14.5 - 18.6), p: .04, fov: 1.04};
+    } else if (shot === 1) {
+      // HARD CUT -> First-person POV bump & set
+      const u = (t - 4.0) / 5.2;
+      const k = (u * 1.5) % 1.0, goingW = floor(u * 1.5) % 2 === 0;
+      ball = [goingW ? mix(-30.6, -36.5, k) : mix(-36.5, -30.6, k), mix(1.38, 1.65, k) + 4 * k * (1 - k) * 2.1, 14.5 + sin(k * PI) * .35];
       powerVal = goingW ? cl(sin(k * PI), 0, .82) : 0;
-      mPos = [-31.2, 14.5, -PI / 2, goingW && k < .22 ? 1 - k / .22 : 0, 0];
       oPos = [-36.6, 14.5, PI / 2, goingW && k > .78 ? sm((k - .78) / .22) : 0, 0];
-      cam = {x: -25.6, v: 14.7, y: 2.1, h: -PI / 2 - .06, p: .02 - sin(k * PI) * .08, fov: 1.06};
-    } else if (phase === 1) {
+      cam = {x: -29.8, v: 14.5, y: 1.56, h: -PI / 2, p: -.06 - sin(k * PI) * .08, fov: 1.06};
+    } else if (shot === 2) {
+      // HARD CUT -> Dramatic low-angle net cam (Jump Spike & Block QTE)
+      const u = (t - 9.2) / 6.0;
       slowOn = u > .20 && u < .56;
       if (u < .55) {
         const k = cl(u / .55);
         ball = [mix(-31.4, -32.2, k), 1.9 + 4 * k * (1 - k) * 1.9, 14.5];
-        mPos = [-31.6, 14.5, -PI / 2, u > .42 ? 1 : 0, u > .32 ? sm((u - .32) / .2) * .65 : 0];
+        mPos = [-31.6, 14.5, -PI / 2, u > .42 ? 1 : 0, u > .32 ? sm((u - .32) / .2) * .68 : 0];
         qteU = slowOn ? cl((u - .20) / .34) : -1;
         qteHit = u > .50;
       } else {
         const k = cl((u - .55) / .28);
-        ball = [mix(-32.2, -37.2, k), mix(2.7, .18, k * k), 14.5 + k * .7];
+        ball = [mix(-32.2, -37.2, k), mix(2.7, .18, k * k), 14.5 + k * .65];
         blazing = true;
-        mPos = [-31.6, 14.5, -PI / 2, max(0, 1 - (u - .55) * 4), max(0, (1 - k) * .65)];
+        mPos = [-31.6, 14.5, -PI / 2, max(0, 1 - (u - .55) * 4), max(0, (1 - k) * .68)];
       }
-      cam = {x: -26.5, v: 15.2, y: 1.92, h: -PI / 2 - .12, p: -.04, fov: slowOn ? 1.15 : 1.02};
-    } else if (phase === 2) {
-      slowOn = u > .26 && u < .54;
-      const diveK = u < .30 ? 0 : u < .60 ? sin(((u - .30) / .30) * PI * .85) : max(0, 1 - (u - .60) / .30) * .45;
-      bank = diveK * .22;
+      cam = {x: -32.8, v: 17.8, y: 1.12, h: atan2(-33.2 + 32.8, 14.5 - 17.8), p: -.26, fov: slowOn ? 1.14 : 1.00};
+    } else if (shot === 3) {
+      // HARD CUT -> First-person POV dive dig dropping laterally to the grass!
+      const u = (t - 15.2) / 4.4;
+      slowOn = u > .22 && u < .52;
+      const diveK = u < .24 ? 0 : u < .58 ? sin(((u - .24) / .34) * PI * .85) : max(0, 1 - (u - .58) / .34) * .45;
+      bank = calm ? 0 : diveK * .20;
       ball = u < .46
-        ? [mix(-36.4, -29.4, u / .46), mix(2.2, .35, (u / .46) ** 1.3), mix(13.6, 16.4, u / .46)]
-        : [mix(-29.4, -32.2, (u - .46) / .54), mix(.35, 3.6, sin(((u - .46) / .54) * PI)), mix(16.4, 14.5, (u - .46) / .54)];
-      mPos = [-29.4, mix(14.5, 16.4, diveK), -PI / 2, u > .35 && u < .65 ? 1 : 0, 0];
-      cam = {x: -25.8, v: mix(14.6, 16.0, diveK), y: mix(1.85, .98, diveK), h: -PI / 2 - .10, p: .04, fov: slowOn ? 1.14 : 1.04};
+        ? [mix(-36.4, -30.3, u / .46), mix(2.1, 1.15, (u / .46) ** 1.3), mix(13.8, 15.6, u / .46)]
+        : [mix(-30.3, -32.6, (u - .46) / .54), mix(1.15, 3.4, sin(((u - .46) / .54) * PI)), mix(15.6, 14.5, (u - .46) / .54)];
+      cam = {x: -29.8, v: mix(14.5, 15.8, diveK), y: mix(1.54, .92, diveK), h: -PI / 2 - .08, p: -.02, fov: slowOn ? 1.14 : 1.05};
+    } else if (shot === 4) {
+      // HARD CUT -> Close POV spin & toss before serve
+      const u = (t - 19.6) / 4.8;
+      cam = {x: -29.6, v: 14.5, y: 1.54, h: -PI / 2, p: .18, fov: .96};
+      ball = [-30.02, 1.38 + abs(sin(u * PI * 4)) * .16, 14.5];
     } else {
-      const hop = abs(sin(u * PI * 4)) * .30;
-      ball = [-29.2, 1.42 + hop, 14.5];
-      mPos = [-29.6, 14.5, -PI / 2, abs(sin(u * PI * 4)) * .35, 0];
-      cam = {x: -27.2, v: 14.9, y: 1.65, h: -PI / 2 - .14, p: .02, fov: .98};
+      // HARD CUT -> Sideline wide outro
+      const u = (t - 24.4) / 5.6;
+      const k = (u * 1.5) % 1.0;
+      ball = [mix(-36.4, -30.8, k), 1.45 + 4 * k * (1 - k) * 2.0, 14.5];
+      oPos = [-36.6, 14.5, PI / 2, k < .2 ? 1 : 0, 0];
+      cam = {x: -25.4, v: 11.2, y: 2.05, h: atan2(-33.5 + 25.4, 14.5 - 11.2), p: .03, fov: 1.02};
     }
+
+    const cp = cos(cam.p), sp = sin(cam.p), ch = cos(cam.h), sh = sin(cam.h);
+    const F = [sh * cp, -sp, ch * cp], R = [ch, 0, -sh], U = [sh * sp, cp, ch * sp];
+    const pt = (lx, ly, lz) => [cam.x + lx * R[0] + ly * U[0] + lz * F[0], cam.y + lx * R[1] + ly * U[1] + lz * F[1], cam.v + lx * R[2] + ly * U[2] + lz * F[2]];
 
     return {
       ...cam,
       who: r => {
         const armsM = s => [[.16 * s, 1.2 + .55 * mPos[3], .32], [.25 * s, 1.1, .10]];
         const armsO = s => [[.16 * s, 1.2 + .55 * oPos[3], .32], [.25 * s, 1.1, .10]];
-        Photos.figure(r, mPos[0], mPos[4], mPos[1], dipuLook, {h: mPos[2], arms: armsM, lean: phase === 2 ? bank * 1.1 : 0});
+        if (!isPov) Photos.figure(r, mPos[0], mPos[4], mPos[1], dipuLook, {h: mPos[2], arms: armsM, lean: 0});
         Photos.figure(r, oPos[0], oPos[4], oPos[1], oppLook, {h: oPos[2], arms: armsO});
         Photos.figure(r, -31.8, 0, 12.6, stuLook, {h: -PI / 2});
-        if (typeof Volleyball !== 'undefined' && Volleyball.drawBall) Volleyball.drawBall(r, ball[0], ball[1], ball[2], t * 5, blazing);
-        else r.orb(ball[0], ball[1], ball[2], .112, .112, [.97, .96, .90], .112, 0);
-        r.orb(ball[0], .03, ball[2], .14, .008, [.09, .08, .07], .14, 0);
+        if (isPov) {
+          const swing = shot === 1 ? max(0, sin((t - 4.0) * 2.2)) * .09 : shot === 3 ? .08 : .03 * sin(t * 6);
+          for (const s of [-1, 1]) {
+            r.bar(pt(s * .28, -.32, .16), pt(s * .07, -.16 + swing, .38), .030, sleeve, .025);
+            r.orb(...pt(s * .055, -.145 + swing, .40), .028, .024, skin, .028, cam.h);
+          }
+          if (shot === 4) {
+            const vb = pt(0, -.09 + abs(sin((t - 19.6) * PI * 2)) * .07, .40);
+            if (typeof Volleyball !== 'undefined' && Volleyball.drawBall) Volleyball.drawBall(r, vb[0], vb[1], vb[2], t * 8, false);
+            else r.orb(vb[0], vb[1], vb[2], .105, .105, [.97, .96, .90], .105, 0);
+          }
+        }
+        if (shot !== 4) {
+          if (typeof Volleyball !== 'undefined' && Volleyball.drawBall) Volleyball.drawBall(r, ball[0], ball[1], ball[2], t * 5, blazing);
+          else r.orb(ball[0], ball[1], ball[2], .112, .112, [.97, .96, .90], .112, 0);
+          r.orb(ball[0], .03, ball[2], .14, .008, [.09, .08, .07], .14, 0);
+        }
       },
       hud: thumb ? null : (g, W, H) => {
         if (slowOn) {
@@ -575,9 +804,9 @@ Before you go home: charger!`,
         };
         const titles = ['1 · BUMP, SET & SERVE', '2 · JUMP SPIKE & BLOCK QTE', '3 · DIVE DIG (+ CLUTCH SLOW-MO)', '4 · TRICKS & SUB OUT'];
         const hints = ['SPACE (A)  ·  SOFT TAP = SET TO MATE', 'LEFT CLICK / F (RT / X)', 'SPRINT + SPACE · SIDE BTN · B', 'RIGHT CLICK / V (LB)  ·  B LEAVE'];
-        pill(titles[phase], W * .04, H * .05, 'rgba(18,26,30,0.82)', '#fff5df', '#e8b63a');
+        pill((isPov ? 'POV · ' : '') + titles[phase], W * .04, H * .05, 'rgba(18,26,30,0.82)', '#fff5df', '#e8b63a');
         pill(hints[phase], W * .04, H * .15, 'rgba(246,239,226,0.92)', '#1b282c', '#1b282c');
-        if (phase === 0 && powerVal > .05) {
+        if (shot === 1 && powerVal > .05) {
           const bw = W * .24, bh = H * .032, bx = (W - bw) / 2, by = H * .80;
           g.fillStyle = 'rgba(15,20,24,0.82)'; g.fillRect(bx, by, bw, bh);
           g.fillStyle = powerVal > .8 ? '#ffcf4d' : '#63d8ff'; g.fillRect(bx + 2, by + 2, (bw - 4) * powerVal, bh - 4);
@@ -594,46 +823,50 @@ Before you go home: charger!`,
     };
   },
   badmFrame(t, thumb = false) {
+    const calm = typeof Haunt !== 'undefined' && Haunt.calm;
     const dipuLook = {hair: 'short', skin: '#9c6238', c: '#d8a62c', wear: 'shirt', legs: '#23304a', tall: .8};
     const stuLook = {hair: 'curly', skin: '#b4784a', c: '#2e6a7c', wear: 'shirt', legs: '#2b3242', tall: .55};
-    const phase = t < 7.5 ? 0 : t < 15.5 ? 1 : t < 23.0 ? 2 : 3;
-    const u = phase === 0 ? t / 7.5 : phase === 1 ? (t - 7.5) / 8.0 : phase === 2 ? (t - 15.5) / 7.5 : (t - 23.0) / 7.0;
-    const cx = -33.5, cv = 4.2;
+    const skin = colour('#b4784a'), sleeve = colour('#2e6a7c');
+    // Hard cuts with J-cut (smash sub leads 0.7s before cut at 9.2s) & L-cut (dive sub trails past cut at 19.6s)
+    const shot = t < 4.0 ? 0 : t < 9.2 ? 1 : t < 15.2 ? 2 : t < 19.6 ? 3 : t < 24.4 ? 4 : 5;
+    const phase = shot <= 1 ? 0 : shot === 2 ? 1 : shot === 3 ? 2 : 3;
+    const isPov = shot === 1 || shot === 3 || shot === 4;
     let cam = {x: -26.2, v: 4.2, y: 1.75, h: -PI / 2, p: .04, fov: 1.02};
     let dPos = [-36.9, 4.2, PI / 2, 0], sPos = [-29.6, 4.2, -PI / 2, 0];
     let shut = [-33.5, 2.2, 4.2], trailCol = [.96, .95, .90], trailPts = [];
     let slowOn = false, qteU = -1, qteHit = false, powerVal = 0, bank = 0, trickSpin = 0;
 
-    if (phase === 0) {
-      // 1. Hit, power clear & high floating lob across the west court
-      const k = (u * 2.0) % 1.0;
-      const goingW = floor(u * 2.0) % 2 === 0;
-      const sx = goingW ? mix(-29.7, -36.8, k) : mix(-36.8, -29.7, k);
-      const sv = 4.2 + sin(k * PI) * (goingW ? .45 : -.35);
-      const peak = goingW ? 4.4 : 3.1;
-      const sy = mix(1.25, 1.35, k) + 4 * k * (1 - k) * (peak - 1.3);
-      shut = [sx, sy, sv];
-      dPos = [-36.9, 4.2 + sin(u * PI * 2) * .3, PI / 2, goingW && k > .78 ? sm((k - .78) / .22) : 0];
-      sPos = [-29.6, 4.2, -PI / 2, !goingW && k < .22 ? 1 - k / .22 : 0];
+    if (shot === 0) {
+      // Wide sideline intro cut
+      const k = (t / 4.0) % 1;
+      shut = [mix(-29.7, -36.8, k), 1.35 + 4 * k * (1 - k) * 2.4, 4.2];
+      dPos = [-36.9, 4.2, PI / 2, k > .8 ? sm((k - .8) / .2) : 0];
+      sPos = [-29.6, 4.2, -PI / 2, k < .2 ? 1 - k / .2 : 0];
+      cam = {x: -26.2, v: 8.6, y: 1.88, h: atan2(-33.5 + 26.2, 4.2 - 8.6), p: .05, fov: 1.04};
+    } else if (shot === 1) {
+      // HARD CUT -> First-person POV rally holding badminton racket!
+      const u = (t - 4.0) / 5.2;
+      const k = (u * 1.5) % 1.0, goingW = floor(u * 1.5) % 2 === 0;
+      const sx = goingW ? mix(-30.0, -36.8, k) : mix(-36.8, -30.0, k);
+      const peak = goingW ? 3.9 : 2.9;
+      shut = [sx, mix(1.30, 1.40, k) + 4 * k * (1 - k) * (peak - 1.3), 4.2 + sin(k * PI) * (goingW ? .35 : -.25)];
+      dPos = [-36.9, 4.2 + sin(u * PI * 2) * .25, PI / 2, goingW && k > .78 ? sm((k - .78) / .22) : 0];
       powerVal = goingW ? cl(k < .3 ? 0 : (1 - k) * 1.4, 0, .92) : cl(sin(k * PI), 0, .85);
-      cam = {x: -26.0, v: 4.55, y: 1.85, h: -PI / 2 - .06, p: .04 - sin(k * PI) * .10, fov: 1.04};
-    } else if (phase === 1) {
-      // 2. Bullet-time Slow-Mo Smash QTE
-      slowOn = u > .22 && u < .58;
+      cam = {x: -29.4, v: 4.2, y: 1.58, h: -PI / 2, p: -.05 - sin(k * PI) * .09, fov: 1.05};
+    } else if (shot === 2) {
+      // HARD CUT -> Dramatic low-angle net cam (Slow-Mo Smash QTE)
+      const u = (t - 9.2) / 6.0;
+      slowOn = u > .20 && u < .56;
       if (u < .55) {
         const k = cl(u / .55);
-        const sx = mix(-36.6, -29.8, k);
-        const sy = 1.65 + 4 * k * (1 - k) * 2.1;
-        shut = [sx, sy, 4.1];
+        shut = [mix(-36.6, -29.8, k), 1.65 + 4 * k * (1 - k) * 2.1, 4.1];
         dPos = [-36.9, 4.1, PI / 2, k < .18 ? 1 - k / .18 : 0];
         sPos = [-29.6, 4.1, -PI / 2, u > .44 ? sm((u - .44) / .11) : 0];
-        qteU = slowOn ? cl((u - .22) / .34) : -1;
-        qteHit = u > .51;
+        qteU = slowOn ? cl((u - .20) / .34) : -1;
+        qteHit = u > .50;
       } else {
-        const k = cl((u - .55) / .30);
-        const sx = mix(-29.8, -37.2, k);
-        const sy = mix(2.35, .18, k * k);
-        shut = [sx, sy, 4.1 + k * .6];
+        const k = cl((u - .55) / .28);
+        shut = [mix(-29.8, -37.2, k), mix(2.35, .18, k * k), 4.1 + k * .6];
         trailCol = [1.0, .86, .34];
         for (let i = 1; i <= 5; i++) {
           const kk = max(0, k - i * .06);
@@ -642,54 +875,77 @@ Before you go home: charger!`,
         dPos = [-36.9, 4.1, PI / 2, 0];
         sPos = [-29.6, 4.1, -PI / 2, max(0, 1 - (u - .55) * 4)];
       }
-      cam = {x: -26.8, v: 4.9, y: 1.72, h: -PI / 2 - .14, p: -.05, fov: slowOn ? 1.16 : 1.00};
-    } else if (phase === 2) {
-      // 3. Side Dive Save with auto clutch Slow-Mo
-      slowOn = u > .26 && u < .54;
-      const diveK = u < .30 ? 0 : u < .60 ? sin(((u - .30) / .30) * PI * .85) : max(0, 1 - (u - .60) / .30) * .45;
-      bank = diveK * .22;
-      const sx = u < .46 ? mix(-36.5, -29.7, u / .46) : mix(-29.7, -36.4, (u - .46) / .54);
-      const sv = u < .46 ? mix(3.4, 6.2, u / .46) : mix(6.2, 3.8, (u - .46) / .54);
-      const sy = u < .46 ? mix(1.4, .32, (u / .46) ** 1.3) : mix(.32, 3.6, sin(((u - .46) / .54) * PI));
-      shut = [sx, sy, sv];
+      cam = {x: -33.2, v: 7.4, y: 1.05, h: atan2(-33.5 + 33.2, 4.1 - 7.4), p: -.26, fov: slowOn ? 1.15 : 1.00};
+    } else if (shot === 3) {
+      // HARD CUT -> First-person POV dive save dropping toward the court floor!
+      const u = (t - 15.2) / 4.4;
+      slowOn = u > .22 && u < .52;
+      const diveK = u < .24 ? 0 : u < .58 ? sin(((u - .24) / .34) * PI * .85) : max(0, 1 - (u - .58) / .34) * .45;
+      bank = calm ? 0 : diveK * .22;
+      shut = u < .46
+        ? [mix(-36.5, -30.2, u / .46), mix(1.4, .95, (u / .46) ** 1.3), mix(3.6, 5.8, u / .46)]
+        : [mix(-30.2, -36.4, (u - .46) / .54), mix(.95, 3.5, sin(((u - .46) / .54) * PI)), mix(5.8, 4.0, (u - .46) / .54)];
       dPos = [-36.8, 3.6, PI / 2, u < .18 ? 1 - u / .18 : 0];
-      sPos = [-29.6, mix(4.2, 6.1, diveK), -PI / 2, u > .35 && u < .62 ? 1 : 0];
-      cam = {x: -26.3, v: mix(4.4, 5.8, diveK), y: mix(1.68, .96, diveK), h: -PI / 2 - .12, p: .06 - diveK * .04, fov: slowOn ? 1.14 : 1.04};
-    } else {
-      // 4. Racket Tricks & Handover
+      cam = {x: -29.5, v: mix(4.2, 5.6, diveK), y: mix(1.54, .88, diveK), h: -PI / 2 - .10, p: .02, fov: slowOn ? 1.14 : 1.05};
+    } else if (shot === 4) {
+      // HARD CUT -> Tight POV racket trick bounces
+      const u = (t - 19.6) / 4.8;
       trickSpin = u * PI * 6;
-      const hop = abs(sin(u * PI * 5)) * .34;
-      shut = [-29.2, 1.38 + hop, 4.15];
-      dPos = [-36.8, 4.2, PI / 2, 0];
-      sPos = [-29.6, 4.2, -PI / 2, abs(sin(u * PI * 5)) * .45];
-      cam = {x: -27.4, v: 4.55, y: 1.56, h: -PI / 2 - .16, p: .02, fov: .96};
+      cam = {x: -29.4, v: 4.2, y: 1.56, h: -PI / 2, p: .20, fov: .96};
+      shut = [-29.88, 1.38 + abs(sin(u * PI * 5)) * .22, 4.2];
+    } else {
+      // HARD CUT -> Wide court pullout outro
+      const u = (t - 24.4) / 5.6;
+      const k = (u * 1.5) % 1.0;
+      shut = [mix(-36.8, -29.8, k), 1.4 + 4 * k * (1 - k) * 2.2, 4.2];
+      dPos = [-36.8, 4.2, PI / 2, k < .2 ? 1 : 0];
+      sPos = [-29.6, 4.2, -PI / 2, 0];
+      cam = {x: -25.4, v: .8, y: 1.88, h: atan2(-33.5 + 25.4, 4.2 - .8), p: .04, fov: 1.02};
     }
+
+    const cp = cos(cam.p), sp = sin(cam.p), ch = cos(cam.h), sh = sin(cam.h);
+    const F = [sh * cp, -sp, ch * cp], R = [ch, 0, -sh], U = [sh * sp, cp, ch * sp];
+    const pt = (lx, ly, lz) => [cam.x + lx * R[0] + ly * U[0] + lz * F[0], cam.y + lx * R[1] + ly * U[1] + lz * F[1], cam.v + lx * R[2] + ly * U[2] + lz * F[2]];
 
     return {
       ...cam,
       who: r => {
         if (typeof Badminton !== 'undefined') Badminton.buildRacketMeshes(r);
         const dp = {x: dPos[0], y: 0, v: dPos[1], h: dPos[2], swing: dPos[3], go: 0, gait: t * 2};
-        const sp = {x: sPos[0], y: 0, v: sPos[1], h: sPos[2], swing: sPos[3], go: 0, gait: t * 2, lean: bank * .9};
+        const sp_ = {x: sPos[0], y: 0, v: sPos[1], h: sPos[2], swing: sPos[3], go: 0, gait: t * 2, lean: bank * .9};
         const armsD = s => s > 0 ? [[.18, 1.02 + .78 * dp.swing, .32 + .12 * sin(dp.swing * PI)], [.26, 1.14, .08]] : null;
-        const armsS = s => s > 0 ? [[.18, 1.02 + .78 * sp.swing, .32 + .12 * sin(sp.swing * PI)], [.26, 1.14, .08]] : null;
+        const armsS = s => s > 0 ? [[.18, 1.02 + .78 * sp_.swing, .32 + .12 * sin(sp_.swing * PI)], [.26, 1.14, .08]] : null;
         Photos.figure(r, dp.x, dp.y, dp.v, dipuLook, {h: dp.h, arms: armsD});
-        Photos.figure(r, sp.x, sp.y, sp.v, stuLook, {h: sp.h, arms: armsS, lean: phase === 2 ? bank * 1.1 : 0});
+        if (!isPov) Photos.figure(r, sp_.x, sp_.y, sp_.v, stuLook, {h: sp_.h, arms: armsS, lean: 0});
         if (typeof Badminton !== 'undefined') {
           Badminton.drawRacket(r, dp, false);
-          if (phase === 3) {
-            // Subtle trick flourish spin for demo
-            Badminton.drawRacket(r, {...sp, h: sp.h + sin(trickSpin) * .35}, false);
-          } else Badminton.drawRacket(r, sp, false);
+          if (!isPov) Badminton.drawRacket(r, sp_, false);
+        }
+        // First-person POV right hand + badminton racket!
+        if (isPov) {
+          const sw = shot === 1 ? sin((t - 4.0) * 3.1) * .16 : shot === 4 ? sin(trickSpin) * .28 : .18;
+          const hand = pt(.16 - sw * .15, -.14 + abs(sw) * .08, .30);
+          r.bar(pt(.32, -.30, .18), hand, .026, sleeve, .022);
+          r.orb(...hand, .024, .022, skin, .024, cam.h);
+          const shaftTip = pt(.12 + sw * .25, -.02 + (shot === 4 ? -.06 : .06), .58);
+          const headCtr = pt(.11 + sw * .30, .01 + (shot === 4 ? -.07 : .09), .68);
+          r.bar(hand, shaftTip, .0055, [.20, .22, .25], .0045);
+          r.orb(...headCtr, .072, .008, [.92, .28, .22], .095, cam.h + sw * .5);
+          r.orb(...headCtr, .058, .009, [.94, .95, .96], .080, cam.h + sw * .5);
         }
         // Shuttlecock + trail + ground shadow
-        r.orb(shut[0], shut[1], shut[2], .038, .038, [.97, .96, .90], .038, 0);
-        r.bar([shut[0], shut[1], shut[2]], [shut[0] + .08, shut[1] + .04, shut[2]], .040, [.97, .96, .92]);
-        for (let i = 0; i < trailPts.length; i++) {
-          const tp = trailPts[i], rad = .028 - i * .004;
-          r.orb(tp[0], tp[1], tp[2], max(.008, rad), max(.008, rad), trailCol, max(.008, rad), 0);
+        if (shot === 4) {
+          const bs = pt(.04, -.04 + abs(sin((t - 19.6) * PI * 5)) * .16, .48);
+          r.orb(bs[0], bs[1], bs[2], .032, .032, [.97, .96, .90], .032, 0);
+        } else {
+          r.orb(shut[0], shut[1], shut[2], .038, .038, [.97, .96, .90], .038, 0);
+          r.bar([shut[0], shut[1], shut[2]], [shut[0] + .08, shut[1] + .04, shut[2]], .040, [.97, .96, .92]);
+          for (let i = 0; i < trailPts.length; i++) {
+            const tp = trailPts[i], rad = .028 - i * .004;
+            r.orb(tp[0], tp[1], tp[2], max(.008, rad), max(.008, rad), trailCol, max(.008, rad), 0);
+          }
+          r.orb(shut[0], .03, shut[2], .09, .008, [.09, .08, .07], .09, 0);
         }
-        r.orb(shut[0], .03, shut[2], .09, .008, [.09, .08, .07], .09, 0);
       },
       hud: thumb ? null : (g, W, H) => {
         if (slowOn) {
