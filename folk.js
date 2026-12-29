@@ -1129,18 +1129,21 @@ const Folk = {
     if (document.body.classList.contains('title') || document.body.classList.contains('touring') || Desk.on || Lore.reading) return;
     if (!this.gateAsked && d < 5.2 && !this.with && !this.now && !this.lines.length) {
       this.gateAsked = 1;
-      if (m < 300) this.faces(p, w, 7.5, ['Guard', 'Oi. Stop there.'], .45, ['Guard', 'It’s past midnight. What are you doing coming in now?']);
+      if (m >= 210 && m < 300) this.faces(p, w, 7.5, ['Guard', 'You’re up early.'], .45, ['Guard', 'The night shift just wrapped up. Nothing opens till nine—you can grab your things or come back at daylight.']);
+      else if (m < 170) this.faces(p, w, 7.5, ['Guard', 'Oi. Stop there.'], .45, ['Guard', 'It’s past midnight. What are you doing coming in now?']);
       else this.faces(p, w, 7.5, ['Guard', 'Hold on.'], .35, ['Guard', 'Everybody left hours ago. What brings you back this late?']);
       return;
     }
     if (this.gateAsked === 1 && !this.with && !this.now && !this.lines.length && w.f === 0 && w.v > -49) {
       this.gateAsked = 2;
-      this.say(['Guard', 'Hey! Don’t just walk in!'], .5, ['Guard', '…Suit yourself. Don’t come running back when the gate shuts.']);
+      if (m >= 210 && m < 300) this.say(['Guard', 'Office is dark till nine, just so you know.']);
+      else this.say(['Guard', 'Hey! Don’t just walk in!'], .5, ['Guard', '…Suit yourself. Don’t come running back when the gate shuts.']);
       return;
     }
     if (this.gateIn && !this.gateBack && this.gateAsked === 2 && d < 4.5 && !this.with && !this.now && !this.lines.length) {
       this.gateBack = true;
-      this.faces(p, w, 6.5, ['Guard', 'Back already? Or did you hear something inside?']);
+      if (m >= 210 && m < 300) this.faces(p, w, 6.5, ['Guard', 'Got what you needed? Head home and get some sleep.']);
+      else this.faces(p, w, 6.5, ['Guard', 'Back already? Or did you hear something inside?']);
     }
   },
   /** Around 6 PM the Director chats with staff on the Admin Porch, then his hatchback drives up to take him home. */

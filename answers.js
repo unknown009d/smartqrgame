@@ -133,6 +133,11 @@ const Answers = {
   'The clock over the door stops at three past three. I set it every morning.': [['Get a new one.', ['', 'That is the new one.'], {k: '303'}], ['Why don’t you leave it?', ['', 'Because then it goes on. Backwards.']]],
   'No. Don’t sit down. Go home.': [['You’re the third who says that.', ['', 'Then why are you still counting?'], {end: 1}], ['What’s in that diary?', ['', 'You. A little. Near the end.'], {end: 1, k: 'ritual'}]],
   // ---- The guards ----
+  'The night shift just wrapped up. Nothing opens till nine—you can grab your things or come back at daylight.': [
+    ['I left my charger at my desk.', ['', 'Go grab it quick, then. The power’s off till morning anyway.'], {k: 'charger', end: 1}],
+    ['Did anything happen here last night?', ['', 'Quiet as always. Nobody was inside.'], .5, ['', 'Go get some sleep, brother.'], {end: 1}],
+    ['Alright, I’ll head back.', ['', 'Smart. Dawn’s coming anyway.'], {end: 1}],
+  ],
   'It’s past midnight. What are you doing coming in now?': [
     ['I left my charger at my desk.', ['', 'Your charger.'], .6, ['', 'Everybody says the charger.'], .5, ['', 'Go in if you must. Get out before ten to three.'], {k: 'charger', end: 1}],
     ['I work here. Just finishing something.', ['', 'At twelve in the night?'], .5, ['', 'Your Startup Centre has been dark since six. Show me your badge, then.'], {r: [

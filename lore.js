@@ -4,7 +4,15 @@
 const Lore = {
   /** Their own desk in the Startup Incubation Centre. 'arrow': beside the door of the Technical Officer; 'poster': under the SmartQrNav poster. Whoever sits in the other one is Ponit (ponit.js). */
   MINE: 'arrow', SEATS: {arrow: [-8.08, 3.18], poster: [-8.08, 5.8]}, get SEAT() { return Object.values(this.SEATS); }, get mine() { return this.SEATS[this.MINE]; },
-  papers: null, reading: null, read: new Set(), tex: new Map(), visits: 0, VISITS: 4, note: 0, noteWritten: true, noteSeen: false,
+  papers: null, reading: null, read: new Set(), tex: new Map(), visits: 0, VISITS: 4, note: 0, noteWritten: true, noteSeen: false, gotCharger: false,
+  chargerSpot() {
+    if (!Own.on || Own.L?.base !== 'nielit' || Haunt.on || Trap.on || this.gotCharger) return null;
+    const m = Sky.shown();
+    if (!(m >= 1080 || m < 360)) return null;
+    const [mx, mv] = this.mine, cx = mx - .12, cv = mv + .26;
+    const y = (Own.ys?.[0] || 0) + upAt(Own.L, 0, cx, cv) + .765;
+    return {x: cx, v: cv, y, f: 0};
+  },
   NOTE_WHO: '',
   NOTE_DAY: 'Office gave me this white cane today. Said if I’m building SmartQrNav, I should walk like a blind person does.\n\nMakes sense, I suppose. Except nobody else on the team got one. Pintu just laughed when I asked.\n\nAnd when I took it from the Boss’s assistant, she didn’t say it was for testing.\nShe said, “Keep it close. You’ll get used to it faster than you think.”',
   NOTE_NIGHT_ADD: '\n\n~~Keep it close.~~\nYou’ll need it in the morning.',
@@ -57,7 +65,7 @@ const Lore = {
   },
   offers(w, try_) {
     const [x, v] = this.mine, y = w.y; if (!w.f && !Sky.powerOff()) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
-    if (!w.f) { const d = this.deskSpot(); if (d) { if (!this.noteHeld()) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(false)}); else if (Bag.held === 'note') try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Put note back', do: () => this.putNote()}); } }
+    if (!w.f) { const d = this.deskSpot(); if (d) { if (!this.noteHeld()) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(false)}); else if (Bag.held === 'note') try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Put note back', do: () => this.putNote()}); } const c = this.chargerSpot(); if (c) try_(c.x, c.v, y, 1.65, {p: [c.x, c.y + .08, c.v], text: 'Take your charger', do: () => { this.gotCharger = true; Folk.say(['', 'Got my charger. Nothing else to do here till morning.']); }}); }
     if (w.f === 1 && !Bag.has('coffee')) try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { Bag.take('coffee'); if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot. Now down to Tuli, before it isn’t.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});
     for (const p of this.papers || []) if (p.f === w.f && !(typeof Bag !== 'undefined' && Bag.hasPaper?.(p.n))) {
       const ox = p.hang ? p.x + sin(p.h) * .08 : p.x, ov = p.hang ? p.v + cos(p.h) * .08 : p.v;
@@ -98,6 +106,7 @@ const Lore = {
   },
   draw(r, w) {
     this.drawNote(r, w, false);
+    { const c = this.chargerSpot(); if (c && c.f === w.f && hypot(c.x - w.x, c.v - w.v) < 14) { r.rise = 0; r.cube(c.x, c.y, c.v, .055, .036, .082, .35, [.93, .94, .95]); r.bar([c.x + .018, c.y + .018, c.v - .04], [c.x + .08, c.y + .01, c.v - .14], .006, [.18, .19, .22]); } }
     if (!this.papers) return; const gl = r.gl, {u} = r.lit; r.rise = 0; for (const p of this.papers) { const d = hypot(p.x - w.x, p.v - w.v); if (p.f !== w.f || d > 14 || (typeof Bag !== 'undefined' && Bag.hasPaper?.(p.n))) continue; const t = d < 7 ? this.sheet(p, gl) : null, s = p.hang ? 1.25 : 1; if (!t) { if (!p.hang) r.cube(p.x, p.y, p.v, .15, .003, .2, p.h, colour(p.c || '#ece6d6')); continue; }
       gl.bindTexture(gl.TEXTURE_2D, t); gl.uniformMatrix4fv(u.model, false, p.hang ? matrixOf(p.x + sin(p.h) * .012, p.y, p.v + cos(p.h) * .012, p.h, 0, .05 * (p.n % 3 - 1), [.15 * s, .2 * s, 1]) : matrixOf(p.x, p.y + .006, p.v, p.h, -PI / 2, 0, [.15, .2, 1])); gl.uniform3f(u.stretch, 1, 1, 1); gl.uniform4f(u.paint, 0, 0, 0, 0); gl.bindVertexArray(r.quad.vao); gl.drawArrays(gl.TRIANGLES, 0, r.quad.n); gl.bindTexture(gl.TEXTURE_2D, r.sheet); }
   },
