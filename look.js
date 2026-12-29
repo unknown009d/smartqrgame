@@ -22,13 +22,76 @@ const SOFT_GPU = (() => {
   } catch { return false; }
 })();
 
-/** Phones, tablets, and PCs without a hardware GPU get a lighter picture: the same drawing with fewer looks at every point of it. ?light=1 or 0 or Pause → Lite graphics decides it. */
-const LIGHT = (() => {
-  const q = new URLSearchParams(location.search).get('light');
-  if (q !== null) return q !== '0';
-  try { const s = localStorage.getItem('sim-light'); if (s === '1' || s === '0') return s === '1'; } catch {}
-  return SOFT_GPU || (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches);
+/** Minimal persisted graphics settings (Pause → Settings). Dist, FOV & crowd apply live; quality applies on reload. */
+const Gfx = (() => {
+  const DIST_CFG = {
+    short: {far: 66, obj: 58, cell: 66, grass: 24, sign: 32, npc: 38, shadowS: 32},
+    med:   {far: 130, obj: 118, cell: 130, grass: 36, sign: 56, npc: 64, shadowS: 46},
+    far:   {far: 260, obj: 240, cell: 260, grass: 45, sign: 90, npc: 95, shadowS: 62},
+  };
+  const FOV_CFG = {
+    short: {walk: 54, near: 49, back: 60},
+    med:   {walk: 60, near: 54, back: 66},
+    wide:  {walk: 66, near: 58, back: 72},
+  };
+  const QUAL = new Set(['low', 'med', 'high']);
+  const DIST = new Set(['short', 'med', 'far']);
+  const FOV = new Set(['short', 'med', 'wide']);
+  const CROWD = new Set(['story', 'low', 'normal']);
+  const isPhone = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
+  const lowDefault = SOFT_GPU || isPhone;
+  const def = lowDefault
+    ? {quality: 'low', dist: 'short', fov: 'short', crowd: 'story'}
+    : {quality: 'high', dist: 'far', fov: 'wide', crowd: 'normal'};
+  let saved = {};
+  try {
+    const raw = localStorage.getItem('sim-gfx');
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') saved = p;
+    } else {
+      const leg = localStorage.getItem('sim-light');
+      if (leg === '1') saved = {quality: 'low', dist: 'short', fov: 'short', crowd: 'story'};
+      else if (leg === '0') saved = {quality: 'high', dist: 'far', fov: 'wide', crowd: 'normal'};
+    }
+  } catch {}
+  const ql = new URLSearchParams(location.search).get('light');
+  const bootQuality = ql !== null
+    ? (ql !== '0' ? 'low' : 'high')
+    : (QUAL.has(saved.quality) ? saved.quality : def.quality);
+  return {
+    DIST_CFG, FOV_CFG,
+    quality: bootQuality,
+    bootQuality,
+    dist: DIST.has(saved.dist) ? saved.dist : def.dist,
+    fov: FOV.has(saved.fov) ? saved.fov : def.fov,
+    crowd: CROWD.has(saved.crowd) ? saved.crowd : def.crowd,
+    onChange: null,
+    distCfg() { return DIST_CFG[this.dist] || DIST_CFG.far; },
+    fovCfg() { return FOV_CFG[this.fov] || FOV_CFG.wide; },
+    get useInk() { return this.bootQuality !== 'low'; },
+    get noDab() { return this.bootQuality !== 'high'; },
+    get noBloom() { return this.bootQuality !== 'high'; },
+    get shadowSize() { return this.bootQuality === 'low' ? (SOFT_GPU ? 512 : 768) : this.bootQuality === 'med' ? 1024 : 4096; },
+    get grassScale() { return this.bootQuality === 'low' ? .25 : this.bootQuality === 'med' ? .5 : 1; },
+    get dprCap() { return this.bootQuality === 'low' ? (SOFT_GPU ? .75 : .85) : this.bootQuality === 'med' ? 1 : (typeof Touch !== 'undefined' && Touch.on ? 1.5 : 1.75); },
+    needsReload() { return this.quality !== this.bootQuality; },
+    set(key, val) {
+      const ok = key === 'quality' ? QUAL : key === 'dist' ? DIST : key === 'fov' ? FOV : key === 'crowd' ? CROWD : null;
+      if (!ok || !ok.has(val) || this[key] === val) return false;
+      this[key] = val;
+      try {
+        localStorage.setItem('sim-gfx', JSON.stringify({quality: this.quality, dist: this.dist, fov: this.fov, crowd: this.crowd}));
+        localStorage.setItem('sim-light', this.quality !== 'high' ? '1' : '0');
+      } catch {}
+      this.onChange?.(key, val);
+      return true;
+    },
+  };
 })();
+
+/** Phones, tablets, and PCs without a hardware GPU get a lighter picture: the same drawing with fewer looks at every point of it. ?light=1 or 0 or Pause → Settings decides it. */
+const LIGHT = Gfx.bootQuality !== 'high';
 
 if (LOOK) {
   /** A ball without edges; a rough one is a cloud of smaller ones, as a brush would dab a crown of leaves. */
@@ -49,7 +112,7 @@ class Ink {
     this.R = R; const gl = this.gl = R.gl; this.ok = !!gl.getExtension('EXT_color_buffer_float'); this.w = this.h = 0; if (!this.ok) return;
     this.pass = R.program(`#version 300 es
 void main(){ gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }`, `#version 300 es
-${LIGHT ? '#define LIGHT\n#define SHOTS 12\n' : '#define SHOTS 22\n'}precision highp float; uniform sampler2D col, geo; uniform vec2 px, size; uniform vec3 line, tone; uniform vec4 fx; uniform float rich, now, haze, deep; uniform vec4 daze; uniform float numb; uniform vec3 face; uniform vec4 shock, jolt; uniform vec2 slowmo; out vec4 O; // daze: the way it smears when turning, towards the middle, and how far gone
+${LIGHT ? '#define LIGHT\n#define SHOTS 12\n' : '#define SHOTS 22\n'}${typeof Gfx !== 'undefined' && Gfx.noDab ? '#define NO_DAB\n' : ''}${typeof Gfx !== 'undefined' && Gfx.noBloom ? '#define NO_BLOOM\n' : ''}precision highp float; uniform sampler2D col, geo; uniform vec2 px, size; uniform vec3 line, tone; uniform vec4 fx; uniform float rich, now, haze, deep; uniform vec4 daze; uniform float numb; uniform vec3 face; uniform vec4 shock, jolt; uniform vec2 slowmo; out vec4 O; // daze: the way it smears when turning, towards the middle, and how far gone
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + 1.), f.x), f.y); }
 vec4 G(vec2 p){ return texture(geo, clamp(p, vec2(.5), size - .5) * px); }
@@ -64,6 +127,7 @@ void main(){
   float sm = slowmo.x, pf = slowmo.y;
   if (sm > .001 || pf > .001) { vec2 sc = (f - size * .5) / size; float r2 = dot(sc, sc), pull = sm * .18 * smoothstep(.03, .30, r2) + pf * .07 * smoothstep(.05, .30, r2); f = clamp(size * .5 + (f - size * .5) * (1. - pull), vec2(.5), size - .5); uv = f * px; g0 = G(f); }
   vec3 c = K(f);
+#ifndef NO_DAB
   if (fx.z > .5 && g0.z < 7.) { // dabs: each point takes the calmest of the four patches around it; far off the brush is broader and says less
     float dab = fx.z * .5 * k * (1. + 1.1 * min(deep, 1.) * smoothstep(30., 120., g0.w));
 #ifdef LIGHT
@@ -72,18 +136,24 @@ void main(){
     float best = 1e9; vec3 pick = c; for (int q = 0; q < 4; q++) { vec2 s = vec2(q & 1, q >> 1) * 2. - 1.; vec3 m = vec3(0.), v = vec3(0.); float n = 0.;
       for (int i = 0; i <= 2; i++) for (int j = 0; j <= 2; j++) { vec3 z = K(f + s * vec2(i, j) * dab); m += z; v += z * z; n++; } m /= n; v = abs(v / n - m * m); float e = v.r + v.g + v.b; if (e < best) { best = e; pick = m; } } c = pick; }
 #endif
+#endif
   float rimR = smoothstep(.12, .58, length(f / size - .5));
   vec2 run = daze.xy * size.y + (f - size * .5) * (daze.z * smoothstep(.16, .68, length(f / size - .5)) + (sm * .22 + pf * .14) * rimR); float smear = length(run); if (smear > 1.) { vec3 sum = vec3(0.); float jit = h(f + now) - .5; if (sm > .05) { vec2 ca = (f - size * .5) * (.016 * sm * rimR); for (int i = 0; i < 12; i++) { vec2 p0 = f + run * ((float(i) + .5 + jit) / 12. - .5); sum += vec3(K(p0 - ca).r, K(p0).g, K(p0 + ca * 1.25).b); } } else { for (int i = 0; i < 12; i++) sum += K(f + run * ((float(i) + .5 + jit) / 12. - .5)); } c = sum / 12.; }
   if (numb > 0.) { // two pictures beside each other for a moment, a little out of focus, and the colours come apart, most towards the sides, as in a lens that is being shaken
     vec2 m = (f - size * .5) / U, apart = (m * (.45 + 1.3 * dot(m, m)) + vec2(.10, .03)) * U * .098 * hit, drag = jolt.zw * U * numb * mix(.25, 1., smoothstep(face.z * .9, face.z * 2.6, length(off_))), twin = vec2(cos(shock.w), sin(shock.w)) * U * .017 * hit; float wide = U * .0065 * hit, lod = log2(max(1., wide * .5 + length(apart) * .14 + length(drag) * .10)), jit = h(f + now) * .7; vec3 sum = vec3(0.), all = vec3(0.);
+#ifdef NO_BLOOM
+    lod = 0.;
+#endif
     for (int i = 0; i < SHOTS; i++) { float n = float(i) + jit, e = fract(n * .618), g = n * 2.4; vec3 x = textureLod(col, clamp(f + vec2(cos(g), sin(g)) * sqrt(n / float(SHOTS)) * wide + apart * (e - .5) + drag * (fract(n * .381) - .5) + ((i & 1) == 0 ? twin : -twin), vec2(.5), size - .5) * px, lod).rgb, w = clamp(1.35 - abs(4. * e - vec3(.7, 2., 3.3)), 0., 1.); w *= ((i & 1) == 0 ? 1.25 : .75) * (1. + 2.2 * dot(x, x) * hit); w += .004; sum += w * x; all += w; }
     sum /= all; sum = max(mix(vec3(dot(sum, vec3(.3, .55, .15))), sum, 1. + .5 * hit), 0.); c = mix(c, sum, smoothstep(.6, 3., wide + length(apart) + length(drag))); }
+#ifndef NO_BLOOM
 #ifdef LIGHT
   vec3 blur = textureLod(col, uv, 5.).rgb * .5; for (int j = 0; j < 2; j++) blur += textureLod(col, clamp(f + (float(j) - .5) * vec2(24., 14.), vec2(1.), size - 1.) * px, 4.).rgb * .25;
 #else
   vec3 blur = vec3(0.); for (int i = 3; i < 7; i++) for (int j = 0; j < 4; j++) { float r = exp2(float(i)) * .5; blur += textureLod(col, clamp(f + (vec2(j & 1, j >> 1) - .5) * 2. * r, vec2(1.), size - 1.) * px, float(i)).rgb; } blur /= 16.;
 #endif
   c = mix(c, 1. - (1. - c) * (1. - blur * .55), fx.x * .55) + max(blur - .62, 0.) * fx.x * .8;
+#endif
   float y = dot(c, vec3(.3, .55, .15)); c = max(mix(vec3(y), c, rich), 0.); c *= 1. + .07 * hit;
   // The lines: where something ends, where a surface turns, and, finer, where the colour changes
   vec2 q = f + (vec2(soft(f / (24. * k)), soft(f / (24. * k) + 50.)) - .5) * line.z * 2.6 * k; vec4 g = G(q); float swell = .5 + 1.0 * soft(f / (70. * k) + 9.), wd = line.x * k * swell * mix(1.15, .5, smoothstep(3., 34., g.w)), L = 0., near = g.w; vec3 n = way(g.xy);
@@ -124,8 +194,9 @@ void main(){
   /** Drawn straight into the pictures the lines are found in, without smoothing the edges first: the brush does that. */
   sizeLight(w, h) {
     if (w <= this.w && h <= this.h) return; const gl = this.gl; w = this.w = Math.max(w, this.w); h = this.h = Math.max(h, this.h);
+    const noBloom = typeof Gfx !== 'undefined' && Gfx.noBloom;
     for (const t of this.pics ?? []) gl.deleteTexture(t); if (this.bufs) gl.deleteRenderbuffer(this.bufs[0]); this.pics = [gl.createTexture(), gl.createTexture()]; this.bufs = [gl.createRenderbuffer()]; gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, this.all);
-    this.pics.forEach((t, i) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, i ? 1 : 6, i ? gl.RGBA16F : gl.RGBA8, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, i ? gl.NEAREST : gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, i ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); });
+    this.pics.forEach((t, i) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, i || noBloom ? 1 : 6, i ? gl.RGBA16F : gl.RGBA8, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, i ? gl.NEAREST : (noBloom ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR)], [gl.TEXTURE_MAG_FILTER, i ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); });
     gl.bindRenderbuffer(gl.RENDERBUFFER, this.bufs[0]); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.bufs[0]);
   }
   begin(w, h) { const gl = this.gl; this.size(w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, this.all); gl.disable(gl.SCISSOR_TEST); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 1e4]); this.shapes(false); }
@@ -135,7 +206,7 @@ void main(){
     const gl = this.gl, A = gl.COLOR_ATTACHMENT0, B = gl.COLOR_ATTACHMENT1, {p, u} = this.pass; gl.disable(gl.SCISSOR_TEST);
     if (LIGHT) gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]); else { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.all); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.flat); }
     if (!LIGHT) for (const [from, to] of [[A, [A, gl.NONE]], [B, [gl.NONE, B]]]) { gl.readBuffer(from); gl.drawBuffers(to); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.pics[1]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.pics[0]); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.pics[1]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.pics[0]); if (typeof Gfx === 'undefined' || !Gfx.noBloom) gl.generateMipmap(gl.TEXTURE_2D);
     const dz_ = ((typeof Haunt !== 'undefined' && Haunt.daze()) || [0, 0, 0, 0]).slice(); if (typeof Sprint !== 'undefined' && Sprint.zoomBlur > 0) dz_[2] += Sprint.zoomBlur;
     gl.uniform1i(u.col, 0); gl.uniform1i(u.geo, 1); gl.uniform2f(u.px, 1 / this.w, 1 / this.h); gl.uniform2f(u.size, w, h); gl.uniform3fv(u.line, LOOK.line); gl.uniform3fv(u.tone, LOOK.tone); gl.uniform4f(u.fx, LOOK.glow, LOOK.paper, LOOK.dab, LOOK.dusk); gl.uniform1f(u.rich, LOOK.rich); gl.uniform4fv(u.daze, dz_); gl.uniform1f(u.haze, this.haze || 0); gl.uniform1f(u.deep, this.deep || 0); gl.uniform1f(u.now, performance.now() / 1000 % 60); const sm_ = (typeof Badminton !== 'undefined' && Badminton.play && Badminton.slowFx) ? Badminton.slowFx() : (typeof Volleyball !== 'undefined' && Volleyball.play && Volleyball.slowFx) ? Volleyball.slowFx() : [0, 0]; if (u.slowmo) gl.uniform2f(u.slowmo, sm_[0], sm_[1]); if (typeof Waves !== 'undefined') Waves.give(gl, u, this.R.cam, w, h); else gl.uniform1f(u.numb, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
   }

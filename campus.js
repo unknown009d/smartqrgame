@@ -214,15 +214,53 @@ function nielitCampus(as) {
   put('frontdesk', -9.2, 13.46, 90, {c: PALE, s: [1.37, 1, 1]}); put('computer', -9.22, 12.95, -90, {y: .76}); put('officechair', -10.15, 12.95, 90); for (let i = 0; i < 4; i++) put('lowcupboard', -11.64, +(11.56 + i * .925).toFixed(2), 90, {c: PALE, s: [.925, 1, 1]}); for (let i = 0; i < 3; i++) put('lowcupboard', +(-10.98 + i * .84).toFixed(2), 14.47, 180, {c: PALE, s: [.84, 1, 1.4]}); for (const v of [11.42, 14.5]) put('curtain', -11.84, v, 90, {y: .9, s: [.34, .97, 1], c: '#a59c8b'}); put('cassette', -9.7, 12.95, 0, {s: [1.1, 1, 1.1]}); put('socketbox', -8.1, 14.79, 180); put('sofa3', -5.1, 13.4, -90, {c: '#5b2f24'}); put('pot', -6, 14.4); put('coffeetable', -6.5, 13.4, 90, {s: [.6, 1, .8]}); put('clock', -7.4, 14.78, 180); for (const x of [-10.3, -8.6]) put('waiting', x, 7.38, 0, {c: '#23262b'}); put('acout', -12.11, 14.1, -90, {y: 2.15, s: [1.15, 1.15, 1]}); /* belongs to Reception's air conditioner */
   // At the corridor's end, the same on every floor: ladies on the left, gents on the right with its cubicles built out at the back, drinking water between the doors. Two store rooms, kept shut; upstairs the one behind the stairs is a pantry
   // The pantry: the slab with the stove along the back, the sink by the window, the fridge at the door
-  const pantry = f => { const at = (m, x, v, r = 0, more = {}) => put(m, x, v, r, {f, ...more}); for (let i = 0; i < 4; i++) at('slab', +(-20.84 + i * 1.07).toFixed(2), 12.79, 180, {s: [1.07, 1, 1]}); at('hob', -18.35, 12.8, 180, {y: .86}); at('gascylinder', -19.3, 12.33); at('fridge', -17.4, 12.16, -90); at('kitchensink', -21.08, 10.5, 90); at('purifier', -20.2, 10.11); for (const [x, v] of [[-20.6, 12.75], [-20.45, 12.86], [-20.72, 12.9]]) at('cup', x, v, 0, {y: .86}); at('box', -21.05, 12.85, 85, {y: .86, s: [.6, .6, .6]}); at('panel', -19.2, 11.5); };
+  const pantry = f => { const at = (m, x, v, r = 0, more = {}) => put(m, x, v, r, {f, ...more}); for (let i = 0; i < 4; i++) at('slab', +(-20.84 + i * 1.07).toFixed(2), 12.79, 180, {s: [1.07, 1, 1]}); at('hob', -18.35, 12.8, 180, {y: .86}); at('gascylinder', -19.3, 12.33); at('fridge', -17.4, 12.16, -90); at('kitchensink', -21.08, 10.5, 90); at('purifier', -20.2, 10.11); for (const [x, v] of [[-20.6, 12.75], [-20.45, 12.86], [-20.72, 12.9]]) at('cup', x, v, 0, {y: .86}); at('box', -21.05, 12.85, 85, {y: .86, s: [.6, .6, .6]}); at('bin', -17.35, 10.55, 0, {c: '#3a4a44', s: [.55, .62, .55]}); at('panel', -19.2, 11.5); };
+  const poshPantry = () => {
+    const at = (m, x, v, r = 0, more = {}) => put(m, x, v, r, {f: 2, ...more});
+    for (let i = 0; i < 4; i++) at('posh_slab', +(-20.84 + i * 1.07).toFixed(2), 12.79, 180, {s: [1.07, 1, 1]});
+    at('posh_backsplash', -19.25, 13.08, 180);
+    at('auto_coffee', -18.35, 12.76, 180, {y: .86});
+    at('espresso_pro', -19.75, 12.74, 180, {y: .86});
+    at('bean_grinder', -20.44, 12.76, 180, {y: .86});
+    at('black_fridge', -17.45, 12.14, -90);
+    at('kitchensink', -21.08, 10.5, 90, {c: '#b8bec2'});
+    at('rofilter', -20.2, 10.11);
+    at('bin', -17.35, 10.55, 0, {c: '#25282c', s: [.55, .62, .55]});
+    at('pot', -21.18, 12.82, 0, {y: .86, s: [.38, .38, .38]});
+    at('warm_panel', -19.2, 11.5);
+    at('warm_panel', -18.2, 12.2);
+  };
+  const sportsRoom = () => {
+    const at = (m, x, v, r = 0, more = {}) => put(m, x, v, r, {f: 0, ...more});
+    for (let i = 0; i < 4; i++) at('slab', +(-20.84 + i * 1.07).toFixed(2), 12.79, 180, {s: [1.07, 1, 1]});
+    at('steelcupboard', -20.95, 10.75, 90, {c: GREY_});
+    at('box', -18.35, 10.22, 12, {s: [.85, .75, .75], c: '#b8844c'});
+    at('box', -18.35, 10.22, 24, {y: .30, c: '#c4935a', s: [.62, .62, .62]});
+    at('openbox', -18.88, 10.32, -16, {s: [.78, .78, .78]});
+    at('broken_door', -17.65, 10.36, 0, {c: '#5a3622', s: [.95, .95, 1]});
+    at('shuttle_tube', -17.55, 12.72, 0, {y: .86});
+    at('shuttle_tube', -17.70, 12.76, 18, {y: .86});
+    at('cricket_bat', -20.75, 12.15, 30);
+    at('sport_cone', -19.2, 10.25, 0);
+    at('sport_cone', -19.55, 10.35, 0);
+    at('panel', -19.2, 11.5);
+  };
   for (let f = 0; f < 3; f++) {
     const at = (m, x, v, r = 0, more = {}) => put(m, x, v, r, {f, ...more});
-    wall(f, -12, 11, -12, BACK, 'wall', K_); wall(f, -19.6, BACK, -12, BACK, 'wall', ROOM); wall(f, -12, BACK, -12, A[3], 'wall', ROOM); wall(f, -16.4, BACK, -16.4, A[3], 'wall', ROOM); wall(f, -19.6, 13.2, -19.6, A[3], 'wall', ROOM); wall(f, A[0], 13.2, -17.1, 13.2, 'wall', ROOM);
-    area(f, 'tile', rect(-16.4, A[3], -12, 20.1), {...(f ? {} : {up: .45}), ...(f === 2 ? {roof: true} : {})}); wall(f, -12, A[3], -12, 20.1, G, {in: INNER}); wall(f, -12, 20.1, -16.4, 20.1, G, {in: INNER}); wall(f, -16.4, 20.1, -16.4, A[3], G, {in: INNER});
-    door('door', -18.75, BACK, 0, '', {f, c: '#33241d', o: IN}); door('door', -12.9, BACK, 0, '', {f, c: '#33241d', o: {...IN, hinge: true}}); door('door', -19.6, 14.05, 90, '', {f, c: '#33241d', o: {locked: true}}); door('door', -17, 11.1, 90, '', {f, c: '#33241d', o: f ? {...OUT, hinge: true} : {locked: true}}); at('plate', -19.47, 14.05, 90, {t: 'Store', y: 2.32, s: [.7, 1, 1]}); at('plate', -16.87, 11.1, 90, {t: f ? 'Pantry' : 'Store', y: 2.32, s: [.7, 1, 1]});
+    const W_DIRTY = f === 0 ? {c: '#b5a77e', m: 'dirtywall', skirt: true} : {c: '#bfb38e', m: 'dirtywall', skirt: true};
+    const W_OUT = f < 2 ? {in: f === 0 ? '#b6a982' : '#c0b592', inM: 'dirtywall'} : {in: INNER};
+    const W_RM = f < 2 ? W_DIRTY : ROOM;
+    wall(f, -12, 11, -12, BACK, 'wall', K_); wall(f, -19.6, BACK, -12, BACK, 'wall', W_RM); wall(f, -12, BACK, -12, A[3], 'wall', W_RM); wall(f, -16.4, BACK, -16.4, A[3], 'wall', W_RM); wall(f, -19.6, 13.2, -19.6, A[3], 'wall', W_RM); wall(f, A[0], 13.2, -17.1, 13.2, 'wall', ROOM);
+    area(f, f < 2 ? 'dirtytile' : 'tile', rect(-16.4, A[3], -12, 20.1), {...(f < 2 ? {c: f === 0 ? '#a69772' : '#b2a684', over: true} : {}), ...(f ? {} : {up: .45}), ...(f === 2 ? {roof: true} : {})}); wall(f, -12, A[3], -12, 20.1, G, W_OUT); wall(f, -12, 20.1, -16.4, 20.1, G, W_OUT); wall(f, -16.4, 20.1, -16.4, A[3], G, W_OUT);
+    if (f < 2) {
+      area(f, 'dirtytile', rect(-16.38, 14.92, -12.02, 18.52), {c: f === 0 ? '#a69772' : '#b2a684', over: true, ...(f ? {} : {up: .45})});
+      area(f, 'dirtytile', rect(-19.58, 14.92, -16.42, 18.48), {c: f === 0 ? '#aa9c79' : '#b5aa89', over: true, ...(f ? {} : {up: .45})});
+    }
+    door('door', -18.75, BACK, 0, '', {f, c: '#33241d', o: IN}); door('door', -12.9, BACK, 0, '', {f, c: '#33241d', o: {...IN, hinge: true}}); door('door', -19.6, 14.05, 90, '', {f, c: '#33241d', o: {locked: true}}); if (f === 2) { put('posh_curtain', -17, 11.1, 90, {f: 2}); at('plate', -16.87, 11.1, 90, {t: 'Executive Pantry', y: 2.32, c: '#1d2023', s: [1.05, 1, 1]}); } else { door('door', -17, 11.1, 90, '', {f, c: '#33241d', o: {...OUT, hinge: true}}); at('plate', -16.87, 11.1, 90, {t: f ? 'Pantry' : 'Store Room', y: 2.32, s: [f ? .7 : .88, 1, 1]}); } at('plate', -19.47, 14.05, 90, {t: 'Store', y: 2.32, s: [.7, 1, 1]});
     at('toiletsign', -17.9, 14.79, 180, {t: 'Ladies'}); at('toiletsign', -13.75, 14.79, 180, {t: 'Gents'}); at('cooler', -15.95, 14.52, 180); if (f < 2) at('purifier', -15.35, 14.79, 180); else at('rofilter', -14.85, 14.79, 180); at('hangsign', -14.6, 13.2, 180, {t: 'Toilet'}); if (!REAL || f) at('hangsign', -10.6, 9, 90, {t: 'Toilet, stairs'});
-    at('basins', -19.23, 16.4, 90, {s: [.5, 1, 1]}); at('mirror', -19.49, 16.4, 90); for (const x of [-17.95, -16.95]) { at('stall', x, 17.6, 180); at('toilet', x, 17.95, 180); } wall(f, -13.5, 16.2, -12, 16.2, 'wall', {h: 2, t: .1, ...ROOM}); at('basins', -12.37, 17.4, -90, {s: [.95, 1, 1]}); at('mirror', -12.11, 17.4, -90); for (const v of [15.6, 16.35, 17.1, 17.85]) at('urinal', -16.29, v, 90); for (const x of [-15.65, -14.2, -12.75]) { at('stall', x, 19.2, 180, {s: [1.3, 1, 1]}); at('toilet', x, 19.6, 180); }
-    for (const [x, v] of [[-20.7, 17.6], [-20.7, 15.6]]) at('rack', x, v, 90); if (!f) { at('steelcupboard', -20.9, 12.6, 180); at('box', -18.6, 12.4, 20); at('box', -19.4, 10.8, 60); } if (f) { for (const [x, v] of [[-14.5, 12.6], [-18, 16.4], [-14.2, 17.2], [-18.4, 14.1]]) at('panel', x, v); pantry(f); }
+    at('basins', -19.23, 16.4, 90, {s: [.5, 1, 1]}); at('mirror', -19.49, 16.4, 90); for (const x of [-17.95, -16.95]) { at('stall', x, 17.6, 180, f < 2 ? {c: f === 0 ? '#69746f' : '#6f7975', o: {dirty: true}} : {c: '#dedad0'}); at('toilet', x, 17.95, 180); } wall(f, -13.5, 16.2, -12, 16.2, 'wall', {h: 2, t: .1, ...W_RM}); at('basins', -12.37, 17.4, -90, {s: [.95, 1, 1]}); at('mirror', -12.11, 17.4, -90); for (const v of [15.6, 16.35, 17.1, 17.85]) at('urinal', -16.29, v, 90); for (const x of [-15.65, -14.2, -12.75]) { const ajar = (f === 0 && x === -12.75) || (f === 1 && x === -15.65); at('stall', x, 19.2, 180, f < 2 ? {c: f === 0 ? '#69746f' : '#6f7975', s: [1.3, 1, 1], o: {dirty: true, ...(ajar ? {open: true} : {})}} : {c: '#dedad0', s: [1.3, 1, 1]}); at('toilet', x, 19.6, 180); }
+    if (f === 2) { at('dryer', -19.48, 15.5, 90); at('dryer', -12.12, 16.3, -90); at('towel_holder', -19.48, 17.1, 90); at('towel_holder', -12.12, 16.8, -90); at('pot', -19.15, 15.35, 0, {s: [.65, .65, .65]}); at('pot', -13.20, 16.48, 0, {s: [.68, .68, .68]}); }
+    for (const [x, v] of [[-20.7, 17.6], [-20.7, 15.6]]) at('rack', x, v, 90); at('bin', -16.52, 12.02, 0, {c: '#1f5898', s: [1.05, 1.05, 1.05]}); if (!f) { sportsRoom(); put('openbox', -12.42, 11.95, 18, {s: [.82, .82, .82]}); put('broken_door', -12.38, 12.62, -90, {c: '#5a3622'}); put('broken_door', -12.46, 12.74, -84, {c: '#744c30', s: [.94, .95, 1]}); put('box', -12.38, 13.40, 8, {c: '#b8844c', s: [.88, .82, .88]}); put('box', -12.36, 13.42, -12, {y: .34, c: '#a87844', s: [.68, .66, .68]}); put('openbox', -16.46, 12.56, -14, {s: [.80, .80, .80]}); put('broken_door', -16.68, 12.92, 90, {c: '#4b2d1c', s: [.96, .96, 1]}); put('box', -16.42, 13.45, 16, {c: '#b8844c', s: [.82, .78, .82]}); put('box', -16.40, 13.47, -8, {y: .32, c: '#c4935a', s: [.60, .60, .60]}); } if (f) { for (const [x, v] of [[-14.5, 12.6], [-18.4, 14.1]]) at('panel', x, v); if (f === 2) { for (const [x, v] of [[-18, 16.4], [-14.2, 17.2]]) at('warm_panel', x, v); poshPantry(); } else { for (const [x, v] of [[-18, 16.4], [-14.2, 17.2]]) at('panel', x, v, 0, {c: '#cce2d4'}); pantry(f); } }
   }
 
   // ---- The Startup Incubation Centre: four cabins round the middle, two offices at the front. Its wall is in line with the side door's ----
@@ -303,7 +341,7 @@ function nielitCampus(as) {
     work(8.75, 6.35, -90, 0, .72); at('redchair', 9.5, 5.95, -90); cup(7.95, 5.6, 0, 1.1); at('copier', 9.85, 6.97, 180, {c: '#4a4f55'});
     work(8.85, 4.42, -90, 2, .75); side(8.1, 3.6, 0, .95, .68); top('paperpile', 7.75, 3.5, -85); top('books', 8.5, 3.6, 40);
     work(14.5, 7.25, 90, 2, .75); cup(14.85, 5.9, 0, 1.3); work(14.5, 4.72, 90, 2, .7); cup(13.55, 3.5, 0, 1.1); at('lowcupboard', 15.05, 3.47, 0, {c: PALE, s: [.95, 1, .9]}); at('paperpile', 15.05, 3.42, -85, {y: 1.01});
-    w(S, 3.2, E_, 3.2); w(11.7, 0, 11.7, 3.2); at('door', 11.1, 3.2, 0, {c: PLY, o: {...OUT, hinge: true, wood: true}}); at('door', 12.3, 3.2, 0, {c: PLY, o: {...OUT, open: true, wood: true}}); at('doormat', 11.1, 3.72); name('वरिष्ठ तकनीकी अधिकारी', 'STO, Kokborok', 11.06, 3.25, 0, HI, 1.1); name('शैक्षणिक प्रभारी', 'Academic In-charge', 12.34, 3.25, 0, HI, 1.1);
+    w(S, 3.2, E_, 3.2); w(11.7, 0, 11.7, 3.2); at('door', 11.1, 3.2, 0, {c: PLY, o: {...OUT, hinge: true, wood: true}}); at('door', 12.3, 3.2, 0, {c: PLY, o: {...OUT, open: true, wood: true}}); at('doormat', 11.1, 3.72); name('स्थानीय भाषा अधिकारी', 'Local Language Officer', 11.06, 3.25, 0, HI, 1.15); name('शैक्षणिक प्रभारी', 'Academic In-charge', 12.34, 3.25, 0, HI, 1.1);
     cup(8.1, 2.92, 180, 1.25); work(9.35, 1.35, -90, 2, .95); at('filerack', 11.44, .62, -90); at('filerack', 11.44, 1.64, -90, {o: {projects: true}}); top('deskflag', 9.3, 1.85, 90);
     // The Academic In-charge has far too much of everything: cartons on top of each other along the walls, files on every table. But the floor is clean
     const pile = (x, v, r, n) => { for (let i = 0; i < n; i++) at('box', +(x + (i % 2 ? .015 : 0)).toFixed(3), v, r + [0, 5, -3][i], i ? {y: +(.383 * i).toFixed(3)} : {}); return {y: +(.383 * n).toFixed(3)}; };
@@ -448,7 +486,7 @@ function nielitCampus(as) {
     ['r1', 'q3', -12.2, 9.1, 'First Floor Corridor, left'], ['r2', 'r1', -6.74, 9.5, 'First Floor Corridor, Faculty Room 1'], ['r3', 'r2', -3.5, 9.5, 'First Floor Corridor, Faculty Room 2'], ['q4', 'r3'], ['q8', 'q4'], ['r4', 'q8', 6.75, 12.45, 'Technical Officers, entrance'], ['r5', 'r1', -15.2, 11, 'First Floor Corridor near Toilet'],
     ['r6', 'r1', -12.2, 5.5, 'Administration and Finance', 1], ['r7', 'r6', -12.8, 1.35, 'Admin Head', 1], ['r8', 'r6', -11.1, 3.9, 'Finance Officer', 1], ['r9', 'r2', -7.05, 12.7, 'Faculty Room 1', 1], ['r10', 'r3', -3.75, 12.6, 'Faculty Room 2', 1], ['r11', 'q4', 1.3, 12.9, 'Faculty Room 3', 1], ['r12', 'r5', -18.3, 11.2, 'Pantry', 1], ['r13', 'r5', -14.8, 13.8, 'Toilet (First Floor)', 1],
     ['r14', 'q8', 9.7, 8.35, 'Academic Section', 1], ['r16', 'r4', 12.6, 12.4, 'Hindi Officer', 1], ['r17', 'r4', 7.8, 15.4, 'Senior Technical Officers'], ['r18', 'r17', 12.8, 15.2, 'Senior Technical Officer 1', 1], ['r19', 'r17', 7.8, 17.85, 'Last desk by the window'], ['r20', 'r19', 12.4, 17.75, 'Senior Technical Officer 2', 1],
-    ['r21', 'r14', 11.7, 9.3, 'Academic Section, middle'], ['r22', 'r21', 11.7, 4.1, 'Academic Section, front'], ['r23', 'r22', 10.8, 2.35, 'STO Kokborok', 1], ['r24', 'r22', 12.45, 2.5, 'Academic In-charge', 1],
+    ['r21', 'r14', 11.7, 9.3, 'Academic Section, middle'], ['r22', 'r21', 11.7, 4.1, 'Academic Section, front'], ['r23', 'r22', 10.8, 2.35, 'Local Language Officer', 1], ['r24', 'r22', 12.45, 2.5, 'Academic In-charge', 1],
   ]) { if (name) L.points.push({id: k, f: 1, x, v, name, type: kind ? 'ROOM' : 'CORRIDOR', ...(kind ? {go: true} : {}), ...(k === 'r19' ? {} : {code: {r8: [-10.95, 2.6], r23: [10.2, 2.8], r24: [12.1, 1.5]}[k] || true})}); L.paths.push({a: from, b: k, kind: 'indoor'}); }
   // The same for the second floor
   L.points.push({id: 't1', f: 2, x: 0, v: 6.4, name: 'Admin Second Floor Lobby', type: 'CORRIDOR', go: true, code: true}, {id: 't2', f: 2, x: -5, v: 4.7, name: 'Admin Lift (Second Floor)', type: 'LIFT', code: true}, {id: 't3', f: 2, x: -17, v: 8.45, name: 'Admin Stairs (Second Floor)', type: 'STAIRCASE', code: true}, {id: 't4', f: 2, x: 3.68, v: 6.3, name: 'Admin Lobby Stairs (Second Floor)', type: 'STAIRCASE', code: true});

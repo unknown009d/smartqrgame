@@ -1,8 +1,8 @@
 'use strict';
-// A campus from the editor, to walk through with the phone: index.html?campus=… Its floors, lifts and stairs, and its
-// own map for the app. Without that address nothing here is used.
+// The full XIELIT campus (`original`) is the default at `/`; pass `?campus=simulator` for the legacy demo,
+// or `?campus=<id>` / `?campus=nielit` for an editor campus.
 const Own = {
-  id: new URLSearchParams(location.search).get('campus'), get on() { return !!this.id; }, L: null, place: null, scene: null, seen: [],
+  id: (() => { const q = new URLSearchParams(location.search).get('campus'); return q === 'simulator' ? null : (q || 'original'); })(), get on() { return !!this.id; }, L: null, place: null, scene: null, seen: [],
   /** Reads it, and puts its map in place of the usual one. False if it isn't kept in this browser. */
   async load(you) {
     let raw = null; if (this.id === 'original') raw = nielitCampus(); else if (this.id === 'nielit') { const mine = (await Store.all().catch(() => [])).filter(q => q.base === 'nielit' && q.touched).sort((a, z) => (z.saved || 0) - (a.saved || 0))[0]; raw = mine || nielitCampus(); if (mine) this.id = mine.id; } else raw = await Store.get(this.id); if (!raw) return false; const L = this.L = sound(renewed(renamed(raw)) || raw), place = this.place = new Place(L); this.ys = place.ys;

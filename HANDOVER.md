@@ -7,6 +7,14 @@ Read this whole file before changing anything. It is about `simulator/` only. Th
 > **Active Multi-Ending, Toilet Hiding & Slender Man Plan:** See [`ENDINGS_SLENDER_PLAN.md`](ENDINGS_SLENDER_PLAN.md) for the persistent, ticked/struck-out roadmap and current phase status (`02:50 AM → 04:00 AM` timeline).
 >
 > **Approved Sleep Time-Skip & Festival-Wake Plan (Ready to Implement):** See [`SLEEP_TIMESKIP_PLAN.md`](SLEEP_TIMESKIP_PLAN.md) for the locked owner decisions (always wakes at `04:00 AM`, real-time `Time: Now` uncapped for active play, `5A`–`5D` approved) and implementation checklist.
+>
+> **Immersion, Time-Passage, Meditation & Horror Fairness Plan:** See [`IMMERSION_PACING_PLAN.md`](IMMERSION_PACING_PLAN.md) for the 7-phase roadmap (forward-only clock, subtle cinematic transitions, Pintu work-to-break flow, Xocial Reels, meditation visions, fair doors & `R` glimpse haunt, Option A capture overlay, intro loading screen, and diegetic post-ending PR/rumor clues).
+>
+> **Performance & Graphics Settings Plan:** See [`PERFORMANCE_PLAN.md`](PERFORMANCE_PLAN.md) for the minimal hand-inked `Pause → Settings` menu (`Graphics`, `Draw distance`, `View (POV)`, `Crowd`), shader fast paths, distance culling, and NPC LOD.
+>
+> **UI Polish, Daily News Portal, Offline Dino & Video Feed Plan:** See [`UI_POLISH_PLAN.md`](UI_POLISH_PLAN.md) for fixing the taskbar/button alignment leak, the XIELIT Daily start portal, 35% work-hour internet outage with playable Dino runner, and expanded cross-posted Xoutube/Xocial videos.
+>
+> **Invisible Character Fix, Mystic Bonfire Hook & Hradhe Plan:** See [`CHARACTERS_AND_MYSTIC_PLAN.md`](CHARACTERS_AND_MYSTIC_PLAN.md) for syncing `Gfx.crowd` culling between `draw()` and `offer()`, the optional mystic "talking to a ghost" bonfire hook, renaming `STO, Kokborok` to `Local Language Officer`, and adding Hradhe.
 
 ---
 
@@ -66,6 +74,7 @@ The night starts at 2:50 (never 12 or 1), lasts about 14 minutes, 3:03 is the be
 - **Words are only ever in the subtitles.** Whoever speaks mumbles softly (`murmur.js`): flowing talk in no language, muffled. The owner found synthetic voices annoying: never again. The player's own lines and thoughts are silent. (The app on the phone does have its voice.)
 - Silent mode (Q) means no sound at all, without exceptions.
 - No breathing sounds for her. English in short, plain sentences. No emojis; icons are Lucide icons.
+- **No helper / AI-style text:** Never write titles, descriptions, captions, subtitles, or dialogue that narrate or explain what is already visible (e.g. never "from my room", "upstairs", "spinning TV wallpaper", or stage-direction subtitles like `"♪ Soft song ♪"`). Write like a real person in natural everyday Indian English and let the visuals speak for themselves.
 
 **How it plays**
 - Every visit starts from nothing, **in front of the gate**. After some visits it sometimes starts at the player's desk with a Xoutube video. The only things kept: number of visits, whether the fortune teller has been met, settings.
@@ -74,6 +83,7 @@ The night starts at 2:50 (never 12 or 1), lasts about 14 minutes, 3:03 is the be
 - Keys and hints must stay difficult, and help grows with every failure. Hints are never explained.
 - Keyboard, mouse and a wide screen come first; touch and controller must work too.
 - Keep the screen minimal. No quest log, no markers, no score.
+- **Diegetic / zero-UI gameplay:** New gameplay mechanics inside the 3D world MUST avoid modal overlays, button bars, progress-step cards, or floating control panels. Players interact directly with real 3D physical objects by aiming at them (using only subtle 3D highlight feedback and the single world-projected `#smash` prompt over the aimed object, matching lift buttons, doors, badminton, and volleyball). Communicate state physically in-world (vibration, rising steam, roast dust, pouring streams, dial needles, shattering shards, foley). Teach multi-step mechanics in-world via Xlog posts and Xoutube videos, never pop-up UI panels.
 - Everything that shakes or flickers needs a calm version (`Haunt.calm`, reduced motion).
 - Variety: many different small texts, so that even the owner thinks "oh, I added that?".
 

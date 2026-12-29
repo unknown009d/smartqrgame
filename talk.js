@@ -73,6 +73,32 @@ const Talk = {
     hi: [[['', 'Hi. I’m waiting. For what, I forgot.']]], ask: [[['', 'I’d do anything for a coffee. The pantry on the first floor has some.']]],
     dark: [{l: [['', 'Can you bring me a coffee from the pantry? First floor. Then I’ll tell you something.']]}], after: [[['', 'You came back without spilling it. That’s more than the last one managed.']], [['', 'If they ask you to sit in the middle for a photo, be ill.']], [['', 'I asked for the staff list of last year. They gave me one with a hole in it.']]], taunt: [[['', 'Wow. And without coffee, too.']]], me: [[['', 'Ask me something easier.'], 1, ['', 'Did you come alone today?']]],
   },
+  Hradhe: {
+    hi: [
+      [['', 'Arre, hello! All good na?']],
+      [['', 'Hey, how are you? Had tea?']],
+      [['', 'Oh hi! Come, come.']],
+    ],
+    ask: [
+      [['', 'Nothing much yaar, just finishing some translation work. Little busy today.']],
+      [['', 'Uploaded one small thing last night… if you get time, just see once.']],
+      [['', 'Sometimes after work I just switch on the mic and sing for half an hour. Mind becomes fresh.']],
+      [['', 'Upstairs hall is so quiet in the afternoon na… voice sounds very nice there.']],
+      [['', 'Just came down for five minutes. Sitting inside all day makes the head heavy.']],
+    ],
+    dark: [
+      {l: [['', 'Yesterday evening I was upstairs for two minutes… felt like someone clapped from the back. Nobody was there.']]},
+      {l: [['', 'One strange comment came on my video at 3 in the morning. Just wrote “nice voice” and no name.']]},
+      {l: [['', 'Don’t sit late today, okay? Finish and go home before dark.']]},
+    ],
+    taunt: [
+      [['', 'Haha, okay okay! Go have one chai first, mood will be fine.']],
+      [['', 'Arre, rough day na? Happens, happens.']],
+    ],
+    me: [
+      [['', 'Hey… don’t take tension. Just pack up early and go home today, okay?']],
+    ],
+  },
   'Mr. Saha': {
     hi: [[['', 'Shh. Good day.']]], ask: [[['', 'Books come back late here. Some come back wet.']], [['', 'If you look for something on circuits, second shelf. If you look for something else, no.']]],
     late: [[['', 'We closed at six.']], [['', 'Still here? So am I. One of us should go home.']], [['', 'I’m waiting for somebody to bring a book back.']]],
@@ -366,6 +392,23 @@ const Talk = {
     handoverEarly: ['Sure, rotating someone in.', 'Okay, take a breather by the sideline.'],
     xoutubeTip: ['Check Dipu’s volleyball clip on Xoutube if the timing feels off.'],
   },
+  sportPickup: {
+    badm: [
+      'Oh, playing? Okay, let’s play!',
+      'Wait up — I’m free anyway, let’s play!',
+      'Got a racket? Nice, okay let’s play!',
+    ],
+    volley: [
+      'Volleyball? Okay, let’s play!',
+      'Free between classes — let’s play!',
+      'Toss it over, we’re in!',
+    ],
+    done: [
+      'Good game! Catch you later.',
+      'Nice rally, gotta head back now.',
+      'Fun break — see you around!',
+    ],
+  },
   sportSwitch: {
     backToBadm: [
       'Hey, go back to your badminton game!',
@@ -389,14 +432,14 @@ const Talk = {
     ],
   },
   stumbleRoast: {
-    fall3: 'Okay… maybe stop holding Shift?',
+    fall3: 'Okay… what’s the hurry? Stop sprinting so much.',
     fall4: 'Ow— I think my nose just cracked. Seriously, who’s controlling me right now?',
     fall5: 'The player who’s playing me is honestly shit.',
     more: [
       'There’s a stamina bar right at the bottom of the screen. Look at it.',
       'You’re literally doing this on purpose now, aren’t you?',
       'If you’re testing the fall animation, congrats — my face works.',
-      'My nose is crooked and you’re still holding Shift. Unbelievable.',
+      'My nose is crooked and you’re still trying to sprint. Unbelievable.',
       'The player who’s playing me is honestly shit.',
     ],
     strike: [
@@ -404,6 +447,18 @@ const Talk = {
       'Not running. Wait till my nose stops bleeding.',
     ],
     washed: 'Much better. Please don’t make me do that again.',
+    night: {
+      fall3: 'Oh shit… not now.',
+      fall4: 'Oh no. I’m bleeding again.',
+      fall5: 'Oh shit— my nose is bleeding again. I need to wash this off.',
+      more: [
+        'Hey, please, not now — it’s not funny.',
+        'Seriously, stop throwing me on the floor right now. Not here.',
+        'Hey, please… not now. Something is in here with us.',
+        'It’s not funny anymore. Let me run.',
+      ],
+      washed: 'Okay… cleaner. Back to getting out of here.',
+    },
   },
   nosebleed: {
     Pintu: [

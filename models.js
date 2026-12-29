@@ -145,6 +145,21 @@ add('dooralu', 'Aluminium double door with glass', B, {...DOOR, opts: {...DOOR.o
 add('irongate', 'Black iron bar security gate', B, {on: 'floor', solid: 0, door: true, cut: [1.7, 0, 2.2], c: [.10, .11, .12], opts: {locked: 'Locked', open: 'Stands open'}, tags: 'gate iron bars exit security'}, b => { pair(b, 1.7, (l, at, w, s) => { for (const [a, c] of [[0, .04], [w - .04, w], [w * .48, w * .52]]) at(a, c, .02, 2.18, .034, C()); for (const [y1, y2] of [[.02, .06], [2.14, 2.19]]) at(0, w, y1, y2, .034, C()); for (let y = .17; y < 2.12; y += .14) at(.03, w - .03, y, y + .022, .02, C(1.2)); l.b(-s * (w - .06), 1.02, -.03, .08, .04, .05, C(.8)); }); });
 add('doorply', 'Double door, half wood, half frosted glass', B, {...DOOR, c: [.80, .54, .25], cut: [1.7, 0, 2.1], tags: 'library partition office'}, b => { frame(b, 1.7, 2.1, 0, .12, C(.72)); pair(b, 1.7, (l, at, w, s) => { at(0, w, .01, .98, .036, C()); for (const [a, c] of [[0, .08], [w - .08, w]]) at(a, c, .98, 2.09, .04, C(.85)); for (const [y1, y2] of [[.98, 1.05], [2.02, 2.09]]) at(0, w, y1, y2, .04, C(.85)); at(.08, w - .08, 1.05, 2.02, .012, [.86, .92, .92], l.part('glass'), 21); for (const q of [-1, 1]) l.rod([-s * (w - .06), .85, q * .05], [-s * (w - .06), 1.15, q * .05], .011, STEEL); }); over(b, 2.33); });
 add('opening', 'Doorway without a door', B, {on: 'opening', solid: 0, text: '', words: 'Name over it', cut: [1.4, 0, 2.1], tags: 'gap passage arch'}, b => { frame(b, 1.4, 2.1); over(b, 2.33); });
+add('posh_curtain', 'Executive sheer curtain doorway', B, {on: 'opening', solid: 0, text: '', cut: [.95, 0, 2.1], c: WHITE, tags: 'pantry curtain doorway sheer'}, b => {
+  frame(b, .95, 2.1, 0, .26, [.18, .19, .21]);
+  b.b(0, 2.04, .03, .98, .016, .024, GOLD);
+  b.rod([-.50, 2.06, .04], [.50, 2.06, .04], .012, GOLD, .012, 8);
+  for (let i = 0; i < 6; i++) b.ring(-.38 + i * .152, 2.06, .04, .018, .004, GOLD, 'x', 8, 4);
+  const g = b.part('glass_curtain', [0, 2.06, .04]);
+  const cols = [[.97, .97, .96], [.93, .94, .95]];
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const lx = s * (.43 - i * .076), z = (i % 2 ? 1 : -1) * .018;
+      g.b(lx, -1.86, z, .082, 1.86, .012, cols[i % 2], 21);
+    }
+    g.b(s * .36, -1.16, .024, .18, .032, .018, GOLD);
+  }
+});
 add('shutter', 'Rolling shutter', B, {...DOOR, opts: {open: 'Rolled up'}, c: STEEL, cut: [2.6, 0, 2.4], rolls: true, tags: 'garage shop'}, (b, o) => { frame(b, 2.6, 2.4); b.b(0, 2.35, 0, 2.6, .3, .36, C(.8)); if (!o.open) for (let i = 0; i < 16; i++) b.b(0, i * .15, 0, 2.6, .14, i % 2 ? .05 : .07, C(.95)); over(b, 2.8); });
 /** Windows one can look through, in a panel [w] wide from [y] up: [skins] are its layers (where, how thick, colour), [wins] the windows' middles, each [ww] by [wh] from [wy] up, framed at [z]. */
 const windowed = (b, w, y, h, skins, wins, ww, wy, wh, z) => { for (const [at, d, col] of skins) { b.b(0, y, at, w, wy - y, d, col); b.b(0, wy + wh, at, w, y + h - wy - wh, d, col); let from = -w / 2; for (const to of [...wins.map(x => x - ww / 2), w / 2]) { if (to > from + .001) b.b((from + to) / 2, wy, at, to - from, wh, d, col); from = to + ww; } } const g = b.part('glass'); for (const x of wins) { for (const s of [-1, 1]) b.b(x + s * (ww / 2 - .035), wy, z, .07, wh, .13, WHITE); for (const q of [wy, wy + wh - .07]) b.b(x, q, z, ww - .14, .07, .13, WHITE); g.box(x - ww / 2 + .06, z - .008, x + ww / 2 - .06, z + .008, wy + .06, wy + wh - .06, GLASS, 15); } };
@@ -363,7 +378,24 @@ add('hedge', 'Hedge', O, {c: [.18, .40, .30], tags: 'plant fence green'}, b => {
 add('flowers', 'Flower bed', O, {c: [.90, .36, .30], solid: 0, tags: 'garden plant'}, b => { b.b(0, 0, 0, 1.6, .12, .6, [.36, .26, .20]); let n = 9; const luck = () => (n = n * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 26; i++) { const x = -.72 + 1.44 * luck(), v = -.24 + .48 * luck(), h = .22 + .16 * luck(); b.rod([x, .1, v], [x, h, v], .008, LEAF, .008, 4); b.ball(x, h + .03, v, .05, .04, C(.8 + .4 * luck()), 0, i); } });
 add('pot', 'Plant in a pot', O, {c: [.72, .36, .24], seen: 'Plant', back: true, tags: 'flower indoor'}, b => { b.up(0, 0, .13, 0, .32, C(), .19, 12); b.up(0, 0, .17, .31, .325, [.28, .20, .16], .17, 12); for (let k = 0; k < 9; k++) { const a = k * 2.4, s = sin(a), c = cos(a), r = .2 + .03 * (k % 4), o = (d, y, w) => [s * d + c * w, .32 + y, c * d - s * w], h = .4 + .06 * (k % 5); b.tri(o(0, 0, 0), o(r, h, -.07), o(r, h, .07), LEAF.map(q => q * (.8 + .1 * (k % 5))), [0, -9, 0]); b.tri(o(r, h, -.07), o(r, h, .07), o(r * 2, h * .8, 0), LEAF.map(q => q * (.9 + .1 * (k % 5))), [0, -9, 0]); } });
 add('parkbench', 'Garden bench', O, {c: CEMENT, seen: 'Bench', tags: 'seat stone'}, b => { b.b(0, .38, 0, 1.6, .08, .42, C()); for (const s of [-1, 1]) b.b(s * .6, 0, 0, .16, .38, .36, C(.85)); });
-add('bin', 'Dustbin', O, {c: [.20, .48, .34], tags: 'waste trash garbage'}, b => { b.up(0, 0, .17, 0, .6, C(), .21, 12); b.up(0, 0, .22, .6, .66, C(.8), .2, 12); });
+add('bin', 'Dustbin', O, {c: [.20, .48, .34], tags: 'waste trash garbage'}, b => {
+  const N = 14, P = (r, y, i) => { const a = i / N * PI * 2; return [cos(a) * r, y, sin(a) * r]; };
+  for (let i = 0; i < N; i++) {
+    const j = (i + 1) % N, am = (i + .5) / N * PI * 2;
+    // Outer tapered shell & wider rolled rim lip
+    b.face([P(.17, 0, i), P(.17, 0, j), P(.21, .59, j), P(.21, .59, i)], C(), [0, .30, 0]);
+    b.face([P(.222, .59, i), P(.222, .59, j), P(.222, .65, j), P(.222, .65, i)], C(.82), [0, .62, 0]);
+    // Open annular rim lip (under-step + flat top)
+    b.face([P(.21, .59, i), P(.21, .59, j), P(.222, .59, j), P(.222, .59, i)], C(.74), [0, 1, 0]);
+    b.face([P(.192, .65, i), P(.192, .65, j), P(.222, .65, j), P(.222, .65, i)], C(.82), [0, 0, 0]);
+    // Dark hollow inner cavity wall (normals facing inward)
+    b.face([P(.152, .04, j), P(.152, .04, i), P(.192, .65, i), P(.192, .65, j)], C(.34), [cos(am) * 2, .34, sin(am) * 2]);
+  }
+  // Inner bottom floor & outer base disc
+  b.face(Array.from({length: N}, (_, i) => P(.152, .04, i)), C(.22), [0, -1, 0]);
+  b.face(Array.from({length: N}, (_, i) => P(.17, 0, i)), C(.55), [0, 1, 0]);
+  b.stop(-.22, -.22, .22, .22, 0, .65);
+});
 add('bins', 'Two dustbins', O, {c: [.20, .48, .34], tags: 'waste trash dry wet'}, b => { for (const [x, c] of [[-.32, C()], [.32, [.22, .38, .62]]]) { b.taper(x, .05, 0, .42, .42, .5, .5, .75, c); b.b(x, .8, 0, .54, .06, .54, DARK); } });
 add('flagpole', 'Flag pole', O, {c: [.95, .58, .22], solid: [-.7, -.7, .7, .7, 0, .5], tags: 'india tricolour'}, b => { b.b(0, 0, 0, 1.4, .18, 1.4, CEMENT); b.b(0, .18, 0, .9, .18, .9, CEMENT); b.up(0, 0, .045, .36, 7, STEEL, .03, 8); b.round(0, 7.05, 0, .07, .07, GOLD, .07, 4, 8); for (const [i, c] of [[2, C()], [1, WHITE], [0, [.12, .48, .24]]]) b.b(.68, 5.86 + i * .33, 0, 1.3, .33, .015, c); b.rod([.68, 6.35, -.012], [.68, 6.35, .012], .13, [.12, .20, .50], .13, 12); });
 add('statue', 'Statue', O, {c: [.46, .42, .34], tags: 'bust monument'}, b => { b.b(0, 0, 0, 1, .2, 1, CEMENT); b.b(0, .2, 0, .66, 1.1, .66, CEMENT); b.taper(0, 1.3, 0, .5, .3, .34, .24, .34, C()); b.up(0, 0, .07, 1.62, 1.74, C()); b.round(0, 1.86, .01, .13, .17, C(1.1), .14); });
@@ -392,7 +424,19 @@ add('urinal', 'Urinal', W, {on: 'wall', y: .5, c: WHITE, solid: undefined, tags:
 add('basin', 'Wash basin', W, {c: WHITE, back: true, tags: 'sink tap hand washroom'}, b => { b.taper(0, .68, 0, .34, .28, .54, .42, .16, C()); b.b(0, .835, .02, .4, .008, .27, [.72, .78, .80]); b.taper(0, 0, -.06, .2, .18, .14, .14, .7, C(.94)); b.rod([0, .84, -.15], [0, .98, -.15], .012, STEEL); b.rod([0, .98, -.15], [0, .96, -.02], .011, STEEL); });
 add('basins', 'Row of wash basins', W, {c: WHITE, back: true, tags: 'sink tap washroom'}, b => { b.b(0, .78, 0, 2.2, .05, .52, [.36, .42, .44]); b.b(0, .1, -.05, 2.1, .68, .36, [.62, .66, .66]); for (const x of [-.7, 0, .7]) { b.up(x, .03, .19, .832, .836, C(), .19, 14); b.up(x, .03, .15, .836, .838, C(.72), .15, 14); b.rod([x, .83, -.2], [x, .98, -.2], .012, STEEL); b.rod([x, .98, -.2], [x, .96, -.06], .011, STEEL); } });
 add('mirror', 'Mirror', W, {on: 'wall', y: 1.15, solid: 0, c: STEEL}, b => { b.b(0, 0, .01, .6, .8, .02, C()); b.b(0, .03, .021, .54, .74, .004, [.70, .82, .85]); });
-add('stall', 'Toilet cubicle', W, {c: [.52, .64, .66], solid: 0, opts: {open: 'Door stands open'}, tags: 'washroom stall wall'}, (b, o) => { for (const s of [-1, 1]) { b.b(s * .48, .12, 0, .03, 1.9, 1.5, C()); b.stop(s * .48 - .03, -.75, s * .48 + .03, .75, 0, 2); b.b(s * .4, 0, .73, .14, 2.05, .03, C(.9)); b.stop(s * .48 - .1, .7, s * .48 + .1, .76, 0, 2); } b.at(-.33, 0, .73, o.open ? 1.2 : 0, 0, 0, () => b.b(.33, .12, 0, .66, 1.9, .025, C(1.15))); if (!o.open) b.stop(-.4, .7, .4, .76, 0, 2); });
+add('stall', 'Toilet cubicle', W, {c: [.52, .64, .66], solid: 0, stall: true, opts: {open: 'Door stands open', dirty: 'Weathered hinges'}, tags: 'washroom stall wall'}, (b, o) => { for (const s of [-1, 1]) { b.b(s * .48, .12, 0, .03, 1.9, 1.5, C()); b.stop(s * .48 - .03, -.75, s * .48 + .03, .75, 0, 2); b.b(s * .4, 0, .73, .14, 2.05, .03, C(.9)); b.stop(s * .48 - .1, .7, s * .48 + .1, .76, 0, 2); } const l = b.part('leaf', [-.33, 0, .73]); l.b(.33, .12, 0, .66, 1.9, .025, C(1.15)); const hc = o.dirty ? [.44, .34, .24] : STEEL; l.b(.58, 1.02, .02, .08, .034, .018, hc); l.b(.58, 1.02, -.02, .08, .034, .018, hc); });
+add('grime_patch', 'Washroom grime patch', W, {solid: 0, c: [.34, .31, .25], opts: {wet: 'Damp sheen'}, tags: 'dirt stain puddle washroom'}, (b, o) => {
+  const c0 = o.wet ? [.32, .36, .35] : C();
+  const c1 = o.wet ? [.24, .29, .28] : C(.78);
+  b.up(0, 0, .28, .001, .004, c0, .26, 9);
+  b.up(.18, .10, .16, .0015, .0045, c1, .14, 8);
+  b.up(-.16, -.08, .14, .0015, .004, c1, .12, 7);
+});
+add('towel_holder', 'Executive towel holder', W, {on: 'wall', y: 1.15, solid: 0, c: STEEL, tags: 'towel dispenser executive washroom'}, b => {
+  b.b(0, 0, .05, .28, .04, .10, C());
+  b.b(0, -.12, .06, .22, .12, .08, [.95, .94, .90]);
+  b.b(0, -.01, .095, .22, .016, .014, GOLD);
+});
 add('dryer', 'Hand dryer', W, {on: 'wall', y: 1.15, solid: 0, c: WHITE}, b => { b.b(0, 0, .08, .26, .24, .15, C()); b.b(0, -.01, .1, .1, .02, .06, DARK); });
 add('soap', 'Soap dispenser', W, {on: 'wall', y: 1.1, solid: 0, c: WHITE}, b => { b.b(0, 0, .05, .1, .2, .1, C()); b.b(0, .03, .101, .05, .1, .004, [.4, .7, .6]); });
 add('watercooler', 'Water cooler', W, {c: STEEL, back: true, tags: 'drinking cold'}, b => { b.b(0, 0, 0, .6, 1.2, .5, C()); b.b(0, .82, .2, .54, .03, .2, C(.7)); for (const s of [-1, 1]) { b.rod([s * .14, 1.04, .25], [s * .14, 1.04, .32], .014, DARK); b.rod([s * .14, 1.04, .32], [s * .14, .98, .32], .012, DARK); } b.b(0, .95, .252, .52, .2, .006, C(1.15)); });
@@ -408,7 +452,7 @@ add('alarm', 'Fire alarm', Z, {on: 'wall', y: 1.3, solid: 0, c: RED, tags: 'butt
 add('smoke', 'Smoke detector', Z, {on: 'ceiling', solid: 0, c: WHITE}, b => { b.up(0, 0, .05, -.05, 0, C(), .065, 12); b.b(.03, -.053, 0, .012, .006, .012, RED, 5); });
 add('firstaid', 'First-aid box', Z, {on: 'wall', y: 1.3, solid: 0, c: WHITE, tags: 'medical'}, b => { b.b(0, 0, .06, .36, .3, .12, C()); b.b(0, .11, .122, .16, .055, .005, RED); b.b(0, .055, .122, .055, .16, .005, RED); });
 add('switches', 'Switch board', Z, {on: 'wall', y: 1.2, solid: 0, c: WHITE, tags: 'electric light'}, b => { b.b(0, 0, .015, .24, .13, .03, C()); for (let i = 0; i < 4; i++) b.b(-.08 + i * .053, .04, .032, .03, .05, .012, C(.82)); });
-add('clock', 'Clock', Z, {on: 'wall', y: 2, solid: 0, c: DARK, tags: 'time'}, b => { b.rod([0, .16, .005], [0, .16, .04], .16, C(), .16, 18); b.rod([0, .16, .04], [0, .16, .043], .14, PAPER, .14, 18); for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.b(sin(a) * .12, .155 + cos(a) * .12, .045, .012, .012, .004, BLACK); } b.rod([0, .16, .048], [-.05, .21, .048], .006, BLACK, .004, 4); b.rod([0, .16, .048], [.09, .19, .048], .004, BLACK, .003, 4); });
+add('clock', 'Clock', Z, {on: 'wall', y: 2, solid: 0, c: DARK, tags: 'time'}, b => { b.rod([0, .16, .005], [0, .16, .04], .16, C(), .16, 18); b.rod([0, .16, .04], [0, .16, .043], .14, PAPER, .14, 18); for (let i = 0; i < 12; i++) { const a = i * PI / 6; b.b(sin(a) * .12, .155 + cos(a) * .12, .045, .012, .012, .004, BLACK); } b.rod([0, .16, .043], [0, .16, .051], .009, BLACK, .009, 8); });
 add('box', 'Carton', Z, {c: [.76, .58, .40], seen: 'Bag', tags: 'cardboard parcel'}, b => { b.b(0, 0, 0, .5, .38, .4, C()); b.b(0, .3801, 0, .07, .003, .4, [.86, .76, .56]); });
 add('bag', 'Bag', Z, {c: [.28, .35, .55], seen: 'Bag', tags: 'backpack'}, b => { b.taper(0, 0, 0, .34, .2, .26, .15, .42, C()); b.b(0, .05, .11, .24, .18, .06, C(.8)); b.rod([-.05, .42, 0], [.05, .47, 0], .012, C(.6)); });
 add('books', 'Books', Z, {on: 'top', c: [.78, .34, .22]}, b => { for (const [i, c] of [[0, C()], [1, [.20, .42, .48]], [2, [.90, .66, .36]]]) b.at(0, i * .035, 0, i * .25, 0, 0, () => b.b(0, 0, 0, .24, .033, .17, c)); });
@@ -680,6 +724,28 @@ add('filerack', 'See-through rack with papers', N, {c: [.50, .54, .56], back: tr
 add('paperpile', 'Pile of papers, untidy', Z, {on: 'top', c: PAPER, opts: {tall: 'Higher', other: 'Another pile'}, tags: 'files messy documents stack bundle'}, (b, o) => { const luck = lucky(o.other ? 977 : 41), h = o.tall ? .34 : .16; bundle(b, 0, 0, 0, h, luck, o.other); if (o.tall) { b.at(.25, 0, .03, .5, 0, 0, () => bundle(b, 0, 0, 0, h * .45, luck, true)); } for (let i = 0; i < 3; i++) b.at((luck() - .5) * .16 + (o.tall ? 0 : .16), i * .003 + (o.tall ? h : 0), (luck() - .5) * .14, luck() * 2, 0, 0, () => b.b(0, 0, 0, .21, .003, .297, C(.96 + .04 * luck()))); });
 add('looseleaves', 'Papers on the floor', Z, {c: PAPER, solid: 0, tags: 'messy sheets fallen'}, b => { const luck = lucky(313); for (let i = 0; i < 7; i++) b.at((luck() - .5) * .9, .002 + i * .0015, (luck() - .5) * .7, luck() * 6, 0, 0, () => b.b(0, 0, 0, .21, .002, .297, C(.90 + .1 * luck()))); });
 add('openbox', 'Carton, open, full of files', Z, {c: [.74, .56, .38], seen: 'Bag', opts: {other: 'Filled another way'}, tags: 'cardboard papers documents messy'}, (b, o) => { const W = .52, D = .40, H = .34, luck = lucky(o.other ? 607 : 59); b.b(0, 0, 0, W, .02, D, C(.8)); for (const s of [-1, 1]) { b.b(s * W / 2, 0, 0, .012, H, D, C()); b.b(0, 0, s * D / 2, W, H, .012, C(.94)); b.at(s * W / 2, H, 0, 0, 0, s * -2.2, () => b.b(0, 0, 0, .01, .19, D - .02, C(1.08))); b.at(0, H, s * D / 2, 0, s * 2.4, 0, () => b.b(0, 0, 0, W - .02, .17, .01, C(1.04))); } for (let x = -.22; x < .2;) { const w = .03 + .05 * luck(); b.at(x + w / 2, .02, (luck() - .5) * .04, 0, 0, (luck() - .5) * .16, () => b.b(0, 0, 0, w, .32 + .12 * luck(), .29, luck() > .45 ? PAPER.map(q => q * (.84 + .16 * luck())) : FILES[floor(luck() * 6)])); x += w + .008; } });
+add('broken_door', 'Broken wooden door', N, {c: [.46, .28, .18], back: true, tags: 'door broken wood junk store'}, b => {
+  b.at(0, 0, .14, 0, -.18, 0, () => {
+    // Weathered wooden slab
+    b.b(0, 0, 0, .88, 1.98, .045, C());
+    // Side stiles & bottom/middle/top rails for recessed panel look
+    b.b(0, .28, .026, .62, .62, .012, C(.82));
+    // Cracked/partially missing upper panel exposing darker splintered backing
+    b.b(0, 1.12, .024, .62, .64, .010, [.18, .12, .09]);
+    b.b(-.13, 1.12, .029, .34, .60, .010, C(.88));
+    b.at(.14, 1.28, .031, 0, 0, .34, () => b.b(0, 0, 0, .24, .32, .010, C(.76)));
+    // Diagonal scuff / crack plank across the middle
+    b.at(-.04, .98, .032, 0, 0, -.09, () => b.b(0, 0, 0, .74, .055, .008, C(.62)));
+    // Bent steel hinges on left edge
+    b.b(-.43, .36, .025, .055, .10, .016, STEEL);
+    b.at(-.43, 1.48, .025, 0, 0, .28, () => b.b(0, 0, 0, .055, .10, .016, STEEL));
+    // Loose brass lock plate & broken handle stub on right edge
+    b.b(.34, .90, .028, .06, .18, .012, GOLD);
+    b.rod([.34, 1.00, .032], [.34, 1.00, .075], .011, GOLD);
+    b.rod([.34, 1.00, .075], [.27, .97, .075], .010, GOLD);
+  });
+  b.stop(-.45, -.12, .45, .18, 0, 2.0);
+});
 add('scanner', 'Scanner', E, {on: 'top', c: [.88, .89, .88], tags: 'flatbed copy document'}, b => { b.b(0, 0, 0, .46, .07, .34, C(.55)); b.b(0, .07, -.01, .45, .035, .31, C()); b.b(-.15, .02, .172, .09, .025, .006, DARK); b.b(.17, .03, .172, .02, .012, .006, [.35, .72, .95]); });
 add('plasticrack', 'Small plastic rack', N, {c: [.60, .74, .76], back: true, tags: 'shelf low storage light'}, b => { const W = .5, D = .32, H = .98; for (const s of [-1, 1]) for (const z of [-1, 1]) { b.up(s * (W / 2 - .03), z * (D / 2 - .03), .019, 0, H, C(.92), .016, 8); b.round(s * (W / 2 - .03), H + .004, z * (D / 2 - .03), .021, .012, C(.8), .021, 4, 8); }
   for (const y of [.07, .37, .67, .94]) { b.b(0, y, 0, W - .02, .012, D - .02, C(1.04)); for (const z of [-1, 1]) b.b(0, y, z * (D / 2 - .008), W, .05, .016, C()); for (const s of [-1, 1]) b.b(s * (W / 2 - .008), y, 0, .016, .05, D, C()); for (let i = -2; i < 3; i++) b.b(i * .085, y + .018, D / 2 + .001, .05, .014, .003, C(.72)); }
@@ -694,6 +760,109 @@ add('hob', 'Gas stove', P_, {on: 'top', c: STEEL, tags: 'kitchen burner cook tea
 add('gascylinder', 'Gas cylinder', P_, {c: [.78, .16, .12], tags: 'lpg kitchen red'}, b => { b.up(0, 0, .14, 0, .04, C(.6), .14, 14); b.up(0, 0, .13, .04, .10, C(), .16, 16); b.up(0, 0, .16, .10, .46, C(), .16, 16); b.up(0, 0, .16, .46, .55, C(), .07, 16); b.up(0, 0, .03, .55, .62, GOLD, .02, 8); b.ring(0, .66, 0, .095, .008, C(.7), 'y', 14, 5); for (let i = 0; i < 3; i++) { const a = i * 2.09; b.rod([sin(a) * .09, .54, cos(a) * .09], [sin(a) * .095, .66, cos(a) * .095], .008, C(.7), .008, 6); } });
 add('fridge', 'Fridge', P_, {c: [.56, .14, .16], back: true, tags: 'refrigerator kitchen cold'}, b => { b.b(0, .04, 0, .54, 1.30, .52, C(.8)); b.b(0, .05, .275, .535, .86, .035, C()); b.b(0, .925, .275, .535, .41, .035, C(1.06)); b.b(-.22, .56, .305, .022, .28, .03, STEEL); b.b(-.22, .98, .305, .022, .18, .03, STEEL); for (const s of [-1, 1]) b.b(s * .22, 0, 0, .05, .04, .44, BLACK); b.b(.16, 1.20, .294, .10, .03, .003, PAPER); });
 add('kitchensink', 'Kitchen sink', P_, {c: STEEL, back: true, seen: 'Table', tags: 'tap wash steel pantry'}, b => { b.b(0, 0, -.02, .56, .72, .46, [.80, .77, .70]); b.b(0, .72, 0, .64, .02, .54, [.24, .25, .27]); for (const s of [-1, 1]) { b.b(s * .24, .74, .02, .03, .10, .42, C()); b.b(0, .74, .02 + s * .20, .50, .10, .03, C()); } b.b(0, .742, .02, .46, .006, .38, C(.7)); b.up(0, .02, .02, .748, .752, BLACK, .02, 10); b.rod([0, .74, -.23], [0, 1.08, -.23], .012, C(1.1)); b.rod([0, 1.08, -.23], [0, 1.06, -.02], .011, C(1.1)); b.b(.0, .88, -.21, .10, .02, .03, C(1.1)); });
+add('posh_slab', 'Executive marble counter', P_, {c: [.18, .19, .21], back: true, seen: 'Table', tags: 'counter marble walnut executive pantry'}, b => {
+  b.b(0, 0, -.02, .98, .08, .50, [.10, .10, .11]);
+  b.b(0, .08, -.01, 1, .74, .56, [.35, .22, .14]);
+  for (const s of [-1, 1]) {
+    b.b(s * .245, .10, .274, .47, .68, .016, [.39, .25, .16]);
+    b.b(s * .06, .66, .288, .14, .012, .012, GOLD);
+  }
+  b.b(0, .82, 0, 1, .04, .60, C());
+  b.b(0, .82, .299, 1, .042, .010, [.28, .29, .32]);
+  b.b(-.18, .8605, .04, .42, .001, .012, [.55, .56, .58]);
+  b.b(.22, .8605, -.12, .34, .001, .009, [.48, .50, .52]);
+});
+add('posh_backsplash', 'Tile backsplash', P_, {on: 'wall', y: .86, solid: 0, c: [.92, .91, .87], tags: 'tile backsplash pantry'}, b => {
+  b.b(0, 0, .01, 4.24, .68, .018, C());
+  for (let i = 1; i <= 4; i++) b.b(0, i * .136, .020, 4.22, .006, .003, [.80, .79, .76]);
+  for (let i = -8; i <= 8; i++) b.b(i * .24, .34, .020, .005, .66, .003, [.82, .81, .78]);
+  b.b(0, .68, .016, 4.26, .018, .026, GOLD);
+});
+add('black_fridge', 'Double-door black fridge', P_, {c: [.13, .14, .16], back: true, tags: 'refrigerator double door black executive'}, b => {
+  b.b(0, .03, 0, .88, 1.79, .62, C(.86));
+  for (const s of [-1, 1]) b.b(s * .34, 0, 0, .12, .03, .54, BLACK);
+  for (const s of [-1, 1]) b.b(s * .222, .05, .322, .428, 1.74, .036, C());
+  b.b(0, .05, .338, .014, 1.74, .012, BLACK);
+  b.b(-.042, .62, .354, .018, .72, .022, STEEL);
+  b.b(.042, .62, .354, .018, .72, .022, STEEL);
+  b.b(-.24, .98, .341, .16, .26, .012, [.07, .08, .10]);
+  b.b(-.24, 1.13, .348, .12, .03, .004, BLUELIT, 5);
+  b.b(0, 1.77, .342, .86, .014, .008, STEEL);
+});
+add('warm_panel', 'Warm ceiling light', G, {...LIGHT, on: 'ceiling', solid: 0, c: [1.0, .90, .74], light: 1, tags: 'light ceiling warm executive'}, (b, o) => {
+  b.b(0, -.03, 0, .64, .03, .64, [.24, .22, .20]);
+  b.b(0, -.033, 0, .60, .010, .60, GOLD);
+  b.b(0, -.037, 0, .56, .008, .56, o.off ? GREY : [1.0, .89, .70], o.off ? 0 : 5);
+});
+add('auto_coffee', 'Automatic coffee dispenser', P_, {on: 'top', c: [.16, .17, .19], tags: 'coffee vending automatic machine pantry'}, b => {
+  b.b(0, 0, -.02, .34, .44, .30, C());
+  b.b(0, .02, .125, .30, .40, .02, STEEL);
+  b.b(0, .04, .11, .22, .20, .06, [.08, .09, .10]);
+  b.b(0, .03, .14, .26, .02, .10, DARK);
+  for (let i = -3; i <= 3; i++) b.b(i * .03, .051, .14, .010, .004, .08, STEEL);
+  b.b(0, .21, .135, .07, .04, .04, DARK);
+  for (const s of [-1, 1]) b.rod([s * .018, .21, .145], [s * .018, .175, .145], .006, STEEL, .005, 6);
+  b.b(0, .32, .138, .20, .065, .008, [.06, .07, .09]);
+  b.b(-.06, .355, .143, .038, .018, .004, [.98, .72, .24], 5);
+  b.b(.04, .355, .143, .024, .018, .004, GREENLIT, 5);
+  b.b(0, .44, -.04, .26, .025, .20, [.10, .11, .13]);
+});
+add('espresso_pro', 'Commercial espresso machine', P_, {on: 'top', c: [.78, .80, .82], tags: 'espresso coffee machine commercial barista'}, b => {
+  // Brushed stainless base feet & recessed grated drip tray
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.up(sx * .33, sz * .16, .026, 0, .04, [.22, .23, .25], .028, 10);
+  b.b(0, .04, -.04, .78, .40, .34, C(.92));
+  for (const s of [-1, 1]) b.b(s * .38, .04, .02, .04, .38, .40, C(.76));
+  b.b(0, .04, .16, .74, .055, .16, C(.84));
+  b.b(0, .095, .16, .66, .008, .13, [.14, .15, .17]);
+  for (let i = -8; i <= 8; i++) b.b(i * .036, .100, .16, .008, .004, .125, STEEL);
+  // Boiler front panel, top cup warmer rails & stacked white porcelain cups
+  b.b(0, .11, .11, .72, .31, .05, C(1.04));
+  b.b(0, .42, -.02, .76, .04, .38, C(.98));
+  for (const s of [-1, 1]) b.b(s * .37, .46, -.02, .016, .045, .36, STEEL);
+  b.b(0, .46, -.20, .74, .045, .016, STEEL);
+  for (const [cx, cz] of [[-.26, -.04], [-.12, -.02], [.04, -.06], [.18, -.02], [.29, -.05]]) {
+    b.up(cx, cz, .032, .46, .515, WHITE, .024, 10);
+    if (cx < .1) b.up(cx, cz, .028, .515, .565, WHITE, .022, 10);
+  }
+  // Dual chrome group heads + central hot water wand
+  for (const sx of [-.16, .16]) {
+    b.b(sx, .27, .175, .12, .10, .10, C(1.12));
+    b.up(sx, .19, .052, .245, .285, STEEL, .046, 12);
+    b.up(sx, .19, .044, .232, .248, [.24, .25, .27], .040, 12);
+  }
+  b.rod([0, .31, .135], [0, .31, .195], .011, STEEL, .010, 8);
+  b.rod([0, .31, .195], [0, .19, .205], .009, STEEL, .008, 8);
+  b.b(0, .24, .198, .018, .036, .018, BLACK);
+  // Water-level sight glass frame (live water overlay drawn in coffee.js)
+  b.b(.285, .165, .138, .042, .115, .014, [.22, .23, .25]);
+  b.b(.285, .175, .146, .026, .095, .006, [.10, .14, .16]);
+  // Pressure/temp dial bezel (live rotating needle drawn in coffee.js)
+  b.rod([-.285, .185, .132], [-.285, .185, .152], .044, [.20, .21, .23], .044, 16);
+  b.rod([-.285, .185, .151], [-.285, .185, .155], .036, PAPER, .036, 16);
+  // Lower shot button clusters
+  for (const bx of [-.21, 0, .21]) {
+    b.b(bx, .052, .240, .16, .036, .012, [.08, .09, .10]);
+    for (let i = -2; i <= 2; i++) b.b(bx + i * .026, .064, .248, .012, .012, .004, i === 0 ? [.98, .72, .24] : STEEL, i === 0 ? 5 : 0);
+  }
+  // Dual angled steam wands + rubber grips + rotary steam knobs
+  for (const s of [-1, 1]) {
+    b.rod([s * .33, .34, .135], [s * .33, .34, .175], .024, BLACK, .022, 10);
+    b.rod([s * .33, .28, .14], [s * .36, .18, .22], .008, STEEL, .007, 8);
+    b.rod([s * .345, .235, .178], [s * .352, .21, .198], .012, BLACK, .012, 8);
+    b.rod([s * .36, .18, .22], [s * .34, .115, .24], .006, STEEL, .009, 8);
+  }
+});
+add('bean_grinder', 'Commercial coffee grinder', P_, {on: 'top', c: [.16, .17, .19], tags: 'coffee grinder beans hopper'}, b => {
+  b.b(0, 0, 0, .18, .22, .22, C());
+  b.b(0, .01, .13, .14, .018, .09, DARK);
+  b.b(0, .095, .125, .10, .015, .06, STEEL);
+  b.b(0, .13, .118, .055, .07, .045, STEEL);
+  b.up(0, -.01, .042, .22, .28, C(1.2), .055, 12);
+  b.up(0, -.01, .048, .285, .36, [.20, .12, .08], .076, 12);
+  const g = b.part('glass');
+  g.up(0, -.01, .052, .28, .42, [.82, .86, .88], .092, 14, 20);
+  b.up(0, -.01, .094, .42, .435, [.10, .11, .12], .094, 14);
+});
 // ---- For the top floor: seminar hall, conference room, the Director's room ----
 const T_ = 'Hall and meeting', MAR = [.44, .11, .14], TRI = [[.95, .52, .18], WHITE, [.12, .48, .24]];
 add('tabletchair', 'Chair with a writing board', T_, {c: MAR, seen: 'Chair', tags: 'seminar class lecture student cantilever'}, b => { // the board is on their right, as in the hall
@@ -890,5 +1059,23 @@ add('wooddoor', 'Dark teak half-glass reception door', B, {...DOOR, c: [.40, .22
   l.part('glass').box(.075, -.007, .875, .007, 1.15, 2.03, GLASS, 15);
   for (const s of [-1, 1]) { l.rod([.87, 1.0, 0], [.87, 1.0, s * .06], .011, STEEL); l.rod([.87, 1.0, s * .06], [.77, 1.0, s * .06], .011, STEEL); }
   over(b, 2.34);
+});
+add('shuttle_tube', 'Shuttlecock tube', Z, {on: 'top', solid: 0, c: [.94, .95, .96], tags: 'badminton shuttle tube sport'}, b => {
+  b.up(0, 0, .036, 0, .30, C(), .036, 12);
+  b.up(0, 0, .037, .02, .08, [.80, .18, .16], .037, 12);
+  b.up(0, 0, .037, .26, .31, [.18, .20, .24], .037, 12);
+});
+add('cricket_bat', 'Cricket bat', Z, {solid: 0, c: [.82, .66, .42], tags: 'cricket bat sport'}, b => {
+  b.at(0, 0, 0, 0, 0, -.20, () => {
+    b.b(0, 0, 0, .105, .56, .038, C());
+    b.b(0, .54, 0, .062, .06, .032, C(.94));
+    b.up(0, 0, .018, .58, .88, [.16, .18, .22], .017, 8);
+    b.up(0, 0, .019, .86, .89, [.82, .22, .16], .019, 8);
+  });
+});
+add('sport_cone', 'Training cone', Z, {solid: 0, c: [.92, .38, .12], tags: 'cone sport'}, b => {
+  b.b(0, 0, 0, .22, .022, .22, C(.92));
+  b.up(0, 0, .09, .022, .28, C(), .026, 10);
+  b.up(0, 0, .058, .14, .18, WHITE, .048, 10);
 });
 }

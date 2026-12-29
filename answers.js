@@ -406,6 +406,21 @@ const Answers = {
     ['Wait, who offered five hundred?', ['', 'The seniors last semester. They stopped joking about it after winter.'], {k: 'four', end: 1}],
     ['I’d definitely skip that.', ['', 'Yeah, sleep beats five hundred rupees.'], {end: 1}],
   ],
+  'Uploaded one small thing last night… if you get time, just see once.': [
+    ['Sure, where did you post it?', ['', 'Xoutube and Xocial both. Nothing big, just timepass.'], {end: 1}],
+    ['Okay, I’ll check after work.', ['', 'Thank you yaar! Tell me honestly how it is.'], {end: 1}],
+  ],
+  'Sometimes after work I just switch on the mic and sing for half an hour. Mind becomes fresh.': [
+    ['That’s a nice hobby.', ['', 'True na? Full day sitting in front of PC gets tiring.'], {end: 1}],
+    ['Do you perform outside too?', ['', 'Sometimes small local programmes. Fun only.'], {end: 1}],
+  ],
+  'Upstairs hall is so quiet in the afternoon na… voice sounds very nice there.': [
+    ['No one stops you?', ['', 'Only five minutes I take. Nobody notices… I hope!'], {end: 1}],
+    ['Must feel relaxing.', ['', 'Very relaxing. Best break of the day.'], {end: 1}],
+  ],
+  'Just came down for five minutes. Sitting inside all day makes the head heavy.': [
+    ['True, take a break.', ['', 'Yeah, little fresh mind, then back to files.'], {end: 1}],
+  ],
 };
 /** For whatever has no answers of its own. */
 const AnswersAny = {

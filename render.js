@@ -21,10 +21,13 @@ vec3 air(vec3 d){ float s = max(dot(normalize(d.xz + 1e-5), normalize(orb.xz)), 
     const LIT = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 P, N, C; in vec2 U; flat in float M; in vec4 S;
-#ifdef DRAWN
-layout(location=0) out vec4 O; layout(location=1) out vec4 G; uniform vec3 look;
+#ifdef INK_MRT
+layout(location=0) out vec4 O; layout(location=1) out vec4 G;
 #else
 out vec4 O;
+#endif
+#ifdef DRAWN
+uniform vec3 look;
 #endif
 uniform sampler2D sheet; uniform sampler2DShadow shade; uniform vec3 eye; uniform vec3 wind; uniform vec2 deep; uniform float inside, mist, only, facet; uniform vec2 lamps[19]; uniform vec4 win[8], rooms[8];
 ${AIR}
@@ -49,8 +52,10 @@ void main(){
   else if (m == 7 && abs(n.y) < .5) { float s = abs(n.x) > .5 ? P.z : P.x; vec2 q = vec2(s / 2.6, (P.y - .1) / 3.15), f = fract(q); float w = step(.22, f.x) * step(f.x, .78) * step(.34, f.y) * step(f.y, .8), on = step(.66, h2(floor(q) + 3.)); b = mix(b, mix(vec3(.16, .30, .36), vec3(1.7, 1.15, .62), on) * (1. - .5 * step(.485, f.x) * step(f.x, .515)), w); }
   vec3 lit, away = P - eye; float far = length(away); vec3 d = away / far;
   if (m == 33) { float e = pow(1. - abs(dot(normalize(N), d)), 1.5), k = exp(-far * .035); O = vec4(C * (.42 + .20 * dot(normalize(N), vec3(0., 1., 0.)) + .95 * e) * vec3(.70, .95, 1.06), only * smoothstep(.16, 1.0, U.y) * (.62 + .36 * e) * k); return; }
-#ifdef DRAWN
+#ifdef INK_MRT
   { vec3 e = dot(n, d) > 0. ? -n : n; e /= abs(e.x) + abs(e.y) + abs(e.z); if (e.z < 0.) e.xy = (1. - abs(e.yx)) * vec2(e.x < 0. ? -1. : 1., e.y < 0. ? -1. : 1.); G = vec4(e.xy, m == 11 ? 9. : m == 1 || m == 10 ? 8. : dot(C, vec3(.37, .61, .23)), 1. / gl_FragCoord.w); }
+#endif
+#ifdef DRAWN
   bool up = abs(n.y) > .5; vec2 g3 = up ? g : vec2(dot(P.xz, normalize(vec2(-n.z, n.x) + 1e-5)), P.y); float st = soft(mat2(.8, .6, -.6, .8) * g3 * vec2(1.3, 9.)), rag = (soft(g3 * 5.) - .5) * .30 + (st - .5) * .22, band = 0.;
   if (m != 1 && m != 10 && m != 5) { float leafy = smoothstep(.02, .16, b.g - max(b.r, b.b)), k = inside > .5 ? .5 : 1.; b = mix(b, vec3(dot(b, vec3(.3, .55, .15))) * vec3(.80, 1.12, .84), leafy * .45); b *= 1. + look.y * k * ((st - .5) * .20 + (soft(g3 * .55 + 7.) - .5) * .26); }
 #endif
@@ -75,14 +80,14 @@ void main(){
     float s = 0.; vec3 q = S.xyz / S.w * .5 + .5; float t = max(dot(n, sun), 0.);
     if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) { q.z -= .0016 + .004 * (1. - t); for (int i = 0; i < 4; i++) s += texture(shade, vec3(q.xy + (vec2(i & 1, i >> 1) - .5) / 2600., q.z)); s *= .25; } else s = 1.;
     if (wx.x > 0.) s *= under(g, vec2(wind.x, -wind.y) * wind.z * .035); wet = wx.w; if (wet > .01 && m != 1 && m != 5 && m != 10) { bool top_ = n.y > .6 && m != 11; b *= mix(1., top_ ? mix(.62, .80, leaf) : .86, wet); st_ = soft(vec2(P.x * .8, P.z * 7.)); if (top_) pud = smoothstep(.555, .575, soft(P.xz * .42) * .64 + soft(P.xz * 1.3 + 7.) * .36 + (wet - 1.) * .22) * (1. - leaf) * smoothstep(-.5, .2, wet); }
-#ifdef DRAWN
+#ifdef INK_MRT
     G.z += .22 * pud;
 #endif
 #ifdef DRAWN
     { float x_ = s * smoothstep(0., .5, t); band = mix(x_, .70 * smoothstep(.30, .36, x_ + rag * step(.001, x_)) + .30 * smoothstep(.72, .78, x_ + rag), look.x); t = band; s = 1.; }
 #endif
     if (snow.y > .004 && !house && m != 1 && m != 5 && m != 10 && m < 31) { below = P.y < .3 ? 1. - smoothstep(-.02, .04, C.g - max(C.r, C.b)) : 0.; cov = lies(P, n.y, below) * (P.y < 2.9 && (P.z > 0. && P.z < 2.4 && abs(P.x) < 2.6 || abs(P.z - 18.45) < .95 && abs(P.x - 68.5) < 2.3) ? 0. : 1.) * (1. - .6 * below * smoothstep(.04, .07, P.y)); if (m == 11) cov = snow.y * (.30 + .62 * smoothstep(.0, .5, U.y)); b = mix(b, white(P, below), cov); }
-#ifdef DRAWN
+#ifdef INK_MRT
     if (m != 11 && cov > 0.) G.z = mix(G.z, .92 - .12 * below, cov);
 #endif
     if (m == 11) t = .55; if (m == 7) t *= .9;
@@ -112,7 +117,8 @@ void main(){
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 c; layout(location=3) in vec2 u; layout(location=4) in float m;
 uniform mat4 vp, light, model; uniform vec3 stretch, wind; uniform vec4 paint; uniform vec2 snow; out vec3 P, N, C; out vec2 U; flat out float M; out vec4 S;
 void main(){ vec4 w = model * vec4(p, 1.); if (m > 10.5) { float k = u.y * (.16 + .13 * sin(wind.z * 2.1 - dot(w.xz, wind.xy) * .55) + .05 * sin(wind.z * 5. + w.x * 3.)); w.xz += wind.xy * k * 1.3; w.y -= k * .35 + u.y * .16 * snow.y; } P = w.xyz; N = mat3(model) * (n / stretch); C = mix(c, paint.rgb, paint.a); U = u; M = m; S = light * w; gl_Position = vp * w; }`;
-    this.lit = glsl ? this.program(glsl.v, glsl.f.replace('AIR', AIR).replace('precision highp float;', `${LOOK ? '#define DRAWN\n' : ''}${typeof LIGHT !== 'undefined' && LIGHT ? '#define LIGHT\n' : ''}precision highp float;`)) : this.program(VERT, LOOK ? LIT.replace('precision highp float;', '#define DRAWN\nprecision highp float;') : LIT); if (LOOK) this.ink = new Ink(this);
+    const useInk = LOOK && (typeof Gfx === 'undefined' || Gfx.useInk);
+    this.lit = glsl ? this.program(glsl.v, glsl.f.replace('AIR', AIR).replace('precision highp float;', `${LOOK ? '#define DRAWN\n' : ''}${useInk ? '#define INK_MRT\n' : ''}${typeof LIGHT !== 'undefined' && LIGHT ? '#define LIGHT\n' : ''}precision highp float;`)) : this.program(VERT, LOOK ? LIT.replace('precision highp float;', `#define DRAWN\n${useInk ? '#define INK_MRT\n' : ''}precision highp float;`) : LIT); if (useInk) this.ink = new Ink(this);
     this.dark = this.program(`#version 300 es
 layout(location=0) in vec3 p; uniform mat4 vp; void main(){ gl_Position = vp * vec4(p, 1.); }`, `#version 300 es
 precision mediump float; void main(){}`);
@@ -158,10 +164,10 @@ void main(){
     let at = 0; [3, 3, 3, 2, 1].forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 48, at); at += n * 4; });
     m.a = null; return {vao, n: m.n};
   }
-  smooth() { const m = new Mesh(), P = LOOK ? 10 : 5, Q = LOOK ? 16 : 7, at = (i, j) => { const a = PI * i / P, b = 2 * PI * j / Q; return [sin(a) * cos(b), cos(a), sin(a) * sin(b)]; }; for (let i = 0; i < P; i++) for (let j = 0; j < Q; j++) for (const [p, q] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const c = at(i + p, j + q); m.v(c, c, [1, 1, 1]); } return m; }
+  smooth() { const low = typeof Gfx !== 'undefined' && Gfx.bootQuality === 'low', m = new Mesh(), P = LOOK ? (low ? 6 : 10) : 5, Q = LOOK ? (low ? 10 : 16) : 7, at = (i, j) => { const a = PI * i / P, b = 2 * PI * j / Q; return [sin(a) * cos(b), cos(a), sin(a) * sin(b)]; }; for (let i = 0; i < P; i++) for (let j = 0; j < Q; j++) for (const [p, q] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const c = at(i + p, j + q); m.v(c, c, [1, 1, 1]); } return m; }
   /** Round, from 0 to 1 upwards, with rounded ends: arms, legs, bodies. */
   limb(prof = [[0, 0, -1], [.55, .015, -.8], [.9, .06, -.4], [1, .14, 0], [1, .86, 0], [.9, .94, .4], [.55, .985, .8], [0, 1, 1]]) {
-    const m = new Mesh(), Q = LOOK ? 14 : 7;
+    const low = typeof Gfx !== 'undefined' && Gfx.bootQuality === 'low', m = new Mesh(), Q = LOOK ? (low ? 9 : 14) : 7;
     for (let i = 0; i < prof.length - 1; i++) for (let j = 0; j < Q; j++) for (const [p, q] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) { const [r, y, up] = prof[i + p], b = 2 * PI * (j + q) / Q, k = sqrt(1 - up * up); m.v([r * cos(b), y, r * sin(b)], [k * cos(b), up, k * sin(b)], [1, 1, 1]); }
     return m;
   }

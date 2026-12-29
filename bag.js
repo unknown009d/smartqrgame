@@ -5,7 +5,11 @@
 // sculptural items (coffee, key, charger) render in real WebGL 3D inside the painted right hand (#hand3d).
 // Left hand always keeps the white cane. Story flags stay synced (Hostel.card, Folk.errand, Trap.has, Trap.plugged).
 const Bag = {
-  on: false, held: '', last: '', coffee: false,
+  on: false, held: '', last: '', coffee: false, racket: false, vball: false,
+  coffeeMeta: {cupType: 'paper', drink: 'coffee', roast: '', fill: 1, sipped: false, frothed: false, lidPopped: false, fromBoss: false},
+  sipT: 0,
+  cupCache: null, cupGl: null,
+  slosh: {x: 0, z: 0, vx: 0, vz: 0, lastT: 0, lastX: null, lastV: null, lastH: null},
   hasNote: false, noteNight: false, papers: new Map(), paperOrder: [], paperIdx: 0,
   raised: false, raiseK: 0, yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, dragging: false,
   wheelMode: '', tabAt: 0, aimX: 0, aimY: 0, hoverIdx: 0, slots: [],
@@ -17,10 +21,12 @@ const Bag = {
     coffee: {name: 'Hot coffee', note: 'Hot cup from the pantry'},
     key: {name: 'Main Gate key', note: 'Spare brass key'},
     charger: {name: 'Phone charger', note: 'Keeps the phone alive'},
+    racket: {name: 'Badminton kit', note: 'Racket & shuttle — play anytime'},
+    vball: {name: 'Volleyball', note: 'Head to the north court anytime'},
   },
-  LABEL: {note: 'note', card: 'ID card', coffee: 'coffee', key: 'key', charger: 'charger'},
+  LABEL: {note: 'note', card: 'ID card', coffee: 'coffee', key: 'key', charger: 'charger', racket: 'racket', vball: 'volleyball'},
 
-  is3d(id = this.held) { return id === 'coffee' || id === 'key' || id === 'charger'; },
+  is3d(id = this.held) { return id === 'coffee' || id === 'key' || id === 'charger' || id === 'racket' || id === 'vball'; },
 
   /** Lookup display metadata for any carried or wheel item ID. */
   meta(id) {
@@ -31,6 +37,15 @@ const Bag = {
       const first = (p?.t || '').replace(/~~/g, '').split('\n').map(s => s.trim()).find(Boolean) || 'Note';
       const name = p?.who || (first.length > 24 ? first.slice(0, 23).trimEnd() + '…' : first);
       return {name, note: 'Campus note'};
+    }
+    if (id === 'coffee') {
+      const m = this.coffeeMeta || {}, empty = (m.fill ?? 1) <= .05, isTea = m.drink === 'tea', isWater = m.drink === 'water';
+      if (isWater) return {name: empty ? 'Empty cup' : 'Water', note: empty ? 'Empty' : 'Cool'};
+      const roastName = m.roast ? ({xtarbuks: 'Xtarbuks', xestle: 'Xestle', xontinental: 'Xontinental'}[m.roast] || '') : '';
+      const base = isTea ? 'Tea' : roastName ? (m.cupType === 'espresso' ? `${roastName} Espresso` : roastName) : (m.cupType === 'espresso' ? 'Espresso' : 'Coffee');
+      const name = empty ? `Empty ${m.cupType === 'mug' ? 'mug' : 'cup'}` : base;
+      const note = empty ? 'Empty' : m.lidPopped ? 'Lid off' : m.frothed ? 'Warm foam' : 'Warm';
+      return {name, note};
     }
     return this.ITEMS[id] || {name: id, note: ''};
   },
@@ -43,6 +58,8 @@ const Bag = {
     if (id === 'card') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M12 2l6 6 6-6" fill="none" stroke="#2f6fb0" stroke-width="2.5"/><rect x="8" y="8" width="20" height="24" rx="3" fill="#f3ecdb" stroke="#181310" stroke-width="2.3"/><rect x="9" y="9" width="18" height="6" fill="#1f5182"/><circle cx="14.5" cy="20.5" r="3" fill="#8f5932"/><path d="M20 19h5M20 23h5M11.5 27h13" stroke="#181310" stroke-width="1.8" stroke-linecap="round"/></svg>`;
     if (id === 'coffee') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M10 11h16l-2 21H12z" fill="#f2ead8" stroke="#181310" stroke-width="2.3" stroke-linejoin="round"/><path d="M11 17h14l-1 9H12z" fill="#a36e42" stroke="#181310" stroke-width="2"/><path d="M8 11h20l-1-4H9z" fill="#322c2a" stroke="#181310" stroke-width="2.2"/></svg>`;
     if (id === 'key') return `<svg viewBox="0 0 36 36" width="32" height="32"><g transform="rotate(-35 18 18)"><circle cx="18" cy="10" r="6" fill="#d8a62c" stroke="#181310" stroke-width="2.2"/><circle cx="18" cy="10" r="2.2" fill="#14323a"/><rect x="16" y="16" width="4" height="15" rx="1" fill="#d8a62c" stroke="#181310" stroke-width="2"/><path d="M20 24h4v3h-2v2h3v2h-5z" fill="#b88416" stroke="#181310" stroke-width="1.6"/></g></svg>`;
+    if (id === 'racket') return `<svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"><ellipse cx="20" cy="12" rx="7" ry="9" transform="rotate(28 20 12)" fill="#e8ecee22"/><path d="M16 19 9 31" stroke="#d44b2c" stroke-width="3"/><path d="M11 27 8 32" stroke="#181310" stroke-width="4.2"/></svg>`;
+    if (id === 'vball') return `<svg viewBox="0 0 36 36" width="32" height="32"><circle cx="18" cy="18" r="11" fill="#f0ead6" stroke="#181310" stroke-width="2.2"/><path d="M8 14c6 2 14 2 20-2M12 27c3-7 8-12 15-14M14 8c5 6 7 13 6 21" fill="none" stroke="#2c6eb5" stroke-width="2"/></svg>`;
     return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="13" y="4" width="3" height="7" rx="1" fill="#b6bec4" stroke="#181310" stroke-width="1.6"/><rect x="20" y="4" width="3" height="7" rx="1" fill="#b6bec4" stroke="#181310" stroke-width="1.6"/><rect x="8" y="10" width="20" height="16" rx="3.5" fill="#f2f3f5" stroke="#181310" stroke-width="2.3"/><path d="M18 26c0 5 6 6 8 2" fill="none" stroke="#edeef0" stroke-width="2.8" stroke-linecap="round"/></svg>`;
   },
 
@@ -178,6 +195,8 @@ const Bag = {
     if (this.hasNote) out.push('note');
     if (typeof Hostel !== 'undefined' && Hostel.card === 'have') out.push('card');
     if (this.coffee || typeof Folk !== 'undefined' && Folk.errand === 'carry') out.push('coffee');
+    if (this.racket) out.push('racket');
+    if (this.vball) out.push('vball');
     if (typeof Trap !== 'undefined' && Trap.on && Trap.has) out.push('key');
     if (typeof Trap !== 'undefined' && Trap.on && Trap.plugged) out.push('charger');
     for (const pid of this.paperOrder) if (this.papers.has(pid)) out.push(pid);
@@ -196,6 +215,14 @@ const Bag = {
   take(id, opts = {}) {
     if (!id || (!this.ITEMS[id] && !this.papers.has(id))) return;
     if (id === 'coffee') this.coffee = true;
+    if (id === 'racket') {
+      this.racket = true;
+      if (this.vball) { this.vball = false; if (typeof Badminton !== 'undefined' && Badminton.takenGear) Badminton.takenGear.vball = null; }
+    }
+    if (id === 'vball') {
+      this.vball = true;
+      if (this.racket) { this.racket = false; if (typeof Badminton !== 'undefined' && Badminton.takenGear) Badminton.takenGear.racket = null; }
+    }
     this.held = id; this.last = id;
     this.yaw = this.pitch = this.tyaw = this.tpitch = 0;
     this.paintHand(); this.syncBtn();
@@ -206,6 +233,21 @@ const Bag = {
       this.w?.hint(typeof Pad !== 'undefined' && Pad.on ? 'Press Y for item wheel · Right-click/E to inspect.' : 'Tab opens item wheel · Right-click or E lifts & rotates.', 5.5);
     }
   },
+  takeCoffee(cupType = 'paper', opts = {}) {
+    this.coffeeMeta = {
+      cupType: cupType || 'paper',
+      drink: opts.drink === 'water' ? 'water' : opts.drink === 'tea' ? 'tea' : 'coffee',
+      roast: opts.roast || '',
+      fill: opts.fill ?? 1,
+      sipped: !!opts.sipped,
+      frothed: !!opts.frothed,
+      lidPopped: false,
+      fromBoss: !!opts.fromBoss,
+    };
+    this.sipT = 0;
+    this.take('coffee', opts);
+  },
+  tickSip(dt) { if (this.sipT > 0) this.sipT = max(0, this.sipT - dt * 1.55); },
   takeNote(night = false) {
     this.hasNote = true; this.noteNight = !!night;
     this.take('note', {raise: true});
@@ -245,7 +287,9 @@ const Bag = {
 
   /** Remove an item (given away or dropped). */
   drop(id) {
-    if (id === 'coffee') this.coffee = false;
+    if (id === 'coffee') { this.coffee = false; this.sipT = 0; this.coffeeMeta = {cupType: 'paper', drink: 'coffee', roast: '', fill: 1, sipped: false, frothed: false, lidPopped: false, fromBoss: false}; }
+    if (id === 'racket') this.racket = false;
+    if (id === 'vball') this.vball = false;
     if (id === 'note') this.hasNote = false;
     if (id?.startsWith('paper:')) {
       this.papers.delete(id);
@@ -257,7 +301,9 @@ const Bag = {
     if (this.on) this.render();
   },
   clear() {
-    this.coffee = false; this.hasNote = false; this.noteNight = false;
+    this.coffee = false; this.racket = false; this.vball = false; this.hasNote = false; this.noteNight = false;
+    this.coffeeMeta = {cupType: 'paper', drink: 'coffee', roast: '', fill: 1, sipped: false, frothed: false, lidPopped: false, fromBoss: false};
+    this.sipT = 0;
     this.papers.clear(); this.paperOrder = []; this.paperIdx = 0;
     this.held = ''; this.last = ''; this.raised = false; this.raiseK = 0;
     this.yaw = this.pitch = this.tyaw = this.tpitch = 0;
@@ -390,6 +436,170 @@ const Bag = {
     this.tex.set(key, t); return t;
   },
 
+  /** Build cached hollow frustum cup VAOs (20-sided, open cavity, rolled lip, curved label, liquid disc). */
+  buildCupCache(gl) {
+    if (this.cupCache && this.cupGl === gl) return this.cupCache;
+    this.cupGl = gl;
+    const S = 20;
+    const pushV = (a, p, n, c, u = 0, v = 0, m = 0) => { a.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], u, v, m); };
+    const pushQuad = (a, p0, n0, u0, v0, p1, n1, u1, v1, p2, n2, u2, v2, p3, n3, u3, v3, c, m = 0) => {
+      pushV(a, p0, n0, c, u0, v0, m); pushV(a, p1, n1, c, u1, v1, m); pushV(a, p2, n2, c, u2, v2, m);
+      pushV(a, p0, n0, c, u0, v0, m); pushV(a, p2, n2, c, u2, v2, m); pushV(a, p3, n3, c, u3, v3, m);
+    };
+    const pushFrustum = (a, segs, y0, y1, r0, r1, c, inward = false, a0 = 0, a1 = PI * 2, m = 0, flipV = false) => {
+      const dr = r1 - r0, dy = y1 - y0, nl = hypot(dy, dr) || 1, nr = dy / nl, ny = -dr / nl;
+      const sg = inward ? -1 : 1;
+      for (let i = 0; i < segs; i++) {
+        const u0 = i / segs, u1 = (i + 1) / segs;
+        const t0 = mix(a0, a1, u0), t1 = mix(a0, a1, u1);
+        const c0 = cos(t0), s0 = sin(t0), c1 = cos(t1), s1 = sin(t1);
+        const p0 = [c0 * r0, y0, s0 * r0], p1 = [c1 * r0, y0, s1 * r0];
+        const p2 = [c1 * r1, y1, s1 * r1], p3 = [c0 * r1, y1, s0 * r1];
+        const n0 = [c0 * nr * sg, ny * sg, s0 * nr * sg], n1 = [c1 * nr * sg, ny * sg, s1 * nr * sg];
+        const v0 = flipV ? 1 : 0, v1 = flipV ? 0 : 1;
+        const ccwOut = a1 < a0;
+        if (inward !== ccwOut) pushQuad(a, p0, n0, u0, v0, p1, n1, u1, v0, p2, n1, u1, v1, p3, n0, u0, v1, c, m);
+        else pushQuad(a, p1, n1, u1, v0, p0, n0, u0, v0, p3, n0, u0, v1, p2, n1, u1, v1, c, m);
+      }
+    };
+    const pushDisc = (a, segs, y, r, c, up = true, m = 0) => {
+      const n = [0, up ? 1 : -1, 0], ctr = [0, y, 0];
+      for (let i = 0; i < segs; i++) {
+        const t0 = (i / segs) * PI * 2, t1 = ((i + 1) / segs) * PI * 2;
+        const c0 = cos(t0), s0 = sin(t0), c1 = cos(t1), s1 = sin(t1);
+        const p0 = [c0 * r, y, s0 * r], p1 = [c1 * r, y, s1 * r];
+        const u0 = m === 1 ? .5 + c0 * .5 : 0, v0 = m === 1 ? .5 + s0 * .5 : 0;
+        const u1 = m === 1 ? .5 + c1 * .5 : 0, v1 = m === 1 ? .5 + s1 * .5 : 0;
+        const uc = m === 1 ? .5 : 0, vc = m === 1 ? .5 : 0;
+        if (up) { pushV(a, ctr, n, c, uc, vc, m); pushV(a, p1, n, c, u1, v1, m); pushV(a, p0, n, c, u0, v0, m); }
+        else { pushV(a, ctr, n, c, uc, vc, m); pushV(a, p0, n, c, u0, v0, m); pushV(a, p1, n, c, u1, v1, m); }
+      }
+    };
+    const pushHandle = (a, pts, rad, c) => {
+      const rs = 8;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const p0 = pts[i], p1 = pts[i + 1];
+        const dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = hypot(dx, dy) || 1;
+        const nx = -dy / l, ny = dx / l;
+        for (let j = 0; j < rs; j++) {
+          const t0 = (j / rs) * PI * 2, t1 = ((j + 1) / rs) * PI * 2;
+          const off = (p, t) => [p[0] + cos(t) * rad * nx, p[1] + cos(t) * rad * ny, p[2] + sin(t) * rad];
+          const nm = t => [cos(t) * nx, cos(t) * ny, sin(t)];
+          pushQuad(a, off(p0, t0), nm(t0), 0, 0, off(p0, t1), nm(t1), 0, 0, off(p1, t1), nm(t1), 0, 0, off(p1, t0), nm(t0), 0, 0, c, 0);
+        }
+      }
+    };
+    const pushHollowCup = (a, segs, y0, y1, rBot, rTop, wall, outerCol, innerCol, rimCol, baseBand = null) => {
+      // Base bottom outer & inner cavity floor
+      pushDisc(a, segs, y0, rBot, innerCol, false);
+      pushDisc(a, segs, y0 + .005, rBot - wall, innerCol.map(q => q * .86), true);
+      // Outer frustum (optionally split for clean white bottom band)
+      if (baseBand) {
+        const ym = y0 + baseBand.h, rm = mix(rBot, rTop, baseBand.h / (y1 - y0));
+        pushFrustum(a, segs, y0, ym, rBot, rm, baseBand.col, false);
+        pushFrustum(a, segs, ym, y1, rm, rTop, outerCol, false);
+      } else {
+        pushFrustum(a, segs, y0, y1, rBot, rTop, outerCol, false);
+      }
+      // Hollow inner frustum cavity (inward normals so inside looks deep & shaded!)
+      pushFrustum(a, segs, y0 + .005, y1, rBot - wall, rTop - wall, innerCol, true);
+      // Thin rolled top lip connecting outer wall to inner wall (NO solid cap!)
+      const lipH = .0045, lipR = rTop + .0022;
+      pushFrustum(a, segs, y1 - lipH, y1, rTop - .0002, lipR, rimCol, false);
+      pushFrustum(a, segs, y1 - lipH, y1 + lipH * .45, lipR, lipR - .0008, rimCol, false);
+      pushFrustum(a, segs, y1 + lipH * .45, y1 + lipH * .55, lipR - .0008, rTop - wall, rimCol, false);
+      pushFrustum(a, segs, y1, y1 + lipH * .55, rTop - wall, rTop - wall, rimCol, true);
+    };
+    const upload = arr => {
+      const vao = gl.createVertexArray(), buf = gl.createBuffer();
+      gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+      let at = 0; [3, 3, 3, 2, 1].forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 48, at); at += n * 4; });
+      gl.bindVertexArray(null);
+      return {vao, n: arr.length / 12};
+    };
+
+    // 1. Paper "tea time" cup (hollow crimson frustum + rolled white lip + curved conical label)
+    const pArr = [], pLbl = [], wArr = [];
+    pushHollowCup(pArr, S, -.046, .042, .029, .041, .0026, [.84, .15, .14], [.91, .89, .85], [.96, .95, .92], {h: .007, col: [.95, .94, .91]});
+    pushHollowCup(wArr, S, -.046, .042, .029, .041, .0026, [.95, .95, .94], [.90, .91, .90], [.97, .97, .96]);
+    const lr0 = mix(.029, .041, (-.028 - (-.046)) / .088) + .0006;
+    const lr1 = mix(.029, .041, (.028 - (-.046)) / .088) + .0006;
+    pushFrustum(pLbl, 14, -.028, .028, lr0, lr1, [1, 1, 1], false, PI * .5 + .95, PI * .5 - .95, 1, true);
+
+    // 2. Executive espresso demitasse + porcelain saucer + ear handle
+    const eArr = [];
+    pushDisc(eArr, S, -.036, .044, [.88, .88, .86], false);
+    pushFrustum(eArr, S, -.036, -.028, .044, .054, [.93, .93, .91], false);
+    pushFrustum(eArr, S, -.028, -.030, .054, .023, [.96, .96, .94], false);
+    pushHollowCup(eArr, S, -.029, .028, .022, .034, .0028, [.96, .96, .94], [.90, .90, .88], [.97, .97, .95]);
+    pushHandle(eArr, [[.031, .016, 0], [.045, .012, 0], [.047, -.004, 0], [.038, -.016, 0], [.025, -.018, 0]], .0042, [.95, .95, .93]);
+
+    // 3. Classic ceramic executive mug + charcoal band + D-handle
+    const mArr = [];
+    pushHollowCup(mArr, S, -.050, .048, .036, .041, .0034, [.93, .91, .87], [.88, .86, .82], [.95, .93, .90]);
+    pushFrustum(mArr, S, -.016, .006, mix(.036, .041, .34) + .0004, mix(.036, .041, .56) + .0004, [.18, .20, .24], false);
+    pushHandle(mArr, [[.038, .028, 0], [.058, .022, 0], [.062, -.002, 0], [.056, -.026, 0], [.036, -.030, 0]], .0060, [.93, .91, .87]);
+
+    // 4. Tall takeaway cup + flush kraft heat sleeve + separate snap-on lid
+    const tArr = [], tLid = [];
+    pushHollowCup(tArr, S, -.062, .056, .030, .043, .0028, [.92, .88, .79], [.89, .86, .80], [.95, .92, .86]);
+    const sr0 = mix(.030, .043, (-.022 - (-.062)) / .118) + .0008;
+    const sr1 = mix(.030, .043, (.024 - (-.062)) / .118) + .0008;
+    pushFrustum(tArr, S, -.022, .024, sr0, sr1, [.56, .35, .20], false);
+    pushFrustum(tArr, S, -.004, .008, mix(sr0, sr1, .39) + .0004, mix(sr0, sr1, .65) + .0004, [.69, .48, .30], false);
+    // Lid
+    pushFrustum(tLid, S, .052, .064, .047, .046, [.15, .14, .13], false);
+    pushFrustum(tLid, S, .064, .072, .046, .041, [.21, .19, .18], false);
+    pushDisc(tLid, S, .072, .041, [.18, .17, .16], true);
+
+    // 5. Unit-radius liquid disc with subtle meniscus bevel (recolored per coffee/tea/foam)
+    const lArr = [], wlArr = [];
+    pushDisc(lArr, S, 0, 1.0, [1, 1, 1], true);
+    pushFrustum(lArr, S, -.005, 0, .98, 1.0, [1, 1, 1], false);
+    pushDisc(wlArr, S, 0, 1.0, [1, 1, 1], true, 1);
+    pushFrustum(wlArr, S, -.005, 0, .98, 1.0, [.78, .91, .97], false);
+
+    return this.cupCache = {
+      paper: upload(pArr),
+      paperLabel: upload(pLbl),
+      water: upload(wArr),
+      espresso: upload(eArr),
+      mug: upload(mArr),
+      takeaway: upload(tArr),
+      takeawayLid: upload(tLid),
+      liquid: upload(lArr),
+      waterLiquid: upload(wlArr),
+    };
+  },
+
+  /** Update simple damped spring for fake liquid slosh driven by player walk/strafe/turn. */
+  stepSlosh(p) {
+    const sl = this.slosh, now = performance.now();
+    const dt = sl.lastT ? cl((now - sl.lastT) / 1000, .001, .05) : .016;
+    sl.lastT = now;
+    if (typeof Haunt !== 'undefined' && Haunt.calm) { sl.x = sl.z = sl.vx = sl.vz = 0; sl.lastX = p.x; sl.lastV = p.v; sl.lastH = p.h; return; }
+    let vr = 0, vf = 0, vy = 0;
+    if (sl.lastX !== null) {
+      const dx = (p.x - sl.lastX) / dt, dv = (p.v - sl.lastV) / dt;
+      const sn = sin(p.h), cs = cos(p.h);
+      vf = dx * sn + dv * cs;
+      vr = dx * cs - dv * sn;
+      let dh = p.h - sl.lastH;
+      while (dh > PI) dh -= PI * 2; while (dh < -PI) dh += PI * 2;
+      vy = dh / dt;
+    }
+    sl.lastX = p.x; sl.lastV = p.v; sl.lastH = p.h;
+    const stepPulse = (p.go || 0) * sin((p.gait || 0) * PI / .72) * .045;
+    const tx = cl(-vr * .055 - vy * .038 + stepPulse, -.20, .20);
+    const tz = cl(vf * .045 + (p.go || 0) * cos((p.gait || 0) * PI / .72) * .025, -.20, .20);
+    const k = 34, damp = 5.6;
+    sl.vx += ((tx - sl.x) * k - sl.vx * damp) * dt;
+    sl.vz += ((tz - sl.z) * k - sl.vz * damp) * dt;
+    sl.x = cl(sl.x + sl.vx * dt, -.22, .22);
+    sl.z = cl(sl.z + sl.vz * dt, -.22, .22);
+  },
+
   /** Render sculptural items (coffee, key, charger) in real WebGL 3D synced to the painted right hand (#hand3d). */
   draw3d(r, p, cam) {
     const h3 = this.hand3dEl;
@@ -402,15 +612,16 @@ const Bag = {
     const sway = (1 - rk) * (calm ? 0 : (p.go || 0) * .007 * sin((p.gait || 0) * PI / 1.44));
     const isCoffee = id === 'coffee';
 
-    // Resting position peeks up from bottom-right; looking down reveals the round lid; right-click raises full-size.
-    const cx = mix(isCoffee ? .125 + sway : .128 + sway, 0, rk);
-    const cy = mix(isCoffee ? mix(-.172, -.096, k) + bob : mix(-.148, -.098, k) + bob, isCoffee ? -.012 : -.008, rk);
-    const cz = mix(.268, isCoffee ? .240 : .235, rk);
+    // Resting position peeks up from bottom-right; looking down reveals the round lid; right-click raises full-size; sip lifts & tilts toward mouth.
+    const sk = (isCoffee && this.sipT > 0) ? sin(cl(this.sipT, 0, 1) * PI) : 0;
+    const cx = mix(isCoffee ? .125 + sway : .128 + sway, 0, rk) - sk * .060;
+    const cy = mix(isCoffee ? mix(-.172, -.096, k) + bob : mix(-.148, -.098, k) + bob, isCoffee ? -.012 : -.008, rk) + sk * .088;
+    const cz = mix(.268, isCoffee ? .240 : .235, rk) - sk * .050;
     const sc = mix(isCoffee ? 1.05 : .95, isCoffee ? 1.32 : 1.38, rk);
 
     // Keep coffee cup upright against gravity when looking down; free 360° mouse rotation when raised.
     const rx0 = isCoffee ? (-pitch * .78 + .04) : -.18;
-    const rx = mix(rx0, this.pitch * RAD, rk);
+    const rx = mix(rx0, this.pitch * RAD, rk) - sk * .82;
     const ry = this.yaw * RAD;
 
     const e = cam.eye, R = cam.r, U = cam.u, F = cam.f;
@@ -473,16 +684,115 @@ const Bag = {
 
     r.rise = rise;
     if (isCoffee) {
-      // Tapered cream lower cup, cardboard heat sleeve + accent band, dark snap-on lid rim + dome + sip spout.
-      r.bar(pt(0, -.068, 0), pt(0, -.042, 0), .033 * sc, [.90, .86, .77], .033 * sc);
-      r.bar(pt(0, -.045, 0), pt(0, -.020, 0), .038 * sc, [.91, .87, .78], .038 * sc);
-      r.bar(pt(0, -.026, 0), pt(0, .024, 0), .044 * sc, [.56, .35, .20], .044 * sc);
-      r.bar(pt(0, -.006, 0), pt(0, .009, 0), .0448 * sc, [.69, .48, .30], .0448 * sc);
-      r.bar(pt(0, .022, 0), pt(0, .048, 0), .047 * sc, [.93, .89, .80], .047 * sc);
-      r.bar(pt(0, .046, 0), pt(0, .060, 0), .052 * sc, [.16, .14, .13], .052 * sc);
-      r.bar(pt(0, .059, 0), pt(0, .072, 0), .046 * sc, [.22, .20, .19], .046 * sc);
-      r.bar(pt(-.011, .074, -.026), pt(.011, .074, -.026), .0065 * sc, [.09, .08, .08], .0065 * sc);
-      r.bar(pt(-.002, .073, .016), pt(.002, .073, .016), .0025 * sc, [.09, .08, .08], .0025 * sc);
+      const m = this.coffeeMeta || {}, type = m.cupType || 'paper', isTea = m.drink === 'tea', isWater = m.drink === 'water', fill = cl(m.fill ?? 1, 0, 1), full = fill > .05;
+      const gl = r.gl, {u} = r.lit || {};
+      const cache = gl && u ? this.buildCupCache(gl) : null;
+      if (cache && gl && u) {
+        this.stepSlosh(p);
+        const drawMesh = (mesh, tex, paintCol, ox = 0, oy = 0, oz = 0, sx = sc, sy = sc, sz = sc, lx = X, ly = Y, lz = Z) => {
+          const px = ctr[0] + sc * (ox * X[0] + oy * Y[0] + oz * Z[0]);
+          const py = ctr[1] + sc * (ox * X[1] + oy * Y[1] + oz * Z[1]) + rise;
+          const pz = ctr[2] + sc * (ox * X[2] + oy * Y[2] + oz * Z[2]);
+          gl.bindTexture(gl.TEXTURE_2D, tex || r.sheet);
+          gl.uniformMatrix4fv(u.model, false, new Float32Array([
+            lx[0] * sx, lx[1] * sx, lx[2] * sx, 0,
+            ly[0] * sy, ly[1] * sy, ly[2] * sy, 0,
+            lz[0] * sz, lz[1] * sz, lz[2] * sz, 0,
+            px, py, pz, 1,
+          ]));
+          gl.uniform3f(u.stretch, 1, 1, 1);
+          if (paintCol) gl.uniform4f(u.paint, paintCol[0], paintCol[1], paintCol[2], 1);
+          else gl.uniform4f(u.paint, 0, 0, 0, 0);
+          gl.bindVertexArray(mesh.vao); gl.drawArrays(gl.TRIANGLES, 0, mesh.n);
+        };
+
+        // 1. Hollow frustum cup shell
+        drawMesh(cache[type] || cache.paper, null, null);
+        // 2. Curved conical "tea time" label seamlessly wrapped on red paper cup
+        if (type === 'paper') {
+          const lblTex = this.decalTex('teaTimeCupV2', gl, (g, w, h) => {
+            g.fillStyle = '#d62624'; g.fillRect(0, 0, w, h);
+            g.fillStyle = '#1b1716';
+            g.beginPath(); g.ellipse(w * .50, h * .50, w * .38, h * .40, -.16, 0, PI * 2); g.fill();
+            g.fillStyle = '#f5f1e8'; g.textAlign = 'center';
+            g.font = 'italic 700 66px Georgia,serif';
+            g.fillText('tea', w * .50, h * .45);
+            g.fillText('time', w * .50, h * .76);
+          });
+          drawMesh(cache.paperLabel, lblTex, null);
+        }
+        // 3. Fitted dark lid on takeaway cup (omitted once lid pops off!)
+        if (type === 'takeaway' && !m.lidPopped) drawMesh(cache.takeawayLid, null, null);
+        // 4. Sloshing coffee (dark brown) or tea (light brown) liquid surface inside the hollow cavity!
+        if (full && (type !== 'takeaway' || m.lidPopped)) {
+          const spec = type === 'espresso' ? {y0: -.022, y1: .022, r0: .019, r1: .030}
+            : type === 'mug' ? {y0: -.042, y1: .040, r0: .032, r1: .037}
+            : type === 'takeaway' ? {y0: -.054, y1: .046, r0: .027, r1: .039}
+            : {y0: -.038, y1: .036, r0: .026, r1: .037};
+          const yL = mix(spec.y0 + .008, spec.y1 - .006, cl(fill, .12, 1));
+          const rL = (mix(spec.r0, spec.r1, (yL - spec.y0) / (spec.y1 - spec.y0)) - .0022) * sc;
+          const sx_ = sin(this.slosh.x), cx_ = cos(this.slosh.x), sz_ = sin(this.slosh.z), cz_ = cos(this.slosh.z);
+          const LX = mix3(X, Y, cx_, -sx_);
+          const Y0 = mix3(X, Y, sx_, cx_);
+          const LZ = mix3(Z, Y0, cz_, -sz_);
+          const LY = mix3(Z, Y0, sz_, cz_);
+          if (isWater) {
+            const waterTex = this.decalTex('waterSurfV1', gl, (g, w, h) => {
+              const rg = g.createRadialGradient(w * .5, h * .5, w * .04, w * .5, h * .5, w * .5);
+              rg.addColorStop(0, '#b8e0f3');
+              rg.addColorStop(.62, '#a1d3ec');
+              rg.addColorStop(1, '#88c2e0');
+              g.fillStyle = rg;
+              g.fillRect(0, 0, w, h);
+
+              // Subtle off-center soft blurred sheen gradients (no centered white circle)
+              const s1 = g.createRadialGradient(w * .34, h * .30, 0, w * .34, h * .30, w * .34);
+              s1.addColorStop(0, 'rgba(235,248,255,0.34)');
+              s1.addColorStop(1, 'rgba(184,224,243,0)');
+              g.fillStyle = s1;
+              g.fillRect(0, 0, w, h);
+
+              const s2 = g.createLinearGradient(0, h * .22, w * .85, h * .78);
+              s2.addColorStop(0, 'rgba(255,255,255,0)');
+              s2.addColorStop(.38, 'rgba(225,244,255,0.22)');
+              s2.addColorStop(.55, 'rgba(255,255,255,0)');
+              g.fillStyle = s2;
+              g.fillRect(0, 0, w, h);
+
+              // Delicate crisp white reflection lines & rim glint arcs
+              g.lineCap = 'round';
+              g.strokeStyle = 'rgba(255,255,255,0.82)';
+              g.lineWidth = 5;
+              g.beginPath(); g.arc(w * .5, h * .5, w * .38, -2.55, -1.65); g.stroke();
+
+              g.strokeStyle = 'rgba(255,255,255,0.52)';
+              g.lineWidth = 2.5;
+              g.beginPath(); g.arc(w * .5, h * .5, w * .31, -2.38, -1.85); g.stroke();
+
+              g.strokeStyle = 'rgba(255,255,255,0.58)';
+              g.lineWidth = 2.6;
+              g.beginPath(); g.moveTo(w * .24, h * .54); g.quadraticCurveTo(w * .36, h * .46, w * .52, h * .38); g.stroke();
+
+              g.strokeStyle = 'rgba(255,255,255,0.36)';
+              g.lineWidth = 2.0;
+              g.beginPath(); g.moveTo(w * .34, h * .64); g.quadraticCurveTo(w * .48, h * .56, w * .62, h * .48); g.stroke();
+
+              g.strokeStyle = 'rgba(255,255,255,0.45)';
+              g.lineWidth = 3;
+              g.beginPath(); g.arc(w * .5, h * .5, w * .40, .50, 1.08); g.stroke();
+            });
+            drawMesh(cache.waterLiquid, waterTex, null, 0, yL, 0, rL, sc, rL, LX, LY, LZ);
+          } else {
+            const liqCol = isTea ? [.64, .43, .24]
+              : m.frothed ? [.76, .64, .50]
+              : type === 'espresso' ? [.22, .10, .05]
+              : [.15, .07, .03];
+            drawMesh(cache.liquid, null, liqCol, 0, yL, 0, rL, sc, rL, LX, LY, LZ);
+          }
+        }
+        gl.uniform4f(u.paint, 0, 0, 0, 0);
+        gl.bindTexture(gl.TEXTURE_2D, r.sheet);
+      }
     } else if (id === 'key') {
       const gold = [.84, .63, .16], darkGold = [.74, .53, .13], tag = [.92, .88, .78], metal = [.46, .48, .52];
       const torus = (cx_, cy_, cz_, rx_, ry_, tilt, segs, thick, col) => {
@@ -524,7 +834,7 @@ const Bag = {
         g.fillText('DO NOT', w / 2, 118); g.fillText('LOSE', w / 2, 160);
         g.font = '600 20px Hind,sans-serif'; g.fillStyle = '#5a433e'; g.fillText('GUARD ROOM', w / 2, 212);
       });
-    } else {
+    } else if (id === 'charger') {
       // Sleek matte white phone charger brick centered at y = .008 (spans y -.023 .. +.039, z -.013 .. +.013).
       box(0, .008, 0, .044, .062, .026, [.94, .95, .96]);
       box(0, .039, 0, .039, .005, .022, [.89, .90, .92]);
@@ -557,10 +867,26 @@ const Bag = {
         g.fillStyle = '#1b1f29'; g.textAlign = 'center'; g.font = '700 68px "Segoe Print","Bradley Hand",cursive';
         g.fillText('0313', 0, 0); g.restore();
       });
+    } else if (id === 'racket') {
+      r.bar(pt(0, -.092, 0), pt(0, -.026, 0), .0085 * sc, [.16, .14, .13], .0075 * sc);
+      r.bar(pt(0, -.026, 0), pt(0, .058, 0), .0038 * sc, [.86, .28, .18], .0032 * sc);
+      let prev = null;
+      for (let i = 0; i <= 18; i++) {
+        const a = (i / 18) * PI * 2;
+        const cur = [cos(a) * .042, .112 + sin(a) * .056, 0];
+        if (prev) r.bar(pt(...prev), pt(...cur), .0028 * sc, [.14, .15, .17], .0028 * sc);
+        prev = cur;
+      }
+      for (const s of [-.022, -.011, 0, .011, .022]) r.bar(pt(s, .064, 0), pt(s, .160, 0), .0007 * sc, [.92, .93, .95], .0007 * sc);
+      for (const q of [.084, .098, .112, .126, .140]) r.bar(pt(-.037, q, 0), pt(.037, q, 0), .0007 * sc, [.92, .93, .95], .0007 * sc);
+    } else if (id === 'vball') {
+      r.orb(...pt(0, .02, 0), .068 * sc, .068 * sc, [.95, .92, .82], .068 * sc, this.yaw * RAD);
+      r.bar(pt(-.062, .035, .02), pt(.062, .01, .02), .008 * sc, [.16, .42, .78], .008 * sc);
+      r.bar(pt(-.02, -.042, .03), pt(.03, .082, .02), .008 * sc, [.90, .72, .22], .008 * sc);
     }
 
-    // Project real painted right hand (#hand3d) onto wide WebGL items; skip for narrow key so fingertips never float detached.
-    if (h3 && id === 'key') { h3.hidden = true; }
+    // Project real painted right hand (#hand3d) onto wide WebGL items; skip for narrow key / sports gear so fingertips never float detached.
+    if (h3 && (id === 'key' || id === 'racket' || id === 'vball')) { h3.hidden = true; }
     else if (h3 && typeof Renderer !== 'undefined' && typeof document !== 'undefined') {
       const stage = document.getElementById('stage');
       const sr = stage?.getBoundingClientRect?.();
@@ -777,12 +1103,46 @@ const Bag = {
     const pt = (lat, dy, fwd) => [x + lat * cs + fwd * sn, y + dy, v - lat * sn + fwd * cs];
     r.rise = 0;
     if (id === 'coffee') {
-      r.bar(pt(0, .038, -.072), pt(0, .040, -.038), .036, [.90, .86, .77], .036);
-      r.bar(pt(0, .040, -.040), pt(0, .044, .016), .043, [.58, .38, .22], .043);
-      r.bar(pt(0, .044, .014), pt(0, .046, .048), .045, [.92, .88, .79], .045);
-      r.bar(pt(0, .046, .046), pt(0, .047, .062), .050, [.17, .15, .14], .050);
-      r.bar(pt(0, .047, .060), pt(0, .047, .072), .043, [.22, .20, .19], .043);
-      r.bar(pt(-.010, .072, .074), pt(.010, .072, .074), .007, [.15, .13, .12], .007);
+      const m = this.coffeeMeta || {}, type = m.cupType || 'paper';
+      if (type === 'paper') {
+        r.bar(pt(0, .036, -.052), pt(0, .040, .036), .030, [.84, .15, .14], .040);
+        r.bar(pt(0, .040, .034), pt(0, .041, .046), .042, [.95, .94, .91], .042);
+      } else if (type === 'water') {
+        r.bar(pt(0, .036, -.052), pt(0, .040, .036), .030, [.95, .95, .94], .040);
+        r.bar(pt(0, .040, .034), pt(0, .041, .046), .042, [.97, .97, .96], .042);
+      } else if (type === 'espresso') {
+        r.orb(...pt(-.02, .008, .04), .050, .008, [.94, .94, .92], .050, h);
+        r.bar(pt(0, .032, -.028), pt(0, .034, .022), .028, [.96, .96, .94], .034);
+      } else if (type === 'mug') {
+        r.bar(pt(0, .040, -.052), pt(0, .042, .044), .040, [.93, .91, .87], .042);
+        r.bar(pt(0, .041, -.016), pt(0, .041, .006), .0425, [.18, .20, .24], .0425);
+      } else {
+        r.bar(pt(0, .038, -.072), pt(0, .040, -.038), .036, [.90, .86, .77], .036);
+        r.bar(pt(0, .040, -.040), pt(0, .044, .016), .043, [.58, .38, .22], .043);
+        r.bar(pt(0, .044, .014), pt(0, .046, .048), .045, [.92, .88, .79], .045);
+        if (!m.lidPopped) {
+          r.bar(pt(0, .046, .046), pt(0, .047, .062), .050, [.17, .15, .14], .050);
+          r.bar(pt(0, .047, .060), pt(0, .047, .072), .043, [.22, .20, .19], .043);
+        }
+      }
+      return;
+    }
+    if (id === 'racket') {
+      r.bar(pt(0, .025, -.32), pt(0, .025, -.16), .018, [.16, .14, .13], .016);
+      r.bar(pt(0, .025, -.16), pt(0, .025, .06), .008, [.86, .28, .18], .007);
+      let prev = null;
+      for (let i = 0; i <= 14; i++) {
+        const a = (i / 14) * PI * 2;
+        const cur = pt(cos(a) * .095, .025, .19 + sin(a) * .125);
+        if (prev) r.bar(prev, cur, .007, [.14, .15, .17], .007);
+        prev = cur;
+      }
+      r.orb(...pt(.12, .03, -.06), .026, .026, [.95, .95, .93], .026, h);
+      return;
+    }
+    if (id === 'vball') {
+      r.orb(...pt(0, .11, 0), .11, .11, [.95, .92, .82], .11, h);
+      r.bar(pt(-.09, .13, .05), pt(.09, .09, .05), .015, [.16, .42, .78], .015);
       return;
     }
     if (id === 'card') {

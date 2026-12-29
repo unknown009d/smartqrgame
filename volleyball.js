@@ -110,10 +110,10 @@ const Volleyball = {
     this.queueBy = p || null;
   },
 
-  gatherAndStart(w, caller) {
+  gatherAndStart(w, caller, pickup = false) {
     if (typeof Badminton === 'undefined') return false;
     const m = typeof Sky !== 'undefined' ? Sky.shown() : 720;
-    if (!Badminton.windowOf(m) || (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .3) || (typeof Sky !== 'undefined' && Sky.powerOff())) return false;
+    if ((!pickup && !Badminton.windowOf(m)) || (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .3) || (typeof Sky !== 'undefined' && Sky.powerOff())) return false;
     if (!Badminton.ready) Badminton.init();
     Badminton.volleyOn = true;
     const vslots = Badminton.volleySlots();
@@ -127,16 +127,17 @@ const Volleyball = {
       }
       p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Own.place.ground(p.x, p.v, .2);
     }
-    return this.startMatch(w, caller);
+    return this.startMatch(w, caller, pickup);
   },
 
-  startMatch(w, inviter) {
+  startMatch(w, inviter, pickup = false, orig = null) {
     if (!w || !Own.on || Own.L?.base !== 'nielit' || Haunt.on || w.f !== 0) return false;
     const m = typeof Sky !== 'undefined' ? Sky.shown() : 720;
-    if (typeof Badminton === 'undefined' || !Badminton.windowOf(m) || (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .3) || (typeof Sky !== 'undefined' && Sky.powerOff())) return false;
+    if (typeof Badminton === 'undefined' || (!pickup && !Badminton.windowOf(m)) || (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .3) || (typeof Sky !== 'undefined' && Sky.powerOff())) return false;
     if (!Badminton.ready) Badminton.init();
     if (Badminton.play) Badminton.endMatch('closed');
     if (this.play) return true;
+    if (typeof Bag !== 'undefined' && Bag.has('vball')) Bag.drop('vball');
 
     Badminton.volleyOn = true;
     const pool = [];
@@ -149,6 +150,10 @@ const Volleyball = {
     const dipu = Badminton.activeFolkPlayer('Dipu', 'badmDipu');
     const useDipu = dipu && (inviter === dipu || random() < .35);
     const active = [];
+    if (inviter && !pool.includes(inviter) && inviter !== dipu) {
+      inviter.off = false; inviter.sit = false; inviter.path = null;
+      active.push(inviter);
+    }
     if (useDipu) active.push(dipu);
     const sorted = pool.filter(p => p !== inviter).sort((a, b) => (a.watch ? 1 : 0) - (b.watch ? 1 : 0));
     if (inviter && pool.includes(inviter) && !active.includes(inviter)) active.push(inviter);
@@ -184,6 +189,9 @@ const Volleyball = {
     w.y = Own.place.ground(w.x, w.v, .2);
 
     this.play = {
+      pickup: !!pickup,
+      invited: inviter || null,
+      invitedOrig: orig || null,
       mates, opps, npcs: [...mates, ...opps], watchers,
       score: [0, 0], pointTo: 7, serverSide: 1,
       ball: {
@@ -271,6 +279,15 @@ const Volleyball = {
       } else if (p.id === 'vs_wait') {
         p.hx = this.WAIT_SPOT[0]; p.hv = this.WAIT_SPOT[1]; p.hh = -1.15; p.side = 0;
       }
+      if (p._courtWalk) {
+        if (pl.invitedOrig) Object.assign(p, pl.invitedOrig);
+        p._courtWalk = false;
+      } else if (typeof Folk !== 'undefined' && Folk.all?.includes(p)) {
+        p.at = ''; p.path = null; p.legs = null; p.go = 0;
+      } else if (pl.pickup) { p.leaving = true; p.wp = 0; p.pairOff = (random() - .5) * .6; }
+    }
+    if (pl.pickup && typeof Badminton !== 'undefined') {
+      Badminton.pickupCleanup = [...(Badminton.pickupCleanup || []), ...pl.npcs.filter(p => p.leaving && !Folk.all?.includes(p))];
     }
   },
 
@@ -690,7 +707,7 @@ const Volleyball = {
     const ok = Folk.here && !Haunt.on && dry && !(typeof Sky !== 'undefined' && Sky.powerOff());
     const win = ok ? Badminton.windowOf(m) : '';
     const wrapping = ok && Badminton.isWrapping(m);
-    if (!ok || !win || wrapping || w.f !== 0) { this.endMatch('closed'); return; }
+    if (!ok || (!pl.pickup && (!win || wrapping)) || w.f !== 0) { this.endMatch('closed'); return; }
 
     if (hypot(w.x - this.CX, w.v - this.CV) > 13.5) {
       pl.offCourtT += dt;
@@ -1070,7 +1087,7 @@ const Volleyball = {
     r.rise = 0;
     for (const p of [...pl.npcs, ...pl.watchers]) {
       if (p.off) continue;
-      if (p.id === 'Dipu') continue; // Dipu is drawn by Folk.draw with Volleyball.how(p)
+      if (typeof Folk !== 'undefined' && Folk.all?.includes(p)) continue; // Drawn by Folk.draw with Volleyball.how(p)
       const hw = this.how(p);
       Photos.figure(r, p.x, p.y + (p.jumpY || 0), p.v, p.look, {h: p.h, gait: p.gait, go: p.go, ...(hw || {})});
     }

@@ -13,7 +13,20 @@ body.paused.menu #pause{opacity:0;visibility:hidden;backdrop-filter:none}
 #pause .menu{width:min(390px,100%);padding:44px 48px 40px;gap:4px}#pause .menu h2{margin-bottom:20px}
 #pause .menu:has(button:hover) button:focus:not(:hover){color:inherit}#pause .menu:has(button:hover) button:focus:not(:hover)::before{clip-path:inset(-20% 110% -20% -10%)}
 #pause .menu button{justify-self:start;min-width:210px;min-height:54px;padding:4px 16px;margin-left:-8px;font-size:28px;line-height:1.2;font-weight:600}
-#pause :is(.map,.controls){grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:30px 36px}#pause :is(.map,.controls) h2{font-size:42px}
+#pause :is(.map,.controls,.settings){grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:30px 36px}#pause :is(.map,.controls,.settings) h2{font-size:42px}
+#pause .settings{width:min(560px,100%)}
+#pause .settings-list{grid-column:1/-1;display:grid;gap:14px;margin-top:8px}
+#pause .set-row{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:8px 18px}
+#pause .set-row>span{font-size:18px;font-weight:600;color:var(--ink)}
+#pause .seg{display:flex;flex-wrap:wrap;gap:6px 14px}
+#pause .seg button{min-height:40px;padding:4px 12px;font-size:18px;font-weight:600}
+#pause .seg button:focus:not(:hover):not([aria-pressed=true]){color:var(--ink)}
+#pause .seg button:focus:not(:hover):not([aria-pressed=true])::before{clip-path:inset(-20% 110% -20% -10%)}
+#pause .seg button:focus-visible:not([aria-pressed=true]){outline:2.5px solid var(--brand);outline-offset:2px}
+#pause .set-note{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;border-top:1px solid var(--line);margin-top:10px;padding-top:14px;font-size:15.5px;color:var(--soft)}
+#pause .set-note[hidden]{display:none}
+#pause .set-note button{min-height:40px;padding:4px 14px;font-size:16.5px;font-weight:600;color:#fff}
+#pause .set-note button::before{clip-path:inset(-20% -10%)}
 #pause .back{width:44px;padding:0;display:grid;place-items:center}#pause .back::before{inset:5px 2px}
 #pause .controls>p{grid-column:1/-1;margin:0;font-size:18px;line-height:1.4}#pause .controls{width:min(560px,100%)}#pause dl{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:9px;font-size:18px;margin:10px 0 6px}#pause dt{flex:0 0 170px}#pause dl div{display:flex}.touch #pause dl::before{display:block}body:not(.touch) #pause dl::before{content:none}
 #pause .map{width:min(1240px,100%);height:min(780px,calc(100dvh - 2*clamp(12px,4vh,40px)));justify-self:center;grid-template:auto minmax(0,1fr)/44px 210px minmax(0,1fr)}
@@ -23,6 +36,6 @@ body.paused.menu #pause{opacity:0;visibility:hidden;backdrop-filter:none}
 /* Cream paper by day, dark paper at night: the hour over the campus says which */
 #pause.dusk{color-scheme:dark}
 @media(max-width:900px) and (orientation:portrait){
- #pause{padding:12px}#pause .menu{width:100%;padding:32px 28px}#pause .map{height:auto;padding:20px 16px;grid-template:auto auto 44dvh auto/44px 1fr}#pause nav{grid-column:1/-1;justify-self:start;padding-left:8px}#pause canvas{grid-column:1/-1;grid-row:3}#pause .rooms{grid-column:1/-1;grid-row:4}#pause .rooms button{min-height:44px}
+ #pause{padding:12px}#pause .menu{width:100%;padding:32px 28px}#pause .settings{width:100%;padding:26px 24px}#pause .set-row{grid-template-columns:1fr;gap:4px}#pause .map{height:auto;padding:20px 16px;grid-template:auto auto 44dvh auto/44px 1fr}#pause nav{grid-column:1/-1;justify-self:start;padding-left:8px}#pause canvas{grid-column:1/-1;grid-row:3}#pause .rooms{grid-column:1/-1;grid-row:4}#pause .rooms button{min-height:44px}
 }
-@media(max-height:560px){#pause{padding:10px 16px}#pause .menu{padding:18px 40px}#pause h2{font-size:34px}#pause .menu h2{margin-bottom:6px}#pause .menu button{min-height:44px;font-size:21px}#pause :is(.map,.controls){padding:16px 28px;gap:4px 12px}#pause :is(.map,.controls) h2{font-size:28px}#pause .map{height:calc(100dvh - 20px)}}
+@media(max-height:560px){#pause{padding:10px 16px}#pause .menu{padding:18px 40px}#pause h2{font-size:34px}#pause .menu h2{margin-bottom:6px}#pause .menu button{min-height:44px;font-size:21px}#pause :is(.map,.controls,.settings){padding:16px 28px;gap:4px 12px}#pause :is(.map,.controls,.settings) h2{font-size:28px}#pause .settings-list{gap:8px}#pause .seg button{min-height:36px;font-size:16px}#pause .map{height:calc(100dvh - 20px)}}

@@ -11,6 +11,25 @@ const Desk = {
     }
     this.apps.addEventListener('pointerdown', e => { if (document.body.classList.contains('raised')) e.stopPropagation(); });
     document.getElementById('home')?.addEventListener('pointerdown', e => { if (document.body.classList.contains('raised')) e.stopPropagation(); });
+    // Ensure Home screen app icons & SmartQrNav button fire reliably on coarse touchscreens
+    const homeEl = document.getElementById('home');
+    if (homeEl) {
+      let hTap = null;
+      homeEl.addEventListener('pointerdown', e => {
+        const btn = e.target.closest('#icons button, #open');
+        if (!btn || e.pointerType === 'mouse' || !document.body.classList.contains('raised')) return;
+        hTap = {btn, id: e.pointerId, x: e.clientX, y: e.clientY};
+      }, true);
+      homeEl.addEventListener('pointerup', e => {
+        if (!hTap || hTap.id !== e.pointerId) return;
+        const t = hTap; hTap = null;
+        if (hypot(e.clientX - t.x, e.clientY - t.y) <= 16) {
+          e.preventDefault(); e.stopPropagation();
+          t.btn.click();
+        }
+      }, true);
+      homeEl.addEventListener('pointercancel', () => { hTap = null; }, true);
+    }
     // Ensure Back/header buttons fire reliably on coarse touchscreens even with slight thumb jitter
     let bTap = null;
     this.apps.addEventListener('pointerdown', e => {
@@ -136,7 +155,7 @@ Before you go home: charger!`,
   copy(from, c) { const s = max(c.width / from.width, c.height / from.height), w = from.width * s, h = from.height * s; c.getContext('2d').drawImage(from, (c.width - w) / 2, (c.height - h) / 2, w, h); },
   /** One look from x, v at height y, along h; [q.night]; [q.lamp]: with a light in the hand; [q.who]: draws whoever is there. */
   shoot(q, c) {
-    const s = Own.scene, gl = s.gl, W = c.width, H = c.height, y = Own.ys[q.f || 0]; if (gl.canvas.width < W || gl.canvas.height < H) return false; const cam = Renderer.camera(q.x, q.y, q.v, q.h, q.p || 0, q.fov || 1.05, W / H, 0, 0, .1, 260), keep = [Haunt.give, s.ink, Sky.day]; cam.look = s.sunAt.slice(); const lift = y;
+    const s = Own.scene, gl = s.gl, W = c.width, H = c.height, y = Own.ys[q.f || 0]; if (gl.canvas.width < W || gl.canvas.height < H) return false; const cam = Renderer.camera(q.x, q.y, q.v, q.h, q.p || 0, q.fov || 1.05, W / H, 0, 0, .1, 260), keep = [Haunt.give, s.ink, Sky.day]; cam.look = q.look ? q.look.slice() : s.sunAt.slice(); const lift = y;
     Haunt.give = (gl, u) => { for (const k of ['fire', 'blue', 'red', 'her', 'guide']) if (u[k]) gl.uniform4f(u[k], 0, 0, 0, 0); if (u.dread) gl.uniform4f(u.dread, q.night ? .85 : 0, q.night ? .12 : 1, q.lamp || 0, 1); if (u.beam) { gl.uniform3fv(u.beam, cam.f); gl.uniform3fv(u.beamAt, [cam.eye[0], cam.eye[1] + lift, cam.eye[2]]); } }; s.ink = null; Sky.day = q.night ? Sky.made(-15, 300, 60) : Sky.made(30, 170, 660);
     try { s.draw(cam, W, H, {people: r => { r.rise = 0; q.who?.(r, y); r.rise = 0; }, hide: Haunt.person, codes: false, day: true, mist: q.night ? .02 : .005, lift}); } finally { [Haunt.give, s.ink, Sky.day] = keep; } const g = c.getContext('2d'); g.drawImage(gl.canvas, 0, gl.canvas.height - H, W, H, 0, 0, W, H);
     if (q.hud) q.hud(g, W, H);
@@ -150,6 +169,10 @@ Before you go home: charger!`,
     plug_night: () => (typeof Trap !== 'undefined' && Trap.plugShot?.(true)) || {f: 2, x: -9.6, v: 9.3, y: 1.7, h: 1.6, night: true, lamp: .5},
     badminton: () => Desk.badmFrame(2.4, true),
     volleyball: () => Desk.volleyFrame(2.4, true),
+    coffee: () => Desk.coffeeFrame(16.0, true),
+    hradhe_room: () => Desk.hradheRoomFrame(2.2, true),
+    hradhe_seminar: () => Desk.hradheSeminarFrame(2.2, true),
+    hradhe_stage: () => Desk.hradheStageFrame(2.2, true),
   },
   behind(late) { const [x, v] = Lore.mine; return {x: x + .55, v: v + (v > 4.5 ? .85 : -.9), y: 2.35 + .45, h: atan2(-1.1, v > 4.5 ? -.9 : .9), p: .62, fov: 1.25, who: r => { Photos.figure(r, x, Own.place.ground(x + .9, v, .6), v, Desk.YOU, {h: -PI / 2, sit: true}); if (late) Photos.figure(r, x - 2.6, .45, v + (v > 4.5 ? -1.2 : 1.2), Photos.LEAD, {h: atan2(2.6, v > 4.5 ? 1.2 : -1.2)}); }}; },
   /** Called with every picture of the game, before it is drawn. */
@@ -167,7 +190,7 @@ Before you go home: charger!`,
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   },
   video(k, of) {
-    const long = {corridor: 27, road: 40, app: 34, badminton: 30, volleyball: 30, live: 60}[k];
+    const long = {corridor: 27, road: 40, app: 34, badminton: 30, volleyball: 30, coffee: 28, hradhe_room: 26, hradhe_seminar: 24, hradhe_stage: 28, live: 60}[k];
     const fmtT = s => `${floor(s / 60)}:${String(floor(s % 60)).padStart(2, '0')}`;
     const c = h_('canvas', {width: 640, height: 360, role: 'img', 'aria-label': Web.VIDEOS[k].t}), done = h_('i'), sub = h_('p');
     const prog = h_('div', {class: 'p-prog'}, h_('div', {class: 'line'}, done));
@@ -176,7 +199,7 @@ Before you go home: charger!`,
     const fsBtn = h_('button', {type: 'button', class: 'fs-btn', 'aria-label': 'Fullscreen (F)', title: 'Fullscreen (F)'}, icon('full', 17));
     const bar = h_('div', {class: 'p-bar'}, prog, h_('div', {class: 'p-ctrl'}, playBtn, timeEl, fsBtn));
     const box = h_('div', {class: 'player'}, c, sub, Web.VIDEOS[k].live ? h_('em', {}, 'LIVE') : null, h_('span', {class: 'go'}, icon('play', 44)), bar);
-    this.vid = {k, c, of, box, playBtn, timeEl, fsBtn, fmtT, t: 0, due: 0, play: true, long, done, sub, words: {corridor: [[1, 'Rana: Is it on?'], [4, 'Dipu: It’s only a corridor.'], [8, 'Rana: Then you go first.'], [13, 'Dipu: Did you leave that door open?'], [17, 'Rana: Which door?'], [20.4, 'Rana: …Dipu.'], [22.6, 'Dipu: Run. Run!']], app: [[1, '“Good morning! Where would you like to go?”'], [6, '“The gate is right in front of you.”'], [16, '“Keep to the left. The way is clear.”'], [28, '“Somebody is behind you.”']], badminton: [[0.5, 'Dipu: Quick guide to playing on the XIELIT west court.'], [4.2, 'Tap Space for soft drops, hold for power clears, look up for high lobs.'], [8.5, 'High shuttle? Press Left Click or F for Slow-Mo Smash!'], [12.0, 'Hit Space or Click right on the golden ring for a blazing smash.'], [16.2, 'Ball dropping wide? Sprint toward it (Shift+WASD) and press Space (or B/Circle) to Dive Save!'], [20.0, 'Low balls automatically trigger clutch Slow-Mo if Focus is ready.'], [23.8, 'Press Right Click or V for 360 spins, figure-8s and shuttle bounces.'], [27.0, 'Walk to the sideline or press B to hand over your racket.']], volleyball: [[0.5, 'Dipu: North grass court 3v3 — forgiving campus rules, 4th touch faults.'], [4.2, 'Tap Space to bump or set to a teammate; hold Space for deeper serves.'], [8.5, 'Teammate sets near the net? Left Click or F for Jump Spike QTE!'], [12.0, 'Close to the tape against a spike? Press Smash to Roof Block!'], [16.2, 'Ball dropping wide? Sprint toward it (Shift+WASD) and press Space (or B/Circle) for a Dive Dig!'], [20.0, 'Low falling balls trigger clutch Slow-Mo when Focus is ready.'], [23.8, 'Right Click or V spins the ball before serving.'], [27.0, 'Walk to the sideline watcher or press B to sub out.']], live: [[9, '(somebody comes in)'], [40, '(nobody has gone out)']], road: []}[k]};
+    this.vid = {k, c, of, box, playBtn, timeEl, fsBtn, fmtT, t: 0, due: 0, play: true, long, done, sub, words: {corridor: [[1, 'Rana: Is it on?'], [4, 'Dipu: It’s only a corridor.'], [8, 'Rana: Then you go first.'], [13, 'Dipu: Did you leave that door open?'], [17, 'Rana: Which door?'], [20.4, 'Rana: …Dipu.'], [22.6, 'Dipu: Run. Run!']], app: [[1, '“Good morning! Where would you like to go?”'], [6, '“The gate is right in front of you.”'], [16, '“Keep to the left. The way is clear.”'], [28, '“Somebody is behind you.”']], badminton: [[0.5, 'Dipu: Quick guide to playing on the XIELIT west court.'], [4.2, 'Tap Space for soft drops, hold for power clears, look up for high lobs.'], [8.5, 'High shuttle? Press Left Click or F for Slow-Mo Smash!'], [12.0, 'Hit Space or Click right on the golden ring for a blazing smash.'], [16.2, 'Ball dropping wide? Sprint toward it (Shift+WASD) and press Space (or B/Circle) to Dive Save!'], [20.0, 'Low balls automatically trigger clutch Slow-Mo if Focus is ready.'], [23.8, 'Press Right Click or V for 360 spins, figure-8s and shuttle bounces.'], [27.0, 'Walk to the sideline or press B to hand over your racket.']], volleyball: [[0.5, 'Dipu: North grass court 3v3 — forgiving campus rules, 4th touch faults.'], [4.2, 'Tap Space to bump or set to a teammate; hold Space for deeper serves.'], [8.5, 'Teammate sets near the net? Left Click or F for Jump Spike QTE!'], [12.0, 'Close to the tape against a spike? Press Smash to Roof Block!'], [16.2, 'Ball dropping wide? Sprint toward it (Shift+WASD) and press Space (or B/Circle) for a Dive Dig!'], [20.0, 'Low falling balls trigger clutch Slow-Mo when Focus is ready.'], [23.8, 'Right Click or V spins the ball before serving.'], [27.0, 'Walk to the sideline watcher or press B to sub out.']], coffee: [[0.5, 'Tuli: Top-floor espresso bar — just aim at the real props and use them.'], [4.0, 'Pick a roast bag first: Xtarbuks, Xestle, or Xontinental. Pour into the grinder.'], [8.0, 'The grinder shakes and lets off light roast smoke while grinding fresh.'], [11.5, 'Dose into the chrome portafilter, tamp flat on the mat, then lock 45° into the group head.'], [15.5, 'Choose your cup: Espresso, Ceramic Mug, or Takeaway. Hit the Shot Button.'], [19.5, '9-bar pressure climbs — twin honey-brown streams pour with rising steam.'], [22.8, 'Purge the steam wand or froth milk in the steel pitcher.'], [25.4, 'Tip: stumble with a ceramic mug and it shatters. Knock out the spent puck.']], hradhe_room: [[0.8, 'Hradhe: Mic check… one, two.'], [18.5, 'Hradhe: Hope you liked it!']], hradhe_seminar: [[0.8, 'Hradhe: Let me test this once…'], [18.0, 'Hradhe: Okay, sound is good.']], hradhe_stage: [[0.8, 'Host: Please welcome Hradhe!'], [18.5, 'Hradhe: Thank you everyone!']], live: [[9, '(somebody comes in)'], [40, '(nobody has gone out)']], road: []}[k]};
     const v = this.vid;
     bar.onclick = e => e.stopPropagation();
     prog.onpointerdown = e => {
@@ -253,6 +276,227 @@ Before you go home: charger!`,
   clip_live(t) { return {...this.behind(t > 9), night: false}; },
   clip_badminton(t) { return this.badmFrame(t, false); },
   clip_volleyball(t) { return this.volleyFrame(t, false); },
+  clip_coffee(t) { return this.coffeeFrame(t, false); },
+  coffeeFrame(t, thumb = false) {
+    const calm = typeof Haunt !== 'undefined' && Haunt.calm;
+    const tuliLook = (typeof Folk !== 'undefined' && Folk.CAST?.find(p => p.id === 'Tuli')?.look) || {hair: 'long', skin: '#c48f62', c: '#6e3a4c', wear: 'kurta', she: true, wide: .86};
+    const phase = t < 9.5 ? 0 : t < 15.0 ? 1 : t < 22.5 ? 2 : 3;
+    const labels = ['1. Beans & Grinder Smoke', '2. Dose, Tamp & Lock 45°', '3. Cup & 9-Bar Pour', '4. Steam Wand & Milk'];
+    const cx = phase === 0 ? -20.05 : phase === 1 ? -19.62 : phase === 2 ? -19.12 : -18.92;
+    const cv = phase === 0 ? 11.42 : phase === 1 ? 11.46 : 11.38;
+    const tx = phase === 0 ? -20.52 : phase === 1 ? -19.86 : phase === 2 ? -19.56 : -19.38;
+    const camH = atan2(tx - cx, 12.66 - cv);
+    const px = phase === 0 ? -20.88 : phase === 1 ? -20.28 : phase === 2 ? -19.98 : -18.82;
+    const pv = 11.96;
+    const pHead = atan2(tx - px, 12.66 - pv);
+    return {
+      f: 2, x: cx, v: cv, y: 1.50, h: camH, p: -.18, fov: .92,
+      who: (r, yBase) => {
+        const by = yBase + .86;
+        // Three branded bean pouches (Xtarbuks, Xestle, Xontinental)
+        for (const [bx, bv, col, acc] of [[-21.02, 12.70, [.09, .36, .24], [.95, .95, .92]], [-20.86, 12.74, [.62, .14, .13], [.90, .74, .34]], [-20.70, 12.70, [.30, .17, .10], [.86, .62, .20]]]) {
+          r.cube(bx, by, bv, .105, .19, .062, PI, col);
+          r.cube(bx, by + .19, bv, .108, .022, .026, PI, acc);
+        }
+        // Grinder fill, shake & roast smoke in phase 0
+        const gx = -20.44, gv = 12.76;
+        const gVib = (phase === 0 && !calm) ? sin(t * 58) * .006 : 0;
+        if (phase === 0) {
+          r.orb(gx + gVib, by + .33, gv + .01, .064, .042, [.14, .07, .032]);
+          if (!calm) {
+            r.cube(gx + gVib * 1.4, by + .01, gv - .01, .185, .21, .215, PI, [.18, .19, .21]);
+            for (let i = 0; i < 6; i++) {
+              const ph = (t * 1.8 + i * .17) % 1;
+              r.orb(gx + sin(t * 4 + i * 2) * .045, by + .18 + ph * .34, gv - .12 - ph * .05, .026 + ph * .038, .022 + ph * .02, [.78, .73, .66]);
+            }
+          }
+        }
+        // Tamping mat, tamper & portafilter (mat in phase 0/1, locked 45° in phase 2/3)
+        const mx = -20.14, mv = 12.66, tax = -20.02, tav = 12.62, gpx = -19.59, gpv = 12.56;
+        r.cube(mx + .06, by, mv, .26, .008, .18, PI, [.11, .11, .13]);
+        const tampDip = (phase === 1 && !calm) ? max(0, sin(t * 4)) * .045 : 0;
+        r.bar([tax, by + .008 + tampDip, tav], [tax, by + .024 + tampDip, tav], .028, [.72, .74, .78], .028);
+        r.bar([tax, by + .024 + tampDip, tav], [tax, by + .095 + tampDip, tav], .014, [.36, .20, .12], .022);
+        if (phase <= 1) {
+          r.bar([mx, by + .012, mv], [mx, by + .044, mv], .032, [.78, .80, .82], .035);
+          r.bar([mx + .03, by + .028, mv], [mx + .13, by + .024, mv - .08], .013, [.11, .11, .13], .010);
+          r.orb(mx, by + (phase === 1 ? .040 : .052), mv, .029, phase === 1 ? .008 : .018, [.14, .07, .032]);
+        } else {
+          r.bar([gpx, by + .21, gpv], [gpx, by + .242, gpv], .038, [.78, .80, .82], .040);
+          r.bar([gpx + .005, by + .22, gpv - .03], [gpx + .01, by + .205, gpv - .16], .014, [.11, .11, .13], .011);
+        }
+        // Physical cups on rack (Espresso, Mug, Takeaway)
+        for (const [id, cupX, cupV] of [['espresso', -19.16, 12.62], ['mug', -19.01, 12.62], ['takeaway', -18.86, 12.62]]) {
+          if (phase >= 2 && id === 'mug') continue;
+          if (id === 'espresso') {
+            r.bar([cupX, by, cupV], [cupX, by + .008, cupV], .044, [.92, .92, .90], .050);
+            r.bar([cupX, by + .005, cupV], [cupX, by + .058, cupV], .024, [.96, .96, .94], .033);
+          } else if (id === 'mug') {
+            r.bar([cupX, by, cupV], [cupX, by + .095, cupV], .034, [.93, .91, .87], .039);
+            r.bar([cupX, by + .035, cupV], [cupX, by + .055, cupV], .037, [.18, .20, .24], .038);
+          } else {
+            r.bar([cupX, by, cupV], [cupX, by + .112, cupV], .030, [.91, .87, .78], .041);
+            r.bar([cupX, by + .032, cupV], [cupX, by + .078, cupV], .035, [.56, .35, .20], .038);
+            r.bar([cupX, by + .110, cupV], [cupX, by + .124, cupV], .044, [.16, .14, .13], .042);
+          }
+        }
+        // Placed mug under group head + twin honey-brown pour streams + steam (phase 2+)
+        if (phase >= 2) {
+          const mx2 = gpx, mv2 = gpv - .01, gy = by + .102;
+          r.bar([mx2, gy + .004, mv2], [mx2, gy + .095, mv2], .032, [.93, .91, .87], .040);
+          r.bar([mx2, gy + .035, mv2], [mx2, gy + .055, mv2], .036, [.18, .20, .24], .037);
+          const fill = phase === 2 ? cl((t - 15.0) / 6.5, .15, 1) : 1;
+          r.bar([mx2, gy + .012 + .079 * fill, mv2], [mx2, gy + .016 + .079 * fill, mv2], .032, phase === 3 ? [.78, .66, .52] : [.16, .08, .04], .034);
+          if (phase === 2) {
+            for (const ox of [-.013, .013]) r.bar([mx2 + ox, by + .210, mv2], [mx2 + ox, by + .115, mv2], .0036, [.24, .11, .05], .0028);
+          }
+          if (!calm) {
+            for (let i = 0; i < 4; i++) {
+              const ph = (t * 1.6 + i * .25) % 1;
+              r.orb(mx2 + sin(t * 3 + i * 2) * .022, gy + .095 + ph * .24, mv2, .016 + ph * .026, .014 + ph * .014, [.94, .93, .91]);
+            }
+          }
+        }
+        // Milk pitcher & billowing white steam wand jet (phase 3)
+        const wx = -19.40, wv = 12.52;
+        if (phase === 3) {
+          r.bar([wx, by + .065, wv - .01], [wx, by + .155, wv - .01], .038, [.74, .76, .80], .034);
+          if (!calm) {
+            for (let i = 0; i < 8; i++) {
+              const ph = (t * 3.4 + i / 8) % 1;
+              r.orb(wx + sin(i * 2.1 + t * 5) * .032, by + .095 + ph * .22, wv - ph * .09, .022 + ph * .050, .020 + ph * .030, [.95, .94, .92]);
+            }
+          }
+        } else {
+          r.bar([-19.32, by, 12.66], [-19.32, by + .10, 12.66], .038, [.74, .76, .80], .034);
+        }
+        // Top-floor presenter (Tuli) standing off-center demonstrating the machine
+        const arms = s => s > 0
+          ? [[.12, 1.05 + (calm ? 0 : sin(t * 2.5) * .03), .34], [.22, 1.12, .14]]
+          : [[-.18, .98, .22], [-.24, 1.10, .08]];
+        Photos.figure(r, px, yBase, pv, tuliLook, {h: pHead, arms});
+      },
+      hud: thumb ? null : (g, W, H) => {
+        g.save();
+        g.fillStyle = 'rgba(28,18,12,0.74)';
+        g.beginPath(); g.roundRect(W * .035, H * .045, W * .44, H * .082, 8); g.fill();
+        g.fillStyle = '#f5dfb0'; g.font = `600 ${round(H * .034)}px "Segoe UI", system-ui, sans-serif`; g.textBaseline = 'middle';
+        g.fillText(`3RD FLOOR BAR · ${labels[phase]}`, W * .055, H * .086);
+        g.restore();
+      },
+    };
+  },
+  clip_hradhe_room(t) { return this.hradheRoomFrame(t, false); },
+  clip_hradhe_seminar(t) { return this.hradheSeminarFrame(t, false); },
+  clip_hradhe_stage(t) { return this.hradheStageFrame(t, false); },
+  hradheLook() { return (typeof Folk !== 'undefined' && Folk.CAST?.find(p => p.id === 'Hradhe')?.look) || {hair: 'short', skin: '#b67d50', c: '#2e7d6e', wear: 'shirt', legs: '#2c4670', shoes: 'sport', tuck: true, roundGlasses: true, wide: 1.16, chubby: true, tall: -.35}; },
+  drawMic(r, x, y, v, h, stand = false) {
+    const sn = sin(h), cs = cos(h);
+    if (stand) {
+      r.bar([x, y, v], [x, y + 1.32, v], .012, [.16, .16, .18]);
+      r.orb(x, y + .02, v, .14, .016, [.14, .14, .16], .14, h);
+    }
+    const hx = x + .08 * cs + .27 * sn, hy = y + 1.28, hv = v - .08 * sn + .27 * cs;
+    r.bar([hx, hy - .08, hv], [hx, hy + .07, hv], .015, [.15, .15, .17]);
+    r.orb(hx, hy + .095, hv, .026, .030, [.56, .58, .62], .026, h);
+  },
+  hradheRoomFrame(t) {
+    const sway = sin(t * 2.3) * .26;
+    const tx = 200, tv = 198.29, ty = 1.62;
+    const px = 200, pv = 199.38;
+    const micBob = sin(t * 2.3) * .025;
+    const handX = -.20 + sin(t * 2.3) * .06;
+    const handY = 1.06 + sin(t * 4.6) * .07;
+    const mouth = .18 + .52 * abs(sin(t * 5.6)) * (.65 + .35 * sin(t * 1.7));
+    return {
+      f: 0, x: 200 + (Haunt.calm ? 0 : sin(t * .4) * .06), v: 200.85, y: 1.48, h: PI, p: .02, fov: .92, look: [200, 199],
+      who: r => {
+        // Plain warm cream home room backdrop (isolated away from campus buildings & shadow map edges)
+        r.cube(tx, -.04, 199.7, 7.0, .08, 3.6, 0, [.80, .75, .68]);
+        r.cube(tx, 0, 198.2, 7.0, 3.8, .12, 0, [.94, .90, .84]);
+        r.cube(tx - 3.4, 0, 199.7, .12, 3.8, 3.6, 0, [.90, .86, .80]);
+        r.cube(tx + 3.4, 0, 199.7, .12, 3.8, 3.6, 0, [.90, .86, .80]);
+        r.cube(tx, 0, 198.27, 7.0, .10, .04, 0, [.42, .36, .30]);
+        // Wall-mounted TV bezel + dark violet screen panel (1.76 x 0.90)
+        r.cube(tx, ty - .52, tv, 1.90, 1.04, .06, 0, [.09, .09, .12]);
+        r.cube(tx, ty - .45, tv + .035, 1.76, .90, .012, 0, [.13, .06, .24]);
+        // Smoothly revolving violet/indigo/magenta screensaver strictly inside 1.76 x 0.90 bounds
+        const glow = Offering.glow(r.gl, 'wax');
+        const ang = t * 1.45;
+        const orbs = [
+          [.56, .24, 1.0, .13, [.62, .26, 1.18]],
+          [.46, .20, -1.2, .11, [.86, .38, 1.12]],
+          [.32, .16, 1.6, .095, [.42, .24, 1.16]],
+        ];
+        for (let i = 0; i < orbs.length; i++) {
+          const [ax, ay, spd, rad, col] = orbs[i];
+          for (let j = 0; j < 2; j++) {
+            const a = ang * spd + i * 2.1 + j * PI;
+            const rx = ax * cos(a);
+            const ry = ay * sin(a * 1.3 + j * .7);
+            r.orb(tx + rx, ty + ry, tv + .046 + i * .002, rad, rad * .82, col, .010, 0, glow);
+          }
+        }
+        // Two smooth counter-rotating elliptical wave ribbons (well clear of the bezel)
+        for (let k = 0; k < 2; k++) {
+          const dir = k ? -1 : 1, ax = k ? .58 : .44, ay = k ? .22 : .18, n = 16;
+          for (let i = 0; i < n; i++) {
+            const a0 = ang * .85 * dir + i * (PI * 2 / n) + k * .5;
+            const a1 = a0 + (PI * 2 / n) * .96;
+            r.bar([tx + cos(a0) * ax, ty + sin(a0) * ay, tv + .044 + k * .003], [tx + cos(a1) * ax, ty + sin(a1) * ay, tv + .044 + k * .003], k ? .012 : .009, k ? [.74, .42, 1.24] : [.56, .28, 1.12], k ? .012 : .009, glow);
+          }
+        }
+        // Hradhe singing actively with smooth sway, shoulder groove, and animated left hand
+        const arms = s => s > 0 ? [[.08, 1.26 + micBob, .26], [.24, 1.10, .10]] : [[handX, handY, .26], [-.25, 1.12, .06]];
+        Photos.figure(r, px, 0, pv, this.hradheLook(), {h: 0, face: sway, lean: .03 + sin(t * 2.3) * .035, squint: true, mouth, arms});
+        this.drawMic(r, px, micBob, pv, 0, false);
+      },
+      hud: null,
+    };
+  },
+  hradheSeminarFrame(t) {
+    const sway = sin(t * 2.2) * .22;
+    const px = -8.35, pv = 14.75;
+    const mouth = .20 + .48 * abs(sin(t * 5.2));
+    return {
+      f: 2, x: -4.95, v: 14.75 + (Haunt.calm ? 0 : sin(t * .35) * .22), y: 1.56, h: -PI / 2, p: .02, fov: .96,
+      who: (r, yBase) => {
+        const y = yBase + .18;
+        const arms = s => s > 0 ? [[.08, 1.26 + sin(t * 2.2) * .02, .27], [.24, 1.10, .11]] : [[-.22 + sin(t * 2.2) * .05, 1.05 + sin(t * 4.4) * .06, .24], [-.26, 1.14, .06]];
+        Photos.figure(r, px, y, pv, this.hradheLook(), {h: PI / 2, face: sway, lean: .02 + sin(t * 2.2) * .03, squint: true, mouth, arms});
+        this.drawMic(r, px, y, pv, PI / 2, true);
+      },
+      hud: null,
+    };
+  },
+  hradheStageFrame(t) {
+    const sway = sin(t * 2.3) * .24;
+    const sx = 8.0, sv = -38.0;
+    const mouth = .24 + .46 * abs(sin(t * 5.6));
+    return {
+      x: sx + (Haunt.calm ? 0 : sin(t * .5) * .35), v: sv - 4.4, y: 1.55, h: 0, p: -.08, fov: .98, night: true, lamp: .95, look: [sx, sv],
+      who: r => {
+        const glow = Offering.glow(r.gl, 'wax');
+        // Simple outdoor wooden stage deck + glowing backdrop lights
+        r.cube(sx, 0, sv, 5.4, .42, 3.2, 0, [.24, .16, .11]);
+        r.cube(sx, .42, sv + 1.52, 5.2, 2.5, .10, 0, [.16, .12, .24]);
+        for (let i = -2; i <= 2; i++) {
+          const lx = sx + i * 1.05;
+          const col = i % 2 ? [1.25, .72, .30] : [.78, .44, 1.32];
+          r.orb(lx, 2.68, sv + 1.40, .14, .14, col, .14, 0, glow);
+        }
+        const arms = s => s > 0 ? [[.08, 1.26 + sin(t * 2.3) * .02, .27], [.24, 1.10, .10]] : [[-.24 + sin(t * 2.3) * .06, 1.12 + sin(t * 4.6) * .06, .25], [-.25, 1.15, .04]];
+        Photos.figure(r, sx, .42, sv, this.hradheLook(), {h: PI, face: sway, lean: .03 + sin(t * 2.3) * .03, squint: true, mouth, arms});
+        this.drawMic(r, sx, .42, sv, PI, true);
+        // Cheering crowd silhouettes in front of stage
+        for (const [dx, dv, k] of [[-1.6, -2.5, 0], [-.7, -2.8, 1], [.3, -2.6, 2], [1.4, -2.7, 3]]) {
+          const bob = max(0, sin(t * 4.5 + k)) * .06;
+          Photos.figure(r, sx + dx, bob, sv + dv, {hair: 'short', skin: '#2a2220', c: '#1f232b', wear: 'shirt', legs: '#181b22', tall: .35 + (k % 2) * .25}, {h: 0});
+        }
+      },
+      hud: null,
+    };
+  },
   volleyFrame(t, thumb = false) {
     const dipuLook = {hair: 'short', skin: '#b4784a', c: '#2e6a7c', wear: 'shirt', legs: '#2b3242', tall: .55};
     const stuLook = {hair: 'curly', skin: '#c18556', c: '#b84b36', wear: 'shirt', legs: '#26303d', tall: .5};
@@ -623,8 +867,11 @@ Before you go home: charger!`,
     return h_('i', {class: 'wa-init', style: `width:${size}px;height:${size}px;background:hsl(${name.length * 53 % 360} 36% 42%)`}, name[0]);
   },
   chatKeys() {
-    const base = ['group', 'pintu', 'joy', 'mampi', 'dipu', 'ma', 'ngin', 'self'];
-    return this.chats?.unknown?.log?.length ? ['unknown', ...base] : base;
+    const base = ['group', 'pintu', 'joy', 'mampi', 'dipu'];
+    const tail = ['ma', 'ngin', 'self'];
+    const extra = Object.keys(this.chats || {}).filter(k => !base.includes(k) && !tail.includes(k) && k !== 'unknown');
+    const all = [...base, ...extra, ...tail];
+    return this.chats?.unknown?.log?.length ? ['unknown', ...all] : all;
   },
   resetNightChats() {
     for (const k of ['plug_day', 'plug_night', 'big_plug_day', 'big_plug_night']) this.shots.delete(k);
@@ -706,7 +953,7 @@ Before you go home: charger!`,
         status: g.out ? 'removed' : 'Assistant, Bikram, Boss, Joy, Mampi, Officer, Rupa, You',
         about: g.out ? 'You are no longer a member of this group.' : 'Official campus announcements and reminders. Only admins can send messages.',
         log: g.log,
-        unread: g.out ? 0 : 1,
+        unread: g.out ? 0 : (g.unread ?? 1),
         typing: false,
         canSend: false,
       };
@@ -745,8 +992,45 @@ Before you go home: charger!`,
     this.msgSound(true);
     this.syncChats();
   },
+  ensureNpcChat(npcId, name, role = 'XIELIT Staff') {
+    const map = {Joy: 'joy', Mampi: 'mampi', Pintu: 'pintu', Dipu: 'dipu'};
+    if (map[npcId]) return map[npcId];
+    const key = String(npcId || name).toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const chats = this.ensureChats();
+    if (!chats[key]) {
+      chats[key] = {
+        name: name || npcId, role, about: role, status: 'online', online: true,
+        canSend: true, unread: 0, typing: false, pending: null, replyIdx: 0,
+        storyChips: null, cards: null, log: [],
+        chips: ['Sorry!', 'Coming right now', 'My bad'],
+        replies: [['Just throw it in the bin next time.', ['Will do']], ['Okay.', null]],
+      };
+    }
+    return key;
+  },
+  pushNpcDm(npcId, name, text, opts = {}) {
+    const k = this.ensureNpcChat(npcId, name, opts.role);
+    const c = this.ensureChats()[k]; if (!c) return k;
+    const viewing = (this.waDesk && this.waDesk.active === k && !this.wins?.get('chats')?.away) || (this.app === 'chats' && this.activeChat === k);
+    this.pushFrom(k, text, {chips: opts.chips, notify: true});
+    if (!viewing && opts.ping !== false) this.ping(c.name, text, k, true);
+    return k;
+  },
+  pushGroup(sender, text, opts = {}) {
+    const g = this.group(); if (g.out) return false;
+    g.log.push([sender, this.nowTime(), text]);
+    const viewing = (this.waDesk?.active === 'group' && !this.wins?.get('chats')?.away) || (this.app === 'chats' && this.activeChat === 'group');
+    if (!viewing) {
+      g.unread = (g.unread || 0) + 1;
+      if (opts.ping !== false) this.ping('XIELIT Official Group', `${sender}: ${text}`, 'group', true);
+    }
+    this.msgSound(true);
+    this.syncChats();
+    return true;
+  },
   totalUnread() {
-    let n = this.group().out ? 0 : 1;
+    const g = this.group();
+    let n = g.out ? 0 : (g.unread ?? 1);
     for (const c of Object.values(this.ensureChats())) n += c.unread || 0;
     return n;
   },
@@ -885,7 +1169,7 @@ Before you go home: charger!`,
       W.active = k;
       W.infoOpen = false;
       const m = this.chatMeta(k);
-      if (k !== 'group') m.unread = 0;
+      if (k !== 'group') m.unread = 0; else this.group().unread = 0;
       const log = W.log = h_('div', {class: 'log'});
       const infoBar = h_('div', {class: 'wa-info', hidden: true},
         h_('b', {}, m.name),
@@ -932,7 +1216,7 @@ Before you go home: charger!`,
   /** Other gossip on every visit, always the same end. */
   group() {
     if (this.chat) return this.chat; const pick = (a, n) => a.map(q => [random(), q]).sort((x, y) => x[0] - y[0]).slice(0, n).map(q => q[1]), day = [['Rupa', '09:41', 'Good morning all. Bus is late.'], ['Officer', '09:58', 'Whoever took my stapler.'], ['Mr. Saha', '10:12', 'Yearbook 2019 is overdue. Since 2019.'], ['Joy', '10:20', 'who’s bringing biscuits'], ['Mampi', '10:21', 'you ate them'], ['Dipu', '10:44', 'biometric machine rejected me 4 times. I am officially a ghost now'], ['Guard', '10:46', 'Who parked sideways behind the blue hatchback? Move it.'], ['Pintu', '10:52', 'Morning all, everything fine na? Anyone going for tea in ten mins?'], ['Rupa', '11:05', 'Please don’t write in the register after six.'], ['Assistant', '11:30', 'Meeting. Please be quiet on the second floor.'], ['Tuli', '12:10', 'coffee. anyone. please'], ['Joy', '12:18', 'samosa vs kachori: reply below (wrong answers removed)'], ['Officer', '12:31', 'The blue lamp is broken again. We need it.'], ['Bikram', '12:32', 'wrong group'], ['Officer', '12:32', null]], odd = [['Assistant', 'Yesterday', 'Measurements received. Jacket fits.'], ['Assistant', 'Yesterday', null], ['Officer', 'Yesterday', 'does he know?'], ['Joy', 'Yesterday', null], ['Mr. Saha', 'Yesterday', 'It was a good year. It’s always a good year.'], ['~ unknown', 'Yesterday', '03:03'], ['Guard', 'Yesterday', 'one came in, nobody went out'], ['Rupa', 'Yesterday', null]];
-    return this.chat = {out: false, i: 0, t: 0, log: [['', 'Yesterday', 'Assistant changed the group’s picture'], ...pick(odd, 4), ['Assistant', 'Yesterday', '#frame'], ['Assistant', 'Yesterday', 'This year’s. One seat to go.'], ['Joy', 'Yesterday', null], ...pick(day, 6).sort((a, b) => a[1] < b[1] ? -1 : 1)], next: [[3.5, 'Officer 2', 'when is the ritual?'], [4.2, 'Officer 2', null, true], [2.4, 'Rupa', 'This is the big group!!'], [3, 'Rupa', null, true], [2.6, 'Bikram', 'they’re online'], [2.4, 'Bikram', null, true], [2.2, '', pick(['Assistant removed you', 'Officer removed you', 'Joy removed you', 'Rupa removed you'], 1)[0]]]};
+    return this.chat = {out: false, unread: 1, i: 0, t: 0, log: [['', 'Yesterday', 'Assistant changed the group’s picture'], ...pick(odd, 4), ['Assistant', 'Yesterday', '#frame'], ['Assistant', 'Yesterday', 'This year’s. One seat to go.'], ['Joy', 'Yesterday', null], ...pick(day, 6).sort((a, b) => a[1] < b[1] ? -1 : 1)], next: [[3.5, 'Officer 2', 'when is the ritual?'], [4.2, 'Officer 2', null, true], [2.4, 'Rupa', 'This is the big group!!'], [3, 'Rupa', null, true], [2.6, 'Bikram', 'they’re online'], [2.4, 'Bikram', null, true], [2.2, '', pick(['Assistant removed you', 'Officer removed you', 'Joy removed you', 'Rupa removed you'], 1)[0]]]};
   },
   chatting(dt) {
     // 1. Live 1-on-1 typing & replies
@@ -947,6 +1231,23 @@ Before you go home: charger!`,
         if (viewing) this.msgSound(true);
         else c.unread = (c.unread || 0) + 1;
         this.syncChats();
+      }
+    }
+    // 3. Occasional daytime ambient campus texts so Xhatsapp feels alive
+    if (Own.on && !(typeof Haunt !== 'undefined' && Haunt.on) && !this.on && (this.ambientCount || 0) < 3) {
+      if (this.ambientChatT === undefined) this.ambientChatT = 150 + random() * 90;
+      if ((this.ambientChatT -= dt) <= 0) {
+        this.ambientChatT = 190 + random() * 110;
+        const pool = [
+          ['Joy', 'Joy', 'samosas are out in canteen, run'],
+          ['Mampi', 'Mampi', 'biometric rejected my thumb 5 times again'],
+          ['Pintu', 'Pintu', 'bro coming for tea or still debugging?'],
+          ['Dipu', 'Dipu', 'wind died down, west court is free'],
+        ];
+        const idx = this.ambientCount || 0;
+        this.ambientCount = idx + 1;
+        const pick_ = pool[idx % pool.length];
+        this.pushNpcDm(pick_[0], pick_[1], pick_[2]);
       }
     }
     // 2. Group script
@@ -1000,7 +1301,7 @@ Before you go home: charger!`,
     const log = h_('div', {class: 'log'});
     this.activeChat = k; this.chipBox = null; this.cardsBox = null; this.foot = null;
     if (k === 'group') {
-      const g = this.group(), hd = this.head('XIELIT Official Group', () => this.chatList(box), g.out ? '' : 'Assistant, Bikram, Boss, Joy, Mampi, Officer, Rupa, You');
+      const g = this.group(); g.unread = 0; const hd = this.head('XIELIT Official Group', () => this.chatList(box), g.out ? '' : 'Assistant, Bikram, Boss, Joy, Mampi, Officer, Rupa, You');
       this.headSub = hd.querySelector('small');
       this.foot = h_('footer', {});
       box.replaceChildren(hd, log, this.foot);

@@ -31,14 +31,54 @@ const Pause = {
     else if (k === 'arrowdown' || k === 'arrowup' || k === 'tab') { e.preventDefault(); const d = k === 'arrowup' || e.shiftKey ? -1 : 1; all[(i + d + all.length) % all.length]?.focus(); }
     else if (this.page === 'map' && (k === 'arrowleft' || k === 'arrowright')) { e.preventDefault(); const t = this.floors(), n = t.indexOf(this.f) + (k === 'arrowleft' ? -1 : 1); if (t[n] !== undefined) this.floor(t[n], true); }
     else if (this.page === 'controls' && (k === 'arrowleft' || k === 'arrowright')) { e.preventDefault(); Controls.step(k === 'arrowleft' ? -1 : 1); }
+    else if (this.page === 'settings' && (k === 'arrowleft' || k === 'arrowright')) {
+      const row = document.activeElement?.closest?.('.seg');
+      if (row) { e.preventDefault(); const bs = [...row.querySelectorAll('button')], j = bs.indexOf(document.activeElement); bs[(j + (k === 'arrowright' ? 1 : -1) + bs.length) % bs.length]?.focus(); }
+    }
   },
   show(page, from) {
     this.page = page; this.over = null; const s = this.sheet, el = this.make; s.className = page; s.replaceChildren();
     if (page === 'menu') {
-      const items = [['go', 'Go on', () => { Touch.full(); this.close(); }], ...(typeof Bag !== 'undefined' ? [['bag', 'Bag', () => { this.close(false); Bag.open(); }]] : []), ['map', 'Map', () => this.show('map')], ['sound', '', b => { this.w.sound(); say(b); }], ['light', `Lite graphics: ${typeof LIGHT !== 'undefined' && LIGHT ? 'On' : 'Off'}`, () => { try { localStorage.setItem('sim-light', typeof LIGHT !== 'undefined' && LIGHT ? '0' : '1'); } catch {} location.reload(); }], ...(Touch.on && (Gyro.has || Gyro.kept || Gyro.asks) ? [['gyro', Gyro.kept ? 'Gyro blocked' : Gyro.on ? 'Gyro on' : 'Gyro off', b => { if (Gyro.kept) { this.show('gyro'); return; } Gyro.set(!Gyro.on); b.textContent = Gyro.on ? 'Gyro on' : 'Gyro off'; }]] : []), ['controls', 'Controls', () => this.show('controls')], ['leave', 'Leave', () => location.reload()]], say = b => { b.textContent = Voice.on ? 'Sound on' : 'Sound off'; };
+      const items = [['go', 'Go on', () => { Touch.full(); this.close(); }], ...(typeof Bag !== 'undefined' ? [['bag', 'Bag', () => { this.close(false); Bag.open(); }]] : []), ['map', 'Map', () => this.show('map')], ['sound', '', b => { this.w.sound(); say(b); }], ['settings', 'Settings', () => this.show('settings')], ...(Touch.on && (Gyro.has || Gyro.kept || Gyro.asks) ? [['gyro', Gyro.kept ? 'Gyro blocked' : Gyro.on ? 'Gyro on' : 'Gyro off', b => { if (Gyro.kept) { this.show('gyro'); return; } Gyro.set(!Gyro.on); b.textContent = Gyro.on ? 'Gyro on' : 'Gyro off'; }]] : []), ['controls', 'Controls', () => this.show('controls')], ['leave', 'Leave', () => location.reload()]], say = b => { b.textContent = Voice.on ? 'Sound on' : 'Sound off'; };
       s.append(el('h2', 'Paused')); for (const [id, t, on] of items) { const b = el('button', t); b.onclick = () => on(b); b.onpointerenter = () => b.focus({preventScroll: true}); b.dataset.id = id; if (id === 'sound') say(b); s.append(b); } s.querySelector(`[data-id=${from || 'go'}]`).focus({preventScroll: true}); return;
     }
-    s.append(el('button', '', () => this.show('menu', page), {className: 'back', ariaLabel: 'Back', innerHTML: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>'}), el('h2', page === 'map' ? 'Map' : page === 'gyro' ? 'Gyro' : 'Controls'));
+    s.append(el('button', '', () => this.show('menu', page), {className: 'back', ariaLabel: 'Back', innerHTML: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>'}), el('h2', page === 'map' ? 'Map' : page === 'gyro' ? 'Gyro' : page === 'settings' ? 'Settings' : 'Controls'));
+    if (page === 'settings') {
+      const list = el('div', '', null, {className: 'settings-list'});
+      const note = el('div', '', null, {className: 'set-note', hidden: true});
+      const noteTxt = el('span', 'Graphics quality applies after reload.');
+      const reloadBtn = el('button', 'Apply & reload', () => location.reload());
+      note.append(noteTxt, reloadBtn);
+      const syncNote = () => { note.hidden = typeof Gfx === 'undefined' || !Gfx.needsReload(); };
+      const rows = [
+        ['quality', 'Graphics', [['low', 'Low'], ['med', 'Medium'], ['high', 'High']]],
+        ['dist', 'Draw distance', [['short', 'Short'], ['med', 'Medium'], ['far', 'Far']]],
+        ['fov', 'View (POV)', [['short', 'Short'], ['med', 'Normal'], ['wide', 'Wide']]],
+        ['crowd', 'Crowd', [['story', 'Story only'], ['low', 'Low'], ['normal', 'Normal']]],
+      ];
+      for (const [key, label, opts] of rows) {
+        const row = el('div', '', null, {className: 'set-row'});
+        const seg = el('div', '', null, {className: 'seg', role: 'group', ariaLabel: label});
+        for (const [val, txt] of opts) {
+          const b = el('button', txt, () => {
+            if (typeof Gfx === 'undefined') return;
+            Gfx.set(key, val);
+            for (const q of seg.querySelectorAll('button')) q.setAttribute('aria-pressed', q.dataset.val === Gfx[key]);
+            syncNote();
+            this.at = performance.now();
+          });
+          b.dataset.val = val;
+          b.setAttribute('aria-pressed', typeof Gfx !== 'undefined' && Gfx[key] === val);
+          seg.append(b);
+        }
+        row.append(el('span', label), seg);
+        list.append(row);
+      }
+      syncNote();
+      s.append(list, note);
+      (s.querySelector('.seg button[aria-pressed="true"]') || s.querySelector('.seg button'))?.focus({preventScroll: true});
+      return;
+    }
     if (page === 'gyro') { s.className = 'controls gyro'; for (const t of Gyro.HOW()) s.append(el('p', t)); s.focus({preventScroll: true}); return; }
     if (page === 'controls') { Controls.mount(s); s.focus({preventScroll: true}); return; }
     const c = this.canvas = el('canvas', ''), late = this.late = this.w.late(); s.classList.toggle('late', late); s.append(el('nav', ''), el('div', '', null, {className: 'rooms'}), c); this.spots ??= this.find();
