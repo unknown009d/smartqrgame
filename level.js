@@ -17,8 +17,8 @@ const WALL_STYLES = {
   tinted: {name: 'Tinted glass, nothing to see behind it', t: .06, c: [.24, .50, .49], k: 'solid', grid: [1.05, 1]},
   lining: {name: 'Wood panelling, for a wall', t: .024, c: [.68, .41, .19], planks: .26},
   woodpanel: {name: 'Dark teak wood panelling', t: .10, c: [.43, .24, .12], k: 'teak', planks: .46},
-  low: {name: 'Low wall', t: .2, h: 1, c: [.93, .88, .80]}, parapet: {name: 'Roof edge', t: .24, h: .8, c: [.86, .74, .56], cap: [.52, .22, .16]}, boundary: {name: 'Boundary wall', t: .22, h: 1.9, c: [.92, .88, .76], cap: [.52, .22, .16]},
-  fence: {name: 'Iron fence', t: .06, h: 1.7, c: [.14, .16, .18]}, rail: {name: 'Railing', t: .06, h: 1, c: [.66, .70, .72]}, hedge: {name: 'Hedge', t: .6, h: .8, c: [.26, .44, .18]}, jungle: {name: 'Jungle, on the right of the line', t: .4, h: 9, c: [.20, .36, .15]}, kerb: {name: 'Kerb, striped', t: .28, h: .22, c: [.86, .74, .26]}, kerb2: {name: 'Kerb, white', t: .24, h: .22, c: [.94, .93, .90]},
+  low: {name: 'Low wall', t: .2, h: 1, c: [.93, .88, .80]}, parapet: {name: 'Roof edge', t: .24, h: .8, c: [.86, .74, .56], cap: [.52, .22, .16]}, boundary: {name: 'Boundary wall', t: .22, h: 1.85, c: [.93, .91, .86], cap: [.80, .79, .75]},
+  fence: {name: 'Iron fence', t: .06, h: 1.7, c: [.14, .16, .18]}, rail: {name: 'Railing', t: .06, h: 1, c: [.66, .70, .72]}, hedge: {name: 'Hedge', t: .6, h: .8, c: [.26, .44, .18]}, jungle: {name: 'Jungle, on the right of the line', t: .4, h: 9, c: [.20, .36, .15]}, kerb: {name: 'Kerb, striped', t: .28, h: .22, c: [.82, .81, .77]}, kerb2: {name: 'Kerb, white', t: .24, h: .22, c: [.94, .93, .90]},
 };
 /** What can lie on the ground or on a floor. */
 const GROUNDS = {
@@ -132,7 +132,7 @@ function buildStorey(L, f, ys) {
         const n = max(1, round(l / 2.2)); for (let i = 0; i <= n; i++) kit.b(0, y0, l * i / n, .06, tall, .06, c); const hs = w.k === 'fence' ? [.12, tall - .16] : [.1, .4, .68, tall - .05]; for (const q of hs) kit.box(-.02, 0, .02, l, y0 + q, y0 + q + .045, c);
         if (w.k === 'fence') for (let q = .16; q < l; q += .16) { kit.quad([-.008, y0 + .1, q], [.008, y0 + .1, q], [.008, y0 + tall, q], [-.008, y0 + tall, q], c); kit.quad([0, y0 + .1, q - .008], [0, y0 + .1, q + .008], [0, y0 + tall, q + .008], [0, y0 + tall, q - .008], c); } stop(0, l, y0, y0 + tall); return;
       }
-      if (w.k === 'kerb' || w.k === 'kerb2') { const n = w.k === 'kerb' ? max(1, round(l / .9)) : 1; for (let i = 0; i < n; i++) kit.box(-t / 2, l * i / n, t / 2, l * (i + 1) / n, y0 - .02, y0 + tall, i % 2 && n > 1 ? [.19, .21, .24] : c); stop(0, l, y0, y0 + tall, true); return; }
+      if (w.k === 'kerb' || w.k === 'kerb2') { const n = w.k === 'kerb' ? max(1, round(l / .9)) : 1; for (let i = 0; i < n; i++) kit.box(-t / 2, l * i / n, t / 2, l * (i + 1) / n, y0 - .02, y0 + tall, i % 2 && n > 1 ? [.26, .27, .29] : c); stop(0, l, y0, y0 + tall, true); return; }
       if (w.k === 'jungle') { { let n = w.seed; if (n) Leaves.id = n % 8; Leaves.jungle(kit, l, y0, n ? () => (n = n * 16807 % 2147483647) / 2147483647 : luck); } solids.push({x: w.a[0], v: w.a[1], c: cos(h), s: sin(h), x1: 0, x2: 13, v1: -.4, v2: l + .4, y1: y0, y2: y0 + 9, step: false, mat: 'foliage'}); return; }
       if (w.k === 'hedge') { const n = max(1, round(l / .5)); for (let i = 0; i < n; i++) { const q = .97 + .03 * luck(), r = c.map(z => z * (.95 + .10 * luck())); kit.taper(0, y0, l * (i + .5) / n, t, l / n + .04, t * .84, l / n, tall * q, r); } stop(0, l, y0, y0 + tall); return; }
       let run = (a, z, lo, up) => { if (z - a < .005 || up - lo < .005) return; const m = S.low ? cl(y0 + S.low, lo, up) : lo, part = (p, q, c) => { if (q - p > .005) kit.box(-t / 2, a, t / 2, z, p, q, c, mat, see ? c : c.map(q => q * .55), see ? mat : 0); }; part(lo, m, S.lowc); part(m, up, c); if (w.in && !see) kit.box(-t / 2 - .008, a, -t / 2 + .02, z, lo, up, colour(w.in), w.inM ? (STUFF[w.inM]?.[1] || 0) : 0); stop(a, z, lo, up); };
@@ -149,7 +149,31 @@ function buildStorey(L, f, ys) {
       if (see && k !== 'mirror') { b.at(w.a[0], 0, w.a[1], h, 0, 0, () => { const n = max(1, round(l / (S.bars ? 1.1 : 1.5))), m = S.bar || (S.bars ? [.60, .62, .62] : [.30, .36, .38]), open = gapsIn(L, w, gaps);
         for (const q of S.bars || []) { let from = 0; for (const g of [...open.filter(g => g[2] < q && g[3] > q).sort((a, b) => a[0] - b[0]), [l, l]]) { if (g[0] > from) b.box(-.03, from, .03, g[0], y0 + q, y0 + q + .06, m); from = max(from, g[1]); } } for (const q of [y0, hi - .05]) b.box(-.03, 0, .03, l, q, q + .05, m); for (let i = 0; i <= n; i++) { const q = l * i / n, g = open.find(g => q > g[0] - .04 && q < g[1] + .04 && g[2] < .3), lo = g ? min(hi, y0 + g[3]) : y0; b.b(0, lo, q, .05, hi - lo, .05, m); } if (S.foot) { let from = 0; for (const g of [...open.filter(g => g[2] < .1).sort((a, b) => a[0] - b[0]), [l, l]]) { if (g[0] > from) b.box(-.09, from, .09, g[0], y0, y0 + S.foot, [.23, .30, .28]); from = max(from, g[1]); } } }); }
       if (w.band) kit.box(-t / 2 - .16, e0 - .1, t / 2 + .16, e1 + .1, hi - .22, hi, [.52, .22, .16]);
-      if (S.cap) kit.box(-t / 2 - .06, e0 - .06, t / 2 + .06, e1 + .06, hi, hi + .12, S.cap); if (w.k === 'boundary') for (let q = 5; q < l - 2; q += 7) for (const s of w.out ? [w.out] : [-1, 1]) { kit.b(s * t / 2, y0, q, .03, .95, 2.4, S.cap); kit.b(s * t / 2, y0 + .95, q, .03, .3, 1.3, S.cap); }
+      if (S.cap) kit.box(-t / 2 - .06, e0 - .06, t / 2 + .06, e1 + .06, hi, hi + .12, S.cap);
+      if (w.k === 'boundary') {
+        const iron = [.13, .14, .16], relief = [.56, .23, .17], topY = hi + .12, grillH = .68, spans = max(1, round(l / 4.8));
+        const bayW = l / spans, sides = w.out ? [w.out] : [-1, 1];
+        for (let i = 0; i <= spans; i++) {
+          const pz = l * i / spans;
+          kit.b(0, y0, pz, t + .16, tall + grillH + .14, .34, c);
+          kit.b(0, topY + grillH + .02, pz, t + .24, .09, .42, S.cap);
+        }
+        // Signature stepped terracotta relief motif centered in each bay on the outside face
+        if (bayW > 2.2) for (let i = 0; i < spans; i++) {
+          const mid = (i + .5) * bayW, w1 = min(2.4, bayW * .56), w2 = w1 * .62, w3 = w1 * .30;
+          for (const s of sides) {
+            kit.b(s * (t / 2 + .012), y0 + .08, mid, .03, .46, w1, relief);
+            kit.b(s * (t / 2 + .012), y0 + .54, mid, .03, .42, w2, relief);
+            kit.b(s * (t / 2 + .012), y0 + .96, mid, .03, .34, w3, relief);
+          }
+        }
+        for (const q of [.10, grillH - .05]) kit.box(-.022, e0, .022, e1, topY + q, topY + q + .04, iron);
+        for (let q = .28; q < l - .2; q += .28) {
+          kit.quad([-.008, topY + .08, q], [.008, topY + .08, q], [.008, topY + grillH + .02, q], [-.008, topY + grillH + .02, q], iron);
+          kit.quad([0, topY + .08, q - .008], [0, topY + .08, q + .008], [0, topY + grillH + .02, q + .008], [0, topY + grillH + .02, q - .008], iron);
+        }
+        stop(0, l, y0, y0 + tall + grillH + .12);
+      }
     });
   }
   const holes = f ? holesIn(L, f) : [], over = holesIn(L, f + 1);

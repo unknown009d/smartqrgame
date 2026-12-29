@@ -67,6 +67,10 @@ const Lore = {
     const [x, v] = this.mine, y = w.y; if (!w.f && !Sky.powerOff()) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
     if (!w.f) { const d = this.deskSpot(); if (d) { if (!this.noteHeld()) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(false)}); else if (Bag.held === 'note') try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Put note back', do: () => this.putNote()}); } const c = this.chargerSpot(); if (c) try_(c.x, c.v, y, 1.65, {p: [c.x, c.y + .08, c.v], text: 'Take your charger', do: () => { this.gotCharger = true; Folk.say(['', 'Got my charger. Nothing else to do here till morning.']); }}); }
     if (w.f === 1 && !Bag.has('coffee')) try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { if (Bag.takeCoffee) Bag.takeCoffee('paper', {fromBoss: false}); else Bag.take('coffee'); if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot. Now down to Tuli, before it isn’t.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});
+    if (!w.f) for (const o of Own.L.objects) if (o.m === 'shutter' && !o.o?.open && o.o?.locked && !o.f) {
+      const a = o.r * RAD, sx = o.x + sin(a) * .55, sv = o.v + cos(a) * .55;
+      try_(sx, sv, y, 2.3, {p: [o.x + sin(a) * .16, y + 1.15, o.v + cos(a) * .16], text: 'Open', do: () => Folk.say(['', 'Okay, that’s locked.'])});
+    }
     for (const p of this.papers || []) if (p.f === w.f && !(typeof Bag !== 'undefined' && Bag.hasPaper?.(p.n))) {
       const ox = p.hang ? p.x + sin(p.h) * .08 : p.x, ov = p.hang ? p.v + cos(p.h) * .08 : p.v;
       try_(ox, ov, p.hang ? w.y : p.y - .7, 1.75, {p: [p.x, p.y + .06, p.v], text: 'Pick up note', do: () => this.open(p)});
