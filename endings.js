@@ -313,6 +313,7 @@ const Endings = {
     Haunt.on = false; Haunt.k = 0; Haunt.reset();
     if (Own.place) Own.place.empty = false;
     Sky.choose(timeStr, true, false);
+    if (typeof Folk !== 'undefined') Folk.due = true;
     this.use?.hours?.();
     if (!keepPos) this.use?.startAgain?.();
     this.use?.syncGear?.();
@@ -977,7 +978,7 @@ const Endings = {
       Den.dark(dt_ < .25 ? 1 : dt_ < 1.65 ? 1 - sm((dt_ - .25) / 1.4) : dt_ > 14.6 ? sm((dt_ - 14.6) / 2.0) : 0);
       if (dt_ >= 16.6) {
         this.record('shift');
-        this.toMorning('06:45', '04:00 · SHIFT CHANGE');
+        this.toMorning('09:30', '09:30 · SHIFT CHANGE');
       }
       return;
     }
