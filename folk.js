@@ -1238,7 +1238,7 @@ const Folk = {
     ['Boss', 'You have a lot of nerve coming back here. Go.'],
     ['Assistant', 'Nothing to talk about. Move along, please.'],
   ],
-  bossBanLeft: 0, bossLastM: null, bossWarned: false, bossWarnedSaid: false, bossKickSoon: 0, bossFinalKickT: 0, bossStayKick: false, bossCupBan: false, bossLastKnock: -1,
+  bossBanLeft: 0, bossLastM: null, bossWarned: false, bossWarnedSaid: false, bossKickSoon: 0, bossFinalKickT: 0, bossStayKick: false, bossCupBan: false, bossKicking: false, bossLastKnock: -1,
   isBossBanned() { return this.bossBanLeft > 0; },
   bossDoors() {
     if (typeof Own === 'undefined' || !Own.place?.doors) return [];
@@ -1301,28 +1301,37 @@ const Folk = {
     }
   },
   kickFromBoss(w, finalThrow = false, fromCup = true) {
-    if (!w) return;
+    if (!w || this.bossKicking) return;
+    this.bossKicking = true;
     this.close();
     this.bossKickSoon = 0;
     this.bossFinalKickT = 0;
     this.bossStayKick = false;
     this.in_ = 0;
-    if (typeof Bag !== 'undefined') Bag.unequipAll?.({quiet: true});
+    const finish = () => {
+      if (typeof Bag !== 'undefined') Bag.unequipAll?.({quiet: true});
+      this.bossSfx('slam');
+      w.x = 8.25; w.v = 9.45; w.h = PI; w.f = 2;
+      w.y = Own.place.ground(8.25, 9.45, (Own.ys?.[2] ?? 7) + .6);
+      this.setBossLock(true);
+      this.bossBanLeft = 150; // 2.5 in-game hours
+      this.bossCupBan = !!fromCup;
+      this.bossLastM = Sky.shown();
+      if (finalThrow) {
+        this.say(1.15, ['Boss', 'Make sure he deserves that.'], .45, ['Assistant', 'Sure sir. Noted.']);
+      }
+      this.bossKicking = false;
+    };
     const blk = document.getElementById('black');
     if (blk && !Haunt.calm) {
-      blk.style.transition = 'opacity .12s';
+      blk.style.transition = 'opacity .16s ease-in';
       blk.style.opacity = '1';
-      setTimeout(() => { blk.style.transition = 'opacity .55s'; blk.style.opacity = '0'; }, 380);
-    }
-    this.bossSfx('slam');
-    w.x = 8.25; w.v = 9.45; w.h = PI; w.f = 2;
-    w.y = Own.place.ground(8.25, 9.45, (Own.ys?.[2] ?? 7) + .6);
-    this.setBossLock(true);
-    this.bossBanLeft = 150; // 2.5 in-game hours
-    this.bossCupBan = !!fromCup;
-    this.bossLastM = Sky.shown();
-    if (finalThrow) {
-      this.say(1.15, ['Boss', 'Make sure he deserves that.'], .45, ['Assistant', 'Sure sir. Noted.']);
+      setTimeout(() => {
+        finish();
+        setTimeout(() => { blk.style.transition = 'opacity .55s ease-out'; blk.style.opacity = '0'; }, 240);
+      }, 220);
+    } else {
+      finish();
     }
   },
   knockBossDoor() {
