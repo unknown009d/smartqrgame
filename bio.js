@@ -40,10 +40,22 @@ const Bio = {
     const k = this.keyOf(o);
     let st = this.states.get(k);
     if (!st) {
-      st = {tries: 0, needTries: 0, errIdx: 0, capIdx: -1, errMsg: '', failKind: '', phase: 'idle', agreed: false, idVal: '0313', exitTime: '', loadT: 0, loadDur: 0, spinT: 0, okT: 0, resetAt: 0, npc: false, x: o?.x ?? 0, v: o?.v ?? 0};
+      st = {tries: 0, needTries: 0, errIdx: 0, capIdx: -1, errMsg: '', failKind: '', phase: 'idle', agreed: false, idVal: '0313', exitTime: '', stampTime: '', respTime: '0.984', isClosing: false, loadT: 0, loadDur: 0, spinT: 0, okT: 0, resetAt: 0, npc: false, x: o?.x ?? 0, v: o?.v ?? 0};
       this.states.set(k, st);
     }
     return st;
+  },
+  fmt24Sec() {
+    if (typeof Haunt !== 'undefined' && Haunt.on) return '03:03:03';
+    const d = typeof Sky !== 'undefined' && Sky.date ? Sky.date() : new Date(2026, 11, 28, 9, 46, 34);
+    const p = n => String(n).padStart(2, '0');
+    return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  },
+  stampResult(st) {
+    const d = typeof Sky !== 'undefined' && Sky.date ? Sky.date() : new Date(2026, 11, 28, 9, 46, 34);
+    st.isClosing = !(typeof Haunt !== 'undefined' && Haunt.on) && d.getHours() >= 14;
+    st.stampTime = this.fmt24Sec();
+    st.respTime = (0.68 + random() * 0.72).toFixed(3);
   },
   pickNeed() {
     const r = random();
@@ -91,12 +103,13 @@ const Bio = {
       st.errIdx = next;
       st.phase = 'neterr';
       st.failKind = 'neterr';
+      this.stampResult(st);
       st.resetAt = resetAt;
     }
   },
   label(b) {
     const ph = this.stateOf(b?.o).phase;
-    if (ph === 'modal') return 'Ok proceed';
+    if (ph === 'modal') return 'OK';
     if (ph === 'caperr') return 'OK';
     if (ph === 'neterr' || ph === 'err2') return 'Try again';
     if (ph === 'load' || ph === 'ok') return 'Scanning…';
@@ -104,7 +117,7 @@ const Bio = {
   },
   resetState(st) {
     st.tries = 0; st.needTries = 0; st.errIdx = 0; st.capIdx = -1; st.errMsg = ''; st.failKind = '';
-    st.phase = 'idle'; st.agreed = false; st.exitTime = ''; st.npc = false;
+    st.phase = 'idle'; st.agreed = false; st.exitTime = ''; st.stampTime = ''; st.respTime = '0.984'; st.isClosing = false; st.npc = false;
     st.loadT = 0; st.loadDur = 0; st.spinT = 0; st.okT = 0; st.resetAt = 0;
   },
   npcScan(o) {
@@ -124,7 +137,7 @@ const Bio = {
     if (!o || this.touch || (typeof Sky !== 'undefined' && Sky.powerOff())) return;
     const st = this.stateOf(o);
     if (!st.npc && st.phase !== 'idle') return;
-    st.npc = true; st.agreed = true; st.phase = 'modal'; st.exitTime = this.fmt12(false); st.resetAt = 2.0;
+    st.npc = true; st.agreed = true; st.phase = 'modal'; st.exitTime = this.fmt12(false); this.stampResult(st); st.resetAt = 2.0;
   },
   press(b, w) {
     if (!b || (typeof Sky !== 'undefined' && Sky.powerOff())) return;
@@ -207,16 +220,9 @@ const Bio = {
         if (st.okT <= 0) {
           st.phase = 'modal';
           st.exitTime = this.fmt12(false);
+          this.stampResult(st);
           st.resetAt = 20;
-          if (typeof Folk !== 'undefined') {
-            Folk.know?.add('biometric');
-            if (!this.said) {
-              this.said = true;
-              if (!Folk.now && !Folk.lines?.length && !Folk.with) {
-                Folk.say?.(['', '“Special Night Shift”… “Goodbye”?']);
-              }
-            }
-          }
+          if (typeof Folk !== 'undefined') Folk.know?.add('biometric');
         }
         continue;
       }
@@ -235,7 +241,7 @@ const Bio = {
     const id = this.keyOf(o), st = this.stateOf(o), nowStr = this.fmt12(true);
     const spin = !dead && st.phase === 'load' ? Math.floor(st.spinT * 8) % 12 : 0;
     const detail = st.phase === 'neterr' ? st.errIdx : st.phase === 'caperr' ? st.capIdx : st.phase === 'err2' ? st.errMsg : '';
-    const sig = dead ? 'OFF' : `${st.npc ? 1 : 0}|${st.phase}|${st.agreed ? 1 : 0}|${st.idVal}|${nowStr}|${st.exitTime}|${spin}|${st.tries}|${detail}`;
+    const sig = dead ? 'OFF' : `${st.npc ? 1 : 0}|${st.phase}|${st.agreed ? 1 : 0}|${st.idVal}|${nowStr}|${st.stampTime}|${st.respTime}|${st.isClosing ? 1 : 0}|${spin}|${st.tries}|${detail}`;
     let entry = this.texs.get(id);
     if (!entry) {
       const c = document.createElement('canvas');
@@ -534,73 +540,9 @@ const Bio = {
       return;
     }
 
-    // 4b. Varied matte inked vermilion error card (keeps intentional header overflow & raw parser fault box)
+    // 4b. Biometric error card: red double-ring cross, placeholder avatar (no face), red OK button
     if (st.phase === 'neterr') {
-      const err = this.ERRORS[st.errIdx % this.ERRORS.length];
-      g.fillStyle = 'rgba(22, 18, 14, 0.62)';
-      g.fillRect(0, 0, W, H);
-      const mx = 68, my = 144, mw = 376, mh = 438;
-      g.fillStyle = 'rgba(18, 14, 10, 0.56)';
-      g.fillRect(mx + 8, my + 10, mw, mh);
-      g.fillStyle = '#efe5d3';
-      g.fillRect(mx, my, mw, mh);
-
-      // Matte vermilion header bar — text intentionally overflows past the right edge
-      g.fillStyle = '#c22c24';
-      g.fillRect(mx, my, mw, 66);
-      g.fillStyle = '#971e18';
-      g.fillRect(mx, my + 58, mw, 8);
-      this.inkRect(g, mx, my, mw, mh, 3.4, ink, 61);
-      this.inkLine(g, mx, my + 66, mx + mw, my + 66, 2.4, ink, 62);
-      g.fillStyle = '#f5ede0';
-      g.font = `700 24.5px ${sans}`;
-      g.textAlign = 'left'; g.textBaseline = 'middle';
-      g.fillText(err.head, mx + 46, my + 33);
-
-      // Crimson "Goodbye" for the player only; generic "Scan failed" badge for NPCs
-      g.fillStyle = '#bd251d';
-      g.font = `700 30px ${sans}`;
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(st.npc ? 'Scan failed' : 'Goodbye', mx + mw / 2, 240);
-
-      // Inked double-bordered frame (player portrait only for player, generic X badge for NPCs)
-      this.inkRect(g, 182, 260, 148, 148, 2.6, ink, 64);
-      g.strokeStyle = '#b4a58c'; g.lineWidth = 1.6;
-      g.strokeRect(186, 264, 140, 140);
-      if (st.npc) {
-        g.fillStyle = '#e6d8c3'; g.fillRect(188, 266, 136, 136);
-        g.save(); g.strokeStyle = '#bd251d'; g.lineWidth = 9; g.lineCap = 'round';
-        g.beginPath(); g.arc(256, 334, 42, 0, PI * 2); g.stroke();
-        g.beginPath(); g.moveTo(238, 316); g.lineTo(274, 352); g.moveTo(274, 316); g.lineTo(238, 352); g.stroke();
-        g.restore();
-      } else {
-        this.drawPortrait(g, 188, 266, 136, 136);
-      }
-
-      // Entry time only
-      g.font = `500 20px ${sans}`;
-      g.textAlign = 'left'; g.textBaseline = 'middle';
-      g.fillStyle = '#241e18';
-      g.fillText('Entry time', 92, 456);
-      g.font = `700 22px ${sans}`;
-      g.textAlign = 'right';
-      g.fillStyle = '#267241';
-      g.fillText('9:43 am', mx + mw - 24, 456);
-
-      // Matte vermilion raw parser error box (intentional overlapping Hindi/English fault text)
-      g.fillStyle = '#c22c24';
-      g.fillRect(86, 496, 340, 72);
-      g.fillStyle = '#971e18';
-      g.fillRect(86, 561, 340, 7);
-      this.inkRect(g, 86, 496, 340, 72, 2.2, ink, 67);
-      g.fillStyle = '#f5ede0';
-      g.textAlign = 'left'; g.textBaseline = 'middle';
-      g.font = `500 14.5px ${sans}`;
-      g.fillText(err.hi1, 94, 514);
-      g.fillText(err.hi2, 94, 534);
-      g.font = `500 14px ${sans}`;
-      g.fillText(err.en1, 182, 537);
-      g.fillText(err.en2, 182, 556);
+      this.drawResultCard(g, W, H, st, true, sans);
       this.paintPatina(g, W, H);
       return;
     }
@@ -692,85 +634,131 @@ const Bio = {
       return;
     }
 
-    // 4d. "Special Night Shift" / "Goodbye" popup drawn in matte inked paper style
+    // 4d. Biometric success dialog matching reference: green double-ring tick, bilingual Opening/Closing, OK button & Response Time bar
     if (st.phase === 'modal') {
-      g.fillStyle = 'rgba(22, 18, 14, 0.62)';
-      g.fillRect(0, 0, W, H);
-      const mx = 68, my = 144, mw = 376, mh = 438;
-      g.fillStyle = 'rgba(18, 14, 10, 0.56)';
-      g.fillRect(mx + 8, my + 10, mw, mh);
-      g.fillStyle = '#efe5d3';
-      g.fillRect(mx, my, mw, mh);
-
-      // Matte campus green header bar
-      g.fillStyle = '#267241';
-      g.fillRect(mx, my, mw, 66);
-      g.fillStyle = '#1b522e';
-      g.fillRect(mx, my + 58, mw, 8);
-      this.inkRect(g, mx, my, mw, mh, 3.4, ink, 71);
-      this.inkLine(g, mx, my + 66, mx + mw, my + 66, 2.4, ink, 72);
-      g.fillStyle = '#f2eadc';
-      g.font = `700 26px ${sans}`;
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(st.npc ? 'Attendance Recorded' : 'Special Night Shift', mx + mw / 2, my + 33);
-
-      // "Goodbye" is ONLY for the player; NPCs see normal green "Accepted"
-      g.fillStyle = st.npc ? '#267241' : '#bd251d';
-      g.font = `700 30px ${sans}`;
-      g.fillText(st.npc ? 'Accepted' : 'Goodbye', mx + mw / 2, 240);
-
-      // Inked double-bordered frame (player portrait only for player, generic checkmark badge for NPCs)
-      this.inkRect(g, 182, 260, 148, 148, 2.6, ink, 74);
-      g.strokeStyle = '#b4a58c'; g.lineWidth = 1.6;
-      g.strokeRect(186, 264, 140, 140);
-      if (st.npc) {
-        g.fillStyle = '#dde9df'; g.fillRect(188, 266, 136, 136);
-        g.save(); g.strokeStyle = '#267241'; g.lineWidth = 10; g.lineCap = 'round'; g.lineJoin = 'round';
-        g.beginPath(); g.arc(256, 334, 42, 0, PI * 2); g.stroke();
-        g.beginPath(); g.moveTo(236, 335); g.lineTo(251, 350); g.lineTo(278, 319); g.stroke();
-        g.restore();
-      } else {
-        this.drawPortrait(g, 188, 266, 136, 136);
-      }
-
-      // Times
-      g.font = `500 20px ${sans}`;
-      g.textAlign = 'left'; g.textBaseline = 'middle';
-      g.fillStyle = '#241e18';
-      if (st.npc) {
-        g.fillText('Recorded at', 92, 464);
-        g.font = `700 22px ${sans}`;
-        g.textAlign = 'right';
-        g.fillStyle = '#267241';
-        g.fillText(st.exitTime || this.fmt12(false), mx + mw - 24, 464);
-      } else {
-        g.fillText('Entry time', 92, 444);
-        g.fillText('Exit time', 92, 486);
-
-        g.font = `700 22px ${sans}`;
-        g.textAlign = 'right';
-        g.fillStyle = '#267241';
-        g.fillText('9:43 am', mx + mw - 24, 444);
-        g.fillText(st.exitTime || this.fmt12(false), mx + mw - 24, 486);
-
-        this.inkLine(g, 92, 464, mx + mw - 24, 464, 1.8, '#5f5242', 75);
-      }
-
-      // Ok proceed / Done button (cel-shaded + inked)
-      g.fillStyle = '#267241';
-      g.fillRect(92, 514, 328, 50);
-      g.fillStyle = '#338850';
-      g.fillRect(92, 514, 328, 7);
-      g.fillStyle = '#1b522e';
-      g.fillRect(92, 557, 328, 7);
-      this.inkRect(g, 92, 514, 328, 50, 2.6, ink, 76);
-      g.fillStyle = '#f2eadc';
-      g.font = `700 20px ${sans}`;
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(st.npc ? 'Done' : 'Ok proceed', 92 + 164, 539);
+      this.drawResultCard(g, W, H, st, false, sans);
     }
 
     this.paintPatina(g, W, H);
+  },
+  drawResultCard(g, W, H, st, isError, sans) {
+    g.fillStyle = 'rgba(14, 24, 38, 0.56)';
+    g.fillRect(0, 0, W, H);
+    const mx = 46, my = 114, mw = 420, mh = 486;
+    g.fillStyle = 'rgba(10, 16, 26, 0.42)';
+    g.fillRect(mx + 6, my + 8, mw, mh);
+    g.fillStyle = '#f7f9fb';
+    g.fillRect(mx, my, mw, mh);
+    g.strokeStyle = '#c8d2dc';
+    g.lineWidth = 2;
+    g.strokeRect(mx, my, mw, mh);
+
+    // Top-left concentric ring badge: green tick (success) or red cross (error)
+    const bx = mx + 74, by = my + 68;
+    const ringCol = isError ? '#c92a2a' : '#0f9d4a';
+    g.save();
+    g.strokeStyle = ringCol; g.lineWidth = 7;
+    g.beginPath(); g.arc(bx, by, 44, 0, PI * 2); g.stroke();
+    g.fillStyle = ringCol;
+    g.beginPath(); g.arc(bx, by, 35, 0, PI * 2); g.fill();
+    g.strokeStyle = '#f7f9fb'; g.lineWidth = 7.5; g.lineCap = 'round'; g.lineJoin = 'round';
+    if (isError) {
+      g.beginPath();
+      g.moveTo(bx - 13, by - 13); g.lineTo(bx + 13, by + 13);
+      g.moveTo(bx + 13, by - 13); g.lineTo(bx - 13, by + 13);
+      g.stroke();
+    } else {
+      g.beginPath();
+      g.moveTo(bx - 15, by + 2); g.lineTo(bx - 4, by + 13); g.lineTo(bx + 16, by - 12);
+      g.stroke();
+    }
+    g.restore();
+
+    // Header text beside badge
+    const tx = mx + 136;
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    if (isError) {
+      g.fillStyle = '#b02020';
+      g.font = `700 20px ${sans}`;
+      g.fillText('Attendance Error :', tx, by - 14);
+      g.fillStyle = '#9e1e1e';
+      g.font = `700 21px ${sans}`;
+      g.fillText('असफल / Failed', tx, by + 15);
+    } else {
+      g.fillStyle = '#1d3c78';
+      g.font = `700 20px ${sans}`;
+      g.fillText('Attendance Type :', tx, by - 14);
+      g.font = `700 21px ${sans}`;
+      g.fillText(st.isClosing ? 'समाप्ति/Closing' : 'प्रारंभिक/Opening', tx, by + 15);
+    }
+
+    // Middle shift / error detail line
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (isError) {
+      const err = this.ERRORS[st.errIdx % this.ERRORS.length];
+      g.fillStyle = '#a82020';
+      g.font = `700 16.5px ${sans}`;
+      g.fillText(err.head, mx + mw / 2, my + 148, mw - 36);
+    } else {
+      g.fillStyle = '#1b4b8a';
+      g.font = `700 19px ${sans}`;
+      g.fillText('पाली नाम/shift name : General Shift', mx + mw / 2, my + 148);
+    }
+
+    // Centered portrait frame: NEVER show a face on errors or NPC scans
+    const px = mx + (mw - 144) / 2, py = my + 174, ps = 144;
+    if (isError || st.npc) this.drawPlaceholder(g, px, py, ps, ps);
+    else this.drawPortrait(g, px, py, ps, ps);
+    g.strokeStyle = '#c0cad4'; g.lineWidth = 1.5;
+    g.strokeRect(px, py, ps, ps);
+
+    // Timestamp line below photo
+    const stamp = st.stampTime || this.fmt24Sec();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (isError) {
+      g.fillStyle = '#8f2020';
+      g.font = `700 18px ${sans}`;
+      g.fillText(`समय/Time : ${stamp}`, mx + mw / 2, my + 344);
+    } else {
+      g.fillStyle = '#1b3d78';
+      g.font = `700 18px ${sans}`;
+      const lbl = st.isClosing ? 'जाने का समय/Closing Time' : 'आने का समय/Opening Time';
+      g.fillText(`${lbl} : ${stamp}`, mx + mw / 2, my + 344);
+    }
+
+    // Full-width OK button: vibrant green on success, red on error
+    const ox = mx + 26, oy = my + 372, ow = mw - 52, oh = 52;
+    g.fillStyle = isError ? '#c92a2a' : '#14b84a';
+    g.fillRect(ox, oy, ow, oh);
+    g.fillStyle = isError ? '#9c1d1d' : '#0e943a';
+    g.fillRect(ox, oy + oh - 5, ow, 5);
+    g.fillStyle = isError ? '#ffffff' : '#0e2214';
+    g.font = `700 21px ${sans}`;
+    g.fillText('ठीक है/OK', ox + ow / 2, oy + oh / 2 - 1);
+
+    // Bottom flush blue Response Time strip
+    const fy = my + mh - 42;
+    g.fillStyle = '#298be0';
+    g.fillRect(mx, fy, mw, 42);
+    g.fillStyle = '#0d2238';
+    g.font = `600 18.5px ${sans}`;
+    g.fillText(`अनुक्रिया समय/Response Time:${st.respTime || '0.984'} Secs`, mx + mw / 2, fy + 21);
+  },
+  drawPlaceholder(g, x, y, w, h) {
+    g.save();
+    g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.fillStyle = '#e2e6ea';
+    g.fillRect(x, y, w, h);
+    const cx = x + w / 2, cy = y + h * .38;
+    g.fillStyle = '#8c96a0';
+    g.beginPath(); g.arc(cx, cy, w * .19, 0, PI * 2); g.fill();
+    g.beginPath();
+    g.moveTo(x + w * .16, y + h);
+    g.quadraticCurveTo(x + w * .18, y + h * .60, cx, y + h * .60);
+    g.quadraticCurveTo(x + w * .82, y + h * .60, x + w * .84, y + h);
+    g.closePath();
+    g.fill();
+    g.restore();
   },
   drawFingerprint(g, cx, cy, r, col) {
     g.save();
@@ -793,13 +781,20 @@ const Bio = {
     grad.addColorStop(0, '#dcd4c4'); grad.addColorStop(1, '#b5aa96');
     g.fillStyle = grad; g.fillRect(0, 0, 92, 106);
 
-    // Shoulders & mustard yellow outfit (matching player sleeve / Photos.YOU)
-    g.fillStyle = '#cf8a1c'; g.strokeStyle = '#181412'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(6, 106); g.quadraticCurveTo(12, 74, 46, 72); g.quadraticCurveTo(80, 74, 86, 106); g.closePath(); g.fill(); g.stroke();
-    g.strokeStyle = '#965e0e'; g.lineWidth = 1.4;
-    g.beginPath(); g.moveTo(22, 84); g.lineTo(18, 106); g.moveTo(70, 84); g.lineTo(74, 106); g.stroke();
-    g.fillStyle = '#965e0e';
-    g.beginPath(); g.moveTo(35, 73); g.lineTo(46, 86); g.lineTo(57, 73); g.closePath(); g.fill();
+    // Solid dark olive green biker jacket
+    g.save();
+    g.beginPath(); g.moveTo(6, 106); g.quadraticCurveTo(12, 74, 46, 72); g.quadraticCurveTo(80, 74, 86, 106); g.closePath(); g.clip();
+    g.fillStyle = '#2c3824'; g.fillRect(4, 70, 84, 38);
+    // Folded biker lapels
+    g.fillStyle = '#1f2819';
+    g.beginPath(); g.moveTo(32, 72); g.lineTo(20, 84); g.lineTo(34, 96); g.lineTo(39, 75); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(60, 72); g.lineTo(72, 84); g.lineTo(58, 96); g.lineTo(53, 75); g.closePath(); g.fill();
+    // Center silver zipper placket
+    g.strokeStyle = '#aeb6bc'; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(39, 76); g.lineTo(39, 106); g.moveTo(53, 76); g.lineTo(53, 106); g.stroke();
+    g.restore();
+    g.strokeStyle = '#181412'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(6, 106); g.quadraticCurveTo(12, 74, 46, 72); g.quadraticCurveTo(80, 74, 86, 106); g.closePath(); g.stroke();
     g.fillStyle = '#9f663c'; g.strokeStyle = '#181412'; g.lineWidth = 2;
     g.fillRect(39, 59, 14, 17);
     g.strokeRect(39, 59, 14, 17);

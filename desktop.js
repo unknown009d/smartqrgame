@@ -30,10 +30,18 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     if (this.on) { const ready = this.k === 1; if (ready) { const P = (x, y, v) => { const z = -v, m = e.vp, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w]; }, s = q.w / 2, c_ = cos(q.h), n = sin(q.h), A = P(q.x - c_ * s, q.y - lift + q.t / 2, q.v + n * s), B = P(q.x + c_ * s, q.y - lift - q.t / 2, q.v - n * s), box = [min(A[0], B[0]), max(A[1], B[1]), abs(A[0] - B[0]), abs(A[1] - B[1])].map((z, i) => (i === 0 ? (z + 1) / 2 : i === 1 ? (1 - z) / 2 : z / 2) * 100), css = `left:${box[0].toFixed(2)}%;top:${box[1].toFixed(2)}%;width:${box[2].toFixed(2)}%;height:${box[3].toFixed(2)}%`; if (css !== this.css) { this.css = css; this.frame_.style.cssText = css; } } if (ready !== this.lit) { this.lit = ready; this.el.classList.toggle('lit', ready); } }
     return e;
   },
-  open() {
-    if (this.on || (typeof Sky !== 'undefined' && Sky.powerOff())) return; this.on = true; this.lit = undefined; this.css = ''; this.use.free(); document.body.classList.add('atpc'); if (!this.screen) this.make(); this.syncCompact(); this.frame_ = h_('div', {class: 'monitor'}, this.screen); this.el.replaceChildren(this.frame_, h_('button', {class: 'up', on: () => this.close()}, 'Stand up')); this.el.hidden = false; this.el.classList.toggle('lit', this.isCompact()); this.date.textContent = Sky.date().toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric'}); if (this.told_ === undefined) { this.told_ = 0; this.run('studio'); const b = h_('div', {class: 'boot'}, this.sign(84), h_('b', {}, 'Xindows')); this.desk.append(b); this.starts = [b, 2.1]; }
+  open(nightWork = false) {
+    const allowNight = nightWork && typeof Trap !== 'undefined' && Trap.deskSit;
+    if (this.on || (typeof Sky !== 'undefined' && Sky.powerOff() && !allowNight)) return;
+    this.on = true; this.nightWork = !!nightWork; this.lit = undefined; this.css = ''; this.use.free(); document.body.classList.add('atpc'); if (!this.screen) this.make(); this.syncCompact(); this.frame_ = h_('div', {class: 'monitor'}, this.screen); this.el.replaceChildren(this.frame_, h_('button', {class: 'up', on: () => this.close()}, 'Stand up')); this.el.hidden = false; this.el.classList.toggle('lit', this.isCompact()); this.date.textContent = Sky.date().toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric'}); if (this.told_ === undefined) { this.told_ = 0; this.run('studio'); const b = h_('div', {class: 'boot'}, this.sign(84), h_('b', {}, 'Xindows')); this.desk.append(b); this.starts = [b, 2.1]; }
   },
-  close() { if (!this.on) return; this.on = false; this.shut(); this.stopVideo(); this.el.hidden = true; this.el.replaceChildren(); this.lit = false; document.body.classList.remove('atpc'); this.use.back(); },
+  close(keepSeat = false) {
+    if (!this.on) return;
+    const wasNight = this.nightWork; this.nightWork = false;
+    this.on = false; this.shut(); this.stopVideo(); this.el.hidden = true; this.el.replaceChildren(); this.lit = false; document.body.classList.remove('atpc');
+    if (wasNight && !keepSeat && typeof Trap !== 'undefined' && Trap.deskSit) Trap.standDesk(Haunt.w);
+    this.use.back();
+  },
   key(e) { if (e.key === 'Escape') { e.preventDefault(); if (this.vidFs) this.closeVideoFs(); else if (this.menu) this.shut(); else this.close(); } else if (!/INPUT|TEXTAREA/.test(e.target.tagName) && this.vid?.c?.isConnected) { if (e.key.toLowerCase() === 'f' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); this.toggleVideoFs(); return; } if (e.key === ' ' && this.vidFs && !e.repeat) { e.preventDefault(); this.toggleVideoPlay(); return; } } else if (e.key === 'Enter' && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) this.desk.querySelector('.icons [aria-pressed=true]')?.ondblclick(); },
   go(at) { if (!this.on) return; this.run('web'); this.browser.go(at); },
   get browser() { return this.wins.get('web')?.browser; }, set browser(_) { /* goes with its window */ },

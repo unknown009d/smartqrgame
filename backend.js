@@ -90,11 +90,12 @@ const Backend = {
 
   // ---- Story progression exclusively in Xhatsapp (Desk.ensureChats().pintu) ----
   startStory() {
-    if (this.started || this.finished) return;
+    if (this.started || this.finished || (typeof Endings !== 'undefined' && Endings.isPintuTaken())) return;
     this.started = true;
     this.begin();
   },
   sendPintu(lines, then) {
+    if (typeof Endings !== 'undefined' && Endings.isPintuTaken()) return;
     if (!Array.isArray(lines) || !lines.length) { then?.(); return; }
     let s = .4;
     for (let i = 0; i < lines.length; i++) {

@@ -2,7 +2,7 @@
 // Right-hand held items with free 360° inspection on right-click / E (no I key needed),
 // and a GTA V / VI-style radial inventory wheel on Tab (hold-flick-release OR tap-click/arrows).
 // Flat readable items (note, campus papers, Dipu's ID card) render in crisp CSS 3D inside #held-right;
-// sculptural items (coffee, key, charger) render in real WebGL 3D inside the painted right hand (#hand3d).
+// sculptural items (coffee, key, charger, racket, vball) render in real WebGL 3D with the unified 3D ball hand.
 // Left hand always keeps the white cane. Story flags stay synced (Hostel.card, Folk.errand, Trap.has, Trap.plugged).
 const Bag = {
   on: false, held: '', last: '', coffee: false, racket: false, vball: false,
@@ -13,7 +13,7 @@ const Bag = {
   hasNote: false, noteNight: false, papers: new Map(), paperOrder: [], paperIdx: 0,
   raised: false, raiseK: 0, yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, dragging: false,
   wheelMode: '', tabAt: 0, aimX: 0, aimY: 0, hoverIdx: 0, slots: [],
-  el: null, btn: null, rightEl: null, stageEl: null, objEl: null, tipEl: null, hand3dEl: null,
+  el: null, btn: null, rightEl: null, stageEl: null, objEl: null, tipEl: null,
   tex: new Map(), gl: null, told: false,
   ITEMS: {
     note: {name: 'Your note', note: 'From your desk'},
@@ -146,7 +146,6 @@ const Bag = {
     this.stageEl = document.getElementById('held-right');
     this.objEl = document.getElementById('held-obj');
     this.tipEl = document.getElementById('item-tip');
-    this.hand3dEl = document.getElementById('hand3d');
 
     const el = this.el = document.createElement('div');
     el.id = 'bag'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Item wheel');
@@ -409,7 +408,6 @@ const Bag = {
       this.objEl.innerHTML = hasItem && !d3 ? this.build3d(this.held) : '';
       this.objEl.style.transform = `rotateX(${this.pitch.toFixed(2)}deg) rotateY(${this.yaw.toFixed(2)}deg)`;
     }
-    if (this.hand3dEl) this.hand3dEl.hidden = !d3;
     if (!hasItem && this.tipEl) this.tipEl.hidden = true;
   },
 
@@ -600,11 +598,10 @@ const Bag = {
     sl.z = cl(sl.z + sl.vz * dt, -.22, .22);
   },
 
-  /** Render sculptural items (coffee, key, charger) in real WebGL 3D synced to the painted right hand (#hand3d). */
+  /** Render sculptural items (coffee, key, charger, racket, vball) in real WebGL 3D with the unified simple 3D ball arm. */
   draw3d(r, p, cam) {
-    const h3 = this.hand3dEl;
     const id = this.held;
-    if (!this.is3d(id) || !p || !cam?.eye) { if (h3) h3.hidden = true; return; }
+    if (!this.is3d(id) || !p || !cam?.eye) return;
     const pitch = cam.pitch ?? .13, k = cl((pitch - .13) / .82, 0, 1);
     const rk = sm(this.raiseK);
     const calm = typeof Haunt !== 'undefined' && Haunt.calm;
@@ -613,16 +610,20 @@ const Bag = {
     const isCoffee = id === 'coffee';
 
     // Resting position peeks up from bottom-right; looking down reveals the round lid; right-click raises full-size; sip lifts & tilts toward mouth.
+    const shk = (isCoffee && typeof Wash !== 'undefined') ? (Wash.pee?.shake || 0) : 0;
+    const st_ = (typeof performance !== 'undefined' ? performance.now() : 0) / 1000;
+    const jx = shk > .02 ? (calm ? sin(st_ * 4.5) * .004 : (sin(st_ * 47) + .5 * sin(st_ * 71)) * .011) * shk : 0;
+    const jy = shk > .02 ? (calm ? 0 : (cos(st_ * 53) + .4 * sin(st_ * 63)) * .009) * shk : 0;
     const sk = (isCoffee && this.sipT > 0) ? sin(cl(this.sipT, 0, 1) * PI) : 0;
-    const cx = mix(isCoffee ? .125 + sway : .128 + sway, 0, rk) - sk * .060;
-    const cy = mix(isCoffee ? mix(-.172, -.096, k) + bob : mix(-.148, -.098, k) + bob, isCoffee ? -.012 : -.008, rk) + sk * .088;
+    const cx = mix(isCoffee ? .125 + sway : .128 + sway, 0, rk) - sk * .060 + jx;
+    const cy = mix(isCoffee ? mix(-.172, -.096, k) + bob : mix(-.148, -.098, k) + bob, isCoffee ? -.012 : -.008, rk) + sk * .088 + jy;
     const cz = mix(.268, isCoffee ? .240 : .235, rk) - sk * .050;
     const sc = mix(isCoffee ? 1.05 : .95, isCoffee ? 1.32 : 1.38, rk);
 
     // Keep coffee cup upright against gravity when looking down; free 360° mouse rotation when raised.
     const rx0 = isCoffee ? (-pitch * .78 + .04) : -.18;
-    const rx = mix(rx0, this.pitch * RAD, rk) - sk * .82;
-    const ry = this.yaw * RAD;
+    const rx = mix(rx0, this.pitch * RAD, rk) - sk * .82 + jy * 9;
+    const ry = this.yaw * RAD + jx * 9;
 
     const e = cam.eye, R = cam.r, U = cam.u, F = cam.f;
     const ctr = [
@@ -885,39 +886,26 @@ const Bag = {
       r.bar(pt(-.02, -.042, .03), pt(.03, .082, .02), .008 * sc, [.90, .72, .22], .008 * sc);
     }
 
-    // Project real painted right hand (#hand3d) onto wide WebGL items; skip for narrow key / sports gear so fingertips never float detached.
-    if (h3 && (id === 'key' || id === 'racket' || id === 'vball')) { h3.hidden = true; }
-    else if (h3 && typeof Renderer !== 'undefined' && typeof document !== 'undefined') {
-      const stage = document.getElementById('stage');
-      const sr = stage?.getBoundingClientRect?.();
-      if (sr && sr.width > 0) {
-        const gripR = isCoffee ? .044 : .021;
-        const gripY = isCoffee ? -.004 : -.008;
-        const pL = Renderer.project(cam, ...pt(-gripR, gripY, 0));
-        const pR = Renderer.project(cam, ...pt(gripR, gripY, 0));
-        if (pL && pR && pL[2] > .05 && pR[2] > .05) {
-          const xL = sr.left + (pL[0] + 1) / 2 * sr.width, yL = sr.top + (1 - pL[1]) / 2 * sr.height;
-          const xR = sr.left + (pR[0] + 1) / 2 * sr.width, yR = sr.top + (1 - pR[1]) / 2 * sr.height;
-          const wPx = max(64, hypot(xR - xL, yR - yL));
-          const cxPx = (xL + xR) / 2, cyPx = (yL + yR) / 2;
-          const a = abs(((this.yaw % 360) + 540) % 360 - 180);
-          const turned = this.raised ? cl((max(a, abs(this.pitch) * 1.4) - 6) / 18, 0, 1) : 0;
-          const lookFade = (1 - rk) * cl((k - .25) / .50, 0, 1);
-          const op = cl(1 - max(rk * 1.4, turned, lookFade), 0, 1);
-          h3.style.width = `${wPx.toFixed(1)}px`;
-          h3.style.transform = `translate(${(cxPx - wPx / 2).toFixed(1)}px,${(cyPx - wPx * mix(.84, .68, k)).toFixed(1)}px)`;
-          h3.style.opacity = op.toFixed(3);
-          h3.hidden = op < .02;
-        } else h3.hidden = true;
-      }
+    // Unified simple 3D right ball arm supporting the held item; retracts smoothly during close-up 360° inspection.
+    if (rk < .55 && r.fpArmWorld) {
+      const g = id === 'coffee' ? pt(.038, -.018, -.010)
+        : id === 'key' ? pt(.008, .030, -.012)
+        : id === 'charger' ? pt(.022, -.006, -.014)
+        : id === 'racket' ? pt(.006, -.060, -.008)
+        : pt(.045, -.035, -.015);
+      const haW = [g[0], g[1] + rise - rk * .18, g[2]];
+      const shW = r.fpPt(.38, -.46 - rk * .26, .02);
+      const elW = [mix(shW[0], haW[0], .52) + .04, mix(shW[1], haW[1], .52) - .04, mix(shW[2], haW[2], .52)];
+      r.fpArmWorld(shW, elW, haW, p.h || 0, mix(.90, .74, rk));
     }
   },
 
   // ---- GTA V / VI-style Radial Inventory Wheel ----
   buildSlots() {
     const phoneDropped = typeof Sprint !== 'undefined' && !!Sprint.dropped?.phone;
+    const phoneGiven = typeof Endings !== 'undefined' && Endings.isPintuTaken() && !Haunt.on;
     const isAway = !!this.w?.isAway?.();
-    const out = [{
+    const out = phoneGiven ? [] : [{
       id: 'phone',
       name: 'Phone',
       note: phoneDropped ? 'Dropped on the ground' : isAway ? 'In pocket · Select to open' : 'SmartQrNav',

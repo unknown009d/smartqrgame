@@ -18,7 +18,7 @@ const Lore = {
   NOTE_NIGHT_ADD: '\n\n~~Keep it close.~~\nYou’ll need it in the morning.',
   /** The notepad on the side desk right next to the player's chair in Startup Incubation Centre. */
   deskSpot() {
-    if (!Own.on || Own.L?.base !== 'nielit') return null;
+    if (!Own.on || Own.L?.base !== 'nielit' || (typeof Endings !== 'undefined' && Endings.isPintuTaken())) return null;
     const [mx, mv] = this.mine, nx = mx - .14, nv = this.MINE === 'arrow' ? mv - .62 : mv + .62;
     const y = (Own.ys?.[0] || 0) + upAt(Own.L, 0, nx, nv) + .765;
     return {x: nx, v: nv, y, f: 0, h: .18, c: '#dfe9f2', who: this.NOTE_WHO};
@@ -64,6 +64,7 @@ const Lore = {
     if (this.note > 0 && (this.note -= dt) <= 0) Desk.ping('XIELIT Official Group', 'when is the ritual?');
   },
   offers(w, try_) {
+    if (Own.place?.ride || (typeof Endings !== 'undefined' && Endings.on)) return;
     const [x, v] = this.mine, y = w.y; if (!w.f && !Sky.powerOff()) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
     if (!w.f) { const d = this.deskSpot(); if (d) { if (!this.noteHeld()) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(false)}); else if (Bag.held === 'note') try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Put note back', do: () => this.putNote()}); } const c = this.chargerSpot(); if (c) try_(c.x, c.v, y, 1.65, {p: [c.x, c.y + .08, c.v], text: 'Take your charger', do: () => { this.gotCharger = true; Folk.say(['', 'Got my charger. Nothing else to do here till morning.']); }}); }
     if (w.f === 1 && !Bag.has('coffee')) try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { if (Bag.takeCoffee) Bag.takeCoffee('paper', {fromBoss: false}); else Bag.take('coffee'); if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot. Now down to Tuli, before it isn’t.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});

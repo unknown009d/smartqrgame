@@ -72,6 +72,12 @@ Talk.Pintu = {
     [['', 'One bulb only for the whole court… budget campus life, bro.']],
     [['', 'Everyone heads back before ten. Good exercise before dinner na?']],
   ],
+  // Found in an Academic Block room after rushing off for cricket (3-4 PM)
+  acadCricket: [
+    [['', 'Bro you came all the way here? Wait — still wearing formal shoes?']],
+    [['', 'Boys said they kept the bat in this room. Just checking before heading out.']],
+    [['', 'Arre good you came. Give me two minutes, waiting for Dipu and Joy to bring the ball.']],
+  ],
   // Shown something: polite, curious, checks in
   show: [
     [['Me', 'Look at this.'], .5, ['', 'Wait, where should I see? Oh, this screen. Looks really neat bro.']],
@@ -222,10 +228,36 @@ Object.assign(Answers, {
     ['No problem.', ['', 'You always stay calm, yaar. I would panic.']],
     ['Needs a tougher cover.', ['', 'True, laminate it properly once.']],
   ],
+  'Did you see that cricket highlight last night? Evening maybe we can play one over near the lawn?': [
+    ['Sorry, I’m wearing formal shoes.', ['', 'You always do, bro! Every single day same formal shoes.'], .4, ['', 'One day keep sports shoes in your bag also na!']],
+    ['Maybe after five.', ['', 'Done! Don’t disappear before five like yesterday.']],
+  ],
+  'Bro, come for cricket? Boys are getting ready near Academic side.': [
+    ['Sorry, I’m wearing formal shoes.', ['', 'You always do, bro! Every single day same formal shoes.'], .35, ['', 'Okay fine, I’m running before batting goes!'], {deed: 'pintuCricketRun'}],
+    ['Can’t run in formal shoes, Pintu.', ['', 'You always wear formal shoes yaar.'], .35, ['', 'Fine, I’m rushing — catch you later!'], {deed: 'pintuCricketRun'}],
+    ['Go ahead, I’ve got work left.', ['', 'Arre always work only! Okay I’m running, otherwise they’ll start without me.'], {deed: 'pintuCricketRun'}],
+  ],
+  'Hey bro, quick cricket match! Come na, don’t sit here.': [
+    ['Sorry, I’m wearing formal shoes.', ['', 'You always do, bro! Every single day same formal shoes.'], .35, ['', 'Okay fine, I’m running before batting goes!'], {deed: 'pintuCricketRun'}],
+    ['Can’t run in formal shoes, Pintu.', ['', 'You always wear formal shoes yaar.'], .35, ['', 'Fine, I’m rushing — catch you later!'], {deed: 'pintuCricketRun'}],
+    ['Go ahead, I’ve got work left.', ['', 'Arre always work only! Okay I’m running, otherwise they’ll start without me.'], {deed: 'pintuCricketRun'}],
+  ],
+  'Cricket time bro! Coming or not? Boys are already heading to Academic block.': [
+    ['Sorry, I’m wearing formal shoes.', ['', 'You always do, bro! Every single day same formal shoes.'], .35, ['', 'Okay fine, I’m running before batting goes!'], {deed: 'pintuCricketRun'}],
+    ['Can’t run in formal shoes, Pintu.', ['', 'You always wear formal shoes yaar.'], .35, ['', 'Fine, I’m rushing — catch you later!'], {deed: 'pintuCricketRun'}],
+    ['Go ahead, I’ve got work left.', ['', 'Arre always work only! Okay I’m running, otherwise they’ll start without me.'], {deed: 'pintuCricketRun'}],
+  ],
 });
 const Ponit = {
   wait: 8, n: 0, act: '', t: 0, hits: 0, dirt: new Map(), kick: 0, HIT: .7, next: rnd(120, 280), DOOR: [-12.4, 5.5],
   awayNext: rnd(70, 125), awayBack: 0, ROAM_SPOTS: ['lobbyB', 'tea', 'porch', 'lobbyA'], VISIT_SPOTS: ['lobbyB', 'tea', 'porch', 'lobbyA', 'myCabin'],
+  ACAD_SPOTS: ['acadLab1', 'acadLab3', 'acadFaculty'],
+  CRICKET_ASKS: [
+    'Bro, come for cricket? Boys are getting ready near Academic side.',
+    'Hey bro, quick cricket match! Come na, don’t sit here.',
+    'Cricket time bro! Coming or not? Boys are already heading to Academic block.',
+  ],
+  cricketAt: 900 + floor(random() * 60), cricketSpot: '', cricketState: '', cricketGone: false, cricketWait: 0,
   SAYS: [
     'Arre sorry bro, my shoe went on your QR sticker. Still scanning fine na?',
     'Oops, again I stepped on the code. Everything fine na?',
@@ -238,6 +270,7 @@ const Ponit = {
   dirty(c) { return (this.dirt.get(c.node) || 0) > .5; },
   askPool(p) {
     const T = Talk.Pintu;
+    if (this.cricketSpot && p?.at === this.cricketSpot) return T.acadCricket;
     if (p?.at === 'badmPintu') return T.badm;
     if (p?.at === 'ne') return T.askDesk;
     if (p?.at === 'myCabin') return T.askCabin;
@@ -250,7 +283,7 @@ const Ponit = {
   own(p = this.p) {
     const T = Talk.Pintu, at = p?.at || 'myCabin';
     const odd = this.n > 3 && random() < (Folk.awake ? .36 : .16);
-    const kind = odd ? 'odd' : at === 'badmPintu' ? 'badm' : at === 'myCabin' ? 'ownCabin' : at === 'ne' ? 'ownDesk' : 'ownRoam';
+    const kind = this.cricketSpot && at === this.cricketSpot ? 'acadCricket' : odd ? 'odd' : at === 'badmPintu' ? 'badm' : at === 'myCabin' ? 'ownCabin' : at === 'ne' ? 'ownDesk' : 'ownRoam';
     const all = T[kind], key = 'Pintu' + kind;
     const left = all.map((_, i) => i).filter(i => !Folk.told.has(key + i));
     if (!left.length) {
@@ -266,7 +299,7 @@ const Ponit = {
     return all[i].map(t => Array.isArray(t) ? ['Pintu', t[1]] : t);
   },
   tick(dt, w) {
-    const p = this.p, F = Folk; if (!p) return; if (p.off) { this.act = ''; return; }
+    const p = this.p, F = Folk; if (!p) return; if (p.off || F.pintuBlind()) { this.act = ''; return; }
     const d = hypot(p.x - w.x, p.v - w.v), level = w.f === p.f && abs(w.y - p.y) < 1, quiet = !F.now && !F.with && !F.lines.length && !Desk.on;
     this.kick = 0;
     if (this.act) { this.step(dt, w, p, d, level, quiet); return; }
@@ -275,6 +308,35 @@ const Ponit = {
     // and only drops by the red chair beside the player (myCabin) occasionally — even less once things are done.
     const m = Sky.shown(), workHrs = (m >= 590 && m < 772) || (m >= 830 && m < 1012);
     const done = typeof Backend !== 'undefined' && Backend.finished;
+    // Reset afternoon cricket rush cleanly if clock jumped back earlier
+    if (this.cricketState && m < this.cricketAt - 10) {
+      this.cricketState = ''; this.cricketGone = false; this.cricketSpot = ''; this.cricketWait = 0; p.runs = false;
+    }
+    // Clear running flag once Pintu reaches the Academic Block room
+    if (this.cricketGone && p.at === this.cricketSpot && !p.path && !p.legs?.length && p.runs) p.runs = false;
+    // Random 3:00–4:00 PM cricket invite and rush to Academic Block
+    if (!Folk.pintuBlind() && m >= this.cricketAt && m < 992) {
+      if (!this.cricketState) {
+        this.cricketSpot = this.ACAD_SPOTS[floor(random() * this.ACAD_SPOTS.length)];
+        if (w.f === 0 && hypot(p.x - w.x, p.v - w.v) < 11 && quiet) {
+          this.cricketState = 'ask';
+          this.cricketWait = 16;
+          F.faces(p, w, 10, ['Pintu', this.CRICKET_ASKS[floor(random() * this.CRICKET_ASKS.length)]]);
+        } else {
+          this.rushCricket(w);
+        }
+        return;
+      }
+      if (this.cricketState === 'ask') {
+        this.cricketWait -= dt;
+        if (this.cricketWait <= 0 || (!F.with?.g.includes(p) && !F.now && !F.lines.length)) this.rushCricket(w);
+        return;
+      }
+      if (this.cricketGone && m < 995) {
+        if (this.VISIT_SPOTS.includes(p.sent)) p.sent = '';
+        return;
+      }
+    }
     if (p.at === 'badmPintu' || m >= 1028) {
       if (this.VISIT_SPOTS.includes(p.sent)) p.sent = '';
       return;
@@ -329,6 +391,17 @@ const Ponit = {
     }
     if (quiet && this.t > 2) this.done(p);
   },
+  rushCricket(w) {
+    const p = this.p;
+    if (!p || this.cricketGone) return;
+    if (!this.cricketSpot) this.cricketSpot = this.ACAD_SPOTS[floor(random() * this.ACAD_SPOTS.length)];
+    this.cricketState = 'gone';
+    this.cricketGone = true;
+    this.cricketWait = 0;
+    p.sent = '';
+    p.runs = true;
+    Folk.send(p, this.cricketSpot);
+  },
   done(p) { this.act = ''; this.t = 0; this.wait = max(this.wait, 30); if (p.sent === 'stamp') p.sent = ''; },
   swept() { if (this.dirt.size) this.dirt.clear(); this.act = ''; if (this.p?.sent === 'stamp') this.p.sent = ''; },
   offers(w, try_) {
@@ -366,7 +439,7 @@ const Ponit = {
   draw(r, w) {
     {
       const p = this.p;
-      if (p && !p.off && !p.path && !p.legs?.length && w.f === 0) {
+      if (p && !p.off && !p.path && !p.legs?.length && w.f === 0 && !Folk.pintuBlind()) {
         const s = sin(p.h), c = cos(p.h), at = (a, b, f) => [p.x + a * c + f * s, p.y + b, p.v - a * s + f * c];
         if (p.at === 'pitch') {
           const k = Haunt.calm ? 0 : max(0, sin(Folk.t * .9)) ** 6;

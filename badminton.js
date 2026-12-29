@@ -1523,28 +1523,27 @@ const Badminton = {
     }
     this.racketGpu = r.upload(mr);
 
-    // ---- 2. Sculpted Right Hand + Blue Jacket Forearm Cuff (stays steady while racket twirls!) ----
+    // ---- 2. Simple Low-Poly Ball Hand + Dark Olive Biker Sleeve (stays steady while racket twirls!) ----
     const mh = new Mesh();
-    const skin = [.72, .48, .32], jacket = [.20, .30, .44], cuff = [.14, .21, .32];
-    // Forearm in player's blue jacket extending cleanly off lower-right
-    tube(mh, [.095, -.255, .034], [.032, -.132, .016], .038, .030, 10, jacket, true, false);
-    tube(mh, [.036, -.138, .017], [.020, -.105, .012], .031, .027, 10, cuff);
-    // Warm matte wrist & palm cupping back/right side of grip
-    tube(mh, [.021, -.108, .011], [.016, -.030, .004], .025, .026, 10, skin, true, true);
-    // Four curled fingers wrapping naturally across the front bevel of the grip
-    const fingers = [
-      [-.022, .0106],
-      [-.044, .0102],
-      [-.066, .0096],
-      [-.087, .0088],
-    ];
-    for (const [fy, fr] of fingers) {
-      tube(mh, [.022, fy, -.010], [.009, fy, .016], fr, fr * .95, 8, skin, true, true);
-      tube(mh, [.009, fy, .016], [-.015, fy - .002, .012], fr * .94, fr * .82, 8, skin, false, true);
-    }
-    // Thumb angled along front-left edge pointing slightly upward toward the cone
-    tube(mh, [.010, -.068, .020], [-.010, -.026, .018], .0110, .0096, 8, skin, true, true);
-    tube(mh, [-.010, -.026, .018], [-.015, .008, .012], .0095, .0080, 8, skin, false, true);
+    const skin = [.72, .48, .32], jacket = [.17, .22, .14], cuff = [.11, .15, .09];
+    const ball = (m, [cx, cy, cz], rx, ry, rz, col) => {
+      const P = 8, Q = 12;
+      const ptAt = (i, j) => {
+        const a = PI * i / P, b = 2 * PI * j / Q;
+        const nx = sin(a) * cos(b), ny = cos(a), nz = sin(a) * sin(b);
+        return [[cx + nx * rx, cy + ny * ry, cz + nz * rz], [nx, ny, nz]];
+      };
+      for (let i = 0; i < P; i++) for (let j = 0; j < Q; j++) {
+        for (const [p, q] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
+          const [pt_, n_] = ptAt(i + p, j + q);
+          pushV(m, pt_, n_, col);
+        }
+      }
+    };
+    tube(mh, [.135, -.255, .048], [.038, -.130, .018], .038, .033, 10, jacket, true, false);
+    tube(mh, [.040, -.134, .019], [.024, -.100, .012], .033, .029, 10, cuff);
+    tube(mh, [.024, -.102, .012], [.010, -.068, .006], .026, .026, 10, skin, true, true);
+    ball(mh, [.006, -.054, .004], .033, .035, .032, skin);
     this.handGpu = r.upload(mh);
   },
 
@@ -1680,8 +1679,8 @@ const Badminton = {
       if (!bounce) {
         const lh = pt(-.22, -.165 + sway * .5, .40);
         const lcuff = pt(-.30, -.265 + sway * .4, .28);
-        r.bar(pt(-.40, -.40, .14), lcuff, .036, [.20, .30, .44]);
-        r.bar(lcuff, pt(-.27, -.225 + sway * .45, .32), .031, [.14, .21, .32]);
+        r.bar(pt(-.40, -.40, .14), lcuff, .036, [.17, .22, .14]);
+        r.bar(lcuff, pt(-.27, -.225 + sway * .45, .32), .031, [.11, .15, .09]);
         r.bar(pt(-.27, -.225 + sway * .45, .32), lh, .026, [.72, .48, .32]);
         r.orb(...lh, .036, .032, [.72, .48, .32], .034, w.h);
       }
@@ -2230,7 +2229,7 @@ const Badminton = {
               this.rallyCount = 0;
               this.stray = {x: -26.4 + random() * 1.3, v: 1.0 + random() * 4.5, y: 0, t: 0};
               bl.pause = 2.0;
-              if (!Folk.with && !Folk.now) Folk.say([h.name, this.pick(Talk.badminton.strayAsk)]);
+              if (!Folk.with && !Folk.now && !(typeof Wheel !== 'undefined' && Wheel.on)) Folk.say([h.name, this.pick(Talk.badminton.strayAsk)]);
               return bl;
             }
           }

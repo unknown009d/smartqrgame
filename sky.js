@@ -4,7 +4,7 @@
 const Sky = {
   LAT: 23.8755, LON: 91.3554, ZONE: 5.5, AHEAD: -36, // [AHEAD]: where 'ahead' on the drawing points, in degrees from north
   pick: 'now', began: 0, pickAt: 0, from: 0, // [began]: 'midnight' starts at ten to three and runs on, twenty seconds to the minute; [pickAt]: when a fixed HH:MM started running
-  since: -1e9, SWEEP: 3200, still: false, kept: null, keptAt: -1e9,
+  since: -1e9, SWEEP: 3200, still: false, kept: null, keptAt: -1e9, override: null,
 
   off: 0, // [off]: how far this device's clock is behind the server's, in milliseconds
   ms() { return Date.now() + this.off; },
@@ -53,8 +53,9 @@ const Sky = {
     return new Float32Array(a.slice(1).flatMap((c, j) => c.map((q, n) => mix(q, b[j + 1][n], t))));
   },
   /** All there is to know for drawing. [still]: the light one builds in, always the same clear day. */
-  now(still = this.still) { return still ? this.day ??= this.made(25, null) : Weather.over(this.bare()); },
+  now(still = this.still) { return this.override && !still ? this.override : still ? this.day ??= this.made(25, null) : Weather.over(this.bare()); },
   bare() {
+    if (this.override) return this.override;
     const t = performance.now(); if (this.kept && t - this.keptAt < (t - this.since < this.SWEEP + 200 ? 0 : 4000)) return this.kept;
     const s = this.sun(this.shown()); this.keptAt = t; return this.kept = this.made(s.up, s.at, this.shown());
   },

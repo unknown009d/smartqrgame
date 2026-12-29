@@ -440,9 +440,72 @@ add('shrine', 'Small shrine', O, {c: [.90, .54, .26], tags: 'temple mandir'}, b 
 
 // ---- Toilets and water ----
 const W = 'Toilets and water';
-add('toilet', 'Toilet seat', W, {c: WHITE, back: true, tags: 'wc commode washroom'}, b => { b.taper(0, 0, .06, .24, .34, .36, .46, .38, C()); b.up(0, .1, .2, .38, .42, C(.94), .2, 14); b.b(0, .36, -.25, .4, .4, .17, C()); b.b(0, .76, -.25, .42, .03, .19, C(.92)); });
+add('toilet', 'Toilet seat', W, {c: WHITE, back: true, opts: {posh: 'Executive sensor flush'}, tags: 'wc commode washroom'}, (b, o) => {
+  // Pedestal base
+  b.taper(0, 0, .02, .22, .30, .28, .36, .22, C(.94));
+  // Hollow recessed porcelain bowl (12-segment outer shell + inner sloped cavity + top rim + water pool)
+  const S = 12, cx = 0, cz = .10, rxO = .185, rzO = .215, rxI = .135, rzI = .160, rxB = .072, rzB = .088;
+  const yLo = .22, yHi = .405, yMid = .225;
+  const ring = (rx, rz, y, signN = 1) => Array.from({length: S}, (_, i) => {
+    const a = 2 * PI * i / S, ca = cos(a), sa = sin(a);
+    return {p: [cx + ca * rx, y, cz + sa * rz], n: [ca * signN, signN < 0 ? .22 : 0, sa * signN]};
+  });
+  const o0 = ring(rxO * .78, rzO * .78, yLo, 1), o1 = ring(rxO, rzO, yHi, 1);
+  const i1 = ring(rxI, rzI, yHi, -1), i0 = ring(rxB, rzB, yMid, -1);
+  const norm = v => { const l = hypot(...v) || 1; return v.map(q => q / l); };
+  for (let i = 0; i < S; i++) {
+    const j = (i + 1) % S;
+    for (const q of [o0[i], o0[j], o1[j], o0[i], o1[j], o1[i]]) b.v(q.p, norm(q.n), C());
+    for (const q of [i1[i], i0[i], i0[j], i1[i], i0[j], i1[j]]) b.v(q.p, norm(q.n), C(.86));
+    b.face([o1[i].p, o1[j].p, i1[j].p, i1[i].p], C(.98), [cx, yHi - .1, cz]);
+  }
+  b.up(cx, cz, .086, .212, .220, [.62, .78, .86], .086, 12);
+  // Animated hinged lid (closed at 0 rad, flips UP & BACK around local X with negative pitch)
+  const lid = b.part('lid', [0, .412, -.07]);
+  lid.up(0, .17, .175, .002, .024, C(.97), .175, 14);
+  lid.b(0, .002, .06, .34, .022, .12, C(.97));
+  if (o.posh) {
+    // Sleek executive back collar + wall-mounted brushed-chrome dual-flush plate & IR sensor eye
+    b.b(0, .22, -.22, .34, .22, .22, C(.96));
+    b.b(0, .86, -.32, .24, .17, .024, STEEL);
+    b.b(0, .88, -.308, .20, .13, .010, DARK);
+    b.b(-.045, .90, -.302, .072, .082, .012, [.82, .85, .88]);
+    b.b(.045, .90, -.302, .072, .082, .012, [.82, .85, .88]);
+    b.b(0, 1.07, -.32, .065, .042, .018, STEEL);
+    b.b(0, 1.078, -.308, .042, .022, .010, [.06, .06, .08]);
+  } else {
+    // Classic cistern (preserves top at y = .79 for Xavlon handwash bottle on f = 0 Gents) + chrome side flush lever
+    b.b(0, .36, -.25, .4, .4, .17, C());
+    b.b(0, .76, -.25, .42, .03, .19, C(.92));
+    const lev = b.part('lever', [.205, .69, -.21]);
+    lev.rod([0, 0, 0], [.028, 0, 0], .011, STEEL, .011, 8);
+    lev.rod([.028, 0, 0], [.028, -.004, .072], .009, STEEL, .008, 8);
+  }
+  b.stop(-.22, -.34, .22, .32, 0, o.posh ? .62 : .80);
+});
 add('squat', 'Indian toilet', W, {c: WHITE, solid: 0, tags: 'wc squat washroom'}, b => { b.b(0, 0, 0, .5, .03, .64, C()); b.b(0, .005, .02, .16, .028, .42, [.40, .44, .46]); for (const s of [-1, 1]) b.b(s * .18, .03, -.02, .1, .015, .26, C(.88)); });
-add('urinal', 'Urinal', W, {on: 'wall', y: .5, c: WHITE, solid: undefined, tags: 'men washroom'}, b => { b.taper(0, 0, .15, .28, .26, .36, .3, .3, C()); b.b(0, .28, .06, .36, .5, .1, C()); b.rod([0, .78, .06], [0, .95, .04], .015, STEEL); });
+add('urinal', 'Urinal', W, {on: 'wall', y: .5, c: WHITE, solid: undefined, opts: {posh: 'Executive IR sensor'}, tags: 'men washroom'}, (b, o) => {
+  // Hollow recessed porcelain urinal: underside, back panel, side cheeks, front lip, sunken inner basin & drain grate
+  b.taper(0, 0, .14, .26, .20, .34, .28, .15, C(.95));
+  b.b(0, .15, .04, .36, .63, .05, C(.90));
+  for (const s of [-1, 1]) b.b(s * .165, .15, .15, .045, .58, .22, C(.98));
+  b.b(0, .15, .26, .36, .14, .05, C());
+  b.b(0, .15, .15, .30, .025, .20, C(.84));
+  b.up(0, .16, .038, .174, .182, [.28, .30, .32], .038, 10);
+  if (o.posh) {
+    // Wall-mounted brushed-steel IR sensor plate + dark glass sensor eye + LED bezel
+    b.b(0, .86, .016, .15, .15, .022, STEEL);
+    b.b(0, .878, .026, .122, .114, .008, [.24, .26, .29]);
+    b.b(0, .912, .030, .078, .038, .008, [.05, .05, .07]);
+    b.b(0, .966, .030, .024, .016, .008, [.14, .10, .10]);
+  } else {
+    // Manual chrome flush pipe + weathered push-button valve
+    b.rod([0, .78, .06], [0, .96, .05], .016, STEEL);
+    b.b(0, .93, .06, .058, .068, .052, [.62, .58, .48]);
+    const btn = b.part('btn', [0, .962, .088]);
+    btn.rod([0, 0, -.012], [0, 0, .016], .015, [.76, .74, .68], .015, 10);
+  }
+});
 add('basin', 'Wash basin', W, {c: WHITE, back: true, tags: 'sink tap hand washroom'}, b => { b.taper(0, .68, 0, .34, .28, .54, .42, .16, C()); b.b(0, .835, .02, .4, .008, .27, [.72, .78, .80]); b.taper(0, 0, -.06, .2, .18, .14, .14, .7, C(.94)); b.rod([0, .84, -.15], [0, .98, -.15], .012, STEEL); b.rod([0, .98, -.15], [0, .96, -.02], .011, STEEL); });
 add('basins', 'Row of wash basins', W, {c: WHITE, back: true, tags: 'sink tap washroom'}, b => { b.b(0, .78, 0, 2.2, .05, .52, [.36, .42, .44]); b.b(0, .1, -.05, 2.1, .68, .36, [.62, .66, .66]); for (const x of [-.7, 0, .7]) { b.up(x, .03, .19, .832, .836, C(), .19, 14); b.up(x, .03, .15, .836, .838, C(.72), .15, 14); b.rod([x, .83, -.2], [x, .98, -.2], .012, STEEL); b.rod([x, .98, -.2], [x, .96, -.06], .011, STEEL); } });
 add('mirror', 'Mirror', W, {on: 'wall', y: 1.15, solid: 0, c: STEEL}, b => { b.b(0, 0, .01, .6, .8, .02, C()); b.b(0, .03, .021, .54, .74, .004, [.70, .82, .85]); });

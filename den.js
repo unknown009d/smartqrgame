@@ -48,7 +48,7 @@ const Den = {
     this.ride = {lies: true, y: .155 + .075 * k * abs(sin(s.t * 21)) + .006 * rub * sin(s.t * 47), pitch: s.pitch - .10 * pull + .09 * k * sin(s.t * 26), roll: s.roll + s.way * 13 * k + 1.1 * rub * sin(s.t * 39) + 5 * sin(s.walk * 2 * PI), turn: s.turn + .07 * sin(s.walk * PI) + s.way * .10 * k};
     Haunt.torch = 0; this.el('stage').style.filter = `blur(${(1.2 + 7 * (1 - s.lid) ** 1.5 + 5 * k * k).toFixed(1)}px) saturate(.45) brightness(${(.80 + .2 * s.lid).toFixed(2)})`;
   },
-  act(a) { Object.assign(this.s, {act: a, t: 0, m: 0, h: undefined, beat: .1, fresh: true, see: false, done: false}); },
+  act(a) { this.s ??= {}; Object.assign(this.s, {act: a, t: 0, m: 0, h: undefined, beat: .1, fresh: true, see: false, done: false}); },
   /** The whole of it, bit by bit. [back]: to where the walk begins. */
   play(dt, w, back, hint) {
     const s = this.s, H = Haunt, den = s.den; if (s.act === 'leave') { Trap.leave(dt, w, back); return; } if (s.act === 'dawn') { s.t += dt; Dawn.play(dt, w, back); return; } s.t += dt; H.torch += (1 - H.torch) * min(1, dt * 8); H.dim = H.out = 0; Night.drone(0, s.act === 'wasted' && s.t > 5 ? .16 : s.act === 'wake' ? .22 : 0); if (s.cues?.[0]?.[0] < s.t) s.cues.shift()[1](); // after the scream, nothing: only what is dragged

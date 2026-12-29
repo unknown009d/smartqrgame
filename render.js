@@ -46,6 +46,7 @@ float loose(vec3 P){ vec2 g = vec2(P.x, -P.z) / 4.6, i = floor(g), f = fract(g);
 void main(){
   vec3 b = C, n = facet > .5 ? normalize(cross(dFdx(P), dFdy(P))) : normalize(N); float a = 1.; int m = int(M + .5); vec2 g = vec2(P.x, -P.z);
   if (m == 1) b = texture(sheet, U).rgb;
+  else if (m == 41) b = texture(sheet, U).rgb;
   else if (m == 10) { vec4 t = texture(sheet, U); if (t.a < .04) discard; b = vec3(1., .93, .80); a = t.a * .85; }
   else if (m == 2) b *= .95 + .09 * h2(floor(g / 1.2 + .5));
   else if (m == 6) { if (P.y < 1.0 && abs(n.y) < .5) b = mix(vec3(.25, .47, .50), b, step(.965, P.y)); }
@@ -244,16 +245,17 @@ void main(){
 
   /** Somebody at x, v facing h. [gait]: metres walked, for the legs; cane and phone for the one we follow. */
   person(p) {
-    const {x, v, h, gait = 0, go = 0, shirt = [.62, .45, .25], legs = [.23, .24, .30], skin = [.62, .43, .32], hair = [.12, .10, .10], cane, phone, sit} = p;
+    const {x, v, h, gait = 0, go = 0, shirt = [.62, .45, .25], shirt2, jacket, shoes, legs = [.23, .24, .30], skin = [.62, .43, .32], hair = [.12, .10, .10], cane, phone, sit} = p;
     const s = sin(h), c = cos(h), at = (r, y, f) => [x + r * c + f * s, y, v - r * s + f * c], w = gait * PI / .72, bob = go * .018 * abs(cos(w)), k = go * .34;
+    const shoeCol = shoes === 'formal' ? [.06, .06, .08] : shoes === 'sport' ? [.075, .08, .095] : [.16, .13, .12], sr1 = shoes === 'formal' ? .045 : shoes === 'sport' ? .054 : .05, sr2 = shoes === 'formal' ? .036 : shoes === 'sport' ? .046 : .045;
     for (const q of [-1, 1]) {
       const a = k * sin(w) * q, hip = at(q * .09, .92 + bob, 0), knee = at(q * .095, .50 + bob * .5 + max(0, -cos(w) * q) * .05 * go, a * .55 + .05 * go), foot = at(q * .1, .07 + max(0, cos(w) * q) * .07 * go, a - .02);
-      this.bar(hip, knee, .085, legs); this.bar(knee, foot, .066, legs); this.bar(at(q * .1, foot[1] - .02, a - .07), at(q * .105, foot[1] - .03, a + .17), .05, [.16, .13, .12], .045);
+      this.bar(hip, knee, .085, legs); this.bar(knee, foot, .066, legs); this.bar(at(q * .1, foot[1] - .02, a - .07), at(q * .105, foot[1] - .03, a + .17), sr1, shoeCol, sr2);
     }
-    { const y = .84 + bob, H = .68; this.put(this.trunk, [c * .205, 0, s * .205, 0, 0, H, 0, 0, -s * .125, 0, c * .125, 0, x, y, -v, 1], [.042, H * H, .0156], shirt); }
+    { const y = .84 + bob, H = .68; if (jacket && typeof Photos !== 'undefined') { const B = Photos.biker(this), tm = [c * .205, 0, s * .205, 0, 0, H, 0, 0, -s * .125, 0, c * .125, 0, x, y, -v, 1], lm = [c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, x, bob, -v, 1]; this.put(this.trunk, tm, [.042, H * H, .0156], shirt); this.put(B.shell, lm, [1, 1, 1], jacket); this.put(B.lapels, lm, [1, 1, 1], jacket.map(z => z * .78)); this.put(B.collar, lm, [1, 1, 1], jacket.map(z => z * .86)); this.put(B.zips, lm, [1, 1, 1], [.68, .71, .73]); } else this.put(this.trunk, [c * .205, 0, s * .205, 0, 0, H, 0, 0, -s * .125, 0, c * .125, 0, x, y, -v, 1], [.042, H * H, .0156], shirt); }
     this.bar(at(0, 1.4 + bob, 0), at(0, 1.56 + bob, .01), .05, skin); this.orb(...at(0, 1.66 + bob, .015), .098, .125, skin, .105, h); this.orb(...at(0, 1.705 + bob, -.015), .106, .1, hair, .112, h);
     if (!cane) for (const q of [-1, 1]) this.orb(...at(q * .036, 1.675 + bob, .112), .011, .013, [.08, .06, .06]);
-    const arm = (q, hand, elbow) => { this.bar(at(q * .175, 1.41 + bob, 0), elbow, .054, shirt); this.bar(elbow, hand, .04, skin); this.orb(...hand, .045, .045, skin); };
+    const slv = jacket || shirt, arm = (q, hand, elbow) => { this.bar(at(q * .175, 1.41 + bob, 0), elbow, .054, slv); this.bar(elbow, hand, .04, jacket ? slv : skin); this.orb(...hand, .045, .045, skin); };
     if (cane) {
       const swing = .18 + .52 * sin(gait * PI / 1.44), hand = at(-.2, 1.0 + bob, .3); arm(-1, hand, at(-.255, 1.13 + bob, .02));
       const tip = at(swing - .3, .03, 1.25); this.bar(hand, tip, .017, [.98, .98, .97]); this.bar(tip.map((q, i) => mix(q, hand[i], .2)), tip, .019, [.85, .16, .14]);
@@ -262,10 +264,59 @@ void main(){
     if (phone) { const hand = at(.12, 1.2 + bob, .3); arm(1, hand, at(.25, 1.13 + bob, .03)); this.cube(...at(.08, 1.17 + bob, .33), .08, .165, .012, h, [.06, .07, .1]); }
     else arm(1, at(.27, .82 + bob, k * .5 * sin(w)), at(.27, 1.1 + bob, -.03));
   }
-  /** The cane as the one who holds it sees it, from the handle on; hand and handle are a picture of their own (hand-cane.webp), laid over it in main.js. */
+  /** Orthonormal camera basis for first-person arms; reconstructs unit axes inside Renderer.through phone windows. */
+  fpBasis(cam) {
+    const c = cam || this.cam; if (!c?.eye) return null;
+    if (c.ahead && c.yaw !== undefined && c.pitch !== undefined) {
+      const yaw = c.yaw, pitch = c.pitch;
+      const f = [sin(yaw) * cos(pitch), -sin(pitch), -cos(yaw) * cos(pitch)];
+      const r = [cos(yaw), 0, sin(yaw)];
+      const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      return {e: c.eye, r, u, f};
+    }
+    return {e: c.eye, r: c.r, u: c.u, f: c.f};
+  }
+  /** Map camera-local (right, up, forward) to world (x, y, v), already lifted to camera eye height. */
+  fpPt(lx, ly, lz, cam) {
+    const b = this.fpBasis(cam); if (!b) return [0, 0, 0];
+    const {e, r, u, f} = b;
+    return [e[0] + r[0] * lx + u[0] * ly + f[0] * lz, e[1] + r[1] * lx + u[1] * ly + f[1] * lz, -(e[2] + r[2] * lx + u[2] * ly + f[2] * lz)];
+  }
+  /** Unified simple low-poly biker sleeve + cuff + skin wrist + ball hand in true world coords (saves/restores this.rise). */
+  fpArmWorld(sh, el, ha, yaw = 0, s = 1) {
+    const prev = this.rise; this.rise = 0;
+    const jacket = [.17, .22, .14], cuff = [.11, .15, .09], skin = [.72, .48, .32];
+    const c1 = [mix(el[0], ha[0], .24), mix(el[1], ha[1], .24), mix(el[2], ha[2], .24)];
+    this.bar(sh, el, .036 * s, jacket);
+    this.bar(el, c1, .032 * s, cuff);
+    this.bar(c1, ha, .026 * s, skin);
+    this.orb(ha[0], ha[1], ha[2], .035 * s, .031 * s, skin, .033 * s, yaw);
+    this.rise = prev;
+  }
+  /** Same unified simple 3D ball arm specified in camera-local (right, up, forward) coordinates. */
+  fpArm(sh, el, ha, yaw = 0, s = 1, cam) {
+    if (!this.fpBasis(cam)) return;
+    this.fpArmWorld(this.fpPt(...sh, cam), this.fpPt(...el, cam), this.fpPt(...ha, cam), yaw, s);
+  }
+  /** The cane as the one who holds it sees it, with the unified simple 3D left ball hand + dark olive biker sleeve. */
   static caneAt(p) { const [a, b, d] = this.caneHeld(p), q = p.palm; if (!q) return [a, b]; const k = sm(q.k), up = q.hand.map((z, i) => z + q.dir[i] * .25); return [a.map((z, i) => mix(z, q.hand[i], k)), b.map((z, i) => mix(z, i === 1 ? .03 : q.hand[i], k)), a.map((z, i) => mix(mix(z, b[i], .25), up[i], k))]; }
   static caneHeld(p) { if (typeof Cane !== 'undefined' && Cane.active) return Cane.tipPos(p); const {x, v, h, gait} = p, s = sin(h), c = cos(h), at = (r, y, f) => [x + r * c + f * s, y, v - r * s + f * c]; return [at(-.33, .97 + .012 * abs(cos(gait * PI / .72)) * p.go, .32), at(.46 * sin(gait * PI / 1.44) - .30, .03, 1.5)]; }
-  ownCane(p) { const [hand, tip] = Renderer.caneAt(p), m = k => tip.map((q, i) => mix(q, hand[i], k)); if (p.palm?.k > .5) { this.bar(m(.84), m(1.06), .0150, [.07, .07, .09], .0125); this.bar(m(.80), m(.85), .0110, [.45, .47, .50]); } this.bar(m(.80), tip, .0085, [.96, .97, .95]); this.bar(m(.16), tip, .0105, [.86, .24, .16]); }
+  ownCane(p) {
+    const [hand, tip] = Renderer.caneAt(p), m = k => tip.map((q, i) => mix(q, hand[i], k)), touching = (p.palm?.k || 0) > .5;
+    if (!touching) {
+      this.bar(m(.84), m(1.06), .0135, [.07, .07, .09], .0115);
+      this.bar(m(.80), m(.85), .0105, [.45, .47, .50]);
+      this.bar(m(.80), tip, .0085, [.96, .97, .95]);
+      this.bar(m(.16), tip, .0105, [.86, .24, .16]);
+    }
+    if (this.fpBasis()) {
+      const rise = this.rise || 0;
+      const haW = [hand[0], hand[1] + rise, hand[2]];
+      const shW = this.fpPt(-.38, -.46, -.02);
+      const elW = [mix(shW[0], haW[0], .50), mix(shW[1], haW[1], .50) - .05, mix(shW[2], haW[2], .50)];
+      this.fpArmWorld(shW, elW, haW, p.h || 0, .95);
+    }
+  }
   sign(p) { const {x, v, h} = p, c = cos(h), s = sin(h); for (const f of [-1, 1]) this.bar([x + f * .2 * s, 0, v + f * .2 * c], [x, .72, v], .19, [.95, .66, .24], .02); }
   bag(p) { this.cube(p.x, .02, p.v, .42, .34, .24, p.h, [.28, .35, .55]); this.cube(p.x, .1, p.v, .3, .18, .3, p.h, [.22, .28, .46]); }
   barricade(p) { const {x, v, h} = p, a = h, at = (l, y) => [x + l * cos(a), y, v - l * sin(a)]; for (const l of [-1.1, 1.1]) this.bar(at(l, 0), at(l, 1.1), .045, [.35, .33, .33]); for (const y of [.5, .9]) for (let i = 0; i < 6; i++) this.cube(...at(-1.1 + (i + .5) * 2.2 / 6, y), 2.2 / 6, .17, .05, h, i % 2 ? [.97, .95, .92] : [.84, .18, .14]); }

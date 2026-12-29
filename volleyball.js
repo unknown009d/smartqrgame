@@ -1039,7 +1039,7 @@ const Volleyball = {
       e[1] + rf[1] * lx + uf[1] * ly + ff[1] * lz - rise,
       -(e[2] + rf[2] * lx + uf[2] * ly + ff[2] * lz),
     ];
-    const jacket = [.20, .30, .44], cuff = [.14, .21, .32], skin = [.72, .48, .32];
+    const jacket = [.17, .22, .14], cuff = [.11, .15, .09], skin = [.72, .48, .32];
     const arm = (sh, el, ha) => {
       const c1 = [mix(el[0], ha[0], .22), mix(el[1], ha[1], .22), mix(el[2], ha[2], .22)];
       r.bar(pt(...sh), pt(...el), .036, jacket);

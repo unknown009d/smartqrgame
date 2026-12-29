@@ -41,7 +41,7 @@ const Hostel = {
     if (!this.card && T.awake) { this.card = 'lies'; this.spot = this.LOST[floor(random() * this.LOST.length)]; }
     const g = this.guard; if (g && !g.path) g.sit = this.asleep; // on his chair, chin on his chest
     if (this.asleep && !this.inside && !w.f && !this.fade) { const d = hypot(g.x - w.x, g.v - w.v), s = this.at_ ? hypot(w.x - this.at_[0], w.v - this.at_[1]) / max(dt, 1e-3) : 0; if (s < 6) this.pace = mix(this.pace || 0, s, min(1, dt * 5)); if (d < 7 && this.pace > 2.2) { this.up = m + 12; T.lines = []; T.line = 0; T.say(['Hostel guard', 'Who’s running there?'], .4, ['Hostel guard', 'Hostel ID card?']); w.turnTo = atan2(g.x - w.x, g.v - w.v); } } this.at_ = [w.x, w.v];
-    if (!this.inside) return;
+    if (!this.inside || Folk.drag) return;
     if (this.scene) { this.scene.t += dt; while (this.scene?.cues[0]?.[0] <= this.scene.t) this.scene.cues.shift()[1](); return; }
     // By day somebody looks out of a door, and all of them shut as soon as one comes near
     if (this.peeps) for (const p of this.peeps) { const d = hypot(p.d.o.x - w.x, p.d.o.v - w.v); if (p.k && !p.gone) { p.d.push = p.k; if (d < 4.6 && !this.told) { this.told = 1; T.say(['', p.look.she ? 'She looks at me as if she knew me.' : 'He looks at me as if he knew me.'], .5, ['Somebody', 'He’s here.'], .6, ['Somebody else', 'Shut the door.']); } if (d < (this.told ? 2.5 : 1.7)) { p.gone = true; p.d.push = 0; p.d.slow = 0; setTimeout(() => Night.slam(p.d.o.x, p.d.o.v), 240); } } }
@@ -49,14 +49,57 @@ const Hostel = {
     if (sees && n > .8) { this.seen = true; this.room = 1; T.lines = []; T.line = 0; T.know.add('glasses').add('ritual'); if (this.late) T.say(['', 'That’s the platform by the Library.'], .5, ['', 'That’s…']); else T.say(['', 'That’s me.']); Night.heart(.8); }
     if (!this.late && this.seen && n > 6 || !this.late && n > 13) this.thrown(w); else if (this.late && (this.seen && n > 7.5 || n > 20)) this.torch(w);
   },
+  NIGHT_THROW_LINES: [
+    'Go home. And stay there.',
+    'Get used to this. Next time we don’t throw you outside.',
+    'Stay off this side after dark. Next time nobody’s letting go.',
+  ],
+  nightThrowIdx: 0,
+  /** Drag player out by the collar down the hostel corridor and shove them outside into a fall. */
+  dragOut(w, kind) {
+    const g = this.guard, s = this.scene;
+    if (!g || !w) { this.leave(w); return; }
+    const gx = s?.at?.[0] ?? (this.LAST[0] - .5), gv = s?.at?.[1] ?? this.LAST[1];
+    this.scene = null;
+    g.off = false; g.sit = false; g.f = 0; g.x = gx; g.v = gv; g.y = Own.place.ground(gx, gv, .6);
+    const path = [[w.x, w.v]];
+    if (w.v < 54.8) path.push([117.5, 55.3]);
+    path.push([this.LAST[0], this.LAST[1]], [120.2, 55.3], [120.2, 51.4]);
+    const lines = kind === 'day'
+      ? [['Hostel guard', 'Get used to this. He gets his card back — you don’t.'], .8, ['', 'It wasn’t the card he was looking at.']]
+      : [['Hostel guard', this.NIGHT_THROW_LINES[this.nightThrowIdx++ % this.NIGHT_THROW_LINES.length]], .7, ['', 'He never picked up the phone.']];
+    Folk.startDrag({
+      actor: g, w, f: 0, path,
+      shoveDir: [0, -1],
+      shoveTo: [this.DOOR[0], 45.8],
+      onDoorOpen: (x, v, ax, av) => {
+        for (const d of this.doors()) if (d.last && (hypot(d.o.x - x, d.o.v - v) < 2.2 || hypot(d.o.x - ax, d.o.v - av) < 2.2)) d.push = 1;
+      },
+      onMidCut: (pw, pg) => {
+        this.room = 0; this.peeps = null;
+        for (const d of this.doors()) d.push = undefined;
+        pw.x = this.DOOR[0]; pw.v = 46.9; pw.f = 0; pw.h = 0; pw.y = Own.place.ground(pw.x, pw.v, .6);
+        pg.x = this.DOOR[0]; pg.v = 47.55; pg.f = 0; pg.h = PI; pg.y = Own.place.ground(pg.x, pg.v, .6);
+        return {f: 0, shoveDir: [0, -1], shoveTo: [this.DOOR[0], 45.8]};
+      },
+      onShove: () => {
+        Folk.lines = []; Folk.line = 0; Folk.now = null;
+        Folk.bossThrowRecent = 6.5;
+        Folk.say(...lines);
+      },
+      onDone: () => {
+        Folk.set(g, 'porter');
+      },
+    });
+  },
   /** By day: a hand on the shoulder. */
   thrown(w) {
-    const h = ang(w.h + PI); this.scene = {t: 0, kind: 'day', at: [w.x + sin(h) * .95, w.v + cos(h) * .95, ang(h + PI)], cues: [[.15, () => { Night.patter(w.x, w.v, 0, 1.2); w.turnTo = h; }], [.7, () => { Folk.lines = []; Folk.line = 0; Folk.say(['Hostel guard', 'Wait.'], .5, ['Hostel guard', 'This isn’t your face.'], ['Hostel guard', 'Out.']); }], [5.2, () => { this.card = 'taken'; this.leave(w, ['Hostel guard', 'He gets his card back. You don’t.'], .8, ['', 'It wasn’t the card he was looking at.']); }]]}; w.path = null;
+    const h = ang(w.h + PI); this.scene = {t: 0, kind: 'day', at: [w.x + sin(h) * .95, w.v + cos(h) * .95, ang(h + PI)], cues: [[.15, () => { Night.patter(w.x, w.v, 0, 1.2); w.turnTo = h; }], [.7, () => { Folk.lines = []; Folk.line = 0; Folk.say(['Hostel guard', 'Wait.'], .5, ['Hostel guard', 'This isn’t your face.'], ['Hostel guard', 'Out.']); }], [4.6, () => { this.card = 'taken'; this.dragOut(w, 'day'); }]]}; w.path = null;
   },
   /** By night: a light in the door. The first time they are only sent away. */
   torch(w) {
     const [x, v] = this.LAST, first = !this.caught++; this.scene = {t: 0, kind: 'night', at: [x - .5, v, -PI / 2], cues: [[.1, () => { Night.click(); w.turnTo = atan2(x - w.x, v - w.v); }], [.9, () => { Folk.lines = []; Folk.line = 0; first ? Folk.say(['Hostel guard', 'Leave this place. Now.'], .3, ['Hostel guard', 'Leave, or else we call the police.']) : Folk.say(['Hostel guard', 'Him again.'], .4, ['Somebody', 'Then it’s tonight.'], .3, ['Somebody', 'Hold him. Take the phone.']); }],
-      ...(first ? [[6.2, () => { this.up = Sky.shown() + 6; this.leave(w, ['Hostel guard', 'Go home. And stay there.'], .7, ['', 'He never picked up the phone.']); }]] : [[4.4, () => Night.patter(w.x, w.v, 0, 1.6)], [6.2, () => { this.scene.held = true; Night.heart(1); Folk.say(['Me', 'Let go of me! Let…']); }], [8.2, () => { this.scene.cloth = 8.2; }], [10.4, () => this.faint(w)]])]};
+      ...(first ? [[5.4, () => { this.up = Sky.shown() + 6; this.dragOut(w, 'night'); }]] : [[4.4, () => Night.patter(w.x, w.v, 0, 1.6)], [6.2, () => { this.scene.held = true; Night.heart(1); Folk.say(['Me', 'Let go of me! Let…']); }], [8.2, () => { this.scene.cloth = 8.2; }], [10.4, () => this.faint(w)]])]};
   },
   /** Everything goes black, and the next thing they see is dawn.js. */
   faint(w) { this.cut(() => { this.scene = null; this.peeps = null; Folk.hush(); Haunt.stir(); Haunt.reset(); Haunt.k = 1; Haunt.on = true; Own.place.empty = true; Trap.find(); Trap.begin(w); Glass.flat(); Den.s = {t: 0, act: 'dawn', den: null, gift: true}; Haunt.w = w; Haunt.frozen = 1; App.stop(); Voice.stop(); this.fade = null; this.card = 'taken'; Dawn.begin(w, 'hostel'); }, 1.5); },

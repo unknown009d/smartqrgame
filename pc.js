@@ -161,7 +161,7 @@ Before you go home: charger!`,
     if (q.hud) q.hud(g, W, H);
     if (q.night) { g.save(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .34; g.drawImage(Cctv.grain, random() * 100, random() * 80, 256, 160, 0, 0, W, H); g.restore(); } return true;
   },
-  HER: {hair: 'hers', skin: '#6d6257', c: '#6f6b62', wear: 'kurta', she: true, wide: .84}, YOU: {hair: 'yours', skin: '#b87a4c', c: '#2f4a72', wear: 'shirt', legs: '#34405a'},
+  HER: {hair: 'hers', skin: '#6d6257', c: '#6f6b62', wear: 'kurta', she: true, wide: .84}, YOU: Photos.YOU_LOOK,
   STILLS: {
     gate: () => ({x: 1, v: -79, y: 1.7, h: .16, fov: .95}), road: () => ({x: 24, v: -73.6, y: 1.6, h: -1.57, night: true, lamp: .9, who: (r, y) => Photos.figure(r, -2, 0, -77.4, Desk.HER, {h: 1.6})}), floor: () => ({f: 2, x: -9.6, v: 9.3, y: 1.7, h: 1.6, night: true, lamp: .8}),
     corridor: () => ({f: 2, x: -8.4, v: 9.2, y: 1.45, h: 1.52, p: .06, night: true, lamp: 1.1, who: (r, y) => Photos.figure(r, 5.2, y, 9.2, Desk.HER, {h: PI / 2})}), desk: () => Desk.behind(false),
@@ -177,7 +177,7 @@ Before you go home: charger!`,
   behind(late) { const [x, v] = Lore.mine; return {x: x + .55, v: v + (v > 4.5 ? .85 : -.9), y: 2.35 + .45, h: atan2(-1.1, v > 4.5 ? -.9 : .9), p: .62, fov: 1.25, who: r => { Photos.figure(r, x, Own.place.ground(x + .9, v, .6), v, Desk.YOU, {h: -PI / 2, sit: true}); if (late) Photos.figure(r, x - 2.6, .45, v + (v > 4.5 ? -1.2 : 1.2), Photos.LEAD, {h: atan2(2.6, v > 4.5 ? 1.2 : -1.2)}); }}; },
   /** Called with every picture of the game, before it is drawn. */
   frame(dt) {
-    if (!Own.scene) return; this.t += dt; if (this.on) { if (typeof Sky !== 'undefined' && Sky.powerOff()) this.close(); else this.sits(dt); } if (this.clock) { const d = Sky.date(), t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; if (this.clock.textContent !== t) this.clock.textContent = t; } if (this.orb?.isConnected) this.spin();
+    if (!Own.scene) return; this.t += dt; if (this.on) { if (typeof Sky !== 'undefined' && Sky.powerOff() && !(this.nightWork && typeof Trap !== 'undefined' && Trap.deskSit)) this.close(); else this.sits(dt); } if (this.clock) { const d = Sky.date(), t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; if (this.clock.textContent !== t) this.clock.textContent = t; } if (this.orb?.isConnected) this.spin();
     this.calls(dt); this.chatting(dt); const q = this.wait.shift(); if (q) { const [k, c] = q; let had = this.shots.get(k); if (!had) { if (/frame$/.test(k)) { had = Photos.paint(Photos.FROM + Photos.N - 1); } else { const spec = this.STILLS[k.replace('big_', '')]?.(); if (!spec) return; const big = /^(wall|big_)/.test(k) ? 8 / 3 : 1, z = big * min(1, Own.scene.gl.canvas.width / 480 / big, Own.scene.gl.canvas.height / 270 / big), s = h_('canvas', {width: 480 * z | 0, height: 270 * z | 0}); if (!this.shoot(spec, s)) { this.wait.push(q); return; } had = s; } this.shots.set(k, had); } this.copy(had, c); if (/frame$/.test(k)) c.classList.add('whole'); return; }
     const v = this.vid; if (!v) return; if (!v.c.isConnected) { this.vid = null; return; } if (!v.play) return; v.t += dt; if ((v.due -= dt) > 0) return; v.due = 1 / 18; const L = v.long; if (v.t >= L) { v.t = 0; v.play = v.k !== 'corridor'; if (!v.play) { v.box.classList.add('stopped'); v.playBtn?.setAttribute('aria-label', 'Play'); v.playBtn?.replaceChildren(icon('play', 16)); this.watched.add(v.k); return; } } this.fitVidCanvas(v.c, this.vidFs ? 960 : 640, this.vidFs ? 540 : 360); const s = this['clip_' + v.k](v.t, v); if (s) this.shoot(s, v.c); v.done.style.width = `${v.t / L * 100}%`; if (v.timeEl && !Web.VIDEOS[v.k].live) v.timeEl.textContent = `${v.fmtT(v.t)} / ${v.fmtT(L)}`; if (v.t > (v.k === 'road' ? 20 : L * .6)) this.watched.add(v.k); const w = (v.words || []).findLast(q => v.t > q[0]); v.sub.textContent = w && v.t < w[0] + 2.6 ? w[1] : '';
   },
@@ -1054,7 +1054,14 @@ Before you go home: charger!`,
   remind(title, body, meta = 'now', ms = 9500) { if ((typeof Glass !== 'undefined' && Glass.dead) || (typeof Haunt !== 'undefined' && Haunt.frozen)) return; const e = document.getElementById('ping'); if (!e) return; const head = h_('div', {class: 'rem-h'}, h_('i', {class: 'rem-ic', 'aria-hidden': 'true'}, icon('bell', 12)), h_('b', {}, title), meta ? h_('small', {}, meta) : null); e.replaceChildren(head, h_('span', {}, body)); e.hidden = false; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on', 'rem'); this.msgSound(true); e.onclick = () => this.clearPing(); clearTimeout(this.pinged); this.pinged = setTimeout(() => this.clearPing(), ms); },
   // Calls: fun daytime answers plus the eerie ones
   PEOPLE: [['Unknown', '3 missed calls, 03:03', ['Calling…', 'Ringing…', 'You can hear it ring. It’s in this building.', 'No answer.']], ['Second floor', 'You called today, 03:58', ['Calling…', 'Engaged.', 'The number you’ve dialled is your own.']], ['Ma', 'Mobile', ['Calling…', 'Ringing…', 'Ma: Did you eat? Call me after reaching home.', 'Call ended.']], ['Bikram', 'Office', ['Calling…', 'Ringing…', 'Declined. (Text: in a meeting. maybe.)']], ['Pintu', 'Startup Centre', ['Calling…', 'Ringing…', 'Pintu: Hello? Two steps away and calling?']], ['Joy', 'Mobile', ['Calling…', 'Ringing…', 'Joy: If this is about the biscuits I was framed.', 'Call ended.']], ['Mampi', 'Mobile', ['Calling…', 'Mampi: Please say you like violet #41.', 'Call ended.']], ['Dipu', 'Mobile', ['Calling…', 'Ringing…', 'Dipu: Bro I am NOT going up there with Rana.', 'Call ended.']], ['Canteen', 'Snacks & tea', ['Calling…', 'Ringing…', 'Fresh samosas in 5 minutes! (Probably 20.)']], ['Reception', 'Office', ['Calling…', 'Ringing…', 'Ringing…', 'Zero seconds. Call ended.']], ['Boss', 'Office', ['Calling…', 'This number can’t be reached from your line.']], ['Security, gate', 'Main gate', ['Calling…', 'Ringing…', 'Guard: Park properly or walk home. Oh, it’s you.']], ['Hostel', 'Office', ['Calling…', 'Busy.']], ['Sujit (old developer)', 'Last seen a year ago', ['Calling…', 'Ringing…', 'Somewhere near you a drawer hums.', 'No answer.']], ['Me', 'This phone', ['Calling…', 'Busy. You’re already on a call.']]],
-  callList(box) { const list = h_('div', {class: 'list'}, this.PEOPLE.map(p => h_('button', {class: p[0] === 'Unknown' ? 'missed' : '', on: () => this.dial(p, box)}, h_('i', {style: `background:hsl(${p[0].length * 61 % 360} 38% 44%)`}, p[0][0]), h_('div', {}, h_('b', {}, p[0]), h_('small', {}, p[1])), icon('phone', 20)))); box.replaceChildren(this.head('Phone', () => this.leave()), list); },
+  callList(box) {
+    const taken = typeof Endings !== 'undefined' && Endings.isPintuTaken();
+    const list = h_('div', {class: 'list'}, this.PEOPLE.map(raw => {
+      const p = raw[0] === 'Pintu' && taken ? ['Pintu', 'Last seen 03:24', ['Calling…', 'Ringing…', 'Ringing…', 'No answer.']] : raw;
+      return h_('button', {class: p[0] === 'Unknown' ? 'missed' : '', on: () => this.dial(p, box)}, h_('i', {style: `background:hsl(${p[0].length * 61 % 360} 38% 44%)`}, p[0][0]), h_('div', {}, h_('b', {}, p[0]), h_('small', {}, p[1])), icon('phone', 20));
+    }));
+    box.replaceChildren(this.head('Phone', () => this.leave()), list);
+  },
   dial(p, box) { const what = h_('p', {}, p[2][0]); box.replaceChildren(h_('div', {class: 'dial'}, h_('i', {}, p[0][0]), h_('h2', {}, p[0]), what, h_('button', {'aria-label': 'Hang up', on: () => { this.hang(); this.callList(box); }}, icon('phone', 28)))); this.call = {p, what, i: 0, t: 0, tone: 0, box}; },
   hang() { this.call = null; },
   calls(dt) { const c = this.call; if (!c) return; c.t += dt; const step = c.p[2][c.i], last = c.i === c.p[2].length - 1; if (/ing…$/.test(step) && c.i && (c.tone -= dt) <= 0) { c.tone = 3; this.ring(); } if (!last && c.t > (c.i ? 5.2 : 2.2)) { c.t = 0; c.what.textContent = c.p[2][++c.i]; if (c.i === c.p[2].length - 1) c.p[1] = 'Not answered'; } else if (last && c.t > 4.5) { this.hang(); this.callList(c.box); } },
@@ -1070,8 +1077,8 @@ Before you go home: charger!`,
   nowTime() { const d = Sky.date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; },
   /** Stateful interactive 1-on-1 chats shared across Phone & Desktop Xhatsapp. */
   ensureChats() {
-    if (this.chats) return this.chats;
-    return this.chats = {
+    if (this.chats) { if (!this._syncingPintu) this.syncPintuAftermath(); return this.chats; }
+    this.chats = {
       pintu: {name: 'Pintu', role: 'Startup Incubation Centre', about: 'Maths, cricket, chai.', status: 'online', online: true, canSend: true, unread: 2, typing: false, pending: null, replyIdx: 0, storyChips: null, cards: null,
         log: [['Pintu', '09:44', 'hi bro everything fine na?'], ['Pintu', '09:45', 'did you eat?'], ['You', '09:50', 'yes, fine'], ['Pintu', '09:52', 'pakka na? tell me if any issue is there'], ['Pintu', '10:12', 'bro I typed git push, still showing red error. can you see once when free?'], ['You', '10:14', 'pull first'], ['Pintu', '10:15', 'some arrows came in the file so I cleaned out the extra lines… wait was that yours?'], ['You', '10:16', 'yeah, my fix from yesterday'], ['Pintu', '10:16', 'arre sorry bro haha'], ['Pintu', '12:58', 'wait for me for lunch, 2 mins finishing call with her. don’t go alone']],
         chips: ['Checked your portfolio', 'Did pull work?', 'Everything is fine, Pintu'],
@@ -1117,6 +1124,50 @@ Before you go home: charger!`,
       self: {name: '+91 ••••• ••303', role: 'Unknown', about: 'This is your own number.', status: 'last seen 03:03', online: false, canSend: true, unread: 0, typing: false, pending: null,
         log: [['You', '03:03', 'come up'], ['You', '03:03', 'you forgot your charger'], ['You', '03:03', 'You: come up'], ['', '', 'This is your own number']], chips: ['hello?', 'stop messaging me']},
     };
+    this.syncPintuAftermath();
+    return this.chats;
+  },
+  /** Persist Pintu's 03:24 AM messages into Xhatsapp (survives Trap.stop() and morning reload). */
+  recordPintuNight(live = false) {
+    try { localStorage.setItem('pintu_night_msg', '1'); } catch {}
+    const c = this.chats?.pintu || this.ensureChats().pintu;
+    if (!c) return;
+    const msgs = [
+      ['Pintu', '03:24', 'bro? you still in the startup room?'],
+      ['Pintu', '03:24', 'guard said light is on. coming inside to check'],
+    ];
+    let added = 0;
+    for (const m of msgs) {
+      if (!c.log.some(x => x[0] === m[0] && x[1] === m[1] && x[2] === m[2])) { c.log.push(m); added++; }
+    }
+    if (added) c.unread = max(c.unread || 0, 2);
+    if (live) { c.chips = ['Don’t come! Go back!']; c.status = 'last seen 03:24'; c.online = false; }
+    this.syncChats();
+  },
+  /** Keep Pintu offline at 03:24 and silence sighted chats during Living Aftermath. */
+  syncPintuAftermath() {
+    if (!this.chats?.pintu || this._syncingPintu) return;
+    this._syncingPintu = true;
+    try {
+      const c = this.chats.pintu;
+      const taken = typeof Endings !== 'undefined' && Endings.isPintuTaken();
+      if (taken) {
+        this.recordPintuNight();
+        c.status = 'last seen 03:24';
+        c.online = false;
+        c.typing = false;
+        c.pending = null;
+        c.storyChips = null;
+        c.cards = null;
+        c.chips = ['Pintu, are you okay?', 'Come near my desk', 'I’m sorry'];
+      } else if (c.status === 'last seen 03:24') {
+        c.status = 'online';
+        c.online = true;
+        c.chips = ['Checked your portfolio', 'Did pull work?', 'Everything is fine, Pintu'];
+      }
+    } finally {
+      this._syncingPintu = false;
+    }
   },
   waAvatar(name, size = 40) {
     if (typeof Xocial !== 'undefined' && Xocial.WHO?.[name]) return Xocial.face(name, size, false);
@@ -1265,6 +1316,7 @@ Before you go home: charger!`,
     return key;
   },
   pushNpcDm(npcId, name, text, opts = {}) {
+    if (npcId === 'Pintu' && typeof Endings !== 'undefined' && Endings.isPintuTaken()) return 'pintu';
     const k = this.ensureNpcChat(npcId, name, opts.role);
     const c = this.ensureChats()[k]; if (!c) return k;
     const viewing = (this.waDesk && this.waDesk.active === k && !this.wins?.get('chats')?.away) || (this.app === 'chats' && this.activeChat === k);
@@ -1328,6 +1380,26 @@ Before you go home: charger!`,
     const chats = this.ensureChats(), c = chats[k]; if (!c || !c.canSend) return;
     c.log.push(['You', this.nowTime(), text]);
     this.msgSound(false);
+    if (k === 'pintu' && typeof Endings !== 'undefined' && Endings.isPintuTaken()) {
+      c.typing = false; c.pending = null;
+      if (this.activeChat === k && this.log_) {
+        this.fill({log: c.log, out: false});
+        if (this.headSub) this.headSub.textContent = c.status;
+      }
+      this.syncChats(); return;
+    }
+    if (k === 'pintu' && typeof Trap !== 'undefined' && Trap.on && Trap.pintuTexted && !Trap.pintuWarned) {
+      Trap.pintuWarned = true;
+      c.status = 'last seen 03:26'; c.online = false; c.chips = null;
+      c.typing = true;
+      c.pending = {t: 1.5, text: 'already inside the admin door bro, why? lights are off here', chips: null};
+      if (Own.place) Trap.pintuIn = {x: .4, v: 5.8, y: Own.place.ground(.4, 5.8, .6), f: 0, h: PI, t: 0, callT: 2.2};
+      if (this.activeChat === k && this.log_) {
+        this.fill({log: c.log, out: false});
+        if (this.headSub) this.headSub.textContent = 'typing…';
+      }
+      this.syncChats(); return;
+    }
     if (typeof Trap !== 'undefined' && Trap.on && k !== 'self') {
       const res = this.nightReply(k, text);
       if (res?.block) {
@@ -1497,7 +1569,7 @@ Before you go home: charger!`,
         const pool = [
           ['Joy', 'Joy', 'samosas are out in canteen, run'],
           ['Mampi', 'Mampi', 'biometric rejected my thumb 5 times again'],
-          ['Pintu', 'Pintu', 'bro coming for tea or still debugging?'],
+          ...(!(typeof Endings !== 'undefined' && Endings.isPintuTaken()) ? [['Pintu', 'Pintu', 'bro coming for tea or still debugging?']] : []),
           ['Dipu', 'Dipu', 'wind died down, west court is free'],
         ];
         const idx = this.ambientCount || 0;

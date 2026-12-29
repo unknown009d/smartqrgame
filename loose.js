@@ -11,7 +11,7 @@ const Loose = {
 
   // ---- Tied ----
   clear() { this.e = this.worn = this.rope = this.still = this.t = 0; this.on = this.told = this.tired = false; this.c = null; this.held.clear(); this.hideHands(); document.body.classList.remove('running'); },
-  hideHands() { const e = document.getElementById('run-hands'); if (e) e.hidden = true; },
+  hideHands() {},
   /** One pull. False: they can't. */
   tap() { if (this.still > 0) return false; this.e++; const was = this.rope; this.rope += .046; if (floor(was * 4) !== floor(this.rope * 4)) this.gives = 1; return true; },
   get rate() { return this.e / .6; },
@@ -181,34 +181,27 @@ const Loose = {
     if (!inside && c.t > this.OUT) this.fallen(r, c.t - this.OUT);
   },
   one(r, p, z) { const s = Dawn.s, y = this.c && z.k === 0 && hypot(z.x - this.door[0], z.v - this.door[1]) < 4 ? this.doorY : s.floor, g = p.size ? Dawn.small(r, z.x, y, z.v, p.size) : r, up = z.k, S = (q, n = p.n || 0) => .05 * sin(this.t * 5 + q + n); Photos.figure(g, z.x, y, z.v, p, {h: z.h, lean: z.lean, bare: true, shut: false, mouth: 0, arms: up > .05 ? q => [[q * mix(.27, .20, up), mix(.86, 1.24 + S(q), up), mix(.05, .30, up)], [q * .30 * (p.wide || 1), mix(1.12, 1.08, up), mix(0, .02, up)]] : p.hold ? q => [[q * .026, 1.13, .205], [q * .29 * (p.wide || 1), 1.10, .05]] : null}); },
-  /** Their own hands (2D cel-shaded sprites matching the phone & cane hands): lower-corner stride swing, raised palms when shoving through the crowd. */
-  hands() {
-    const box = document.getElementById('run-hands'); if (!box) return;
+  /** Hands are drawn in 3D via Loose.drawHands(r) inside drawStage. */
+  hands() {},
+  /** Simple 3D ball hands + dark olive biker sleeves during the escape run (works even while Haunt.frozen is true). */
+  drawHands(r) {
+    if (!this.on || this.c || !r?.fpArm) return;
     const show = max(sm(this.v / .75), this.tight || 0);
-    if (show < .02 || this.c) { box.hidden = true; return; }
-    box.hidden = false;
-    const calm = Haunt.calm, g = this.gait * PI / .62, shove = this.tight || 0, jolt = calm ? 0 : this.jolt || 0;
-    const out = this.path ? sm((this.m - this.path.door + 1) / 3) : 0;
-    const bright = mix(.48, .72, out);
-    const blur = calm ? 0 : min(2.2, .45 + .55 * abs(jolt));
-    box.style.filter = `brightness(${bright.toFixed(2)})${out > .01 ? ` sepia(${(.30 * out).toFixed(2)}) saturate(${(1 + .85 * out).toFixed(2)}) hue-rotate(${(-15 * out).toFixed(1)}deg)` : ''}${blur > .1 ? ` blur(${blur.toFixed(1)}px)` : ''}`;
-    for (let i = 0; i < 2; i++) {
-      const img = box.children[i]; if (!img) continue;
-      const s = i ? 1 : -1;
+    if (show < .02) return;
+    const calm = Haunt.calm, g = this.gait * PI / .62, shove = this.tight || 0, jolt = calm ? 0 : (this.jolt || 0), drop = (1 - show) * .28;
+    for (const s of [-1, 1]) {
       const swing = calm ? 0 : sin(g + (s > 0 ? PI : 0));
-      const y = 30 * (1 - show) + mix(8, -9, shove) - (3.4 * swing + 1.8 * abs(cos(g)) * +!calm) * (1 - .45 * shove) + 2.2 * abs(jolt);
-      const x = -s * (mix(0, 7.5, shove) + 1.4 * swing * (1 - .5 * shove)) + jolt * 2.8;
-      const rot = -s * (mix(15, 24, shove) + 4.5 * swing * (1 - .4 * shove)) + jolt * 6;
-      const sc = mix(.92, 1.12, shove) + .035 * swing * (1 - .5 * shove);
-      img.style.opacity = cl(show * 1.25).toFixed(2);
-      img.style.transform = `translate(${x.toFixed(2)}vw, ${y.toFixed(2)}vh) rotate(${rot.toFixed(2)}deg) scale(${(s > 0 ? -sc : sc).toFixed(3)}, ${sc.toFixed(3)})`;
+      const sh = [s * .42, -.46 - drop, .06];
+      const el = [s * mix(.30, .24, shove), mix(-.32, -.20, shove) + swing * .055 * (1 - .45 * shove) - drop, mix(.24, .32, shove) + swing * .04 * (1 - .4 * shove)];
+      const ha = [s * mix(.22, .15, shove) + jolt * .04, mix(-.22, -.09, shove) + swing * .08 * (1 - .45 * shove) - drop, mix(.38, .48, shove) + swing * .05 * (1 - .4 * shove)];
+      r.fpArm(sh, el, ha, this.h, 1.0);
     }
   },
   /** Their body without them, [u] seconds after: it runs on with its hands before its face, goes down on its knees and falls over. */
   fallen(r, u) {
-    const c = this.c, [x, v] = this.body(), h = c.h + 1.15 * sm((u - 1.1) / 1.0) /* turning as they fall, so that one sees them lie there */, sn = sin(h), cs = cos(h), y = Own.place.ground(x, v, this.y + .4), a = sm((u - .85) / .55), b = sm((u - 1.60) / .55) ** 1.4, g = this.gait * PI / .62, k = 1 - a, at = ([p, q, f]) => [x + p * cs + f * sn, y + q, v - p * sn + f * cs], P = (run, knees, lies) => at(run.map((z, i) => mix(mix(z, knees[i], a), lies[i], b))), coat = colour(Photos.YOU), legs = colour('#34405a'), skin = colour('#b87a4c'), hair = [.10, .08, .08], sway = .06 * sin(u * 5) * k, twitch = b * .03 * sin(u * 23) * Math.exp(-(u - 2.1) * 2.5) * +(u > 2.1);
-    const hip = P([sway, .92, 0], [.02, .50, 0], [0, .15, .30]), neck = P([sway * 2, 1.40, .15], [.05, .95, .18], [.03, .16, .80]), head = P([sway * 2.4, 1.64, .22], [.08, 1.16, .33], [.09, .13, 1.04]), sw = r.put && r.trunk; r.bar(hip, neck, .150, coat, .175); r.bar(neck, head, .055, skin); r.orb(...head, .100, .115, skin, .105, h); r.orb(...head.map((z, i) => z + [-.012 * sn, .035 * (1 - b) + .012, -.012 * cs][i]), .112, .108, hair, .112, h);
-    for (const s of [-1, 1]) { const w = sin(g) * s, knee = P([s * .10, .50 + .06 * max(0, -cos(g) * s), .20 * w + .08], [s * .11, .07, .10], [s * .12, .08, -.12 + twitch * s]), foot = P([s * .10, .08 + .14 * max(0, cos(g) * s), .36 * w - .06], [s * .10, .08, -.36], [s * .15, .06, -.54]); r.bar(P([s * .09, .90, 0], [s * .09, .50, 0], [s * .08, .14, .28]), knee, .085, legs); r.bar(knee, foot, .066, legs); r.orb(...foot, .06, .05, [.16, .13, .12], .10, h); const el = P([s * .32, 1.30, .30], [s * .30, .86, .32], [s * .36, .08, .92]), ha = P([s * .06, 1.63, .36], [s * .07, 1.13, .47], [s > 0 ? .20 : -.34, .05, 1.24]); r.bar(P([s * .175, 1.38, .13], [s * .175, .94, .17], [s * .18, .16, .78]), el, .054, coat); r.bar(el, ha, .044, coat); r.orb(...ha, .046, .046, skin); }
+    const c = this.c, [x, v] = this.body(), h = c.h + 1.15 * sm((u - 1.1) / 1.0) /* turning as they fall, so that one sees them lie there */, sn = sin(h), cs = cos(h), y = Own.place.ground(x, v, this.y + .4), a = sm((u - .85) / .55), b = sm((u - 1.60) / .55) ** 1.4, g = this.gait * PI / .62, k = 1 - a, at = ([p, q, f]) => [x + p * cs + f * sn, y + q, v - p * sn + f * cs], P = (run, knees, lies) => at(run.map((z, i) => mix(mix(z, knees[i], a), lies[i], b))), L = Photos.YOU_LOOK, coat = colour(L.jacket), legs = colour(L.legs), skin = colour(L.skin), shoe = [.06, .06, .08], hair = [.10, .08, .08], sway = .06 * sin(u * 5) * k, twitch = b * .03 * sin(u * 23) * Math.exp(-(u - 2.1) * 2.5) * +(u > 2.1);
+    const hip = P([sway, .92, 0], [.02, .50, 0], [0, .15, .30]), neck = P([sway * 2, 1.40, .15], [.05, .95, .18], [.03, .16, .80]), head = P([sway * 2.4, 1.64, .22], [.08, 1.16, .33], [.09, .13, 1.04]); r.bar(hip, neck, .150, coat, .175); r.bar(neck, head, .055, skin); r.orb(...head, .100, .115, skin, .105, h); r.orb(...head.map((z, i) => z + [-.012 * sn, .035 * (1 - b) + .012, -.012 * cs][i]), .112, .108, hair, .112, h);
+    for (const s of [-1, 1]) { const w = sin(g) * s, knee = P([s * .10, .50 + .06 * max(0, -cos(g) * s), .20 * w + .08], [s * .11, .07, .10], [s * .12, .08, -.12 + twitch * s]), foot = P([s * .10, .08 + .14 * max(0, cos(g) * s), .36 * w - .06], [s * .10, .08, -.36], [s * .15, .06, -.54]); r.bar(P([s * .09, .90, 0], [s * .09, .50, 0], [s * .08, .14, .28]), knee, .085, legs); r.bar(knee, foot, .066, legs); r.orb(...foot, .06, .05, shoe, .10, h); const el = P([s * .32, 1.30, .30], [s * .30, .86, .32], [s * .36, .08, .92]), ha = P([s * .06, 1.63, .36], [s * .07, 1.13, .47], [s > 0 ? .20 : -.34, .05, 1.24]); r.bar(P([s * .175, 1.38, .13], [s * .175, .94, .17], [s * .18, .16, .78]), el, .054, coat); r.bar(el, ha, .044, coat); r.orb(...ha, .046, .046, skin); }
   },
 };
 

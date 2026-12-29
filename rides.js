@@ -3,7 +3,7 @@
 // the lawn. When riders arrive in the morning or leave in the evening, the big gate swings open for them and they drive in
 // or out along the campus driveway and main road.
 const Rides = {
-  DIR_COLOR: '#34475a', DIR_AT: [-12.8, -8.8, 170], DIR_SCALE: [.92, .94, .92],
+  DIR_COLOR: '#34475a', DIR_AT: [-12.8, -8.8, 92], DIR_SCALE: [.92, .94, .92],
   DIR_PICKUP: [-2.6, -10.8],
   DRIVER: {hair: 'short', skin: '#9c6238', c: '#d8dadf', wear: 'shirt', legs: '#2b323b', tall: .5},
   GATE: [6.2, -59.1], ready: false, by: new Map(), live: [], car: null, gateOpen: 0, hum: 0, dirCarReady: false,

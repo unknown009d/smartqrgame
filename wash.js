@@ -10,8 +10,57 @@ const Wash = {
   dirty: false, done: false, on: null, t: 0, glass: null, near: null, show: 0, wait: 0, told: 0, taps: null, LONG: 11.4, W: 330, H: 440,
   pee: {
     bladder: 0, waterDrinks: 0, urgencySaid: false, desperateSaid: false, faint: 0,
-    handsDirty: false, tapFailed: false, didntWashSaid: false, inRoom: false,
-    active: null, flushWait: null, spots: [], stainFadeT: 0, dropT: 0, sound: null, dirtyIdx: 0,
+    handsDirty: false, tapFailed: false, didntWashSaid: false, didntFlushSaid: false, inRoom: false,
+    active: null, flushWait: null, spots: [], stainFadeT: 0, dropT: 0, sound: null, dirtyIdx: 0, noFlushIdx: 0,
+    shake: 0, shakeDropT: 0, fullFails: 0, peeStreak: 0, dryFails: 0,
+  },
+  EMPTY_BLADDER_LINES: [
+    'Nothing left in the tank, bro.',
+    'You literally just emptied me, please not now.',
+    'Hey man, are you trying to test how I faint?',
+    'Completely dry. Give it a rest.',
+  ],
+  FULL_4TH_WALL: [
+    'Are you dumb? My bladder is fucking full.',
+    'Hello? Anyone playing this? Take me to the toilet.',
+    'Bro, are you actually trying to make me pee my pants?',
+    'Stop clicking water, man. Toilet. Right there.',
+    'Seriously? Look at the door right behind you.',
+  ],
+  fullBladderLine() {
+    const n = ++this.pee.fullFails;
+    if (n === 1) return 'I need to pee.';
+    if (n === 2) return 'I really need to pee.';
+    if (n === 3) return 'Stop. Washroom first.';
+    return this.FULL_4TH_WALL[(n - 4) % this.FULL_4TH_WALL.length];
+  },
+  fx: new Map(), ghostFlushDone: false,
+  NO_FLUSH_LINES: [
+    'Didn’t flush. Nice.',
+    'Next guy’s problem, I guess.',
+    'Forgot to flush. Whatever.',
+  ],
+  fxOf(o) {
+    const k = o?.id ?? `${o?.f},${o?.x?.toFixed?.(2)},${o?.v?.toFixed?.(2)}`;
+    let st = this.fx.get(k);
+    if (!st) this.fx.set(k, st = {lid: 0, lidTarget: 0, press: 0, rinse: 0, cool: 0, armed: false, armedT: 0, blinkT: 0, dirty: false});
+    return st;
+  },
+  lidAngle(o) { return (this.fxOf(o).lid || 0) * 1.48; },
+  flushAnim(o) { return this.fxOf(o).press || 0; },
+  lidSound(open) {
+    const c = (typeof Haunt !== 'undefined' && Haunt.on && typeof Night !== 'undefined' && Night.c) ? Night.c
+      : (typeof Voice !== 'undefined' && Voice.on && !(typeof App !== 'undefined' && App.quietly) && Voice.ctx?.state === 'running') ? Voice.ctx : null;
+    if (!c) return;
+    const t0 = c.currentTime, osc = c.createOscillator(), g = c.createGain();
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(open ? 210 : 160, t0); osc.frequency.exponentialRampToValueAtTime(open ? 320 : 88, t0 + .07);
+    g.gain.setValueAtTime(.055, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + .09);
+    osc.connect(g).connect(c.destination); osc.start(t0); osc.stop(t0 + .10);
+  },
+  toggleLid(o) {
+    const st = this.fxOf(o);
+    st.lidTarget = st.lidTarget > .5 ? 0 : 1;
+    this.lidSound(st.lidTarget > .5);
   },
   DIRTY_HANDS_LINES: [
     'What a weirdo… who doesn’t wash hands after doing their stuff.',
@@ -22,6 +71,7 @@ const Wash = {
   ],
   peeColor() {
     const wd = this.pee.waterDrinks;
+    this.pee.peeStreak = 0; this.pee.dryFails = 0;
     if (wd >= 3) return {col: [.92, .91, .68], tier: 0}; // transparent pale yellowish
     if (wd >= 1) return {col: [.90, .78, .20], tier: 1}; // yellow
     return {col: [.62, .30, .07], tier: 2}; // dark orange / light brown (not red)
@@ -30,17 +80,18 @@ const Wash = {
     this.stopPeeSound();
     const p = this.pee;
     p.bladder = 0; p.waterDrinks = 0; p.urgencySaid = false; p.desperateSaid = false; p.faint = 0;
-    p.handsDirty = false; p.tapFailed = false; p.didntWashSaid = false; p.inRoom = false;
-    p.active = null; p.flushWait = null; p.spots = []; p.stainFadeT = 0; p.dropT = 0;
+    p.handsDirty = false; p.tapFailed = false; p.didntWashSaid = false; p.didntFlushSaid = false; p.inRoom = false;
+    p.active = null; p.flushWait = null; p.spots = []; p.stainFadeT = 0; p.dropT = 0; p.shake = 0; p.shakeDropT = 0; p.fullFails = 0; p.peeStreak = 0; p.dryFails = 0;
+    this.fx.clear(); this.ghostFlushDone = false;
     const el = typeof document !== 'undefined' ? document.getElementById('pee-vignette') : null;
     if (el) el.style.opacity = '0';
   },
   onDrink(drink) {
     if (typeof Haunt !== 'undefined' && Haunt.on) return;
+    if (drink !== 'water') return;
     const p = this.pee;
-    if (drink === 'water') { p.waterDrinks++; p.bladder = min(100, p.bladder + 28); }
-    else if (drink === 'coffee') p.bladder = min(100, p.bladder + 24);
-    else p.bladder = min(100, p.bladder + 22);
+    p.waterDrinks++;
+    p.bladder = min(100, p.bladder + 10);
     if (p.bladder >= 95 && !p.desperateSaid) {
       p.desperateSaid = true;
       p.urgencySaid = true;
@@ -87,66 +138,145 @@ const Wash = {
     if (!q) return;
     try { q.g.gain.setTargetAtTime(0, q.c.currentTime, .08); setTimeout(() => { try { q.s.stop(); } catch {} }, 250); } catch {}
   },
-  flushSound(auto = false) {
-    const c = (typeof Voice !== 'undefined' && Voice.on && !(typeof App !== 'undefined' && App.quietly) && Voice.ctx?.state === 'running') ? Voice.ctx : null;
+  flushSound(o, auto = false, isNight = false) {
+    if (isNight && o && typeof Trap !== 'undefined' && Trap.hear) Trap.hear(o.x, o.v, o.f || 0);
+    const c = (isNight && typeof Night !== 'undefined' && Night.c) ? Night.c
+      : (typeof Voice !== 'undefined' && Voice.on && !(typeof App !== 'undefined' && App.quietly) && Voice.ctx?.state === 'running') ? Voice.ctx : null;
     if (!c) return;
     const t0 = c.currentTime;
     if (auto) {
-      const o = c.createOscillator(), og = c.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(1180, t0); og.gain.setValueAtTime(.04, t0); og.gain.exponentialRampToValueAtTime(.0008, t0 + .12);
-      o.connect(og).connect(c.destination); o.start(t0); o.stop(t0 + .14);
+      const oc = c.createOscillator(), og = c.createGain();
+      oc.type = 'square'; oc.frequency.setValueAtTime(1420, t0); og.gain.setValueAtTime(.022, t0); og.gain.exponentialRampToValueAtTime(.0008, t0 + .055);
+      oc.connect(og).connect(c.destination); oc.start(t0); oc.stop(t0 + .065);
+    } else {
+      const oc = c.createOscillator(), og = c.createGain();
+      oc.type = 'triangle'; oc.frequency.setValueAtTime(340, t0); oc.frequency.exponentialRampToValueAtTime(125, t0 + .06);
+      og.gain.setValueAtTime(.05, t0); og.gain.exponentialRampToValueAtTime(.0008, t0 + .08);
+      oc.connect(og).connect(c.destination); oc.start(t0); oc.stop(t0 + .09);
     }
-    const len = 1.35, n = max(1, floor(c.sampleRate * len)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    const len = auto ? 1.25 : 1.55, n = max(1, floor(c.sampleRate * len)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (random() * 2 - 1) * sin((i / n) * PI);
     const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = b; f.type = 'bandpass'; f.Q.value = .9;
-    f.frequency.setValueAtTime(620, t0 + (auto ? .1 : 0)); f.frequency.exponentialRampToValueAtTime(160, t0 + len);
-    g.gain.setValueAtTime(.095, t0 + (auto ? .1 : 0)); g.gain.exponentialRampToValueAtTime(.0008, t0 + len + .1);
-    s.connect(f).connect(g).connect(c.destination); s.start(t0 + (auto ? .1 : 0));
+    s.buffer = b; f.type = 'bandpass'; f.Q.value = auto ? 1.05 : .85;
+    const off = auto ? .07 : .03;
+    f.frequency.setValueAtTime(auto ? 760 : 580, t0 + off); f.frequency.exponentialRampToValueAtTime(160, t0 + off + len);
+    g.gain.setValueAtTime(auto ? .085 : .105, t0 + off); g.gain.exponentialRampToValueAtTime(.0008, t0 + off + len + .1);
+    s.connect(f).connect(g).connect(c.destination); s.start(t0 + off);
+  },
+  triggerFlush(o, auto = false, isNight = false) {
+    if (!o) return;
+    const st = this.fxOf(o), wasDirty = st.dirty;
+    if (st.cool > 0) return;
+    st.press = 1; st.rinse = 1.5; st.cool = 4.2; st.dirty = false;
+    if (this.pee.flushWait?.o === o) this.pee.flushWait = null;
+    this.flushSound(o, auto, isNight);
+    // Clear pee spots inside this fixture's bowl; floor puddles outside stay until they dry.
+    const [bx, bv] = local(o, 0, o.m === 'urinal' ? .16 : .10);
+    const baseY = (Own.ys?.[o.f] ?? 0) + (o.f === 0 ? .45 : 0);
+    this.pee.spots = this.pee.spots.filter(sp => !(sp.f === o.f && sp.y > baseY + .10 && hypot(sp.x - bx, sp.v - bv) < .38));
+    if (!auto && !isNight && o.f < 2 && wasDirty && random() < .25) {
+      if (typeof Sprint !== 'undefined') { Sprint.shirtStain = 1; Sprint.shirtStainDrink = 'pee'; }
+      this.pee.stainFadeT = 90;
+      if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say(['Me', random() < .5 ? 'Oh shit.' : 'Ugh, great.']);
+    }
   },
   beginPee(o, w) {
     if (!o || !w || this.pee.active || this.on) return;
-    const P = Own.place, stand = local(o, 0, o.m === 'urinal' ? .76 : .82);
-    const bowl = local(o, 0, o.m === 'urinal' ? .22 : .14);
+    if (this.pee.peeStreak >= 2 || (this.pee.peeStreak >= 1 && this.pee.bladder < 18)) {
+      const msg = this.EMPTY_BLADDER_LINES[this.pee.dryFails++ % this.EMPTY_BLADDER_LINES.length];
+      if (typeof Haunt !== 'undefined' && Haunt.on && typeof Trap !== 'undefined') Trap.say(msg);
+      else if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say(['Me', msg]);
+      return;
+    }
+    const P = Own.place, st = this.fxOf(o), stand = local(o, 0, o.m === 'urinal' ? .70 : .74);
+    const bowl = local(o, 0, o.m === 'urinal' ? .14 : .10);
     const y0 = P?.ground ? P.ground(o.x, o.v, (Own.ys?.[o.f] ?? 0) + .5) : w.y;
     const h = atan2(bowl[0] - stand[0], bowl[1] - stand[1]);
     const {col, tier} = this.peeColor();
     w.x = stand[0]; w.v = stand[1]; w.h = h; w.path = null; w.turnTo = undefined;
+    let onLid = false, openWait = 0;
+    if (o.m === 'toilet' && st.lid < .5) {
+      if (this.pee.bladder >= 90) {
+        onLid = true;
+        if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say(['Me', random() < .5 ? 'Oh shit.' : 'Shit, shit, shit.']);
+      } else {
+        st.lidTarget = 1;
+        this.lidSound(true);
+        openWait = .38;
+      }
+    }
     this.pee.active = {
       o, kind: o.m, f: o.f, x: stand[0], v: stand[1], y: y0, h,
-      tx: bowl[0], tv: bowl[1], ty: y0 + (o.m === 'urinal' ? .76 : .44),
-      t: 0, dur: 2.8 + (this.pee.bladder / 100) * 1.4, col, tier,
-      hitX: bowl[0], hitY: y0 + (o.m === 'urinal' ? .76 : .44), hitV: bowl[1],
+      tx: bowl[0], tv: bowl[1], ty: y0 + (o.m === 'urinal' ? .88 : onLid ? .438 : .24),
+      t: 0, dur: 2.8 + (this.pee.bladder / 100) * 1.4, col, tier, onLid, openWait,
+      hitX: bowl[0], hitY: y0 + (o.m === 'urinal' ? .88 : onLid ? .438 : .24), hitV: bowl[1],
     };
     this.pee.flushWait = null;
     this.pee.dropT = 0;
-    this.startPeeSound();
+    if (openWait <= 0) this.startPeeSound();
   },
   flush(fw = this.pee.flushWait) {
     if (!fw) return;
-    this.pee.flushWait = null;
-    this.flushSound(!!fw.auto);
-    if (!fw.auto && fw.f < 2 && random() < .35) {
-      if (typeof Sprint !== 'undefined') {
-        Sprint.shirtStain = 1;
-        Sprint.shirtStainDrink = 'pee';
-      }
-      this.pee.stainFadeT = 90;
-      if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) {
-        Folk.say(['Me', random() < .5 ? 'Oh shit.' : 'Oh shit, it splashed on my shirt.']);
-      }
-    }
+    this.triggerFlush(fw.o, !!fw.auto, typeof Haunt !== 'undefined' && Haunt.on);
   },
   offerPee(w, try_) {
     if (!Own.on || !Own.L || !w || Haunt.on || this.on || this.pee.active || Trap.hide || Desk.on || Folk.with) return;
-    const fw = this.pee.flushWait;
-    if (fw && !fw.auto && fw.f === w.f) {
-      try_(fw.o.x, fw.o.v, fw.y, 1.9, {p: [fw.o.x, fw.y + (fw.kind === 'urinal' ? 1.15 : .88), fw.o.v], text: 'Flush', do: () => this.flush(fw)});
-    }
+    const pitch = .13 + (w.tilt ?? 0);
     for (const o of Own.L.objects) {
       if (o.f !== w.f || (o.m !== 'urinal' && o.m !== 'toilet')) continue;
-      const y = Own.ys?.[o.f] ?? w.y;
-      try_(o.x, o.v, w.y, 1.85, {p: [o.x, y + (o.m === 'urinal' ? 1.05 : .78), o.v], text: 'Pee', do: () => this.beginPee(o, w)});
+      const baseY = (Own.ys?.[o.f] ?? 0) + (o.f === 0 ? .45 : 0), st = this.fxOf(o);
+      const [bx, bv] = local(o, 0, o.m === 'urinal' ? .12 : .10);
+      // Immediately after peeing on a manual fixture, prioritize Flush unambiguously.
+      if (st.dirty && !o.o?.posh && st.cool <= 0) {
+        try_(bx, bv, baseY, 1.9, {p: [bx, baseY + (o.m === 'urinal' ? 1.46 : .76), bv], text: 'Flush', do: () => this.triggerFlush(o, false, false)});
+        continue;
+      }
+      if (o.m === 'urinal') {
+        if (!o.o?.posh && pitch < .36 && st.cool <= 0) {
+          try_(o.x, o.v, baseY, 1.9, {p: [o.x, baseY + 1.46, o.v], text: 'Flush', do: () => this.triggerFlush(o, false, false)});
+        } else {
+          try_(bx, bv, w.y, 1.85, {p: [bx, baseY + .92, bv], text: 'Pee', do: () => this.beginPee(o, w)});
+        }
+      } else {
+        try_(bx, bv, w.y, 1.85, {p: [bx, baseY + .45, bv], text: 'Pee', do: () => this.beginPee(o, w)});
+        if (!o.o?.posh && st.cool <= 0) {
+          const [lx, lv] = local(o, .22, -.21);
+          try_(lx, lv, baseY, 1.9, {p: [lx, baseY + .72, lv], text: 'Flush', do: () => this.triggerFlush(o, false, false)});
+        }
+        const [ex, ev] = local(o, -.18, .22);
+        try_(ex, ev, baseY, 1.75, {p: [ex, baseY + .46, ev], text: st.lidTarget > .5 ? 'Close lid' : 'Open lid', do: () => this.toggleLid(o)});
+      }
+    }
+  },
+  tickFixtures(dt, w) {
+    if (!Own.on || !Own.L || !w) return;
+    const isNight = typeof Haunt !== 'undefined' && Haunt.on;
+    for (const o of Own.L.objects) {
+      if (o.m !== 'urinal' && o.m !== 'toilet') continue;
+      const st = this.fx.get(o.id);
+      if (st) {
+        st.lid += (st.lidTarget - st.lid) * min(1, dt * 10);
+        if (st.press > 0) st.press = max(0, st.press - dt * 3.2);
+        if (st.rinse > 0) st.rinse = max(0, st.rinse - dt);
+        if (st.cool > 0) st.cool = max(0, st.cool - dt);
+        if (st.blinkT > 0) {
+          st.blinkT = max(0, st.blinkT - dt);
+          if (st.blinkT === 0 && st.cool <= 0) this.triggerFlush(o, true, isNight);
+        }
+      }
+      if (!o.o?.posh || o.f !== w.f) continue;
+      const fSt = this.fxOf(o), dx = w.x - o.x, dv = w.v - o.v, r = (o.r || 0) * RAD, cs = cos(r), sn = sin(r);
+      const lx = dx * cs - dv * sn, lv = dx * sn + dv * cs;
+      if (lv > .15 && lv < .95 && abs(lx) < .38) { fSt.armed = true; fSt.armedT += dt; }
+      else if (fSt.armed) {
+        const had = fSt.armedT > .25;
+        fSt.armed = false; fSt.armedT = 0;
+        if (had && fSt.cool <= 0 && fSt.blinkT <= 0) fSt.blinkT = .38;
+      }
+      if (isNight && o.f === 2 && o.m === 'urinal' && !this.ghostFlushDone && !fSt.armed && fSt.cool <= 0 && fSt.blinkT <= 0) {
+        const d = hypot(dx, dv);
+        if (d > 1.8 && d < 6.0 && abs(o.v - 16.35) < .4) { this.ghostFlushDone = true; fSt.blinkT = .42; }
+      }
     }
   },
   tickPee(dt, w) {
@@ -176,20 +306,29 @@ const Wash = {
       for (let i = 0; i < p.spots.length; i++) p.spots[i].life -= dt;
       while (p.spots.length && p.spots[0].life <= 0) p.spots.shift();
     }
-    // Track leaving washroom without washing hands (skip if tap was broken!)
+    // Track leaving washroom without washing hands or flushing manual toilet/urinal
     const inside = this.inWashroom(w);
-    if (p.inRoom && !inside && p.handsDirty && !p.tapFailed && !p.didntWashSaid && !this.on && !Haunt.on) {
-      p.didntWashSaid = true;
-      if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) {
-        Folk.say(['Me', this.DIRTY_HANDS_LINES[p.dirtyIdx++ % this.DIRTY_HANDS_LINES.length]]);
+    if (p.inRoom && !inside && !this.on && !Haunt.on) {
+      if (p.handsDirty && !p.tapFailed && !p.didntWashSaid) {
+        p.didntWashSaid = true;
+        if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say(['Me', this.DIRTY_HANDS_LINES[p.dirtyIdx++ % this.DIRTY_HANDS_LINES.length]]);
+      } else if (p.flushWait && !p.flushWait.auto && !p.didntFlushSaid && this.fxOf(p.flushWait.o).dirty) {
+        p.didntFlushSaid = true;
+        if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say(['Me', this.NO_FLUSH_LINES[p.noFlushIdx++ % this.NO_FLUSH_LINES.length]]);
       }
     }
     p.inRoom = inside;
-    // Automatic sensor flush on top floor (f === 2)
-    if (p.flushWait && p.flushWait.auto) {
-      p.flushWait.t += dt;
-      if (p.flushWait.t >= .45) this.flush(p.flushWait);
-    } else if (p.flushWait && (!w || w.f !== p.flushWait.f || hypot(w.x - p.flushWait.x, w.v - p.flushWait.v) > 3.2)) {
+    // High-pressure shaking hand while holding any filled cup/mug
+    const holdingDrink = !Haunt.on && typeof Bag !== 'undefined' && Bag.held === 'coffee' && (Bag.coffeeMeta?.fill ?? 0) > .05;
+    if (holdingDrink && p.bladder >= 88) {
+      p.shake = cl((p.bladder - 88) / 12, 0, 1);
+      if (p.bladder >= 92 && (p.shakeDropT += dt) >= 2.1) {
+        p.shakeDropT = 0; p.shake = 0;
+        if (typeof Coffee !== 'undefined') Coffee.dropFromShake?.(w);
+      }
+    } else { p.shake = 0; p.shakeDropT = 0; }
+    // Clear flushWait once player leaves that fixture area (actual f=2 auto-flush uses proximity IR sensor in tickFixtures)
+    if (p.flushWait && (!w || w.f !== p.flushWait.f || hypot(w.x - p.flushWait.x, w.v - p.flushWait.v) > 5.0)) {
       p.flushWait = null;
     }
     const a = p.active;
@@ -197,35 +336,61 @@ const Wash = {
     if (Haunt.on || Haunt.frozen || Desk.on || Trap.hide || !w || w.f !== a.f) {
       this.stopPeeSound(); p.active = null; return;
     }
+    if (a.openWait > 0) {
+      a.openWait -= dt;
+      if (a.openWait <= 0) this.startPeeSound();
+      return;
+    }
     // Stand in one place with gentle slight WASD wiggle & free mouse criss-crossing aim
     const dx = w.x - a.x, dv = w.v - a.v, dd = hypot(dx, dv);
     if (dd > .14) { w.x = a.x + dx / dd * .14; w.v = a.v + dv / dd * .14; }
     w.h = a.h + cl(ang(w.h - a.h), -.65, .65);
     a.t += dt;
     p.bladder = max(0, p.bladder - (100 / a.dur) * dt);
-    // Compute live hit point from mouse heading + pitch (lets player criss-cross freely!)
-    const yawOff = ang(w.h - a.h), tiltOff = cl(-(w.tilt ?? .25), -.85, .55);
-    const dist = a.kind === 'urinal' ? .58 : .68;
-    const tx = w.x + sin(a.h + yawOff * .85) * dist;
-    const tv = w.v + cos(a.h + yawOff * .85) * dist;
-    const aimY = cl(a.ty + tiltOff * .52, a.y + .012, a.y + 1.12);
-    const offTarget = abs(yawOff) > .26 || aimY < a.y + (a.kind === 'urinal' ? .48 : .28);
-    a.hitX = tx; a.hitV = tv; a.hitY = offTarget ? a.y + .010 : aimY;
-    // Dynamic drying spits/puddles where the stream lands
+    // Compute live hit point from mouse heading + downward camera pitch (positive eyeTilt looks DOWN)
+    const yawOff = ang(w.h - a.h), pitch = cl(.13 + (w.tilt ?? 0), -.6, 1.28);
+    if (a.onLid) {
+      const lat = -cl(Math.tan(yawOff) * .56, -.12, .12);
+      const dv = cl(.10 + (.92 - cl(pitch, .55, 1.20)) * .28, -.02, .22);
+      [a.hitX, a.hitV] = local(a.o, lat, dv); a.hitY = a.y + .438;
+    } else if (a.kind === 'urinal') {
+      if (abs(yawOff) <= .26 && pitch < 1.16) {
+        const rayY = cl(a.y + 1.62 - Math.tan(cl(pitch, .55, 1.16)) * .64, a.y + .68, a.y + 1.16);
+        const lat = -cl(Math.tan(yawOff) * .60, -.12, .12);
+        const dv = rayY < a.y + .76 ? .15 : .085;
+        [a.hitX, a.hitV] = local(a.o, lat, dv); a.hitY = rayY;
+      } else {
+        a.hitX = w.x + sin(w.h) * .56; a.hitV = w.v + cos(w.h) * .56; a.hitY = a.y + .008;
+      }
+    } else {
+      if (abs(yawOff) <= .28 && pitch < 1.22) {
+        const lat = -cl(Math.tan(yawOff) * .64, -.12, .12);
+        const dv = cl(.10 + (.92 - cl(pitch, .55, 1.22)) * .32, -.02, .22);
+        [a.hitX, a.hitV] = local(a.o, lat, dv); a.hitY = a.y + .232;
+      } else {
+        a.hitX = w.x + sin(w.h) * .62; a.hitV = w.v + cos(w.h) * .62; a.hitY = a.y + .008;
+      }
+    }
+    // Dynamic drying spits/puddles where the stream lands (closed-lid accident spills over the lid AND onto the floor)
     if ((p.dropT -= dt) <= 0) {
       p.dropT = .14;
       p.spots.push({
         f: a.f, x: a.hitX + (random() - .5) * .045, v: a.hitV + (random() - .5) * .045,
-        y: a.hitY, r: .028 + random() * .022, col: a.col, life: 22,
+        y: a.hitY, r: (a.onLid ? .042 : .028) + random() * .022, col: a.col, life: 22,
       });
-      while (p.spots.length > 26) p.spots.shift();
+      if (a.onLid) {
+        const ang_ = random() * PI * 2, rad_ = .26 + random() * .16;
+        p.spots.push({f: a.f, x: a.tx + cos(ang_) * rad_, v: a.tv + sin(ang_) * rad_, y: a.y + .008, r: .034 + random() * .026, col: a.col, life: 28});
+      }
+      while (p.spots.length > 34) p.spots.shift();
     }
     if (a.t >= a.dur) {
       this.stopPeeSound();
+      this.fxOf(a.o).dirty = true;
       p.active = null;
-      p.bladder = 0; p.urgencySaid = false; p.desperateSaid = false; p.faint = 0;
-      p.handsDirty = true; p.tapFailed = false; p.didntWashSaid = false;
-      p.flushWait = {o: a.o, kind: a.kind, f: a.f, x: a.x, v: a.v, y: a.y, t: 0, auto: a.f === 2};
+      p.bladder = 0; p.peeStreak = (p.peeStreak || 0) + 1; p.urgencySaid = false; p.desperateSaid = false; p.faint = 0; p.shake = 0; p.shakeDropT = 0; p.fullFails = 0;
+      p.handsDirty = true; p.tapFailed = false; p.didntWashSaid = false; p.didntFlushSaid = false;
+      p.flushWait = {o: a.o, kind: a.kind, f: a.f, x: a.x, v: a.v, y: a.y, t: 0, auto: !!a.o?.o?.posh};
     }
   },
   xavlon: {rolled: false, present: false, firstDone: false, awayT: 0, stallIdx: 0, x: -14.2, v: 19.85, y: 1.24, pumped: 0, lineIdx: 0, anomalyDone: false, nightSeenAbsent: false, turnedAway: false},
@@ -272,7 +437,7 @@ const Wash = {
     if (night) { if (typeof Trap !== 'undefined' && !Trap.lines.length && Trap.line <= 0) Trap.say(line); }
     else if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say(['Me', line]);
   },
-  clear() { this.water(false); this.resetPee(); this.on = null; this.dirty = this.done = this.met = this.dry = this.saw = this.owed = this.tell = this.lost = false; this.told = 0; this.t = this.wait = 0; this.show = 0; this.xavlon.rolled = false; this.body(); },
+  clear() { this.water(false); this.resetPee(); this.on = null; this.dirty = this.done = this.met = this.dry = this.saw = this.owed = this.tell = this.lost = false; this.told = 0; this.t = this.wait = 0; this.show = 0; this.xavlon.rolled = false; this.fx.clear(); this.ghostFlushDone = false; this.body(); },
   body() { document.body.classList.toggle('stained', this.dirty && Trap.on); document.body.classList.toggle('washing', !!this.on); },
   /** Every wash basin/tap anywhere that one can stand at, with mirror info when a mirror hangs over it. */
   basins() {
@@ -373,6 +538,7 @@ const Wash = {
       if (stained && typeof Sprint !== 'undefined' && Sprint.shirtStainDrink === 'pee') this.pee.stainFadeT = 90;
       return;
     }
+    this.pee.handsDirty = false; this.pee.tapFailed = false; this.pee.didntWashSaid = false;
     this.on = {q, t: 0, nod: 0, ghost: null, over: true, day: true, bleeding: !!bleeding, stained: !!stained, x: t.x, v: t.v, h: t.h, tap: t.tap, bowl: t.bowl};
     if (w) Object.assign(w, {path: null, turnTo: undefined});
     if (typeof Voice === 'undefined' || (Voice.on && !App.quietly)) {
@@ -384,6 +550,7 @@ const Wash = {
   tickDay(dt, w) {
     this.t += dt;
     this.tickPee(dt, w);
+    this.tickFixtures(dt, w);
     if (this.xavlon.pumped > 0) this.xavlon.pumped = max(0, this.xavlon.pumped - dt * 2.8);
     if (Own.on && w) {
       const inGents = w.f === 0 && w.x > -16.4 && w.x < -12.0 && w.v > 14.8 && w.v < 20.1;
@@ -432,7 +599,7 @@ const Wash = {
   },
   looks(w, s) { return abs(ang(w.h - s.h)) < .55; },
   tick(dt, w) {
-    this.t += dt; if (this.xavlon.pumped > .35) this.xavlon.pumped = max(.35, this.xavlon.pumped - dt * 2.8); else if (!this.xavlon.anomalyDone && this.xavlon.pumped > 0) this.xavlon.pumped = max(0, this.xavlon.pumped - dt * 2.8);
+    this.t += dt; this.tickFixtures(dt, w); if (this.xavlon.pumped > .35) this.xavlon.pumped = max(.35, this.xavlon.pumped - dt * 2.8); else if (!this.xavlon.anomalyDone && this.xavlon.pumped > 0) this.xavlon.pumped = max(0, this.xavlon.pumped - dt * 2.8);
     // Night-time Xavlon anomaly in Ground Floor Gents: if seen absent, quietly appears behind player once they turn back
     if (Haunt.on && Own.on && w && w.f === 0 && w.x > -16.4 && w.x < -12.0 && w.v > 14.8 && w.v < 20.1) {
       if (!this.xavlon.rolled) this.rollXavlon();
@@ -537,7 +704,7 @@ const Wash = {
   /** Who is in it: they themselves, whoever really is there, and once somebody who isn't. */
   others(r, w, q) {
     r.rise = 0; const s = this.on, wash = s && s.q === q && (!s.day || s.t > 1.0 && s.t < 3.5) ? k => [[k * .07, 1.02, .34], [k * .25, 1.10, .06]] : null;
-    Photos.figure(r, w.x, w.y, w.v, {hair: 'yours', skin: '#b87a4c', c: Photos.YOU, wear: 'shirt', legs: '#34405a'}, {h: w.h, dark: s?.dark > 0, arms: wash || this.holds(w)});
+    Photos.figure(r, w.x, w.y, w.v, Photos.YOU_LOOK, {h: w.h, dark: s?.dark > 0, arms: wash || this.holds(w)});
     // Visible nosebleed trickle in the mirror reflection — stays until rinsed under running water
     const bv = typeof Sprint !== 'undefined' ? (s?.day && s.bleeding ? Sprint.bleed * (1 - sm((s.t - 1.8) / 1.5)) : Sprint.bleed) : 0;
     if (bv > .05) {
@@ -616,6 +783,11 @@ void main(){ vec2 e = min(U, 1. - U) * vec2(.72, 1.); float edge = smoothstep(.0
     if (w.f === 0 && this.xavlon.present && at(this.xavlon.x, this.xavlon.v, 1.65, .9)) {
       return {p: [this.xavlon.x, this.xavlon.y + .14, this.xavlon.v], text: 'Press pump', do: () => this.pressXavlon()};
     }
+    for (const o of Own.L?.objects || []) {
+      if (o.f !== w.f || o.m !== 'urinal' || o.o?.posh) continue;
+      const st = this.fxOf(o);
+      if (st.cool <= 0 && at(o.x, o.v, 1.9, .95)) return {p: [o.x, w.y + 1.15, o.v], text: 'Flush', do: () => this.triggerFlush(o, false, true)};
+    }
     for (const st of Own.place.stalls) {
       if (st.f !== w.f || st.forcedClosed) continue;
       const [dx, dv] = local(st.o, 0, .73 * st.s[2]);
@@ -677,16 +849,17 @@ void main(){ vec2 e = min(U, 1. - U) * vec2(.72, 1.); float edge = smoothstep(.0
       r.orb(sp.x, sp.y + .004, sp.v, sp.r * k, .0025, sp.col, sp.r * .86 * k, 0);
     }
     const a = this.pee.active;
-    if (!a || a.f !== w.f) return;
-    // Parabolic 3D stream starting from behind/bottom-center of screen arcing forward into the bowl
-    const start = [w.x - sin(w.h) * .04, a.y + .96, w.v - cos(w.h) * .04];
+    if (!a || a.f !== w.f || a.openWait > 0) return;
+    // Parabolic 3D stream starting slightly forward at waist height arcing cleanly into the hollow cavity
+    const start = [w.x + sin(w.h) * .06, a.y + .92, w.v + cos(w.h) * .06];
     const end = [a.hitX, a.hitY, a.hitV];
+    const arc = a.kind === 'urinal' ? .07 : .10;
     const rad = a.tier === 0 ? .0076 : a.tier === 1 ? .0090 : .0102;
     let prev = start;
     for (let i = 1; i <= 8; i++) {
       const u = i / 8;
       const wob = Haunt.calm ? 0 : sin(this.t * 34 + i * 1.9) * .0035 * u;
-      const cur = [mix(start[0], end[0], u) + wob, mix(start[1], end[1], u) + sin(u * PI) * .135, mix(start[2], end[2], u) - wob];
+      const cur = [mix(start[0], end[0], u) + wob, mix(start[1], end[1], u) + sin(u * PI) * arc, mix(start[2], end[2], u) - wob];
       r.bar(prev, cur, rad * (1 - u * .24), a.col, rad * (1 - u * .28));
       prev = cur;
     }
@@ -708,8 +881,46 @@ void main(){ vec2 e = min(U, 1. - U) * vec2(.72, 1.); float edge = smoothstep(.0
       }
     }
   },
+  drawFixtures(r, w) {
+    if (!Own.on || !Own.L || !w) return;
+    r.rise = 0;
+    const calm = typeof Haunt !== 'undefined' && Haunt.calm;
+    for (const o of Own.L.objects) {
+      if (o.f !== w.f || (o.m !== 'urinal' && o.m !== 'toilet') || hypot(o.x - w.x, o.v - w.v) > 9) continue;
+      const st = this.fx.get(o.id);
+      if (!st && !o.o?.posh) continue;
+      const baseY = (Own.ys?.[o.f] ?? 0) + (o.f === 0 ? .45 : 0);
+      if (o.o?.posh) {
+        const [lx, lv] = local(o, 0, o.m === 'urinal' ? .035 : -.305);
+        const ly = baseY + (o.m === 'urinal' ? 1.466 : 1.08);
+        const col = st?.blinkT > 0 ? ((sin(this.t * 36) > 0 || calm) ? [1.0, .15, .10] : [.25, .04, .04])
+          : st?.rinse > 0 ? [.22, .92, .46]
+          : st?.armed ? [.82, .12, .10] : [.18, .05, .05];
+        r.orb(lx, ly, lv, .009, .006, col, .006, 0);
+      }
+      if (st?.rinse > 0) {
+        const k = sm(min(1, st.rinse / .45));
+        if (o.m === 'toilet') {
+          const [bx, bv] = local(o, 0, .10);
+          r.orb(bx, baseY + .232, bv, .092 * k, .005, [.76, .91, .98], .108 * k, (o.r || 0) * RAD);
+          if (!calm) for (let i = 0; i < 4; i++) {
+            const a = this.t * 14 + i * PI / 2;
+            r.orb(bx + cos(a) * .055, baseY + .242, bv + sin(a) * .065, .016 * k, .006, [.94, .98, 1.0], .016 * k, 0);
+          }
+        } else {
+          const [ux, uv] = local(o, 0, .11), [dx, dv] = local(o, 0, .16);
+          for (const s of [-.06, 0, .06]) {
+            const [sx, sv] = local(o, s, .082 + (calm ? 0 : sin(this.t * 28 + s * 20) * .005));
+            r.bar([sx, baseY + 1.16, sv], [sx, baseY + .69, sv], .009 * k, [.78, .92, .99]);
+          }
+          r.orb(dx, baseY + .678, dv, .055 * k, .006, [.82, .94, 1.0], .055 * k, 0);
+          void ux; void uv;
+        }
+      }
+    }
+  },
   draw(r) {
-    if (this.inside) return; const wNow = (typeof Haunt !== 'undefined' && Haunt.w) || (typeof App !== 'undefined' && App.you); if (wNow) { this.drawXavlon(r, wNow); this.drawWetPrints(r, wNow); this.drawPee(r, wNow); } const q = this.fresh, gl = r.gl, cam = r.cam; if (q && this.gl === gl && cam) { const {u} = this.p, old = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.useProgram(this.p.p); gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniform3f(u.at, q.m[0], q.lo, -q.m[1]); const yaw = atan2(...q.n); gl.uniform3f(u.side, cos(yaw), 0, sin(yaw)); gl.uniform2f(u.size, q.w, q.hi - q.lo); gl.uniform1i(u.pic, 0); if (u.clean) gl.uniform1f(u.clean, q.f === 2 ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, this.tex); const ink = r.ink?.ok && r.ink; if (ink) ink.shapes(false); gl.bindVertexArray(this.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); if (ink) ink.shapes(true); gl.bindTexture(gl.TEXTURE_2D, old); gl.useProgram(r.lit.p); gl.bindVertexArray(null); }
+    if (this.inside) return; const wNow = (typeof Haunt !== 'undefined' && Haunt.w) || (typeof App !== 'undefined' && App.you); if (wNow) { this.drawXavlon(r, wNow); this.drawWetPrints(r, wNow); this.drawFixtures(r, wNow); this.drawPee(r, wNow); } const q = this.fresh, gl = r.gl, cam = r.cam; if (q && this.gl === gl && cam) { const {u} = this.p, old = gl.getParameter(gl.TEXTURE_BINDING_2D); gl.useProgram(this.p.p); gl.uniformMatrix4fv(u.vp, false, cam.vp); gl.uniform3f(u.at, q.m[0], q.lo, -q.m[1]); const yaw = atan2(...q.n); gl.uniform3f(u.side, cos(yaw), 0, sin(yaw)); gl.uniform2f(u.size, q.w, q.hi - q.lo); gl.uniform1i(u.pic, 0); if (u.clean) gl.uniform1f(u.clean, q.f === 2 ? 1 : 0); gl.bindTexture(gl.TEXTURE_2D, this.tex); const ink = r.ink?.ok && r.ink; if (ink) ink.shapes(false); gl.bindVertexArray(this.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); if (ink) ink.shapes(true); gl.bindTexture(gl.TEXTURE_2D, old); gl.useProgram(r.lit.p); gl.bindVertexArray(null); }
     const s = this.on; if (!s) return; if (Trap.has && !s.day && !s.over) { const [kx, kv] = local(s.q.o, .215 * scaleOf(s.q.o)[0], .13); Trap.gold(r, {x: kx, v: kv, y: s.q.y + .868, h: s.h + .6}); } r.rise = 0; const p = s.tap || s.q.tap, y = s.q.y, k = sm((s.t - (s.day ? .35 : .2)) / .45), clean = s.day ? ((s.bleeding || s.stained) ? sm((s.t - 1.4) / 2.2) : 1) : sm((s.t - 1.5) / 8), col = s.day ? (s.stained && !s.bleeding ? [mix(.46, .62, clean), mix(.36, .72, clean), mix(.28, .78, clean)] : [mix(.52, .62, clean), mix(.38, .72, clean), mix(.40, .78, clean)]) : [mix(.20, .62, clean), mix(.035, .70, clean), mix(.030, .72, clean)]; if (k < .05) return; const j = i => .0022 * sin(this.t * 31 + i * 2.1); let was = [p[0], y + .955, p[1]]; for (let i = 1; i <= 4; i++) { const n = [p[0] + j(i), y + mix(.955, .842, i / 4), p[1] + j(i + 3)]; r.bar(was, n, .0075 * k, [.70, .78, .80]); was = n; } // the water, and what it takes along
     const [bx, bv, b1, b2, turn] = s.bowl || s.q.bowl; r.orb(bx, y + .838, bv, b1 * k, .0045, col, b2 * k, turn); for (let i = 0; i < 6; i++) { const a = i * 2.4 + this.t * 5, l = .015 + .045 * ((this.t * 1.7 + i * .37) % 1); r.orb(p[0] + l * cos(a), y + .846, p[1] + l * sin(a), .006, .004, col.map(c => min(1, c * 1.25 + .05))); }
   },

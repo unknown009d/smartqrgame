@@ -1,7 +1,7 @@
-/* Right-hand held items (flat crisp CSS 3D notes/card in #held-right, real WebGL 3D coffee/key/charger with #hand3d)
+/* Right-hand held items (flat crisp CSS 3D notes/card in #held-right, real WebGL 3D items with unified 3D ball hand)
    and GTA V / VI-style radial inventory wheel (#bag). */
 
-/* ---- Right-hand flat item stage (shares #phone exact size so hand-back/front.webp grip naturally) ---- */
+/* ---- Right-hand flat item stage (shares #phone exact size so the 3D ball hand grips behind it) ---- */
 #held-right{
   position:relative;
   height:min(calc(100dvh - 120px),760px);
@@ -263,30 +263,6 @@ body.holding-item.raised #held-right.dragging{cursor:grabbing}
   color:#182b33;
   margin-top:4px;
 }
-
-/* ---- Painted right hand synced onto real WebGL 3D items (coffee, key, charger) ---- */
-#hand3d{
-  position:fixed;
-  left:0;
-  top:0;
-  z-index:3;
-  pointer-events:none;
-  user-select:none;
-  -webkit-user-select:none;
-  filter:brightness(var(--day,1));
-  will-change:transform,opacity;
-}
-#hand3d[hidden]{display:none}
-#hand3d img{
-  position:absolute;
-  left:-28%;
-  top:0;
-  width:240%;
-  height:auto;
-  max-width:none;
-  pointer-events:none;
-}
-body:is(.title,.touring,.atpc,.paused,.wasted,.dragged,.waking,.given,.hiding,.bagging) #hand3d{display:none!important}
 
 /* Subtle bottom rotation tip while holding an item up close */
 #item-tip{

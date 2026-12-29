@@ -55,7 +55,7 @@ const Cctv = {
   lobby(r, y, n) { if (n < 3) return; const round = n > 8, all = Photos.all(), at = [[-.4, 6.9], [.9, 7.2], [2.0, 7.9], [-1.2, 7.8], [.3, 8.3], [3.2, 7.0], [-1.9, 6.4], [1.5, 5.6], [-.6, 5.3]]; r.rise = 0; at.slice(0, n < 5 ? 3 : 9).forEach(([x, v], i) => { const to = atan2(-2.4 - x, 10.5 - v); Photos.figure(r, x, y + upAt(Own.L, 0, x, v), v, all[i * 2 + 1], {h: round ? to : to + PI, dark: round}); }); }, // first with their backs to it
   floor(r, y, n) { const k = [null, null, [6.2, 9.2], [6.2, 9.2], [2.4, 9.3], [-1.6, 9.2], [-4.2, 9.4], [-6.2, 9.7], [-7.9, 10.1]][n]; if (k) this.ghost(r, y, ...k, atan2(-9.4 - k[0], 10.55 - k[1]), n > 6 ? 1.1 : 1); },
   room(r, y, n) {
-    const w = Haunt.w, s = sin(w.h), c = cos(w.h); r.rise = 0; if (w.f !== 2 || w.x < 7 || w.v > 5.6) return; Photos.figure(r, w.x, y, w.v, {hair: 'yours', skin: '#b87a4c', c: Photos.YOU, wear: 'shirt', legs: '#34405a'}, {h: w.h});
+    const w = Haunt.w, s = sin(w.h), c = cos(w.h); r.rise = 0; if (w.f !== 2 || w.x < 7 || w.v > 5.6) return; Photos.figure(r, w.x, y, w.v, Photos.YOU_LOOK, {h: w.h});
     if (n > 5 && this.with) { const far = n < 9; const x = far ? 8.25 : w.x - s * .52 + c * .16, v = far ? 4.75 : w.v - c * .52 - s * .16; Photos.figure(r, x, y, v, Photos.LEAD, {h: atan2(w.x - x, w.v - v), ...(far ? {} : {hand: [w.x - c * -.15, y + 1.40, w.v + s * -.15, 1]})}); }
   },
   /** They look at it. */

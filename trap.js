@@ -212,7 +212,7 @@ const Trap = {
   /** Their chest, to be seen and never heard: in quickly, out slowly. [k]: how much of it. */
   heave(dt, k) { const u = (this.in_ || 0) % 1; this.chest = (this.chest || 0) + ((Haunt.calm ? 0 : k * (2 * (u < .40 ? sm(u / .40) : 1 - sm((u - .40) / .60)) - 1)) - (this.chest || 0)) * min(1, dt * 11); },
   /** How the view tips while they lean there: down and to the side, up and down with their breath, and a jolt with every blow. */
-  tip() { const wash = Wash.tip(); if (wash) return wash; const l = this.lean, k = l ? sm(l.t / .5) : 0, kick = Haunt.calm ? 0 : this.kick || 0; this.tipped = (this.tipped || 0) + (k - (this.tipped || 0)) * .12; if (l) this.side_ = l.s; const air = this.chest || 0; if (this.tipped < .002 && !kick && abs(air) < .004) return null; return {nod: this.tipped * .15 + .034 * air + .05 * kick, roll: (this.side_ || 1) * (3.2 * this.tipped + 2 * kick + .45 * air), y: -.06 * this.tipped + .024 * air}; },
+  tip() { const wash = Wash.tip(); if (wash) return wash; if (this.deskSit) return {nod: 0, roll: 0, y: -.36}; const l = this.lean, k = l ? sm(l.t / .5) : 0, kick = Haunt.calm ? 0 : this.kick || 0; this.tipped = (this.tipped || 0) + (k - (this.tipped || 0)) * .12; if (l) this.side_ = l.s; const air = this.chest || 0; if (this.tipped < .002 && !kick && abs(air) < .004) return null; return {nod: this.tipped * .15 + .034 * air + .05 * kick, roll: (this.side_ || 1) * (3.2 * this.tipped + 2 * kick + .45 * air), y: -.06 * this.tipped + .024 * air}; },
   /** Not held any more. [broken]: and never again. */
   let_(d, broken) { for (const q of d.pair) { q.held = false; q.shut = false; if (q.hold) q.hold.off = true; q.broken ||= broken; q.mine = false; q.open = broken || !!q.o.o?.open; } this.held = this.held.filter(q => q.held); },
   release() { if (this.pushed) { for (const q of this.pushed.pair) q.push = undefined; this.pushed = null; } this.grip = this.lean = null; this.kick = 0; for (const d of [...this.held]) this.let_(d); },
@@ -354,7 +354,7 @@ const Trap = {
         who: r => this.white(r, p),
       };
   },
-  stop() { if (!this.on) return; this.on = false; this.deskSit = false; this.deskTime = 0; this.stillHideTime = 0; this.deskStillTime = 0; this.blinkWarned = false; this.lastHideH = null; this.lastLamp = null; if (typeof Desk !== 'undefined') Desk.clearPing(); if (typeof Bag !== 'undefined') Bag.clear(); Wash.clear(); Gust.begin(); Stray.stop(); this.leaving = null; document.body.classList.remove('leaving'); if (Haunt.w) Haunt.w.palm = null; Own.place.reach = 1.7; this.release(); for (const d of this.all || []) if (d.broken || d.mine) { d.broken = d.mine = false; d.open = !!d.o.o?.open; } this.heard = null; this.quiet = 0; if (this.hide) this.come(true); const g = this.gate; Own.place.swing.set(g.o.id, 1); g.wing.off = false; g.bar.off = true; this.chained = 0; this.shutAt = undefined; this.shut(); this.guide = null; this.prints = []; this.lines = []; this.line = 0; this.key = null; this.plug = null; this.fakes = []; this.has = this.plugged = false; this.lamp = true; this.dark = 0; document.body.classList.remove('hiding', 'trapped', 'low'); },
+  stop() { if (!this.on) return; if (this.deskSit) this.standDesk(Haunt.w); this.on = false; this.deskSit = false; this.deskOut = null; this.deskTime = 0; this.stillHideTime = 0; this.deskStillTime = 0; this.roomStayTime = 0; this.roomAnchor = null; this.pintuTexted = false; this.pintuWarned = false; this.pintuIn = null; this.blinkWarned = false; this.lastHideH = null; this.lastLamp = null; if (typeof Desk !== 'undefined') Desk.clearPing(); if (typeof Bag !== 'undefined') Bag.clear(); Wash.clear(); Gust.begin(); Stray.stop(); this.leaving = null; document.body.classList.remove('leaving'); if (Haunt.w) Haunt.w.palm = null; Own.place.reach = 1.7; this.release(); for (const d of this.all || []) if (d.broken || d.mine) { d.broken = d.mine = false; d.open = !!d.o.o?.open; } this.heard = null; this.quiet = 0; if (this.hide) this.come(true); const g = this.gate; Own.place.swing.set(g.o.id, 1); g.wing.off = false; g.bar.off = true; this.chained = 0; this.shutAt = undefined; this.shut(); this.guide = null; this.prints = []; this.lines = []; this.line = 0; this.key = null; this.plug = null; this.fakes = []; this.has = this.plugged = false; this.lamp = true; this.dark = 0; document.body.classList.remove('hiding', 'trapped', 'low'); },
   tick(dt, w, want) {
     this.talk(dt); if (Own.scene && !Own.scene.twist) Own.scene.twist = t => this.twist(t); if (!want) this.lamp = true; else if (this.on && Glass.dead && this.lamp && !Haunt.frozen) { this.lamp = false; if (!this.gone_) { this.gone_ = true; this.say(...(Glass.spentAll ? [1.3, 'No. No, no. Stay with me.', 1.1, 'It used the last of it on her.', .8, 'If she finds me again, nothing will stop her.'] : Glass.empty ? ['The phone. It’s dead.', .8, 'I should have gone back for it.'] : [1.5, 'No. No, no. The light.', 1.2, 'It was keeping her away.'])); } } this.dark += ((this.lamp ? 0 : 1) - this.dark) * min(1, dt * (this.lamp ? 6 : .5)); if (!this.find()) return; if (Dawn.on || this.leaving) return; if (!want || !Haunt.on) { if (this.on && !want) this.stop(); if (!want) this.over = false; Stare.clear(); return; } Stare.tick(dt, w); if (!this.on) { if (!this.over && !Haunt.frozen && !Den.locked && this.ready() && !Haunt.her && this.inside(w)) { this.shutAt = undefined; this.begin(w); } return; }
     this.t += dt; if (!Stray.on) this.shutting(dt, w);
@@ -365,34 +365,24 @@ const Trap = {
         if (this.hide) this.lateHideTime = (this.lateHideTime || 0) + dt;
       }
       if (!Dawn.on && !(typeof Endings !== 'undefined' && (Endings.on || Endings.sleep))) {
-        if (this.hide && this.clock >= 193) {
-          const movedH = this.lastHideH !== null && abs(ang(w.h - this.lastHideH)) > .18;
-          const toggledLamp = this.lastLamp !== null && this.lastLamp !== this.lamp;
-          if (movedH || toggledLamp) {
-            this.stillHideTime = 0; this.blinkWarned = false;
-          } else {
-            this.stillHideTime = (this.stillHideTime || 0) + dt;
-            if (!this.blinkWarned && this.stillHideTime >= 73) {
-              this.blinkWarned = true;
-              if (typeof Endings !== 'undefined') Endings.blinkWarn?.();
-            }
-            if (this.stillHideTime >= 105 && typeof Endings !== 'undefined') {
-              this.stillHideTime = 0; this.blinkWarned = false;
-              Endings.sleepTo?.('pintu', w, {from: 'hide'});
-              return;
-            }
-          }
-          this.lastHideH = w.h; this.lastLamp = this.lamp;
-        } else {
-          this.stillHideTime = 0; this.lastHideH = null; this.lastLamp = null;
-        }
-        if (this.deskSit && !this.lamp) {
-          this.deskStillTime = (this.deskStillTime || 0) + dt;
-          if (!this.blinkWarned && this.deskStillTime >= 56) {
+        // Non-AFK hiding drowsiness: moving mouse/looking around does NOT reset — staying hidden transitions smoothly!
+        if (this.hide && (!this.lamp || this.clock >= 193)) {
+          this.stillHideTime = (this.stillHideTime || 0) + dt;
+          if (!this.blinkWarned && this.stillHideTime >= 22) {
             this.blinkWarned = true;
             if (typeof Endings !== 'undefined') Endings.blinkWarn?.();
           }
-          if (this.deskStillTime >= 80 && typeof Endings !== 'undefined') {
+          if (this.stillHideTime >= 34 && typeof Endings !== 'undefined') {
+            this.stillHideTime = 0; this.blinkWarned = false;
+            Endings.sleepTo?.('pintu', w, {from: 'hide'});
+            return;
+          }
+        } else {
+          this.stillHideTime = 0;
+        }
+        if (this.deskSit && !this.lamp) {
+          this.deskStillTime = (this.deskStillTime || 0) + dt;
+          if ((this.deskStillTime >= 22 || this.clock >= 239) && typeof Endings !== 'undefined') {
             this.deskStillTime = 0; this.blinkWarned = false;
             Endings.sleepTo?.('calm', w, {from: 'desk'});
             return;
@@ -400,17 +390,55 @@ const Trap = {
         } else {
           this.deskStillTime = 0;
         }
+        // Track staying shut/trapped inside one room without unlocking the gate
+        if (this.clock >= 193 && !this.free && !this.hide && !this.deskSit && Own.place?.indoors?.(w.x, w.v, w.y)) {
+          if (!this.roomAnchor || this.roomAnchor.f !== w.f || hypot(w.x - this.roomAnchor.x, w.v - this.roomAnchor.v) > 4.5) {
+            this.roomAnchor = {x: w.x, v: w.v, f: w.f};
+            this.roomStayTime = 0;
+          } else {
+            this.roomStayTime = (this.roomStayTime || 0) + dt;
+          }
+        } else {
+          this.roomAnchor = null; this.roomStayTime = 0;
+        }
+        // Charger/battery-gated 03:24 AM live message from Pintu
+        if (this.clock >= 204 && !this.pintuTexted) {
+          this.pintuTexted = true;
+          if (!Glass.dead && typeof Desk !== 'undefined') {
+            Desk.recordPintuNight?.(true);
+            Desk.ping?.('Pintu', 'guard said light is on. coming inside to check', 'pintu', true);
+          }
+        }
+        // Live lobby encounter after warning Pintu he's already inside!
+        if (this.pintuIn) {
+          const pi = this.pintuIn;
+          pi.t += dt;
+          if ((pi.callT -= dt) <= 0 && w.f === 0 && !this.lines.length && this.line <= 0) {
+            pi.callT = 9 + random() * 4;
+            this.say('Bro? You there? Lights are off.');
+          }
+          if (w.f === 0 && hypot(w.x - pi.x, w.v - pi.v) < 3.4 && typeof Endings !== 'undefined' && !Endings.on) {
+            this.pintuIn = null;
+            Endings.start('pintuSnatch', w);
+            return;
+          }
+          if (pi.t > 75) {
+            this.pintuIn = null;
+            if (typeof Endings !== 'undefined' && !Endings.on) Endings.start('pintu', w);
+            return;
+          }
+        }
       }
     }
     this.clock = this.realClock
       ? min(240, this.clock + dt / 60)
       : this.deskSit
-        ? min(240, this.clock + dt * .35)
+        ? min(240, this.clock + dt * (typeof Desk !== 'undefined' && Desk.on ? 2.2 : .35))
         : this.clock < 193
           ? this.clock + dt * max(.09, (193 - this.from_()) / 220)
           : min(240, this.clock + dt * .19);
     if (this.deskSit) {
-      if (w.go > .15 || abs(ang(w.h - (-PI / 2))) > 1.05 || Haunt.frozen) { this.deskSit = false; }
+      if (!(typeof Desk !== 'undefined' && Desk.on) && (w.go > .15 || abs(ang(w.h - (-PI / 2))) > 1.05 || Haunt.frozen)) { this.standDesk(w); }
       else {
         if (!this.lamp) this.deskTime = (this.deskTime || 0) + dt;
         Haunt.next = max(Haunt.next, 8);
@@ -494,7 +522,7 @@ const Trap = {
   // ---- Hands: one key does whatever is in front of them ----
   /** What there is to do here: where the word goes, and what it says. */
   offer() {
-    if (Dawn.on) return Dawn.offer(); const w = Haunt.w; if (!this.on || Haunt.frozen || Den.locked || !w) return null; if (this.deskSit) return {fixed: true, text: 'Stand up', do: () => { this.deskSit = false; }}; if (this.hide && Haunt.her?.pry > .5) return null; if (this.hide) return {fixed: true, text: 'Come out', do: () => this.come()}; if (this.book) return {fixed: true, text: 'Close', do: () => this.shut()}; if (Lore.reading) return {fixed: true, text: 'Close', do: () => Lore.stepNote()}; if (Stray.on) return Stray.offer(w); if (Wash.on) return null;
+    if (Dawn.on) return Dawn.offer(); const w = Haunt.w; if (!this.on || Haunt.frozen || Den.locked || !w) return null; if (this.deskSit) return {fixed: true, text: 'Stand up', do: () => this.standDesk(w)}; if (this.hide && Haunt.her?.pry > .5) return null; if (this.hide) return {fixed: true, text: 'Come out', do: () => this.come()}; if (this.book) return {fixed: true, text: 'Close', do: () => this.shut()}; if (Lore.reading) return {fixed: true, text: 'Close', do: () => Lore.stepNote()}; if (Stray.on) return Stray.offer(w); if (Wash.on) return null;
     const at = (x, v, r, a) => { const d = hypot(x - w.x, v - w.v); return d < r && (d < .35 || abs(ang(atan2(x - w.x, v - w.v) - w.h)) < a); }, k = this.key, y = q => q.f === w.f, G = this.gate, c = this.plug; if (this.grip) return this.grip.key && this.grip.past ? {fixed: true, text: 'Let go to shut it', do: () => {}} : null;
     const near = this.leaves().filter(d => !d.broken && !Wreck.doors.get(d.o.id)?.n && abs(d.y - w.y) < 1 && at(d.o.x, d.o.v, w.go > .35 ? 2.1 : 1.9, .6)).map(d => [abs(ang(atan2(d.o.x - w.x, d.o.v - w.v) - w.h)), d]).sort((a, b) => a[0] - b[0])[0]?.[1]; const run = hypot(...(Haunt.run || [0, 0])) > 1.9 && this.hunted(w) && !this.lean && near && !near.held && abs(this.at_(near, w.x, w.v)[1]) > .2, past = q => this.leaves().some(d => abs(d.y - w.y) < 1 && (Own.place.swing.get(d.o.id) || 0) < .5 && hypot(d.o.x - w.x, d.o.v - w.v) < 2 && this.at_(d, w.x, w.v)[1] * this.at_(d, q.x, q.v)[1] < 0); // whatever lies behind a shut door can wait
     if (run) return {p: [near.o.x, near.y + 1.1, near.o.v], text: 'Shut it behind you', grip: true, do: () => this.hold(near, w)};
@@ -502,28 +530,46 @@ const Trap = {
     if (k && !this.has && !(typeof Sprint !== 'undefined' && Sprint.dropped.item?.id === 'key') && y(k) && at(k.x, k.v, 1.25, .55) && !past(k)) return {p: [k.x, k.y + .05, k.v], text: 'Take the key', do: () => this.take()};
     { const q = this.fakes.find(q => y(q) && at(q.x, q.v, 1.25, .55) && !past(q)); if (q) return {p: [q.x, q.y + .05, q.v], text: 'Take the key', do: () => this.wrong(q)}; }
     const b = w.f === 0 && this.desk(); if (b && at(b.x, b.v, 1.5, .6) && !this.nears(w)) return {p: [b.x, b.y + .06, b.v], text: 'Read', do: () => this.read()};
+    if (this.lean) return this.lean.t > 1.6 ? {fixed: true, text: 'Open', grip: true, do: () => { const d = this.lean.d; this.lean = null; this.unshut(d, w); }} : null;
+    if (w.f === 0 && !this.hide && !this.hunted(w) && typeof Lore !== 'undefined' && at(Lore.mine[0], Lore.mine[1], 1.85, .95)) return {p: [Lore.mine[0], w.y + .78, Lore.mine[1]], text: 'Sit at desk', do: () => this.sitDesk(w)};
     { const n = Lore.nightOffer?.(w, at); if (n) return n; }
     if (w.f === 0 && !this.opening && this.chained === 1 && at(...G.along, 2.1, .8)) return {p: [G.along[0], 1.12, G.along[1]], text: !this.has ? 'Try the gate' : this.dare && !this.plugged ? 'Just leave' : 'Unlock', do: () => this.has && (this.plugged || this.dare || Glass.dead) ? Wash.slips() ? Wash.slip() : this.unlock() : this.shake()};
     { const g = typeof Badminton !== 'undefined' && Badminton.grillOfferTrap?.(w, at); if (g) return g; }
+    let best = null, far = 9;
+    for (const q of this.hides) if (!q.gone && y(q) && at(...q.c, q.kind === 'in' || q.kind === 'stall' ? 2.1 : 2.2, .95)) { const d = hypot(q.c[0] - w.x, q.c[1] - w.v); if (d < far) { far = d; best = q; } }
+    const hideOffer = best && {p: [best.c[0], Own.place.ys[w.f] + (w.y - Own.place.ys[w.f]) + (best.kind === 'in' || best.kind === 'stall' ? 1.2 : .8), best.c[1]], text: best.kind === 'stall' ? 'Hide in stall' : best.kind === 'in' ? 'Hide' : 'Get under', do: () => this.enter(best)};
+    // Prioritize stall hiding cleanly above Flush / Open stall / Close stall so hiding in toilets works in 1 tap!
+    if (hideOffer && (best.kind === 'stall' || this.hunted(w))) return hideOffer;
     const wash = Wash.offer(w, at); if (wash) return wash;
     { const co = typeof Coffee !== 'undefined' && Coffee.nightOffer?.(w, at); if (co) return co; }
-    let best = null, far = 9;
-    for (const q of this.hides) if (!q.gone && y(q) && at(...q.c, q.kind === 'in' || q.kind === 'stall' ? 2.0 : 2.2, .85)) { const d = hypot(q.c[0] - w.x, q.c[1] - w.v); if (d < far) { far = d; best = q; } }
-    const hideOffer = best && {p: [best.c[0], Own.place.ys[w.f] + (w.y - Own.place.ys[w.f]) + (best.kind === 'in' || best.kind === 'stall' ? 1.2 : .8), best.c[1]], text: best.kind === 'stall' ? 'Hide in stall' : best.kind === 'in' ? 'Hide' : 'Get under', do: () => this.enter(best)};
-    if (this.lean) return this.lean.t > 1.6 ? {fixed: true, text: 'Open', grip: true, do: () => { const d = this.lean.d; this.lean = null; this.unshut(d, w); }} : null;
-    if (hideOffer && this.hunted(w)) return hideOffer;
-    if (w.f === 0 && this.went && !this.hide && !this.hunted(w) && typeof Lore !== 'undefined' && at(Lore.mine[0], Lore.mine[1], 1.75, .9)) return {p: [Lore.mine[0], w.y + .78, Lore.mine[1]], text: 'Sit at desk', do: () => this.sitDesk(w)};
     if (near && abs(this.at_(near, w.x, w.v)[1]) > .32) return {p: [near.o.x, near.y + 1.1, near.o.v], text: this.closed(near) ? 'Open' : 'Close', grip: true, do: () => this.press(near, w)};
     { const so = typeof Wash !== 'undefined' && Wash.nightStallOffer?.(w, at); if (so) return so; }
     return hideOffer;
   },
+  standDesk(w) {
+    if (!this.deskSit) return;
+    this.deskSit = false; this.deskStillTime = 0;
+    if (typeof Den !== 'undefined') Den.ride = null;
+    if (typeof Desk !== 'undefined' && Desk.on && Desk.nightWork) Desk.close(true);
+    if (this.deskOut && w) {
+      w.x = this.deskOut[0]; w.v = this.deskOut[1];
+      w.y = Own.place.ground(w.x, w.v, w.y + .2);
+    }
+    this.deskOut = null;
+  },
   sitDesk(w) {
     const [mx, mv] = Lore.mine;
-    Object.assign(w, {x: mx + .72, v: mv, h: -PI / 2, path: null, turnTo: undefined, go: 0});
-    this.deskSit = true;
+    let q = null;
+    for (let r = .55; r < 1.8 && !q; r += .1) for (let i = 0; i < 16 && !q; i++) {
+      const a = PI * 1.5 + (i % 2 ? 1 : -1) * i * .2, p = [mx + sin(a) * r, mv + cos(a) * r];
+      if (!Own.place.hit(...p, .26, Own.ys[0] + .5)) q = p;
+    }
+    this.deskOut = q || [w.x, w.v];
+    Object.assign(w, {x: mx, v: mv, h: -PI / 2, path: null, turnTo: undefined, go: 0});
+    this.deskSit = true; this.deskStillTime = 0; this.blinkWarned = false;
     if (this.lamp) this.light();
     this.lines = []; this.line = 0;
-    this.say('Just sit here. Don’t turn around.');
+    if (typeof Desk !== 'undefined') Desk.open(true);
   },
   act() { const q = this.offer(); if (q) q.do(); return !!q; },
   jingle(x, v, k = 1) { if (!Night.c) return; const o = Night.from(x, v, .3); for (let i = 0; i < 6; i++) { const f = 3400 + 2600 * random(); Night.tone(o, f, f * .99, .16 + .12 * random(), .05 * k, {at: i * .045 + .03 * random(), type: 'triangle', soft: .001}); } },
@@ -594,7 +640,7 @@ const Trap = {
   /** Their eyes in there: from the door's slits, or from under the top. */
   eyes(tilt) { const q = this.hide; if (!q) return null; q.tilt ??= tilt; return {x: q.x, y: q.y, v: q.v, pitch: cl(.02 + tilt - q.tilt, -.42, .42) + (Haunt.calm ? 0 : .022 * (this.jar || 0) * sin(this.t * 58))}; },
   draw(r) {
-    if (Haunt.view === 'eyes') Stare.draw(r); if (!this.on) return; const w = Haunt.w; if (Haunt.view === 'eyes') { Offering.draw(r); Dawn.draw(r); Photos.draw(r); Wash.draw(r); if (w.f === 0) Lore.drawNote?.(r, w, true); r.rise = 0; if (w.f === 0 && this.near(w, this.gate.x, this.gate.v, 40)) this.chain(r); const c = this.plug; if (c && !this.plugged && !(typeof Sprint !== 'undefined' && Sprint.dropped.item?.id === 'charger') && c.f === w.f && this.near(w, c.x, c.v, 14)) this.white(r, c); }
+    if (Haunt.view === 'eyes') Stare.draw(r); if (!this.on) return; const w = Haunt.w; if (Haunt.view === 'eyes') { Offering.draw(r); Dawn.draw(r); Photos.draw(r); Wash.draw(r); if (this.pintuIn && w.f === 0 && typeof Photos !== 'undefined') Photos.figure(r, this.pintuIn.x, this.pintuIn.y, this.pintuIn.v, Photos.PINTU_LOOK, {h: atan2(w.x - this.pintuIn.x, w.v - this.pintuIn.v), mouth: .2}); if (w.f === 0) Lore.drawNote?.(r, w, true); r.rise = 0; if (w.f === 0 && this.near(w, this.gate.x, this.gate.v, 40)) this.chain(r); const c = this.plug; if (c && !this.plugged && !(typeof Sprint !== 'undefined' && Sprint.dropped.item?.id === 'charger') && c.f === w.f && this.near(w, c.x, c.v, 14)) this.white(r, c); }
     this.jolt = max(0, (this.jolt || 0) - 1 / 40); const k = this.key; if (k && !this.has && !(typeof Sprint !== 'undefined' && Sprint.dropped.item?.id === 'key') && Haunt.view === 'eyes' && k.f === w.f) this.gold(r, k); if (Haunt.view === 'eyes') for (const q of this.fakes) if (q.f === w.f && this.near(w, q.x, q.v, 14)) this.gold(r, q); if (Haunt.view === 'eyes') Blood.prints(r, this.prints.filter(q => q.f === w.f && hypot(q.x - w.x, q.v - w.v) < 22)); r.rise = w.y;
   },
   /** Around the last bar of the small gate and the pillar beside it, with a lock on it. While it's being pulled off it slides down. */
