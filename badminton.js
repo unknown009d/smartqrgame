@@ -1,7 +1,7 @@
 'use strict';
 // Outdoor side-by-side multipurpose courts on the west lawn beside the Admin Building exit:
 // - South court (worn earth, lower net): Badminton (-33.5, 4.2). Active constantly 16:45–18:00 (and
-//   morning 06:00–08:45, evening/night until 21:45), alternating singles & doubles with players waiting
+//   morning 06:00–09:45, evening/night until 21:45), alternating singles & doubles with players waiting
 //   along the sideline for their turn. Dipu joins morning & evening; colleagues join 16:45–19:05;
 //   Pintu mostly visits the sideline to chat (prefers cricket) and only occasionally picks up a racket.
 // - North court (lightly worn grass, higher wider net): Volleyball (-33.5, 14.5), played occasionally
@@ -64,8 +64,8 @@ const Badminton = {
   NET_Y: 1.55,
   COURT: {x0: -39.6, x1: -27.4, v0: 1.2, v1: 7.2},
   PINTU_ACAD_RUN: [[-22.2, -4.45], [-9, -5.9], [12, -5.9], [24, -3.4]],
-  MORNING: [360, 525], EVENING: [1005, 1305],
-  WRAP_M: 520, WRAP_E: 1300,
+  MORNING: [360, 585], EVENING: [1005, 1305],
+  WRAP_M: 580, WRAP_E: 1300,
   HOSTEL_EXIT: [[-26.2, 4.2], [-22.2, -4.45], [-9, -5.9], [12, -5.9], [40, -5.9]],
   COL_EXIT: [[-22.2, -4.45], [-9, -5.9], [2.5, -55]],
   doubles: false, rotateT: 42, rotIdx: 0,

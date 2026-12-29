@@ -4,7 +4,39 @@
 // throws them out while they read, and calls that nobody ever takes. Photos and videos are drawn by the campus itself.
 const Desk = {
   on: false, watched: new Set(), shots: new Map(), wait: [], vid: null, vidFs: null, chat: null, activeChat: null, chats: null, app: '', t: 0,
-  init(use) { this.use = use; this.el = document.getElementById('pc'); this.apps = document.getElementById('apps'); for (const [k, name, i] of [['web', 'Xoogle', 'globe'], ['xoutube', 'Xoutube', 'play'], ['xocial', 'Xocial', 'users'], ['chats', 'Xhatsapp', 'chat'], ['calls', 'Phone', 'phone'], ['weather', 'Weather', 'cloudSun']]) document.getElementById('icons').append(h_('button', {class: 'app ' + k, on: e => { e.stopPropagation(); this.start(k); }}, h_('span', {}, icon(i, 26)), name)); this.apps.addEventListener('pointerdown', e => e.stopPropagation()); },
+  init(use) {
+    this.use = use; this.el = document.getElementById('pc'); this.apps = document.getElementById('apps');
+    for (const [k, name, i] of [['web', 'Xoogle', 'globe'], ['xoutube', 'Xoutube', 'play'], ['xocial', 'Xocial', 'users'], ['chats', 'Xhatsapp', 'chat'], ['calls', 'Phone', 'phone'], ['weather', 'Weather', 'cloudSun']]) {
+      document.getElementById('icons').append(h_('button', {class: 'app ' + k, on: e => { e.stopPropagation(); this.start(k); }}, h_('span', {}, icon(i, 26)), name));
+    }
+    this.apps.addEventListener('pointerdown', e => { if (document.body.classList.contains('raised')) e.stopPropagation(); });
+    document.getElementById('home')?.addEventListener('pointerdown', e => { if (document.body.classList.contains('raised')) e.stopPropagation(); });
+    // Ensure Back/header buttons fire reliably on coarse touchscreens even with slight thumb jitter
+    let bTap = null;
+    this.apps.addEventListener('pointerdown', e => {
+      const btn = e.target.closest('.head button, .bar button, .tube-back, .xo-back');
+      if (!btn || e.pointerType === 'mouse') return;
+      bTap = {btn, id: e.pointerId, x: e.clientX, y: e.clientY};
+    }, true);
+    this.apps.addEventListener('pointerup', e => {
+      if (!bTap || bTap.id !== e.pointerId) return;
+      const t = bTap; bTap = null;
+      if (hypot(e.clientX - t.x, e.clientY - t.y) <= 16) {
+        e.preventDefault(); e.stopPropagation();
+        t.btn.click();
+      }
+    }, true);
+    this.apps.addEventListener('pointercancel', () => { bTap = null; }, true);
+  },
+  goBack() {
+    if (this.vidFs) { this.closeVideoFs(); return true; }
+    if (typeof Xocial !== 'undefined' && Xocial.shut?.()) return true;
+    if (this.small) { this.small.back(); return true; }
+    if (this.activeChat) { const box = this.apps?.firstElementChild; if (box) this.chatList(box); else this.leave(); return true; }
+    if (this.call) { const box = this.call.box; this.hang(); if (box) this.callList(box); else this.leave(); return true; }
+    if (this.app) { this.leave(); return true; }
+    return false;
+  },
   // ---- The computer ----
   CODE: {
     'SosDetector.kt': `package com.smartqrnav.sos
