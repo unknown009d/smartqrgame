@@ -235,16 +235,16 @@ const Folk = {
   CAST: [
     {id: 'Joy', g: 1, look: {hair: 'curly', skin: '#a8693e', c: '#c2542e', wear: 'shirt', legs: '#2c3448', tall: .4}, day: [[0, 'hostel'], [575, 'lobbyA'], [672, 'sw'], [780, 'lunchA'], [826, 'sw'], [936, 'tea'], [955, 'sw'], [1080.12, 'hostel'], [1114, 'fire1'], [1428, 'hostel']], home: 'sw'},
     {id: 'Mampi', g: 1, look: {she: true, hair: 'plait', skin: '#c08a5c', c: '#2f7f7a', c2: '#e7c25a', wear: 'kurta', tall: .3}, day: [[0, ''], [580, 'lobbyB'], [672, 'nw'], [780, 'lunchB'], [827, 'nw'], [936, 'tea2'], [955, 'nw'], [1080.18, '']], home: 'nw'},
-    {id: 'Bikram', g: 1, look: {hair: 'short', skin: '#a8693e', c: '#6f7a3c', wear: 'shirt', legs: '#3a3a3e', tall: .7}, day: [[0, 'hostel'], [585, 'lobbyC'], [672, 'front'], [780, 'lunchC'], [828, 'front'], [1080.28, 'hostel'], [1116, 'fire2'], [1432, 'hostel']], home: 'front'},
+    {id: 'Bikram', g: 1, look: {hair: 'short', skin: '#a8693e', c: '#6f7a3c', wear: 'shirt', legs: '#3a3a3e', tall: .7}, day: [[0, 'hostel'], [585, 'lobbyC'], [672, 'front'], [780, 'lunchC'], [828, 'front'], [1080.28, 'hostel'], [1116, 'fire2'], [1428.05, 'hostel']], home: 'front'},
     {id: 'Pintu', look: Photos.PINTU_LOOK, day: [[0, ''], [577, 'ne'], [780, 'gfCall'], [826, 'ne'], [995, 'pitch'], [1025, 'ne'], [1035, 'badmPintu'], [1085, '']]}, // ponit.js
     {id: 'Rupa', look: {she: true, hair: 'bun', skin: '#c8935f', c: '#8c2f52', c2: '#e2b04a', wear: 'saree', tall: .35}, pass: true, day: [[0, ''], [568, 'desk'], [782, 'lunchD'], [824, 'desk'], [1080.22, '']]},
     {id: 'Tuli', look: {she: true, hair: 'long', skin: '#b87f52', c: '#6b4a8c', c2: '#d8c9e6', wear: 'kurta', tall: .45}, day: [[0, ''], [592, 'sofa'], [1080.25, '']]},
     {id: 'Hradhe', look: {hair: 'short', skin: '#b67d50', c: '#2e7d6e', wear: 'shirt', legs: '#2c4670', shoes: 'sport', tuck: true, roundGlasses: true, wide: 1.16, chubby: true, tall: -.35}, pass: true, day: [[0, ''], [582, 'langOffice'], [665, 'sofa2'], [700, 'langOffice'], [785, 'lunchE'], [825, 'langOffice'], [935, 'sofa2'], [975, 'langOffice'], [1080.24, '']]},
     {id: 'Mr. Saha', look: {hair: 'bald', grey: true, skin: '#a8693e', c: '#8a7a55', wear: 'kurta', tall: .3, wide: 1.42, belly: true}, day: [[0, 'books']]},
-    {id: 'Dipu', g: 2, look: {hair: 'short', skin: '#9c6238', c: '#d8a62c', wear: 'shirt', legs: '#23304a', tall: .8}, day: [[0, 'hostel'], [385, 'badmDipu'], [555, 'hostel'], [570, 'bikeA'], [845, 'class1'], [900, 'bikeA'], [960, 'badmDipu'], [1118, 'fire3'], [1435, 'hostel']]},
-    {id: 'Rana', g: 2, look: {hair: 'curly', skin: '#8f5a34', c: '#3b3f46', wear: 'shirt', legs: '#6a5a40', tall: .6}, day: [[0, 'hostel'], [574, 'bikeB'], [840, 'hostel'], [1115, 'fire4'], [1438, 'hostel']]},
-    {id: 'FireStu1', name: 'Student', like: 'bonfirePhone', phoneWatch: true, look: {hair: 'short', skin: '#b4784a', c: '#2e6a7c', wear: 'shirt', legs: '#2b3242', tall: .52}, day: [[0, 'hostel'], [1113, 'fire5'], [1430, 'hostel']]},
-    {id: 'FireStu2', name: 'Student', like: 'bonfirePhone', phoneWatch: true, look: {she: true, hair: 'plait', skin: '#c48d60', c: '#9e4c3f', c2: '#e2cba4', wear: 'kurta', tall: .38}, day: [[0, 'hostel'], [1120, 'fire6'], [1425, 'hostel']]},
+    {id: 'Dipu', g: 2, look: {hair: 'short', skin: '#9c6238', c: '#d8a62c', wear: 'shirt', legs: '#23304a', tall: .8}, day: [[0, 'hostel'], [385, 'badmDipu'], [555, 'hostel'], [570, 'bikeA'], [845, 'class1'], [900, 'bikeA'], [960, 'badmDipu'], [1118, 'fire3'], [1434, 'hostel']]},
+    {id: 'Rana', g: 2, look: {hair: 'curly', skin: '#8f5a34', c: '#3b3f46', wear: 'shirt', legs: '#6a5a40', tall: .6}, day: [[0, 'hostel'], [574, 'bikeB'], [840, 'hostel'], [1115, 'fire4'], [1434.05, 'hostel']]},
+    {id: 'FireStu1', name: 'Student', like: 'bonfirePhone', phoneWatch: true, look: {hair: 'short', skin: '#b4784a', c: '#2e6a7c', wear: 'shirt', legs: '#2b3242', tall: .52}, day: [[0, 'hostel'], [1113, 'fire5'], [1422, 'hostel']]},
+    {id: 'FireStu2', name: 'Student', like: 'bonfirePhone', phoneWatch: true, look: {she: true, hair: 'plait', skin: '#c48d60', c: '#9e4c3f', c2: '#e2cba4', wear: 'kurta', tall: .38}, day: [[0, 'hostel'], [1120, 'fire6'], [1422.05, 'hostel']]},
     {id: 'Guard', look: Photos.GUARD_LOOK, day: [[0, 'gate']]},
     {id: 'Hostel guard', look: {hair: 'bald', skin: '#8f5a34', c: '#5d6a4a', wear: 'shirt', legs: '#2c3226', wide: 1.12, tall: .5}, day: [[0, 'porter']]},
     {id: 'Sweeper', look: {hair: 'scarf', she: true, skin: '#8a5632', c: '#b0573a', c2: '#e0a04a', wear: 'saree', tall: .2}, day: [[0, ''], [400, 'sweep0'], [1062, '']]},
@@ -617,7 +617,7 @@ const Folk = {
     if (m < p.from || m > p.till_) return p.goal = ''; if (p.goal) { if (p.at !== p.goal || p.path || p.job || p.legs?.length) return p.goal; p.till ||= this.t + 4 + random() * 15; if (this.t < p.till) return p.goal; }
     p.till = 0; const wet = Weather.v[2] > .25, all = this.ROAM[p.roam].map((q, i) => [`roam${p.roam}${i}`, q]).filter(([k, q]) => k !== p.goal && !(wet && ((q[3] && q[1] < 0) || this.isOutdoorSpot(k))) && !this.all.some(o => o.goal === k)); return p.goal = all.length ? all[floor(random() * all.length)][0] : p.goal || '';
   },
-  set(p, k) { this.bioFree(p); p.at = k; p.path = null; p.job = null; p.legs = null; p.go = 0; p.riding = false; p.off = !k || k === 'hostel' || k === 'within'; p.sit = false; p.chair = null; p.eye = 0; if (!p.off) { Object.assign(p, this.spot(k)); if (p.id === 'Sweeper' && k === 'sweep0') { const [sx, sv, sh] = this.SWEEP_SPOTS[floor(Sky.shown() / 15) % this.SWEEP_SPOTS.length]; Object.assign(p, {x: sx, v: sv, y: Own.place.ground(sx, sv, .1), f: 0, h: sh * RAD, sweepT: undefined, sweepNextH: sh * RAD, sweepPh: 0, sweeping: false}); } if (p.sit) p.chair = this.chairAt(p.x, p.v, p.f); if (p.stroll) { p.x = -40 + random() * 28; p.v = p.stroll[0][1]; } } },
+  set(p, k) { this.bioFree(p); p.at = k; p.path = null; p.job = null; p.legs = null; p.go = 0; p.riding = false; p.fireLeave = false; p.off = !k || k === 'hostel' || k === 'within'; p.sit = false; p.chair = null; p.eye = 0; if (!p.off) { Object.assign(p, this.spot(k)); if (p.id === 'Sweeper' && k === 'sweep0') { const [sx, sv, sh] = this.SWEEP_SPOTS[floor(Sky.shown() / 15) % this.SWEEP_SPOTS.length]; Object.assign(p, {x: sx, v: sv, y: Own.place.ground(sx, sv, .1), f: 0, h: sh * RAD, sweepT: undefined, sweepNextH: sh * RAD, sweepPh: 0, sweeping: false}); } if (p.sit) p.chair = this.chairAt(p.x, p.v, p.f); if (p.stroll) { p.x = -40 + random() * 28; p.v = p.stroll[0][1]; } } },
   /** On their way: on foot (varied paths), biometric punch-in/out in the Admin Block lobby, lift where it's another floor, and car/bike when leaving/arriving. */
   send(p, k) {
     const out = !k, was = p.was ?? p.at;
@@ -747,6 +747,7 @@ const Folk = {
       for (const q of this.FIRE_HOSTEL_WAY.slice().reverse()) p.legs.push([q[0], q[1], 0]);
       p.legs.push([to.x, to.v, to.f]);
     } else if (k === 'hostel' && /^fire|badmDipu/.test(was || '')) {
+      p.fireLeave = /^fire/.test(was || '');
       for (const q of this.FIRE_HOSTEL_WAY) p.legs.push([q[0], q[1], 0]);
       p.legs.push([to.x, to.v, to.f]);
     } else if (!from.f && !to.f) {
@@ -1052,7 +1053,7 @@ const Folk = {
       }
       sep = cl(sep, -.85, .85);
       const by = ahead ? (p.dodge ||= random() < .5 ? -1 : 1) * 1.15 : ((p.dodge = 0), sep);
-      const pace = (p.runs ? 4.2 : p.rainRun ? 2.85 : p.look.grey ? .95 : 1.3) * (p.pace || 1) * (p.id === 'Pintu' && this.pintuBlind() ? .55 : 1) * slow;
+      const pace = (p.runs ? 4.2 : p.rainRun ? 2.85 : p.look.grey ? .95 : 1.3) * (p.pace || 1) * (p.fireLeave ? .62 : 1) * (p.id === 'Pintu' && this.pintuBlind() ? .55 : 1) * slow;
       const turn = ang(atan2(dx, dv) + by - p.h); p.h = ang(p.h + cl(turn, -4 * dt, 4 * dt));
       const go = pace * (ahead && near < .62 ? 0 : 1) * cl(1.4 - abs(turn), .1, 1);
       let x = p.x + sin(p.h) * go * dt, v = p.v + cos(p.h) * go * dt;
@@ -2363,19 +2364,63 @@ const Folk = {
       if (!this.empty) for (let i = 0; i < this.olds.length; i++) { const p = this.olds[i]; if (!p._courtWalk && !p.rainOff && this.isCrowdDrawn('extra', i, p) && p.f === w.f && see(p, min(p.out ? npcFar : (LIGHT ? 11 : 20), npcFar))) { const talking = this.with?.p === p, to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; fig(p, {h: p.h + p.eye, face: talking ? cl(to - p.eye, -1.1, 1.1) : 0, sit: p.sit, pass: p.pass, mouth: talking ? talks(p) : 0}); } }
       if (w.f && w.x > 30) for (const k of this.classes) if (k.f === w.f) { for (let i = 0; i < k.pupils.length; i++) { const p = k.pupils[i]; if (this.isCrowdDrawn('extra', i, p) && p.on && see(p, min(LIGHT ? 7 : 14, npcFar))) fig(p, {h: p.h + (k.look || 0) * cl(ang(atan2(w.x - p.x, w.v - p.v) - p.h), -.75, .75), sit: true}); } if (k.on && k.t && this.isCrowdDrawn('teacher', 0, k.t) && see(k.t, min(18, npcFar))) fig(k.t, {h: mix(0, 1, 1) && k.look > .3 ? atan2(w.x - k.t.x, w.v - k.t.v) : k.t.h, pass: true, mouth: talks(k.t)}); }
     }
-    this.burn(r, w, t, m > 1110 && m < 1440); if (w.f === 2) Photos.draw(r); Lore.draw(r, w); if (typeof Badminton !== 'undefined') Badminton.draw(r, w); if (typeof Volleyball !== 'undefined') Volleyball.draw(r, w); Hostel.draw(r, w); Bus.draw(r); Rides.draw(r, w); this.drawDogs(r, w); Loop.draw(r, w);
+    this.burn(r, w, t, m > 1110 && m < 1392 ? 'lit' : m >= 1392 && m < 1440 ? 'ember' : 'off', 1 - cl((m - 1392) / 48, 0, 1)); if (w.f === 2) Photos.draw(r); Lore.draw(r, w); if (typeof Badminton !== 'undefined') Badminton.draw(r, w); if (typeof Volleyball !== 'undefined') Volleyball.draw(r, w); Hostel.draw(r, w); Bus.draw(r); Rides.draw(r, w); this.drawDogs(r, w); Loop.draw(r, w);
   },
   /** The bonfire beside the west badminton court, with stones, crossed logs and log seats. */
-  burn(r, w, t, lit = true) {
-    const [x, v] = this.FIRE; if (hypot(x - w.x, v - w.v) > 130) return; const gl = r.gl, calm = Haunt.calm; for (let i = 0; i < 5; i++) { const a = i * 1.257; r.bar([x + sin(a) * .42, .05, v + cos(a) * .42], [x - sin(a) * .06, .30, v - cos(a) * .06], .055, [.17, .11, .08]); } for (let i = 0; i < 9; i++) r.cube(x + sin(i * .698) * .62, 0, v + cos(i * .698) * .62, .2, .13, .16, i, [.36, .35, .33]); for (const k of ['fire1', 'fire2', 'fire3', 'fire4', 'fire5']) { const q = this.AT[k]; r.cube(q[0], 0, q[1], .5, .42, .34, q[2] * RAD, [.30, .20, .13]); }
-    if (!lit) return;
+  burn(r, w, t, state = 'lit', ember = 1) {
+    const [x, v] = this.FIRE; if (hypot(x - w.x, v - w.v) > 130) return; const gl = r.gl, calm = Haunt.calm, T = calm ? 0 : t; for (let i = 0; i < 5; i++) { const a = i * 1.257; r.bar([x + sin(a) * .42, .05, v + cos(a) * .42], [x - sin(a) * .06, .30, v - cos(a) * .06], .055, [.17, .11, .08]); } for (let i = 0; i < 9; i++) r.cube(x + sin(i * .698) * .62, 0, v + cos(i * .698) * .62, .2, .13, .16, i, [.36, .35, .33]); for (const k of ['fire1', 'fire2', 'fire3', 'fire4', 'fire5']) { const q = this.AT[k]; r.cube(q[0], 0, q[1], .5, .42, .34, q[2] * RAD, [.30, .20, .13]); }
+    if (state === 'off') return;
+    const fire = Offering.glow(gl, 'flame');
+    if (state === 'ember') {
+      // Dying glowing coals tucked under the crossed logs (using r.bar with the flame glow texture)
+      const k = max(.18, ember);
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.047 + .3, rad = i % 2 ? .18 : .09, pulse = calm ? 1 : .82 + .18 * sin(T * 2.4 + i * 1.7);
+        const col = [(1.15 * k + .25) * pulse, (.32 * k + .05) * pulse, .05 * pulse];
+        const cx = x + sin(a) * rad, cv = v + cos(a) * rad, cy = .055 + (i % 2 ? 0 : .016);
+        r.bar([cx, cy, cv], [cx + cos(a) * .04, cy + .042, cv - sin(a) * .04], .055 + .016 * (i % 3), col, .038, fire);
+      }
+      // Soft translucent curling smoke wisps & low warm heat haze (same shader as coffee grinder smoke)
+      if (typeof Coffee !== 'undefined' && Coffee.drawWisps) {
+        const smokeK = .45 + .55 * k, smoke = [];
+        for (let i = 0; i < 8; i++) {
+          const ph = calm ? (i + .5) / 8 : ((T * .16 + i / 8) % 1);
+          const sway = calm ? (i % 2 ? .06 : -.06) * ph : sin(T * .85 + i * 2.1 + ph * 2.8) * (.07 + ph * .20);
+          smoke.push({
+            x: x + sway + ph * .24,
+            y: .22 + ph * 2.15,
+            v: v + (calm ? 0 : cos(T * .65 + i * 1.7) * (.05 + ph * .14)) - ph * .12,
+            size: .42 + ph * 1.05,
+            alpha: sin(ph * PI) * .30 * smokeK,
+            col: [mix(.68, .44, ph), mix(.61, .46, ph), mix(.55, .49, ph)],
+            seed: i * 1.9 + ph * .5,
+          });
+        }
+        for (let i = 0; i < 3; i++) {
+          const ph = calm ? (i + .5) / 3 : ((T * .38 + i / 3) % 1);
+          smoke.push({
+            x: x + (calm ? 0 : sin(T * 1.6 + i * 2.4) * .08),
+            y: .14 + ph * .42,
+            v: v + (calm ? 0 : cos(T * 1.3 + i * 2.1) * .08),
+            size: .34 + ph * .34,
+            alpha: sin(ph * PI) * .16 * k,
+            col: [.95, .46, .18],
+            seed: 9.4 + i * 2.3 + ph * .6,
+          });
+        }
+        const prevRise = r.rise; r.rise = 0;
+        Coffee.drawWisps(r, smoke, T);
+        r.rise = prevRise;
+      }
+      return;
+    }
     // Tongues of fire, none like the other: orange outside, yellow within
-    const fire = Offering.glow(gl, 'flame'), low = [1.45, .44, .09], hot = [1.75, 1.20, .42], T = calm ? 0 : t;
+    const low = [1.45, .44, .09], hot = [1.75, 1.20, .42];
     for (const [dx, dv, h, w_, n] of [[.02, -.03, .92, .17, 0], [-.17, .06, .62, .13, 2.1], [.18, .09, .70, .12, 4.4], [.05, .20, .46, .11, 1.2], [-.07, -.19, .54, .12, 3.3]]) {
       const k = 1 + (calm ? 0 : .16 * sin(T * 7.3 + n) * sin(T * 4.1 + n * 2)), a = [x + dx, .10, v + dv], lean = .10 * sin(T * 2.3 + n), b = [x + dx * .6 + lean, .10 + h * k, v + dv * .6 + .07 * sin(T * 1.9 + n * 3)], mid = q => a.map((z, i) => z + (b[i] - z) * q);
       r.bar(a, b, w_, low, w_, fire); r.bar(mid(-.02), mid(.58), w_ * 1.03, hot, w_ * .55, fire);
     }
   },
   /** For the light on everything round it (Rite.fire asks). */
-  light() { if (!this.here || !this.ready || !this.w) return null; const own = Hostel.light(); if (own) return own; const m = Sky.shown(); if (m < 1110 || m >= 1440 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
+  light() { if (!this.here || !this.ready || !this.w) return null; const own = Hostel.light(); if (own) return own; const m = Sky.shown(); if (m < 1110 || m >= 1440 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; if (m >= 1392) { const k = 1 - cl((m - 1392) / 48, 0, 1); const glow = mix(.28, 1.65, k); return [this.FIRE[0], .55, -this.FIRE[1], Haunt.calm ? glow : glow * (.92 + .08 * sin(t * 3.1))]; } return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
 };

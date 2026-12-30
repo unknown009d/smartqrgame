@@ -1901,8 +1901,8 @@ void main(){
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
   },
-  drawWisps(r) {
-    if (!this.wisps.length || !r?.gl || !r?.cam) return;
+  drawWisps(r, list = this.wisps, time = this.t) {
+    if (!list?.length || !r?.gl || !r?.cam) return;
     const gl = r.gl, cam = r.cam;
     if (this.wispGl !== gl || !this.wispP) this.makeWisp(r);
     const {u} = this.wispP, ink = r.ink?.ok && r.ink;
@@ -1915,13 +1915,13 @@ void main(){
     gl.uniformMatrix4fv(u.vp, false, cam.vp);
     gl.uniform3f(u.right, R[0], R[1], R[2]);
     gl.uniform3f(u.up, U[0], U[1], U[2]);
-    gl.uniform1f(u.t, this.t);
+    gl.uniform1f(u.t, time);
     if (prevCull) gl.disable(gl.CULL_FACE);
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.bindVertexArray(this.wispVao);
-    for (const w of this.wisps) {
+    for (const w of list) {
       if (w.alpha <= .005) continue;
       gl.uniform3f(u.pos, w.x, w.y - rise, -w.v);
       gl.uniform1f(u.size, w.size);
