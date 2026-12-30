@@ -19,6 +19,7 @@ body.intro-on :is(#right,#keys,#pause-button,#pocket,#quiet,#goal,#spot,#art-rin
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-user-drag: none;
   opacity: 1;
   transition: opacity .55s ease;
 }
@@ -35,6 +36,9 @@ body.intro-on :is(#right,#keys,#pause-button,#pocket,#quiet,#goal,#spot,#art-rin
   clip-path: polygon(0 5.5%, 100% 0, 100% 89.5%, 0 96.5%);
   background: #0c0b0a;
   overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .intro-img {
   position: absolute;
@@ -43,6 +47,10 @@ body.intro-on :is(#right,#keys,#pause-button,#pocket,#quiet,#goal,#spot,#art-rin
   height: 100%;
   object-fit: cover;
   opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
   transform: translate3d(0, 0, 0) scale(1);
   will-change: transform, opacity;
   backface-visibility: hidden;

@@ -151,7 +151,7 @@ const Intro = {
     el.setAttribute('role', 'status');
     el.setAttribute('aria-label', 'Loading campus');
 
-    el.innerHTML = `<div class="intro-frame"><img class="intro-img" alt="" decoding="async" loading="eager"><div class="intro-vignette"></div></div>
+    el.innerHTML = `<div class="intro-frame"><img class="intro-img" alt="" draggable="false" decoding="async" loading="eager"><div class="intro-vignette"></div></div>
       <div class="intro-title"></div>
       <aside class="intro-tip"><span class="it-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 18.2v-7.4"/><circle cx="12" cy="6.6" r="1.5" fill="currentColor" stroke="none"/></svg></span><p></p></aside>
       <div class="intro-foot" aria-hidden="true"><svg class="intro-ring" viewBox="0 0 40 40"><circle class="intro-ring-track" cx="20" cy="20" r="16"/><circle class="intro-ring-fill" cx="20" cy="20" r="16"/></svg></div>

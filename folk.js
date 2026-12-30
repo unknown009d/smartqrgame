@@ -2363,7 +2363,7 @@ const Folk = {
       if (!this.empty) for (let i = 0; i < this.olds.length; i++) { const p = this.olds[i]; if (!p._courtWalk && !p.rainOff && this.isCrowdDrawn('extra', i, p) && p.f === w.f && see(p, min(p.out ? npcFar : (LIGHT ? 11 : 20), npcFar))) { const talking = this.with?.p === p, to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; fig(p, {h: p.h + p.eye, face: talking ? cl(to - p.eye, -1.1, 1.1) : 0, sit: p.sit, pass: p.pass, mouth: talking ? talks(p) : 0}); } }
       if (w.f && w.x > 30) for (const k of this.classes) if (k.f === w.f) { for (let i = 0; i < k.pupils.length; i++) { const p = k.pupils[i]; if (this.isCrowdDrawn('extra', i, p) && p.on && see(p, min(LIGHT ? 7 : 14, npcFar))) fig(p, {h: p.h + (k.look || 0) * cl(ang(atan2(w.x - p.x, w.v - p.v) - p.h), -.75, .75), sit: true}); } if (k.on && k.t && this.isCrowdDrawn('teacher', 0, k.t) && see(k.t, min(18, npcFar))) fig(k.t, {h: mix(0, 1, 1) && k.look > .3 ? atan2(w.x - k.t.x, w.v - k.t.v) : k.t.h, pass: true, mouth: talks(k.t)}); }
     }
-    this.burn(r, w, t, m > 1110 && m < 1392); if (w.f === 2) Photos.draw(r); Lore.draw(r, w); if (typeof Badminton !== 'undefined') Badminton.draw(r, w); if (typeof Volleyball !== 'undefined') Volleyball.draw(r, w); Hostel.draw(r, w); Bus.draw(r); Rides.draw(r, w); this.drawDogs(r, w); Loop.draw(r, w);
+    this.burn(r, w, t, m > 1110 && m < 1440); if (w.f === 2) Photos.draw(r); Lore.draw(r, w); if (typeof Badminton !== 'undefined') Badminton.draw(r, w); if (typeof Volleyball !== 'undefined') Volleyball.draw(r, w); Hostel.draw(r, w); Bus.draw(r); Rides.draw(r, w); this.drawDogs(r, w); Loop.draw(r, w);
   },
   /** The bonfire beside the west badminton court, with stones, crossed logs and log seats. */
   burn(r, w, t, lit = true) {
@@ -2377,5 +2377,5 @@ const Folk = {
     }
   },
   /** For the light on everything round it (Rite.fire asks). */
-  light() { if (!this.here || !this.ready || !this.w) return null; const own = Hostel.light(); if (own) return own; const m = Sky.shown(); if (m < 1110 || m > 1392 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
+  light() { if (!this.here || !this.ready || !this.w) return null; const own = Hostel.light(); if (own) return own; const m = Sky.shown(); if (m < 1110 || m >= 1440 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
 };
