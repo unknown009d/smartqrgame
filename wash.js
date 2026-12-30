@@ -210,6 +210,7 @@ const Wash = {
       tx: bowl[0], tv: bowl[1], ty: y0 + (o.m === 'urinal' ? .88 : onLid ? .438 : .24),
       t: 0, dur: 2.8 + (this.pee.bladder / 100) * 1.4, col, tier, onLid, openWait,
       hitX: bowl[0], hitY: y0 + (o.m === 'urinal' ? .88 : onLid ? .438 : .24), hitV: bowl[1],
+      hitWall: o.m === 'urinal', hitYaw: (o.r || 0) * RAD, hitLat: 0,
     };
     this.pee.flushWait = null;
     this.pee.dropT = 0;
@@ -352,35 +353,53 @@ const Wash = {
     if (a.onLid) {
       const lat = -cl(Math.tan(yawOff) * .56, -.12, .12);
       const dv = cl(.10 + (.92 - cl(pitch, .55, 1.20)) * .28, -.02, .22);
+      a.hitWall = false; a.hitYaw = (a.o.r || 0) * RAD; a.hitLat = lat;
       [a.hitX, a.hitV] = local(a.o, lat, dv); a.hitY = a.y + .438;
     } else if (a.kind === 'urinal') {
       if (abs(yawOff) <= .26 && pitch < 1.16) {
-        const rayY = cl(a.y + 1.62 - Math.tan(cl(pitch, .55, 1.16)) * .64, a.y + .68, a.y + 1.16);
-        const lat = -cl(Math.tan(yawOff) * .60, -.12, .12);
-        const dv = rayY < a.y + .76 ? .15 : .085;
-        [a.hitX, a.hitV] = local(a.o, lat, dv); a.hitY = rayY;
+        const rayY = cl(a.y + 1.62 - Math.tan(cl(pitch, .55, 1.16)) * .64, a.y + .676, a.y + 1.18);
+        const lat = -cl(Math.tan(yawOff) * .60, -.115, .115);
+        a.hitLat = lat; a.hitYaw = (a.o.r || 0) * RAD;
+        if (rayY >= a.y + .72) {
+          a.hitWall = true;
+          [a.hitX, a.hitV] = local(a.o, lat, .069); a.hitY = rayY;
+        } else {
+          a.hitWall = false;
+          [a.hitX, a.hitV] = local(a.o, lat, .15); a.hitY = a.y + .676;
+        }
       } else {
+        a.hitWall = false; a.hitYaw = (a.o.r || 0) * RAD;
         a.hitX = w.x + sin(w.h) * .56; a.hitV = w.v + cos(w.h) * .56; a.hitY = a.y + .008;
       }
     } else {
       if (abs(yawOff) <= .28 && pitch < 1.22) {
         const lat = -cl(Math.tan(yawOff) * .64, -.12, .12);
         const dv = cl(.10 + (.92 - cl(pitch, .55, 1.22)) * .32, -.02, .22);
+        a.hitWall = false; a.hitYaw = (a.o.r || 0) * RAD; a.hitLat = lat;
         [a.hitX, a.hitV] = local(a.o, lat, dv); a.hitY = a.y + .232;
       } else {
+        a.hitWall = false; a.hitYaw = (a.o.r || 0) * RAD;
         a.hitX = w.x + sin(w.h) * .62; a.hitV = w.v + cos(w.h) * .62; a.hitY = a.y + .008;
       }
     }
     // Dynamic drying spits/puddles where the stream lands (closed-lid accident spills over the lid AND onto the floor)
     if ((p.dropT -= dt) <= 0) {
       p.dropT = .14;
-      p.spots.push({
-        f: a.f, x: a.hitX + (random() - .5) * .045, v: a.hitV + (random() - .5) * .045,
-        y: a.hitY, r: (a.onLid ? .042 : .028) + random() * .022, col: a.col, life: 22,
-      });
+      if (a.hitWall) {
+        const [sx, sv] = local(a.o, cl(a.hitLat + (random() - .5) * .038, -.115, .115), .069);
+        p.spots.push({
+          f: a.f, x: sx, v: sv, y: cl(a.hitY + (random() - .5) * .038, a.y + .72, a.y + 1.18),
+          r: .024 + random() * .018, col: a.col, life: 22, wall: true, yaw: a.hitYaw,
+        });
+      } else {
+        p.spots.push({
+          f: a.f, x: a.hitX + (random() - .5) * .045, v: a.hitV + (random() - .5) * .045,
+          y: a.hitY, r: (a.onLid ? .042 : .028) + random() * .022, col: a.col, life: 22, wall: false, yaw: a.hitYaw || 0,
+        });
+      }
       if (a.onLid) {
         const ang_ = random() * PI * 2, rad_ = .26 + random() * .16;
-        p.spots.push({f: a.f, x: a.tx + cos(ang_) * rad_, v: a.tv + sin(ang_) * rad_, y: a.y + .008, r: .034 + random() * .026, col: a.col, life: 28});
+        p.spots.push({f: a.f, x: a.tx + cos(ang_) * rad_, v: a.tv + sin(ang_) * rad_, y: a.y + .008, r: .034 + random() * .026, col: a.col, life: 28, wall: false, yaw: 0});
       }
       while (p.spots.length > 34) p.spots.shift();
     }
@@ -846,7 +865,8 @@ void main(){ vec2 e = min(U, 1. - U) * vec2(.72, 1.); float edge = smoothstep(.0
     for (const sp of this.pee.spots) {
       if (sp.f !== w.f || hypot(sp.x - w.x, sp.v - w.v) > 12) continue;
       const k = cl(sp.life / 6, 0, 1);
-      r.orb(sp.x, sp.y + .004, sp.v, sp.r * k, .0025, sp.col, sp.r * .86 * k, 0);
+      if (sp.wall) r.orb(sp.x, sp.y, sp.v, sp.r * .74 * k, sp.r * 1.35 * k, sp.col, .0035, sp.yaw || 0);
+      else r.orb(sp.x, sp.y + .004, sp.v, sp.r * k, .0025, sp.col, sp.r * .86 * k, sp.yaw || 0);
     }
     const a = this.pee.active;
     if (!a || a.f !== w.f || a.openWait > 0) return;
@@ -863,7 +883,8 @@ void main(){ vec2 e = min(U, 1. - U) * vec2(.72, 1.); float edge = smoothstep(.0
       r.bar(prev, cur, rad * (1 - u * .24), a.col, rad * (1 - u * .28));
       prev = cur;
     }
-    r.orb(end[0], end[1] + .005, end[2], .028, .007, a.col, .028, 0);
+    if (a.hitWall) r.orb(end[0], end[1], end[2], .022, .034, a.col, .004, a.hitYaw || 0);
+    else r.orb(end[0], end[1] + .005, end[2], .028, .007, a.col, .028, 0);
   },
   drawWetPrints(r, w) {
     if (!Own.on || !Haunt.on || !w || (w.f !== 0 && w.f !== 1)) return;
