@@ -20,13 +20,13 @@ const Backend = {
   // Natural, humble Pintu thread delivered purely inside Xhatsapp
   STEPS: [
     {
-      p: ['Roundabout bug is back. Check logs?'],
+      p: ['Roundabout bug is back. Can you check once?'],
       pick: [
-        ['Checking logs.', 'Thanks.'],
+        ['Checking it now.', 'Thanks.'],
         ['Did you touch the route file?', 'Tweaked the calm bonus line.'],
       ],
     },
-    {p: ['Try: docker logs smartqrnav-api'], cmd: 'logs'},
+    {p: ['Still showing red error on my side… can you check from your black window once?'], cmd: 'logs'},
     {
       p: ['Wait, why is there a minus sign?'],
       pick: [
@@ -42,11 +42,11 @@ const Backend = {
         ['Clamp to min 1.', 'Got it, max(1, cost).'],
       ],
     },
-    {p: ['Updated. Run: docker exec smartqrnav-api pytest'], cmd: 'test'},
-    {p: ['302 passed, 1 skipped (303). Run: docker compose up -d --build'], cmd: 'deploy'},
-    {p: ['Port 303 is taken since 2016. Run: docker stop 303'], cmd: 'stop 303'},
-    {p: ['Stopped. Run: docker compose up -d --build'], cmd: 'deploy'},
-    {p: ['Healthy. Check: docker logs smartqrnav-api'], cmd: 'logs'},
+    {p: ['Saved the change in the file. Can you run the tests from your side once?'], cmd: 'test'},
+    {p: ['Tests look okay? Can you restart that backend thing on the server?'], cmd: 'deploy'},
+    {p: ['Wait, it says port 303 is already running since 2016… I don’t know how to close that one.'], cmd: 'stop 303'},
+    {p: ['Okay looks free now. Can you try starting it up again?'], cmd: 'deploy'},
+    {p: ['Started? Can you check what the server output is saying now?'], cmd: 'logs'},
     {
       p: ['What is that last line — “no phone”, heading to your desk?'],
       pick: [
@@ -54,7 +54,7 @@ const Backend = {
         ['Second floor to my desk.', 'Nobody’s up there.'],
       ],
     },
-    {p: ['Run: docker stop smartqrnav-api'], cmd: 'stop'},
+    {p: ['Please turn that off fast bro, I don’t want to touch any commands.'], cmd: 'stop'},
     {
       p: ['Stopped at 28 of 29. Everything ok?'],
       pick: [

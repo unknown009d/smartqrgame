@@ -118,10 +118,32 @@ const Pause = {
     if (!d.o?.locked) for (const t of [1.6, 1.2, 2]) { const p = this.stand(d.x + s * t, d.v + c * t, q.f, .9); if (p && (p[0] - d.x) * s + (p[1] - d.v) * c > .6) return p; } // something stands in the doorway itself
     return this.stand(d.x - s * 1.1, d.v - c * 1.1, q.f, 1) || this.stand(q.x - s, q.v - c, q.f);
   },
-  jump(q) { if (this.w.late()) { this.show('map'); return; } const p = q.ok || this.inside(q); if (p) this.w.jump(p[0], p[1], p[2], q.f, q.h ?? you_().h); },
+  isBossToilet(f, x, v) { return f === 2 && x >= 13.1 && x <= 15.8 && v >= 0 && v <= 3.15; },
+  isBossRoom(f, x, v) { return f === 2 && ((x > 6.8 && x < 15.8 && v >= 0 && v < 5.3) || (x > 9.4 && x < 15.8 && v >= 5.3 && v < 11.2)); },
+  blockedJump(f, x, v, name = '') {
+    if (this.isBossToilet(f, x, v)) return 'Locked.';
+    if (typeof Folk !== 'undefined' && Folk.bossBanLeft > 0 && (this.isBossRoom(f, x, v) || (f === 2 && /director|conference/i.test(name)))) return 'You can’t go back in there yet.';
+    return '';
+  },
+  jump(q) {
+    if (this.w.late()) { this.show('map'); return; }
+    const p = q.ok || this.inside(q);
+    if (!p) return;
+    const block = this.blockedJump(q.f, p[0], p[1], q.name || '') || this.blockedJump(q.f, q.x, q.v, q.name || '');
+    if (block) {
+      const list = this.sheet.querySelector('.rooms');
+      if (list) {
+        let note = list.querySelector('.jump-block');
+        if (!note) { note = this.make('p', '', null, {className: 'jump-block'}); list.prepend(note); }
+        note.textContent = block;
+      }
+      return;
+    }
+    this.w.jump(p[0], p[1], p[2], q.f, q.h ?? you_().h);
+  },
   floor(f, focus) {
     this.f = f; this.over = null; const el = this.make, here = this.spots.filter(q => q.f === f), nav = this.sheet.querySelector('nav'), list = this.sheet.querySelector('.rooms'), all = this.floors(), me = you_(); nav.replaceChildren(...(all.length > 1 ? all.map(i => { const b = el('button', Own.L.floors[i].name, () => this.floor(i, true)); b.setAttribute('aria-pressed', i === f); return b; }) : [])); list.replaceChildren(); list.scrollTop = 0;
-    if (this.late) list.append(el('p', Led.on ? 'It’s only paper to you now. The app knows the way.' : 'Nobody jumps after midnight. You’ll have to walk.')); else { const near = b => min(...here.filter(q => q.b === b).map(q => hypot(q.x - me.x, q.v - me.v))), houses = [...new Set(here.map(q => q.b))].sort((a, b) => (a === 'Outside') - (b === 'Outside') || near(a) - near(b)), short = q => !q.b || q.b === 'Outside' ? q.name : q.name === q.b ? 'Entrance' : q.name.startsWith(q.b + ', ') ? q.name.slice(q.b.length + 2).replace(/^./, c => c.toUpperCase()) : /lobby$/i.test(q.name) ? 'Lobby' : q.name; for (const b of houses) { const mine = here.filter(q => q.b === b); if (houses.length > 1) list.append(el('button', b, () => this.look(this.round(mine)), {className: 'house'})); for (const q of mine) { const r = el('button', short(q), () => this.jump(q)); r.onpointerenter = r.onfocus = () => this.light(q); r.onpointerleave = r.onblur = () => this.light(null); q.row = r; list.append(r); } } }
+    if (this.late) list.append(el('p', Led.on ? 'It’s only paper to you now. The app knows the way.' : 'Nobody jumps after midnight. You’ll have to walk.')); else { const near = b => min(...here.filter(q => q.b === b).map(q => hypot(q.x - me.x, q.v - me.v))), houses = [...new Set(here.map(q => q.b))].sort((a, b) => (a === 'Outside') - (b === 'Outside') || near(a) - near(b)), short = q => !q.b || q.b === 'Outside' ? q.name : q.name === q.b ? 'Entrance' : q.name.startsWith(q.b + ', ') ? q.name.slice(q.b.length + 2).replace(/^./, c => c.toUpperCase()) : /lobby$/i.test(q.name) ? 'Lobby' : q.name; for (const b of houses) { const mine = here.filter(q => q.b === b); if (houses.length > 1) list.append(el('button', b, () => this.look(this.round(mine)), {className: 'house'})); for (const q of mine) { const blk = !!this.blockedJump(q.f, q.x, q.v, q.name); const r = el('button', short(q), () => this.jump(q)); if (blk) { r.style.opacity = '.42'; r.title = this.blockedJump(q.f, q.x, q.v, q.name); } r.onpointerenter = r.onfocus = () => this.light(q); r.onpointerleave = r.onblur = () => this.light(null); q.row = r; list.append(r); } } }
     if (focus) nav.querySelector('[aria-pressed=true]')?.focus({preventScroll: true}); const b = Own.on && me.f === f && Own.place.indoors(me.x, me.v, me.y) ? here.filter(q => q.b !== 'Outside').sort((p, q) => hypot(p.x - me.x, p.v - me.v) - hypot(q.x - me.x, q.v - me.v))[0]?.b : null; this.look(b === null || b === undefined ? this.whole() : this.round(here.filter(q => q.b === b)));
   },
   round(a) { const x = a.map(q => q.x), v = a.map(q => q.v); return [min(...x) - 8, min(...v) - 9, max(...x) + 8, max(...v) + 9]; },

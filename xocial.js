@@ -30,43 +30,166 @@ const Xocial = {
     clock: () => Xocial.snap(-1.6, -2.6, 170, [['Bikram', 0, 1.5, 0]]), tuli: () => Xocial.snap(3.6, -6.4, 200, [['Tuli', .1, 1.4, .2]]), quiet: () => Xocial.snap(16.4, -30.5, -90, [], {y: 1.5}),
     sujit: () => Xocial.snap(1, -76, 180, [['sujit', 0, 2.2, 0]]), sujit2: () => Xocial.snap(1, -76, 180, [['sujit', 0, 2.2, PI], ['her', .75, 3.6, 0]], {night: true, lamp: 1}),
     sky: () => Xocial.snap(16, -40, 40, [], {p: -.38, fov: 1.2}), step: () => Xocial.snap(-9.6, 4.6, 250, [], {p: .95, y: 1.75}), rupa: () => Xocial.snap(.8, 1.7, 185, [['Rupa', -.05, 1.3, .1]]),
+    bio_real: () => {
+      const m = (typeof Folk !== 'undefined' && Folk.bio?.[0]) || {x: 2.06, v: 11, nx: 1, nv: 0, h: -PI / 2};
+      const px = m.x + m.nx * .62, pv = m.v + m.nv * .62;
+      const cx = px + m.nx * 1.15 - m.nv * .85, cv = pv + m.nv * 1.15 + m.nx * .85;
+      return {x: cx, v: cv, f: 0, y: Own.place.ground(cx, cv, .6) + 1.56, h: atan2(m.x - cx, m.v - cv), p: .06, fov: .82, who: r => {
+        Photos.figure(r, px, Own.place.ground(px, pv, .6), pv, Xocial.look('Joy'), {h: m.h, arms: s => s > 0 ? [[.05, 1.38, .38], [.22, 1.15, .14]] : null});
+      }};
+    },
+    guard_car: () => {
+      // Real 3D Boss's blue hatchback + sideways scooter parked behind it in front of the Admin building
+      const [bx, bv, bdeg] = (typeof Rides !== 'undefined' && Rides.DIR_AT) || [-12.8, -8.8, 92];
+      const bh = bdeg * RAD, sx = bx - sin(bh) * 2.75, sv = bv - cos(bh) * 2.75;
+      const cx = bx - 4.1, cv = bv - 3.9;
+      return {x: cx, v: cv, f: 0, y: 1.62, h: atan2(bx - 1.0 - cx, bv - cv), p: .10, fov: .88, who: r => {
+        if (typeof Rides !== 'undefined' && Rides.mesh) {
+          const gy = Own.place.ground(bx, bv, .6);
+          Rides.mesh(r, 'car', bx, gy, bv, bh, Rides.DIR_SCALE || [.92, .94, .92], Rides.DIR_COLOR || '#34475a', false);
+          Rides.mesh(r, 'scooter', sx, Own.place.ground(sx, sv, .6), sv, bh + PI / 2 + .18, [1, 1, 1], '#c84b31', false);
+        }
+        const gx = bx - 1.35, gv = bv + 1.55;
+        Photos.figure(r, gx, Own.place.ground(gx, gv, .6), gv, Xocial.look('Guard'), {h: atan2(sx - gx, sv - gv), mouth: .1});
+      }};
+    },
+    pintu_desk: () => {
+      // Exact side readingdesk slab from campus.js cabin(-7.32, -10.4, 6.88): (-8.04, 6.56)
+      // Admin floor is raised (+0.45m plinth), so always offset camera y by ground(dx, dv)!
+      const dx = -8.04, dv = 6.56, gy = Own.place.ground(dx, dv, .6), topY = gy + .76;
+      const cx = -8.04, cv = 5.96, cy = topY + .72;
+      const tx = dx + .02, tv = dv - .04, ty = topY + .014;
+      const pitch = atan2(cy - ty, hypot(tx - cx, tv - cv));
+      return {x: cx, v: cv, f: 0, y: cy, h: atan2(tx - cx, tv - cv), p: pitch, fov: .68, who: r => {
+        // Open ruled notebook + blue pen resting flat ON the wooden desk slab (no coffee cups)
+        r.cube(tx, topY + .008, tv, .32, .016, .22, .16, [.96, .95, .90]);
+        r.bar([tx - .09, topY + .020, tv - .06], [tx + .09, topY + .020, tv + .05], .006, [.18, .34, .78]);
+      }};
+    },
+    pintu_clock: () => {
+      const [dx, dv] = [-8.08, 5.8], gy = Own.place.ground(dx, dv, .6), cx = dx - 1.15, cv = dv + .88;
+      return {x: cx, v: cv, f: 0, y: gy + 1.52, h: atan2(dx - cx, dv - cv), p: .16, fov: .78, who: r => {
+        Photos.figure(r, dx, gy, dv, Xocial.look('Pintu'), {h: -PI / 2, sit: true});
+      }};
+    },
+    // Off-campus 3D studio sets (built strictly with existing renderer primitives — exact game art style)
+    oc_stage: () => {
+      const sx = 220, sv = 220;
+      return {x: sx + .18, v: sv - 4.7, f: 0, y: 1.72, h: -.04, p: .06, fov: .92, look: [sx - 2.5, sv - 4.0], who: r => {
+        // Auditorium dark floor & backwall
+        r.cube(sx, -.08, sv, 18, .08, 16, 0, [.22, .19, .21]);
+        r.cube(sx, 0, sv + 1.9, 10, 4.4, .22, 0, [.36, .11, .14]);
+        // Maroon curtain pleats
+        for (let i = -4; i <= 4; i++) r.cube(sx + i * .92, .42, sv + 1.76, .42, 3.6, .08, 0, i % 2 ? [.48, .13, .16] : [.38, .10, .13]);
+        // Raised wooden stage platform + trim
+        r.cube(sx, 0, sv, 6.4, .46, 3.2, 0, [.42, .26, .15]);
+        r.cube(sx, .44, sv, 6.5, .04, 3.3, 0, [.28, .17, .10]);
+        // Printed header backdrop board (cream board + blue & gold bands)
+        r.cube(sx, 1.85, sv + 1.62, 4.4, 1.25, .06, 0, [.96, .94, .88]);
+        r.cube(sx, 2.75, sv + 1.58, 4.4, .34, .05, 0, [.16, .34, .74]);
+        r.cube(sx, 2.53, sv + 1.58, 4.4, .08, .05, 0, [.92, .74, .22]);
+        // Wooden podium on stage left
+        r.cube(sx - 2.35, .46, sv - .2, .56, 1.02, .48, .18, [.30, .18, .12]);
+        r.cube(sx - 2.35, 1.48, sv - .2, .68, .07, .58, .18, [.40, .24, .15]);
+        // Pintu + two college teammates holding a 3D red-and-gold shield plaque
+        const mateA = {hair: 'short', skin: '#b87c52', c: '#2b6cb0', wear: 'shirt', legs: '#283142', tall: .52};
+        const mateB = {hair: 'curly', skin: '#a66d46', c: '#2f855a', wear: 'shirt', legs: '#252d3c', tall: .48};
+        Photos.figure(r, sx - 1.05, .46, sv + .15, mateA, {h: PI - .12, arms: Xocial.up(1), mouth: .6});
+        Photos.figure(r, sx + 1.05, .46, sv + .18, mateB, {h: PI + .14, arms: Xocial.up(-1), mouth: .5});
+        Photos.figure(r, sx, .46, sv - .05, Xocial.look('Pintu'), {h: PI, arms: () => [[.09, 1.18, .35], [.24, 1.12, .12]], mouth: .85});
+        r.cube(sx, 1.56, sv - .42, .38, .48, .045, PI, [.54, .12, .11]);
+        r.cube(sx, 1.56, sv - .45, .28, .36, .04, PI, [.94, .76, .24]);
+        // Audience silhouettes in foreground
+        for (const [dx, dv, t] of [[-1.9, -2.6, .35], [-.95, -2.9, .45], [.05, -2.8, .38], [1.1, -2.7, .48], [2.0, -2.85, .36]]) {
+          Photos.figure(r, sx + dx, 0, sv + dv, {hair: 'short', skin: '#2a2220', c: '#1c2028', wear: 'shirt', legs: '#161920', tall: t}, {h: 0});
+        }
+      }};
+    },
+    oc_stall: () => {
+      const sx = 245, sv = 220;
+      return {x: sx - .2, v: sv - 3.3, f: 0, y: 1.58, h: .06, p: .16, fov: .86, look: [sx - 2, sv - 3], who: r => {
+        // Off-campus exhibition hall floor & wall (toned so sunlight never washes it out)
+        r.cube(sx, -.08, sv, 14, .08, 12, 0, [.56, .58, .55]);
+        r.cube(sx, 0, sv + 1.5, 9, 3.8, .2, 0, [.68, .71, .69]);
+        // Pintu & friend standing behind the stall
+        const friend = {hair: 'short', skin: '#a96f48', c: '#b83c32', wear: 'shirt', legs: '#28303e', tall: .5};
+        Photos.figure(r, sx - .52, 0, sv + .25, Xocial.look('Pintu'), {h: PI + .12, arms: s => s > 0 ? [[.12, 1.24, .30], [.25, 1.12, .10]] : null, mouth: .75});
+        Photos.figure(r, sx + .62, 0, sv + .32, friend, {h: PI - .12, arms: Xocial.up(-1), mouth: .6});
+        // Blue cloth-draped stall table
+        r.cube(sx, 0, sv - .58, 3.2, .78, .92, 0, [.16, .36, .68]);
+        r.cube(sx, .76, sv - .58, 3.3, .05, .98, 0, [.94, .95, .96]);
+        // Gold cup trophy on left
+        r.cube(sx - .92, .81, sv - .56, .20, .09, .20, 0, [.28, .18, .12]);
+        r.bar([sx - .92, .90, sv - .56], [sx - .92, 1.06, sv - .56], .032, [.92, .74, .22]);
+        r.cube(sx - .92, 1.08, sv - .56, .22, .22, .22, 0, [.94, .76, .24]);
+        // White-mode laptop in center (Python badge hint in blue/yellow)
+        r.cube(sx + .02, .82, sv - .58, .44, .03, .30, 0, [.86, .89, .92]);
+        r.cube(sx + .02, .98, sv - .43, .44, .30, .03, 0, [.98, .99, 1.0]);
+        r.cube(sx - .04, 1.02, sv - .45, .10, .10, .02, 0, [.22, .46, .67]);
+        r.cube(sx + .06, .95, sv - .45, .10, .10, .02, 0, [.98, .82, .24]);
+        // Open ruled notebook + certificates stack on right
+        r.cube(sx + .88, .81, sv - .62, .38, .04, .26, -.12, [.98, .96, .90]);
+        r.cube(sx + .92, .85, sv - .52, .32, .05, .24, .08, [.96, .92, .80]);
+      }};
+    },
+    oc_banner: () => {
+      const sx = 268, sv = 220;
+      return {x: sx + .5, v: sv - 3.6, f: 0, y: 1.56, h: -.14, p: -.04, fov: .78, look: [sx - 2, sv - 3], who: r => {
+        // Off-campus lobby wall & floor
+        r.cube(sx, -.08, sv, 12, .08, 12, 0, [.80, .81, .78]);
+        r.cube(sx, 0, sv + 1.2, 8, 3.8, .2, 0, [.92, .90, .86]);
+        // Roll-up standee banner frame in royal blue & gold
+        r.cube(sx, 0, sv, 1.4, .08, .38, 0, [.25, .27, .30]);
+        r.bar([sx - .62, .08, sv], [sx - .62, 2.38, sv], .025, [.72, .75, .78]);
+        r.bar([sx + .62, .08, sv], [sx + .62, 2.38, sv], .025, [.72, .75, .78]);
+        r.cube(sx, .18, sv - .02, 1.22, 2.18, .03, 0, [.16, .34, .78]);
+        r.cube(sx, 1.72, sv - .04, 1.12, .46, .02, 0, [.96, .82, .22]);
+        r.cube(sx, 1.04, sv - .04, 1.06, .34, .02, 0, [.96, .96, .98]);
+        r.cube(sx + .36, 1.38, sv - .05, .36, .18, .02, .12, [.86, .22, .20]);
+        // Pintu standing beside his banner
+        Photos.figure(r, sx - 1.08, 0, sv - .12, Xocial.look('Pintu'), {h: PI + .25, arms: s => s > 0 ? [[.12, 1.24, .30], [.25, 1.12, .10]] : null, mouth: .7});
+      }};
+    },
   },
   AT: {saha: [13.4, 9.2, 60, [['Mr. Saha', 0, 1.6, 0]]]},
   /** What was posted: [id, who, when, text, picture, likes, comments, {again: how the picture looks the second time, tags, album}]. */
   POSTS: [
-    ['f1', 'Joy', '4 min', 'Biometric machine rejected my thumb 6 times in a row. “Try again tomorrow.” Guess I have the day off.', null, 64, [['Mampi', 'I pressed so hard I saw my future'], ['Guard', 'Wipe your thumb and try again.'], ['Joy', 'I wiped it on my shirt. It got angrier.']], {poll: [['Sweaty thumb', 38], ['It only likes the Boss', 29], ['Haunted fingerprint sensor', 24], ['Skill issue', 9]]}],
+    ['f1', 'Joy', '4 min', 'Biometric machine rejected my thumb 6 times in a row. “Try again tomorrow.” Guess I have the day off.', 'x_bio_real', 64, [['Mampi', 'I pressed so hard I saw my future'], ['Guard', 'Wipe your thumb and try again.'], ['Joy', 'I wiped it on my shirt. It got angrier.']], {poll: [['Sweaty thumb', 38], ['It only likes the Boss', 29], ['Haunted fingerprint sensor', 24], ['Skill issue', 9]]}],
     ['f2', 'Dipu', '18 min', 'Rana said “act natural for the vlog” and immediately walked straight into a bush. 10/10 cinema.', 'x_films', 73, [['Rana Films', 'it was a creative transition'], ['Joy', 'submit it to Cannes'], ['Pintu', 'You are fine na Rana? No scratch?']]],
     ['f3', 'Mampi', '34 min', 'Design feedback today: “Love how minimal SmartQrNav is! Can we add 3D spinning gold text and a welcome horn?”', 'x_buttons', 52, [['Joy', 'add airhorn on QR scan please'], ['Mampi', 'I am resigning'], ['Pintu', 'Looks nice only, clean colour.']], {poll: [['Do it. Chaos.', 52], ['Please no', 31], ['Add a spinning samosa', 17]]}],
-    ['f4', 'Guard', '49 min', 'Whoever parked a scooter sideways behind the Boss’s blue hatchback: you have until 5:55. I am not helping.', 'x_gate', 48, [['Dipu', 'RUNNING'], ['Pintu', 'Haha Dipu move it fast bro before 5:55.'], ['Guard', 'Not funny. Move it.']]],
-    ['f5', 'Pintu', '1 h', 'Finally put my portfolio page online. Tell me if the animations look smooth on your phone too.', 'x_cricket', 46, [['Mampi', 'Pintu, the footer still says © 2023 TemplateCraft — Your Name'], ['Pintu', 'Arre good catch! Missed that bottom line while fixing the colours.'], ['Joy', 'lorem ipsum looks very smart bro']]],
+    ['f4', 'Guard', '49 min', 'Whoever parked a scooter sideways behind the Boss’s blue hatchback: you have until 5:55. I am not helping.', 'x_guard_car', 48, [['Dipu', 'RUNNING'], ['Pintu', 'Haha Dipu move it fast bro before 5:55.'], ['Guard', 'Not funny. Move it.']]],
     ['h1', 'Hradhe', '22 min', 'Raat Bhor cover is up!', 'hradhe_room', 89, [['Tuli', 'very soothing da!'], ['Pintu', 'Super voice Hradhe da!!'], ['Hradhe', 'Thank you both!']], {video: 'xoutube/hradhe_room'}],
-    ['h2', 'Hradhe', '3 h', 'Quick mic check before the meeting.', 'hradhe_seminar', 61, [['Dipu', 'echo is too good bro'], ['Joy', 'one song in canteen next']], {video: 'xoutube/hradhe_seminar'}],
-    ['h3', 'Hradhe', '1 d', 'Sunday night clip — what a crowd!', 'hradhe_stage', 142, [['Rana Films', 'full energy da'], ['Tuli', 'so proud of you Hradhe!']], {video: 'xoutube/hradhe_stage'}],
     ['p1', 'Joy', '12 min', 'Biscuit break. Do not tell Mampi.', 'x_joy', 19, [['Mampi', 'I can see you from my desk'], ['Joy', 'you can see a man at work'], ['Pintu', 'Save one for me also bro, wait I am coming.']]],
-    ['p2', 'Pintu', '26 min', 'Evening cricket at 17:00 near front lawn. Come all, don’t go home early without telling.', 'x_cricket', 41, [['Joy', 'I’m the stump again?'], ['Pintu', 'Next time batting first for you, promise.'], ['Dipu', 'who hit the lamp'], ['Pintu', 'Oops, physics mistake only.']], {tags: [['Dipu', 32, 48], ['Pintu', 43, 42], ['Joy', 64, 46]]}],
+    ['f5', 'Pintu', '1 h', 'Fresh notebook started today. Clean ruled pages feel nice before touching the code.', 'x_pintu_desk', 38, [['Joy', 'how many notebooks do you have now'], ['Pintu', 'Only four on the desk bro, one for each table.'], ['Mampi', 'Please use dark mode once, my eyes hurt looking across the room']]],
     ['p3', 'Mampi', '1 h', 'New buttons for the app. Forty shades of violet. Send help.', 'x_buttons', 14, [['Joy', 'the third violet is the same as the second'], ['Mampi', 'I know where you sit'], ['Pintu', 'All looking very nice to me, Mampi.']]],
+    ['p2', 'Pintu', '26 min', 'Evening cricket at 17:00 near front lawn. Come all, don’t go home early without telling.', 'x_cricket', 41, [['Joy', 'I’m the stump again?'], ['Pintu', 'Next time batting first for you, promise.'], ['Dipu', 'who hit the lamp'], ['Pintu', 'Oops, physics mistake only.']], {tags: [['Dipu', 32, 48], ['Pintu', 43, 42], ['Joy', 64, 46]]}],
     ['p4', 'Rupa', '2 h', 'Whole team for once! Everybody look happy, please.', 'x_lunch', 33, [['Bikram', 'I am happy'], ['Rupa', 'Please tell your face.'], ['Joy', 'who took this? we’re all in it'], ['Rupa', 'I thought you did']], {again: 'x_lunch2', tags: [['Joy', 28, 40], ['Mampi', 45, 42], ['Bikram', 60, 40], ['Rupa', 77, 42]]}],
+    ['h2', 'Hradhe', '3 h', 'Quick mic check before the meeting.', 'hradhe_seminar', 61, [['Dipu', 'echo is too good bro'], ['Joy', 'one song in canteen next']], {video: 'xoutube/hradhe_seminar'}],
     ['p5', 'Rana Films', '5 h', 'Day shoot with my sound man. We’re doing the corridor tonight. He says he isn’t scared. Watch his mouth.', 'x_films', 58, [['Dipu', 'I was YAWNING'], ['Tuli', 'don’t go up there. seriously'], ['Rana Films', 'is that a quote? can I use it?']]],
     ['p6', 'Pintu', '6 h', 'Good tea near bus stop today. Met some nice people there also. Everyone is fine na?', 'x_bus', 27, [['Joy', 'you went without me?'], ['Pintu', 'Next time wait, we will go together only.'], ['Mr. Saha', 'You were also in the library. We could tell.']]],
     ['p7', 'Campus Life XIELIT', '8 h', 'Reminder: lunch is from 13:00 to 13:45. The building closes at 18:00. Please really leave.', null, 31, [['Joy', '“really”?'], ['Campus Life XIELIT', 'really']]],
     ['p8', 'Mr. Saha', '9 h', 'A quiet morning in the library. The yearbook of 2019 is still missing. Whoever has it: we know what’s in it. You needn’t cut anything out.', 'x_saha', 6, [['Tuli', 'cut out??'], ['Mr. Saha', 'The one before it came back with ten chairs and nine faces.']]],
     ['p9', 'Tuli', '10 h', 'Day 131 of waiting for one signature. The weather is nice, though. It’s always this weather.', 'x_tuli', 12, [['Pintu', 'Tuli, everything fine na? Need tea?'], ['Tuli', 'thank you Pintu. that helps'], ['Pintu', 'Anytime!']]],
+    ['oc1', 'Pintu', '3 y', 'Proud moment. Founded & led our college Open Source Club — first prize at state tech fest for our custom portal. Big thanks to my vision and clean logic.', 'x_oc_stage', 54, [['Rohan', 'Congrats bro! Drop the repo link, would love to check it out.'], ['Pintu', 'Not available online. Call me if you want a demo.'], ['Arjun', 'Wait, thought it was open source?'], ['Pintu', 'Yes, Open Source Club only. We worked hard on it, why would we put it online for everyone to copy?']]],
     ['p10', 'Somebody', '11 h', 'Found this on my phone this morning. I sleep alone.', 'desk', 303, [['mou', 'that’s your office??'], ['Somebody', 'that isn’t my phone either']]],
     ['p11', 'Bikram', '1 d', 'Bikram at work.', 'x_clock', 9, [['Joy', 'he posted!!'], ['Mampi', 'he smiled in 2024 I have proof'], ['Bikram', 'Delete that.']]],
+    ['h3', 'Hradhe', '1 d', 'Sunday night clip — what a crowd!', 'hradhe_stage', 142, [['Rana Films', 'full energy da'], ['Tuli', 'so proud of you Hradhe!']], {video: 'xoutube/hradhe_stage'}],
     ['p12', 'Believers & Sceptics', '1 d', 'What walks on the second floor?', null, 214, [['sceptic_84', 'drunk man. obviously'], ['jhuma', 'you voted 41 times'], ['old_colleague', 'you’re all asking WHAT. ask WHO FOR']], {poll: [['A drunk man', 41], ['A thief', 12], ['The wind', 9], ['A ghost', 37], ['My boss', 1]]}],
     ['p13', 'Rana Films', '1 d', 'We tried to walk the corridor. We got as far as the lift. Photo is blurry because of WIND.', 'corridor', 87, [['Dipu', 'indoors?'], ['Rana Films', 'strong wind']]],
+    ['oc2', 'Pintu', '3 y', 'Grateful for another prize with our Open Source Club team. Portal ran smoothly on Python, glad all our effort paid off.', 'x_oc_stall', 41, [['Kiran', 'Nice! Source code link please?'], ['Pintu', 'It’s not free, we are going to patent it.'], ['Neha', 'Wait… patenting open source?'], ['Pintu', 'Good work should stay protected only, na?']]],
     ['p14', 'Dipu', '1 d', 'Whoever texts me “come up” from my own number: funny. Stop.', null, 45, [['Rana Films', 'your number called me too'], ['Dipu', 'my phone was empty since six']]],
     ['p15', 'Campus Life XIELIT', '2 d', 'Rehearsal for this year’s photo! One seat to go.', 'frame', 29, [['Rupa', 'Lovely!'], ['Joy', null], ['Pintu', 'One chair empty? Maybe someone got late in traffic.'], ['Campus Life XIELIT', 'Comments have been switched off.']], {seat: true, shut: true}],
     ['p16', 'Guard', '3 d', 'Good gate. Closed at six. Counted out: 214. Counted in: 215.', 'x_gate', 17, [['Pintu', 'Oh, maybe counting mistake only, happens sometimes.'], ['Guard', 'Not to me.']]],
-    ['p17', 'Pintu', '27 Dec last year', 'Nice day in office. Tea, lunch, cricket after five. Hope everyone is doing good.', null, 27, [['Pintu', 'Same date showing again? Funny PC clock.'], ['Joy', 'bro check your calendar']]],
+    ['p17', 'Pintu', '27 Dec last year', 'Nice day in office. Tea, lunch, cricket after five. Hope everyone is doing good.', 'x_pintu_clock', 27, [['Pintu', 'Same date showing again? Funny PC clock.'], ['Joy', 'bro check your calendar']]],
     ['p18', 'Old Colleague', '27 Dec last year', 'They’ve taken this year’s photo. I was asked to sit in the front row. I said my back hurts.', null, 2, [['Old Colleague', 'My back is fine.']]],
+    ['oc3', 'Pintu', '4 y', 'Banner ready for our Open Source Club program! Kept it simple and bold in twenty minutes.', 'x_oc_banner', 29, [['Suman', 'Share the repo link so members can join in?'], ['Pintu', 'Message me your number, I will send the zip folder after checking.']]],
     ['m1', 'You', 'Tue', 'Moved it by four pixels. Better.', null, 3, [['Pintu', 'Looks very clean bro.'], ['Mampi', 'I saw it. Beautiful.'], ['Pintu', 'Wait which side moved? Still looks nice!']]],
     ['m2', 'You', '14 Nov', 'Quiet.', 'x_quiet', 5, [['Pintu', 'Where are you bro? Everything fine na?'], ['You', 'Not there.'], ['Pintu', 'Tell me if you want company, I will come.'], ['You', 'No.']]],
     ['s1', 'Sujit', '27 Dec last year', 'New project, nice people! They even took my measurements for a jacket. Last evening in this shirt, haha', 'x_sujit', 29, [['Rupa', 'Welcome to the family.'], ['Assistant', 'See you upstairs.'], ['Pintu', 'Hi Sujit bro, evening tea together?'], ['Sujit', 'sure! tomorrow!']], {again: 'x_sujit2', page: true}],
     ['n1', '—', 'now', '', 'desk', 0, [], {page: true}],
   ],
   /** The little films at the top: [who, their pictures with a line each]. */
-  STORIES: [['Hradhe', [['hradhe_room', 'New cover up'], ['hradhe_seminar', 'Mic check']]], ['Pintu', [['x_cricket', 'Evening cricket near lawn'], ['x_sky', 'Portfolio site live today'], ['x_bus', 'Tea break with everyone']]], ['Joy', [['x_joy', 'canteen samosa: 10/10'], ['x_joy', 'zero biscuits left']]], ['Mampi', [['x_buttons', 'violet no. 41']]], ['Rupa', [['x_rupa', 'Please sign the register.']]], ['Rana Films', [['x_films', 'bush incident (deleted)'], ['corridor', 'last night. watch the end of it'], ['corridor', 'was she there before?']]], ['Dipu', [['x_films', 'he’s going alone']]], ['—', [['desk', 'hello']]]],
+  STORIES: [['Hradhe', [['hradhe_room', 'New cover up'], ['hradhe_seminar', 'Mic check']]], ['Pintu', [['x_cricket', 'Evening cricket near lawn'], ['x_bus', 'Tea break with everyone']]], ['Joy', [['x_joy', 'canteen samosa: 10/10'], ['x_joy', 'zero biscuits left']]], ['Mampi', [['x_buttons', 'violet no. 41']]], ['Rupa', [['x_rupa', 'Please sign the register.']]], ['Rana Films', [['x_films', 'bush incident (deleted)'], ['corridor', 'last night. watch the end of it'], ['corridor', 'was she there before?']]], ['Dipu', [['x_films', 'he’s going alone']]], ['—', [['desk', 'hello']]]],
   /** What they write back. */
   BACK: {Hradhe: ['Thank you so much yaar!', 'Haha, next time I’ll try a better one.', 'Have tea and take a little break today.', 'All good na?'], Joy: ['haha', 'bring biscuits', 'you talk here?? you never talk', 'come to the pantry', 'I’m working. look how I’m working'], Mampi: ['Thank you!', 'You would see that.', 'The spacing, I know. I know.', 'Finally somebody who looks.'], Bikram: ['Yes.', 'OK.', 'Bikram agrees.'], Rupa: ['How nice! And please sign the register.', 'So sweet of you.', 'You’re such a good worker. We all say so.'], Tuli: ['are you still in the building?', 'thanks. take your charger home today', 'you’re kind. everybody’s so kind to you lately, have you noticed'], 'Mr. Saha': ['Quiet, please.', 'Correct.', 'That’s in a book.'], 'Rana Films': ['can we film at your desk', 'subscribe!!', 'you sit under the corridor, right? do you hear steps?'], Dipu: ['I did NOT scream', 'tell him I’m not going', 'my phone is empty again'], Guard: ['Noted.', 'You haven’t signed out yesterday.'], Pintu: ['Everything fine na bro?', 'Haha nice one!', 'Tea later?', 'Thanks bro, appreciate it.', 'Did that link open fine on your side?'], Somebody: ['who is this', 'stop writing from my account'], 'Old Colleague': ['Is it already the 27th?', 'Say your back hurts.']},
   /** What Pintu writes under everything the player posts; the others follow. */
@@ -82,7 +205,33 @@ const Xocial = {
   /** The comments under a post: what stood there and what has come since. */
   said(p) { return [...p[6], ...(this.extra.get(p[0]) || [])].map(([who, t]) => h_('div', {class: 'said'}, h_('b', this.WHO[who] ? {go: 'xocial/u/' + who} : {}, who), t === null ? h_('span', {class: 'faint'}, 'This comment was deleted') : h_('span', {}, t))); },
   hearts(p) { return p[5] + this.liked.has(p[0]); },
+  /** Render Pintu's single digital launch banner graphic for oc3 (the post itself IS the banner). */
+  ensureBanner() {
+    if (typeof Desk === 'undefined' || !Desk.shots || Desk.shots.has('x_oc_banner')) return;
+    const c = document.createElement('canvas'); c.width = 480; c.height = 270;
+    const g = c.getContext('2d'), w = 480, h = 270, ink = '#191412';
+    const gr = g.createLinearGradient(0, 0, w, h);
+    gr.addColorStop(0, '#1d4ed8'); gr.addColorStop(.6, '#2563eb'); gr.addColorStop(1, '#facc15');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#fff'; g.lineWidth = 7; g.strokeRect(14, 14, w - 28, h - 28);
+    g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(20, 20, w - 40, h - 40);
+    g.textAlign = 'center';
+    g.fillStyle = '#fde047'; g.strokeStyle = ink; g.lineWidth = 4; g.font = '900 38px Impact,"Arial Black",sans-serif';
+    g.strokeText('OPEN SOURCE CLUB', w / 2, 102); g.fillText('OPEN SOURCE CLUB', w / 2, 102);
+    g.fillStyle = '#ffffff'; g.font = '900 30px "Segoe UI",sans-serif';
+    g.strokeText('LAUNCH DAY', w / 2 - 12, 152); g.fillText('LAUNCH DAY', w / 2 - 12, 152);
+    g.save(); g.translate(396, 142); g.rotate(.16);
+    g.fillStyle = '#ef4444'; g.strokeStyle = ink; g.lineWidth = 3;
+    g.beginPath(); g.roundRect(-48, -24, 96, 48, 10); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.font = '800 14px "Segoe UI",sans-serif'; g.fillText('FREE ENTRY!', 0, 5);
+    g.restore();
+    g.fillStyle = '#111827'; g.fillRect(40, 198, w - 80, 36);
+    g.fillStyle = '#fef08a'; g.font = '700 15px "Segoe UI",sans-serif';
+    g.fillText('Venue: Hall 2   •   Bring Notebook', w / 2, 222);
+    Desk.shots.set('x_oc_banner', c);
+  },
   card(b, p, full) {
+    if (p[4] === 'x_oc_banner') this.ensureBanner();
     const [id, who, when, t, shot, , , o = {}] = p, all = h_('div', {class: 'talks', 'data-post': id}, this.said(p)), n = h_('span', {}, String(this.hearts(p))), heart = h_('button', {class: 'like', 'aria-pressed': this.liked.has(id), 'aria-label': 'Like', on: () => { this.liked.has(id) ? this.liked.delete(id) : this.liked.add(id); this.refresh(b, id); if (this.liked.has(id) && who === 'Pintu' && !(typeof Endings !== 'undefined' && Endings.isPintuTaken())) this.later(2, 'Pintu', 'liked that you liked it'); }}, icon('heart', 18), n); heart.dataset.like = id;
     const line = h_('input', {placeholder: 'Write a comment', 'aria-label': 'Write a comment', autocomplete: 'off', maxlength: 160}), form = h_('form', {class: 'write'}, this.face('You', 32), line, h_('button', {'aria-label': 'Send'}, icon('send', 18))); form.onsubmit = e => { e.preventDefault(); const q = line.value.trim(); if (!q) return; line.value = ''; this.comment(id, 'You', q); this.answer(p, q); };
     const qchips = o.shut ? null : h_('div', {class: 'x-qchips'}, ['Haha', 'Same', 'No way'].map(w => h_('button', {type: 'button', on: () => { this.comment(id, 'You', w); this.answer(p, w); }}, w)));
@@ -107,7 +256,8 @@ const Xocial = {
     if (/\bcricket\b/i.test(q)) { if (!pTaken) this.after(1.6, () => this.comment(p[0], 'Pintu', 'Evening near lawn bro, come na.')); return; }
     if (/biometric|scanner|thumb/i.test(q)) { this.after(1.8, () => this.comment(p[0], 'Joy', 'six tries today. new personal record')); return; }
     if (/samosa|biscuit|coffee/i.test(q)) { this.after(1.7, () => this.comment(p[0], 'Joy', 'meet me at the canteen in 2')); return; }
-    if (/portfolio|template/i.test(q)) { if (!pTaken) this.after(1.7, () => this.comment(p[0], 'Pintu', 'Haha footer text only bro, main look is clean na.')); return; }
+    if (/\b(link|repo|github|source|open source|patent)\b/i.test(q) && who === 'Pintu') { this.after(1.7, () => this.comment(p[0], 'Pintu', /patent/i.test(q) ? 'Good work should stay protected only na.' : 'Call me bro, not uploading anywhere. It’s private only.')); return; }
+    if (/portfolio|template/i.test(q)) { if (!pTaken) this.after(1.7, () => this.comment(p[0], 'Pintu', 'Nothing like that bro, just doing my work quietly.')); return; }
     if (/dog|hey/i.test(q)) { if (!pTaken) this.after(1.7, () => this.comment(p[0], 'Pintu', 'Good dog only, he always sits near gate.')); return; }
     if (/scooter|bike|hatchback/i.test(q)) { this.after(1.7, () => this.comment(p[0], 'Dipu', 'it was parked with passion')); return; }
     if (/cane|boss/i.test(q)) { this.after(2.0, () => this.comment(p[0], 'Mampi', '…don’t ask about that here')); return; }
@@ -140,6 +290,7 @@ const Xocial = {
 
   // ---- The pages ----
   page(b, k) {
+    this.ensureBanner();
     const sub = k.startsWith('u/') ? k.slice(2) : '', bell = h_('button', {class: 'bell', on: () => { const old = b.box.querySelector('.xo-notes'); if (old) { old.remove(); return; } const list = h_('div', {class: 'xo-notes'}, this.notes.length ? this.notes.map(n => h_('button', {class: n.fresh ? 'fresh' : '', on: () => { list.remove(); b.go(n.go); }}, this.face(n.who, 34, false), h_('span', {}, h_('b', {}, n.who === '—' ? '(no name) ' : n.who + ' '), n.t))) : h_('p', {}, 'Nothing new. Enjoy it.')); for (const n of this.notes) n.fresh = false; this.ring(bell); b.box.append(list); }}, icon('bell', 21)); this.ring(bell); b.box.querySelector('.xo-notes')?.remove(); this.shut();
     const tab = (to, i, n) => h_('button', {go: to, 'aria-current': (k ? 'xocial/' + k : 'xocial') === to ? 'page' : undefined}, icon(i, 20), h_('span', {}, n)), head = h_('header', {class: 'xocial'}, b.on.only ? h_('button', {class: 'xo-back', 'aria-label': 'Back', on: () => b.back()}, icon('back', 18)) : null, h_('span', {class: 'mark', go: 'xocial'}, icon('users', 20), 'Xocial'), h_('nav', {}, tab('xocial', 'home', 'Home'), tab('xocial/people', 'users', 'People'), tab('xocial/photos', 'image', 'Photos')), bell, this.face('You', 34));
     const main = sub ? this.home(b, sub) : k === 'people' ? this.people(b) : k === 'photos' ? this.album(b, this.POSTS.filter(p => p[4] && !p[7]?.page)) : this.feed(b, k); return [head, h_('div', {class: 'xo'}, h_('div', {class: 'xo-in' + (sub || k === 'people' || k === 'photos' ? ' alone' : '')}, main))];

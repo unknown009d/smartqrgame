@@ -681,6 +681,7 @@ const Folk = {
   },
   move(p, dt, w) {
     if (p.id === 'Woman' && !p.off && !p.legs?.length) { Fortune.move(p, dt, w); return; }
+    if (p.washJob && this.stepWashJob(p, dt)) return;
     if (p.id === 'Sweeper' && !p.off && !p.legs?.length && this.moveSweeper(p, dt, w)) return;
     if (p.id === 'Pintu' && this.pintuBlind() && !p.off && this.moveBlindPintu(p, dt, w)) return;
     if (!p.path && !p.job && p.legs?.length) {
@@ -758,13 +759,13 @@ const Folk = {
           // Still blocked after re-routing: pick a different reachable destination instead of teleporting onto p.end
           p.reroutes = 0;
           const bad = p.end?.k;
-          if (p.roam !== undefined) {
+          if (p.roam !== undefined && !p.washJob) {
             const pool = this.ROAM[p.roam];
             p.legs = []; p.end = null; p.goal = `roam${p.roam}${floor(random() * pool.length)}`; p.till = 0;
             this.send(p, p.goal);
             return;
           }
-          if (p.id === 'Pintu') {
+          if (p.id === 'Pintu' && !p.washJob) {
             const alt = ['lobbyB', 'lobbyA', 'tea', 'porch', 'ne'].filter(k => k !== bad && k !== p.at);
             const pick = alt[floor(random() * alt.length)] || 'lobbyA';
             p.legs = []; p.end = null; p.sent = pick;
@@ -1772,6 +1773,98 @@ const Folk = {
   school(dt, w, m) {
     this.class_ = null; if (w.x < 30 || !w.f) return; for (const k of this.classes) if (k.f === w.f && abs(k.x - w.x) + abs(k.v - w.v) < 26 && k.on) { const r = Own.roomAt(w), inn = r?.set?.has(floor(k.key[0] / .25) + ',' + floor(k.key[1] / .25)); k.look = (k.look || 0) + ((inn ? 1 : 0) - (k.look || 0)) * min(1, dt * 3); if (inn && !k.in && this.t - k.seen > 8 && !this.now && !this.with) { const l = this.one('class', this.awake ? [...Talk.class, ...Talk.classDark] : Talk.class), z = l.at(-1); if (k.t && z[0] === 'Teacher' && this.answers(z[1]).length) this.faces(k.t, w, 10, ...l); else this.say(...l); } if (inn) k.seen = this.t; k.in = inn; } else k.in = false;
   },
+  /** Send a splashed NPC to wash their shirt at their floor's toilet via real A* pathfinding (Boss on floor 2 uses his locked private toilet). */
+  sendToWash(p, w) {
+    if (!p || p.off || p.washJob || this.bossKicking || p.id === 'Hostel guard' || p.id === 'Guard') return;
+    const f = p.f ?? 0;
+    const isBoss = p.id === 'Director' && f === 2;
+    const washDoor = isBoss ? Own.place?.doors?.find(d => d.f === 2 && hypot(d.o.x - 13.2, d.o.v - .66) < .8) : null;
+    p.washJob = {
+      phase: 'wait', t: isBoss ? 3.2 : 3.8, f, isBoss,
+      origX: p.x, origV: p.v, origH: p.h, origSit: p.sit, origChair: p.chair || null,
+      door: washDoor,
+    };
+  },
+  setWashDoor(door, open) {
+    if (!door) return;
+    door.shut = !open;
+    door.open = !!open;
+    if (door.bar) door.bar.off = !!open;
+  },
+  stepWashJob(p, dt) {
+    const j = p.washJob; if (!j) return false;
+    if (p.off) { if (j.isBoss) this.setWashDoor(j.door, false); p.washJob = null; return false; }
+    if (j.phase === 'wait') {
+      if ((j.t -= dt) <= 0) {
+        p.sit = false; p.chair = null; p.held = 0; p.end = null;
+        p.path = null; p.job = null; p.stuckT = 0; p.reroutes = 0;
+        if (j.isBoss) {
+          // Keep private toilet locked until he reaches the outside of the door (12.55, 0.72) via Own.route
+          this.setWashDoor(j.door, false);
+          p.legs = [[12.55, .72, 2]];
+        } else {
+          // Route cleanly via real doorways and around interior partitions using Own.route
+          p.legs = p.look?.she
+            ? [[-18.75, 14.3, j.f], [-18.55, 16.4, j.f]]
+            : [[-12.9, 14.3, j.f], [-14.0, 15.8, j.f], [-13.05, 17.4, j.f]];
+        }
+        j.phase = 'go';
+        return false;
+      }
+      p.go = 0;
+      return true;
+    }
+    if (j.phase === 'go' || j.phase === 'enter' || j.phase === 'exit' || j.phase === 'back') {
+      // Let Folk.move() drive p.legs + Own.route A* pathfinding around every wall, table, and doorway
+      if (p.path || p.job || p.legs?.length) return false;
+      if (j.phase === 'go') {
+        if (j.isBoss) {
+          this.setWashDoor(j.door, true);
+          p.legs = [[13.85, .72, 2], [14.75, 1.35, 2]];
+          j.phase = 'enter';
+          return false;
+        }
+        j.phase = 'wash'; j.t = 5.0; p.go = 0;
+        return true;
+      }
+      if (j.phase === 'enter') {
+        this.setWashDoor(j.door, false);
+        j.phase = 'wash'; j.t = 6.0; p.go = 0;
+        return true;
+      }
+      if (j.phase === 'exit') {
+        this.setWashDoor(j.door, false);
+        p.legs = [[j.origX, j.origV, j.f]];
+        j.phase = 'back';
+        return false;
+      }
+      // Finished returning to original seat/spot
+      if (j.isBoss) this.setWashDoor(j.door, false);
+      p.x = j.origX; p.v = j.origV; p.h = j.origH; p.sit = j.origSit; p.chair = j.origChair; p.go = 0;
+      p.washJob = null;
+      return false;
+    }
+    if (j.phase === 'wash') {
+      p.go = 0;
+      const [bx, bv] = j.isBoss ? [15.42, 1.35] : p.look?.she ? [-19.23, 16.4] : [-12.37, 17.4];
+      p.h = ang(p.h + cl(ang(atan2(bx - p.x, bv - p.v) - p.h), -4.5 * dt, 4.5 * dt));
+      if ((j.t -= dt) <= 0) {
+        p.stain = 0; p.stainCol = null;
+        p.path = null; p.job = null; p.stuckT = 0; p.reroutes = 0;
+        if (j.isBoss) {
+          this.setWashDoor(j.door, true);
+          p.legs = [[13.85, .72, 2], [12.55, .72, 2]];
+          j.phase = 'exit';
+        } else {
+          p.legs = [[j.origX, j.origV, j.f]];
+          j.phase = 'back';
+        }
+        return false;
+      }
+      return true;
+    }
+    return false;
+  },
   /** At night (10 PM–5 AM, outside haunt hours) the gate guard watches closely and challenges anyone coming in. */
   gate(dt, w, m) {
     const p = this.by.Guard; if (!p || p.off || p.path) return;
@@ -1992,7 +2085,7 @@ const Folk = {
           ? [[-.22 * pw - bpTap * .28, .92, .22], [-.25 * pw, 1.13, .08]]
           : [[.14 * pw, 1.14 - .09 * bpSk, .28 + .08 * bpSk], [.24 * pw, 1.10 - .03 * bpSk, .10]]
         : scanArms;
-      fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : bpLean, shut: p.id === 'Hostel guard' && p.sit, ...(isHradhe && (talking || p.at === 'sofa2' || sin(t * .55 + 1.1) > .1) ? {squint: true} : null), dark: isBP, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(bpArms ? {arms: bpArms} : null), sit: isSage ? 'floor' : p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.id === 'Pintu' && !isBP ? Ponit.how(p, t) : null), ...(typeof Volleyball !== 'undefined' && Volleyball.isBusyWith(p) ? Volleyball.how(p, t) : (typeof Badminton !== 'undefined' && (Badminton.isBusyWith(p) && !(p.id === 'Pintu' && isBP)) ? Badminton.how(p, t) : null)), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
+      fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : bpLean, shut: p.id === 'Hostel guard' && p.sit, ...(isHradhe && (talking || p.at === 'sofa2' || sin(t * .55 + 1.1) > .1) ? {squint: true} : null), dark: isBP, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(bpArms ? {arms: bpArms} : null), sit: isSage ? 'floor' : p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.stain > .05 ? {stain: p.stain, stainCol: p.stainCol} : null), ...(p.id === 'Pintu' && !isBP ? Ponit.how(p, t) : null), ...(typeof Volleyball !== 'undefined' && Volleyball.isBusyWith(p) ? Volleyball.how(p, t) : (typeof Badminton !== 'undefined' && (Badminton.isBusyWith(p) && !(p.id === 'Pintu' && isBP)) ? Badminton.how(p, t) : null)), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
       if (isSage) {
         r.cube(p.x, p.y, p.v + .08, .96, .016, 1.05, p.h, [.46, .35, .20]);
         r.cube(p.x, p.y + .004, p.v + .08, .82, .014, .90, p.h, [.58, .44, .25]);

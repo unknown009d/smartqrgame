@@ -140,23 +140,28 @@ const Home = {
     this.line('');
     const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
     const card = mk('div', 'home-card');
+    const noPhone = typeof Endings !== 'undefined' && Endings.isPintuTaken();
     const kick = mk('span', 'home-kicker', 'Home · After dinner');
-    const h = mk('h2', '', 'Go back to campus tonight?');
-    const p = mk('p', '', 'You left your charger at the office. Head back at night after dinner to bring it, or stay home and sleep?');
+    const h = mk('h2', '', noPhone ? 'Stay home tonight' : 'Go back to campus tonight?');
+    const p = mk('p', '', noPhone ? 'You don’t have your phone anymore. The gate stays closed at night—only open in the morning.' : 'You left your charger at the office. Head back at night after dinner to bring it, or stay home and sleep?');
     const btns = mk('div', 'home-btns');
-    const yes = mk('button', 'yes', 'Yes, go back tonight');
-    const no = mk('button', 'no', 'No, stay home and sleep');
-    yes.onclick = () => this.pick(true);
+    if (!noPhone) {
+      const yes = mk('button', 'yes', 'Yes, go back tonight');
+      yes.onclick = () => this.pick(true);
+      btns.append(yes);
+    }
+    const no = mk('button', noPhone ? 'yes' : 'no', noPhone ? 'Sleep till morning' : 'No, stay home and sleep');
     no.onclick = () => this.pick(false);
-    btns.append(yes, no);
+    btns.append(no);
     card.append(kick, h, p, btns);
     ui.replaceChildren(card);
     ui.hidden = false;
     this.choosing = true;
-    yes.focus?.({preventScroll: true});
+    btns.firstElementChild?.focus?.({preventScroll: true});
   },
   pick(yes) {
     if (!this.choosing || !this.s) return;
+    if (yes && typeof Endings !== 'undefined' && Endings.isPintuTaken()) yes = false;
     this.choosing = false;
     const ui = this.el('home-ui');
     if (ui) { ui.hidden = true; ui.replaceChildren(); }

@@ -51,8 +51,8 @@ const Trap = {
           spots.push({h_: h, id: o.id, x: p[0], v: p[1], y: top + .004, f, h: random() * 6.28, room: place(o.x, o.v), what: o.m}); break;
         }
         if (/^(noticeboard|noticecase|extinguisher|goldframe|plaque|certificates|whiteboard)$/.test(o.m) && d.on === 'wall') { const yy = min(1.5, max(1.15, y - R.y + e.box[1])); for (const lx of [e.box[3] * s[0] + .13, e.box[0] * s[0] - .13]) { const p = local(o, lx, .035), at = R.near(...p, .8); if (at && [-.09, 0, .09].every(dx => !Own.place.hit(...local(o, lx + dx, .035), .01, R.y + yy, .1))) { spots.push({h_: h, id: o.id, x: p[0], v: p[1], y: R.y + yy, f, h: o.r * RAD, hang: true, room: place(o.x, o.v), what: o.m}); break; } } }
-        if (/^(cupboard|steelcupboard|lockers)$/.test(o.m) && s[1] > .85 && s[0] > .7) { const z = e.box[5] * s[2], at = local(o, 0, z + .45), p = local(o, 0, z + .03), g = R.near(...at, .45), clear = [.5, .7, .88].every(m => !Own.place.hit(...local(o, 0, z + m), .16, R.y)); if (g && clear) hides.push({kind: 'in', o, f, x: p[0], v: p[1], y: /steel|lock/.test(o.m) ? 1.61 : 1.52, h: o.r * RAD, turn: .95, out: g, c: local(o, 0, z)}); }
-        else if (o.m === 'stall') { const at = local(o, 0, 1.15 * s[2]), p = local(o, 0, .34 * s[2]), g = R.near(...at, .60), clear = !Own.place.hit(...local(o, 0, 1.05 * s[2]), .16, R.y); if (g && clear) hides.push({kind: 'stall', o, f, x: p[0], v: p[1], y: 1.46, h: o.r * RAD, turn: .85, out: g, c: local(o, 0, .73 * s[2])}); }
+        if (/^(cupboard|steelcupboard|lockers)$/.test(o.m) && s[1] > .85 && s[0] > .7) { const z = e.box[5] * s[2], at = local(o, 0, z + .62), p = local(o, 0, z + .03), g = R.near(...at, .55) || R.near(...local(o, 0, z + .45), .45), clear = [.5, .7, .88].every(m => !Own.place.hit(...local(o, 0, z + m), .16, R.y)); if (g && clear) hides.push({kind: 'in', o, f, x: p[0], v: p[1], y: /steel|lock/.test(o.m) ? 1.61 : 1.52, h: o.r * RAD, turn: .95, out: g, c: local(o, 0, z)}); }
+        else if (o.m === 'stall') { const at = local(o, 0, 1.25 * s[2]), p = local(o, 0, .34 * s[2]), g = R.near(...at, .65), clear = !Own.place.hit(...local(o, 0, 1.05 * s[2]), .16, R.y); if (g && clear) hides.push({kind: 'stall', o, f, x: p[0], v: p[1], y: 1.46, h: o.r * RAD, turn: .85, out: g, c: local(o, 0, .73 * s[2])}); }
         else if (/^(table3|readingdesk|table|desk|frontdesk|execdesk)$/.test(o.m) && e.box[4] * s[1] > .68 && s[0] > .8) { const g = R.near(o.x, o.v, 1.35); if (!g) continue; const back = this.own(o, ...g)[1] > 0 ? 1 : -1; if (/desk/.test(o.m) && !/reading/.test(o.m) && (back > 0) === (o.m === 'frontdesk')) continue; const p = local(o, o.m === 'desk' ? -.18 : 0, back * .16 * s[2]); hides.push({kind: 'under', o, f, x: p[0], v: p[1], y: .50, h: atan2(g[0] - p[0], g[1] - p[1]), turn: 1.25, out: g, c: [o.x, o.v]}); }
       }
     }
@@ -604,7 +604,36 @@ const Trap = {
     const w = Haunt.w, g = Haunt.her, saw = !!g && (this.spies(w) || this.eyed > 0); /* or a moment ago: she knows where they went */ this.eyed = 0; this.hide = q; q.tilt = undefined; this.back = [...q.out]; Object.assign(w, {x: q.x, v: q.v, h: q.h, path: null, turnTo: undefined, go: 0}); document.body.classList.add('hiding'); document.body.dataset.hide = q.kind === 'stall' ? 'stall' : q.kind === 'in' ? (/steel|lock/.test(q.o.m) ? 'steel' : 'wood') : 'under'; this.rustle(); if (q.kind === 'stall') { Night.lock(q.x, q.v); const st = Own.place?.stalls?.find(s => s.o === q.o); if (st) { st.forcedClosed = true; Own.place.swing.set(st.o.id, 0); st.bar.off = false; } } if (this.lamp && !this.warned) { this.warned = true; this.lines = []; this.line = 0; this.say(.7, 'The light. Turn off the light.'); } this.search = this.seeks ? 9 + 16 * random() : 6;
     Haunt.chase = false; Shades.clear(); Kid.clear(); Still.clear(); if (g) { g.up = g.fw = undefined; g.ly = 0; g.over = 0; g.y = Own.place.ground(g.x, g.v, w.y + .1); if (!this.trek(g, saw) && !(saw && this.trek(g, saw, [this.back]))) Haunt.her = null; }
   },
-  come(quiet) { const q = this.hide, w = Haunt.w; if (!q) return; if (q.kind === 'stall') { const st = Own.place?.stalls?.find(s => s.o === q.o); if (st) st.forcedClosed = false; } if (typeof Endings !== 'undefined' && Endings.sleep?.stage === 'drowsy') Endings.cancelSleep(); this.hide = null; Object.assign(w, {x: this.back[0], v: this.back[1], h: q.h, go: 0}); document.body.classList.remove('hiding'); if (!quiet) this.rustle(); const g = Haunt.her; if (!quiet && g?.state === 'seek' && hypot(g.x - w.x, g.v - w.v) < 6 && Haunt.sees(w, g)) Snap.begin(g, w, 2); },
+  come(quiet) {
+    const q = this.hide, w = Haunt.w; if (!q) return;
+    if (q.kind === 'stall') { const st = Own.place?.stalls?.find(s => s.o === q.o); if (st) st.forcedClosed = false; }
+    if (typeof Endings !== 'undefined' && Endings.sleep?.stage === 'drowsy') Endings.cancelSleep();
+    this.hide = null;
+    const baseY = Own.place ? Own.place.ys[q.f ?? w.f] ?? w.y : w.y;
+    const okSpot = (x, v) => !Own.place?.hit || (!Own.place.hit(x, v, .26, baseY + .15) && !Own.place.hit(x, v, .22, baseY + .9));
+    let ex = this.back[0], ev = this.back[1];
+    if (!okSpot(ex, ev)) {
+      let found = null;
+      const fx = sin(q.h), fv = cos(q.h), ox = q.c ? q.c[0] : q.x, ov = q.c ? q.c[1] : q.v;
+      for (const d of [.65, .85, 1.05, 1.25, 1.5]) {
+        const tx = ox + fx * d, tv = ov + fv * d;
+        if (okSpot(tx, tv)) { found = [tx, tv]; break; }
+      }
+      if (!found) {
+        for (let r = .35; r <= 1.6 && !found; r += .25) {
+          for (let i = 0; i < 12; i++) {
+            const a = q.h + i * PI / 6, tx = ex + sin(a) * r, tv = ev + cos(a) * r;
+            if (okSpot(tx, tv)) { found = [tx, tv]; break; }
+          }
+        }
+      }
+      if (found) [ex, ev] = found;
+    }
+    const ey = Own.place ? Own.place.ground(ex, ev, baseY + .35) : w.y;
+    Object.assign(w, {x: ex, v: ev, y: ey, h: q.h, go: 0});
+    document.body.classList.remove('hiding'); if (!quiet) this.rustle();
+    const g = Haunt.her; if (!quiet && g?.state === 'seek' && hypot(g.x - w.x, g.v - w.v) < 6 && Haunt.sees(w, g)) Snap.begin(g, w, 2);
+  },
   rustle() { if (!Night.c) return; const o = Night.from(undefined, undefined, .2); Night.rush(o, 700, 300, .30, .22, {q: .8, soft: .05}); Night.tone(o, 110, 60, .14, .22, {at: .2}); },
   /** Her way to where they hide. [knows]: she saw them get in, and comes to break it open (see pry); [p]: that way, if it is known. */
   trek(g, knows, p) { const q = this.hide, enclosed = q.kind === 'in' || q.kind === 'stall', w = Haunt.w, u = {f: w.f, y: w.y}, a = atan2(this.back[0] - q.x, this.back[1] - q.v), side = random() < .5 ? -1 : 1, by = knows || enclosed ? this.back : [this.back[0] + sin(a) * .75 + cos(a) * .12 * side, this.back[1] + cos(a) * .75 - sin(a) * .12 * side]; p ??= this.through(() => Own.walk(g.x, g.v, ...(roomAt(by) ? by : this.back), u)); if (!p?.length) return false; if (enclosed) p.push([q.x + sin(q.h) * .88, q.v + cos(q.h) * .88]); /* right before the gap */ Object.assign(g, {state: 'seek', way: p, knows, age: 0, wait: 0, b: 0, b0: g.b || 0, gait: g.gait || 0, how: {b: 0, hair: 'back', bow: .35, go: 0, gait: 0}}); this.seeks++; return true; },

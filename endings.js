@@ -44,7 +44,19 @@ const Endings = {
 
   init(use) { this.use = use; },
   el(id) { return document.getElementById(id); },
-  cinema(on) { document.body.classList.toggle('cinema', !!on); },
+  cinema(on, lock = false) {
+    document.body.classList.toggle('cinema', !!on);
+    document.body.classList.toggle('cinema-lock', !!on && (lock || !this.freeWalk));
+  },
+  CALL_LINES: [
+    'They have found another one.',
+    'Come downstairs. Quickly. They caught someone.',
+    'By the library—hurry, before sunrise.',
+    'Move, move. It’s starting already.',
+    'Everyone’s already gathered downstairs.',
+    'Go check—do you know who it is?',
+    'You need to come see this.',
+  ],
 
   isPintuTaken() {
     try { return localStorage.getItem('pintu_taken') === '1'; } catch { return false; }
@@ -282,24 +294,7 @@ const Endings = {
     Trap.clock = 240; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
     Haunt.k = 0; Haunt.on = false;
     if (Own.place) Own.place.empty = true;
-    // 5B: Pre-spawn 2-3 hurried passers just outside hiding spot door/stall gap (only in clear space)
-    if (sl.keepHide && Trap.hide?.out) {
-      const [ox, ov] = Trap.hide.out, h = Trap.hide.h, rightX = cos(h), rightV = -sin(h);
-      const gy = Own.place.ground(ox, ov, w.y + .2);
-      sl.passers = [0, 1, 2].map(i => {
-        const sx = ox - rightX * (1.2 + i * .9), sv = ov - rightV * (1.2 + i * .9);
-        const dir = !Own.place.hit(sx, sv, .22, gy) ? 1 : -1;
-        const px = ox - dir * rightX * (1.2 + i * .9), pv = ov - dir * rightV * (1.2 + i * .9);
-        if (Own.place.hit(px, pv, .22, gy)) return null;
-        return {
-          id: 'passer' + i, look: this.CULT[i % this.CULT.length],
-          x: px, v: pv, y: gy,
-          dx: dir * rightX * (1.35 + i * .15), dv: dir * rightV * (1.35 + i * .15),
-          h: atan2(dir * rightX, dir * rightV), go: 1, gait: i * .4, show: true, life: 4.8 + i * .9,
-        };
-      }).filter(Boolean);
-      this.actors = [...sl.passers];
-    }
+    this.actors = [];
     if (sl.targetId === 'pintu' && typeof Desk !== 'undefined') Desk.recordPintuNight?.();
   },
 
@@ -313,7 +308,8 @@ const Endings = {
     this.use?.lowerPhone?.();
     const st = Den.el?.('stage'); if (st) st.style.filter = '';
     Den.s = null;
-    document.body.classList.remove('dragged', 'wasted', 'waking', 'pried', 'hiding', 'low');
+    document.body.classList.remove('dragged', 'wasted', 'waking', 'pried', 'low');
+    if (!keepHide) document.body.classList.remove('hiding');
     Object.assign(Haunt, {chase: false, her: null, ambush: null, safe: 1, grace: 9999, fear: 0, trail: []});
     Shades.clear(); Kid.clear(); Still.clear(); Stare.clear(); Stray.stop(); Wash.stop?.();
     Night.drone(0); App.stop?.(); App.caption = ''; Voice.stop?.(); Murmur?.stop?.();
@@ -437,6 +433,7 @@ const Endings = {
     this.actors = []; this.ended = false; this.hauntLit = false; this.freeWalk = false; this.t = 0;
     this.sleep = null; this.warnBlink = 0; this.lids(1);
     this.cinema(false);
+    document.body.classList.remove('cinema-lock');
     if (wasLoop) document.body.classList.remove('cinema-soft');
     if (!Haunt.on) Haunt.k = 0;
     Haunt.alive = 1;
@@ -476,6 +473,7 @@ const Endings = {
     if (this.id === 'pintu' && Trap.hide) return {fixed: true, text: 'Come out', do: () => Trap.come()};
     if (w.f !== 0) return null;
     if (this.id === 'pintu' && this.s?.stage === 'gather') {
+      if (Trap.hide || !Haunt.sees(w, {x: this.s.px, v: this.s.pv})) return null;
       let best = null, bestD = 3.6;
       for (const a of this.actors) {
         if (!a.show) continue;
@@ -489,7 +487,7 @@ const Endings = {
         }
         if (a.askLine === undefined || this.s.asked.has(a.id)) continue;
         const d = hypot(a.x - w.x, a.v - w.v);
-        if (d < bestD && abs(ang(atan2(a.x - w.x, a.v - w.v) - w.h)) < 1.15) {
+        if (d < bestD && abs(ang(atan2(a.x - w.x, a.v - w.v) - w.h)) < 1.15 && Haunt.sees(w, a)) {
           bestD = d;
           best = {
             p: [a.x, a.y + 1.35, a.v],
@@ -510,10 +508,10 @@ const Endings = {
       const [tx, tv] = this.s.tray, d = hypot(tx - w.x, tv - w.v);
       if (d < 3.6) return {p: [tx, this.s.baseY + .25, tv], text: 'Place phone & stick on tray', do: () => this.placeOnTray(w)};
     }
-    if (this.id === 'willing' && this.s?.stage === 'walk') {
+    if (this.id === 'willing' && (this.s?.stage === 'walk' || this.s?.stage === 'meet')) {
       const {px, pv, py} = this.s;
       const d = hypot(px - w.x, pv - w.v);
-      if (d < 3.6) return {p: [px, py + 1.3, pv], text: 'Take your place', do: () => this.beginAccept(w)};
+      if (d < 3.6 && Haunt.sees(w, {x: px, v: pv})) return {p: [px, py + 1.3, pv], text: 'Take your place', do: () => this.beginAccept(w)};
     }
     return null;
   },
@@ -677,13 +675,19 @@ const Endings = {
     this.freeWalk = false;
     Haunt.frozen = 1;
     this.use?.free?.();
-    this.cinema(true);
+    this.cinema(true, true);
     this.line('', '');
     this.lift = 0;
     const {px, pv, py} = this.s, fH = PI + .45;
     const youBody = this.actors.find(a => a.id === 'youBody');
     if (youBody) {
       youBody.x = px; youBody.v = pv; youBody.y = py; youBody.h = fH; youBody.show = true;
+    }
+    for (const a of this.actors) {
+      if (a.id.startsWith('wcult')) {
+        a.face = 0;
+        a.h = atan2(px - a.x, pv - a.v);
+      }
     }
     this.camFn = aspect => {
       const at = this.s?.acceptT || 0;
@@ -824,7 +828,7 @@ const Endings = {
       return;
     }
     if (id === 'pintu') {
-      const fromSnatch = !!this.s?.fromSnatch, keepHide = !!this.s?.keepHide, wokeFromSleep = !!this.s?.wokeFromSleep, prevPassers = this.s?.passers || [];
+      const fromSnatch = !!this.s?.fromSnatch, keepHide = !!this.s?.keepHide, wokeFromSleep = !!this.s?.wokeFromSleep;
       this.prepScene(w, {hauntLit: true, freeWalk: true, keepHide});
       if (typeof Choir !== 'undefined') Choir.near?.();
       Trap.clock = fromSnatch ? 212 : 240; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
@@ -842,9 +846,8 @@ const Endings = {
         holderL,
         holderR,
         ...crowd,
-        ...prevPassers,
       ];
-      this.s = {stage: fromSnatch ? 'rush' : 'call', fromSnatch, px, pv, py, baseY: plat.y, ritualSet: true, pole: true, candlesOn: true, ritualLamps: false, ritualShoes: true, fireBoost: 0, chantT: 0, chantK: 0, chantPhase: 0, pushCd: 0, pushIdx: 0, gatherT: 0, climaxT: 0, trayT: 0, placeT: 0, handT: 0, tray: null, trayHasGear: false, gearPlaced: false, asked: new Set(), cues: new Set(), lineClearAt: 0, sungClearAt: 0, wokeFromSleep, passers: prevPassers};
+      this.s = {stage: fromSnatch ? 'rush' : 'call', fromSnatch, px, pv, py, baseY: plat.y, ritualSet: true, pole: true, candlesOn: true, ritualLamps: false, ritualShoes: true, fireBoost: 0, chantT: 0, chantK: 0, chantPhase: 0, pushCd: 0, pushIdx: 0, gatherT: 0, climaxT: 0, trayT: 0, placeT: 0, handT: 0, tray: null, trayHasGear: false, gearPlaced: false, asked: new Set(), cues: new Set(), lineClearAt: 0, sungClearAt: 0, wokeFromSleep, callWait: 0, shoutT: wokeFromSleep ? 3.2 : 1.0, shoutIdx: 0, stepsT: 2.2, cutT: 0, cutStart: null, cutEnd: null};
       return;
     }
     if (id === 'willing') {
@@ -855,22 +858,31 @@ const Endings = {
       const plat = (typeof Offering !== 'undefined' && Offering.place()) || {x: 6.2, v: 14.1, y: .45, top: .67};
       const px = plat.x + .02, pv = plat.v - .06, py = plat.top;
       if (w) {
-        w.x = -.4; w.v = -12.5; w.f = 0; w.h = 0; w.y = Own.place.ground(w.x, w.v, .5);
+        w.x = 0; w.v = -11.5; w.f = 0; w.h = 0; w.y = Own.place.ground(w.x, w.v, .5);
       }
-      const {lead, crowd} = this.buildRitualCrowd(plat, {ask: false, prefix: 'wcult'});
+      const {lead, crowd} = this.buildRitualCrowd(plat, {ask: false, prefix: 'wcult', openAngle: .42});
+      // Walkable candle aisle strictly along real walkways: entrance -> porch -> open glass door -> lobby -> east corridor -> Library blue platform
+      const route = [[0, -9.8], [0, -6.2], [0, -2.5], [0, 1.4], [0, 4.4], [0, 7.6], [1.8, 8.6], [3.8, 8.9], [5.0, 10.6], [5.4, 12.1]];
       const candles = [];
-      for (let i = 0; i < 10; i++) {
-        const k = i / 9;
-        const cx = mix(-.2, px - .4, k), cv = mix(-9.5, pv - 2.6, k);
-        candles.push([cx, Own.place.ground(cx, cv, .2), cv, i]);
-      }
+      route.forEach(([rx, rv], i) => {
+        const nxt = route[min(route.length - 1, i + 1)], prv = route[max(0, i - 1)];
+        const tx = nxt[0] - prv[0], tv = nxt[1] - prv[1], tl = hypot(tx, tv) || 1;
+        const side = i % 2 ? 1 : -1, off = .78;
+        const cx = rx - tv / tl * side * off, cv = rv + tx / tl * side * off;
+        if (!Own.place?.hit?.(cx, cv, .12, .5)) {
+          candles.push([cx, Own.place.ground(cx, cv, .25), cv, i]);
+        } else {
+          candles.push([rx, Own.place.ground(rx, rv, .25), rv, i]);
+        }
+      });
+      const pintuPath = [[-1.35, -7.2], [-.6, -12.2], [-1.8, -18.5], [1.2, -26.5], [5.8, -36.5], [6.6, -50.5]];
       this.actors = [
-        {id: 'safePintu', look: this.PINTU, x: -2.8, y: Own.place.ground(-2.8, -11.5, .5), v: -11.5, h: PI, go: 1, gait: 0, show: true},
+        {id: 'safePintu', look: this.PINTU, x: -1.35, y: Own.place.ground(-1.35, -7.2, .5), v: -7.2, h: atan2(1.35, -4.3), go: 0, gait: 0, show: true},
         {id: 'youBody', look: this.YOU, x: px, y: py, v: pv, h: PI + .45, go: 0, gait: 0, show: false},
         lead,
         ...crowd,
       ];
-      this.s = {stage: 'walk', px, pv, py, baseY: plat.y, ritualSet: true, pole: true, candles, candlesOn: true, ritualLamps: true, ritualShoes: true, acceptT: 0, cues: new Set()};
+      this.s = {stage: 'meet', px, pv, py, baseY: plat.y, ritualSet: true, pole: true, candles, candlesOn: true, ritualLamps: true, ritualShoes: true, acceptT: 0, meetT: 0, meetStarted: false, pintuLeaving: false, pintuIdx: 1, pintuPath, cues: new Set()};
       return;
     }
     if (id === 'retry') {
@@ -1092,7 +1104,8 @@ const Endings = {
           s.outX = w.x; s.outV = w.v;
           this.lift = undefined;
           this.freeWalk = true; Haunt.frozen = 0; this.camFn = null;
-          this.cinema(false); this.line('', '');
+          this.cinema(false);
+    document.body.classList.remove('cinema-lock'); this.line('', '');
           if (Trap.gate) { Own.place.swing.set(Trap.gate.o.id, 1); Trap.gate.wing.off = false; Trap.gate.bar.off = true; }
           const lockedDoors = [];
           for (const d of Own.place.doors || []) {
@@ -1229,16 +1242,11 @@ const Endings = {
         const k = sm(sl.t / 1.8);
         Den.dark(1 - k);
         this.lids(k);
-        // 5B: stride hurried passers right outside the hiding spot door / stall floor gap
-        for (const p of sl.passers) {
-          p.x += p.dx * dt; p.v += p.dv * dt; p.gait += hypot(p.dx, p.dv) * dt;
-          if ((p.life -= dt) <= 0) p.show = false;
-        }
         if (sl.t >= 1.8) {
-          const target = sl.targetId, keepHide = sl.keepHide, passers = sl.passers;
+          const target = sl.targetId, keepHide = sl.keepHide;
           this.sleep = null; this.lids(1); Den.dark(0);
           this.on = false;
-          this.s = {keepHide, wokeFromSleep: true, passers};
+          this.s = {keepHide, wokeFromSleep: true};
           this.start(target, w);
         }
       }
@@ -1448,12 +1456,6 @@ const Endings = {
 
     if (this.id === 'pintu') {
       Night?.ears?.(w);
-      if (s.passers?.length) {
-        for (const p of s.passers) if (p.show) {
-          p.x += p.dx * dt; p.v += p.dv * dt; p.gait += hypot(p.dx, p.dv) * dt;
-          if ((p.life -= dt) <= 0) p.show = false;
-        }
-      }
       if (s.sungClearAt && t >= s.sungClearAt) {
         s.sungClearAt = 0;
         const e = this.el('lines');
@@ -1462,23 +1464,107 @@ const Endings = {
       const spots = this.ritualChantSpots(s);
       const VERSES = (typeof Dawn !== 'undefined' && Dawn.VERSES?.length) ? Dawn.VERSES : [['gu', 'te ', 'ra', 'dim ', 'vi', 'la'], ['to', 'la ', 'ki', 've ', 'ga', 'dim'], ['shva', 'gu ', 'ki', 'to ', 'la', 'shi']];
       if (s.stage === 'call' || s.stage === 'rush') {
-        s.chantT = (s.chantT || 0) - dt;
-        if (s.chantT <= 0) {
-          s.chantT = 7.0;
-          const v = VERSES[(s.chantK++) % VERSES.length];
-          Night?.verse?.(v, .58, spots, .38, min(3, s.chantK));
+        const dist = hypot(w.x - s.px, w.v - s.pv);
+        const seesPlat = !Trap.hide && w.f === 0 && Haunt.sees(w, {x: s.px, v: s.pv});
+        // Ambient hurried walking footsteps around the building (replaces wall-phasing passers)
+        s.stepsT = (s.stepsT ?? 2.2) - dt;
+        if (s.stepsT <= 0 && dist > 7.5) {
+          s.stepsT = 4.8 + random() * 2.4;
+          this.sound('steps', w);
+        }
+        // Only begin chanting when almost close on the ground floor
+        if (w.f === 0 && dist <= 15 && !Trap.hide) {
+          const cg = cl(1 - (dist - 5) / 10, .14, 1.0);
+          s.chantT = (s.chantT || 0) - dt;
+          if (s.chantT <= 0) {
+            s.chantT = 7.0;
+            const v = VERSES[(s.chantK++) % VERSES.length];
+            Night?.verse?.(v, .58, spots, .42 * cg, min(3, s.chantK));
+          }
+        } else {
+          // Far / upstairs / hiding: urgent shouting & passing voices instead of chanting
+          s.shoutT = (s.shoutT ?? 1.2) - dt;
+          if (s.shoutT <= 0 && (!s.lineClearAt || t >= s.lineClearAt)) {
+            const msg = this.CALL_LINES[(s.shoutIdx++) % this.CALL_LINES.length];
+            this.line('Voice', msg, 3.0, w);
+            s.lineClearAt = this.t + 3.2;
+            s.shoutT = 4.8 + random() * 1.6;
+          }
         }
         if (s.stage === 'rush') {
-          if (t >= .4) this.once('pr1', () => this.line('', 'Pintu!'));
-          if (t >= 3.2) this.once('pr2', () => this.line('', ''));
-        } else if (!s.wokeFromSleep) {
-          if (t >= .8) this.once('pc1', () => this.line('Voice', 'Come downstairs. Quickly. They caught someone.', 3.4, w));
-          if (t >= 4.6) this.once('pc2', () => this.line('Voice', 'By the library. Before sunrise.', 3.4, w));
-          if (t >= 8.4) this.once('pc3', () => this.line('', ''));
-        } else if (t >= 2.2) {
-          this.once('pc_w', () => this.line('', ''));
+          if (t >= .4) this.once('pr1', () => { this.line('', 'Pintu!'); s.lineClearAt = this.t + 2.8; });
         }
-        if (w.f === 0 && hypot(w.x - s.px, w.v - s.pv) < 6.8) {
+        if (s.lineClearAt && t >= s.lineClearAt) { s.lineClearAt = 0; this.line('', ''); }
+        // Auto-cutaway if player stays hidden or ignores the urgent shouts for ~20 s
+        if (s.stage === 'call') {
+          if (Trap.hide || w.f > 0 || dist > 14) s.callWait = (s.callWait || 0) + dt;
+          else if (w.f === 0 && dist <= 12) s.callWait = max(0, (s.callWait || 0) - dt * .5);
+          if ((s.callWait || 0) >= 20) {
+            s.stage = 'cutaway'; s.cutT = 0; s.cutSwapped = false;
+            this.freeWalk = false; Haunt.frozen = 1; this.use?.free?.();
+            this.cinema(true, true); this.line('', '');
+            return;
+          }
+        }
+        if (seesPlat && dist < 6.8) {
+          s.stage = 'gather'; s.gatherT = 0; s.chantT = .4; s.chantPhase = 0;
+        }
+        return;
+      }
+      if (s.stage === 'cutaway') {
+        const ct = s.cutT += dt, fH = PI + .45;
+        if (!s.cutSwapped) {
+          Den.dark(cl(ct / .16));
+          if (ct >= .22) {
+            s.cutSwapped = true; s.cutT = 0;
+            if (Trap.hide) Trap.come(true);
+            const pickApproach = (r, angOff = .42) => {
+              const tx = s.px + sin(fH + angOff) * r, tv = s.pv + cos(fH + angOff) * r;
+              const ty = Own.place ? Own.place.ground(tx, tv, s.baseY + .25) : s.baseY;
+              if (Own.place?.hit?.(tx, tv, .26, ty + .15)) return null;
+              return {x: tx, v: tv, y: ty};
+            };
+            let st = null, en = null;
+            for (const off of [.42, .18, -.18, .66, -.42, 1.0, -1.0, PI]) {
+              const a = pickApproach(8.2, off), b = pickApproach(5.1, off);
+              if (a && b) { st = a; en = b; break; }
+            }
+            if (!st || !en) {
+              const fallback = pickApproach(5.2, .42) || {x: s.px + sin(fH + .42) * 5.2, v: s.pv + cos(fH + .42) * 5.2, y: s.baseY};
+              st = en = fallback;
+            }
+            s.cutStart = st; s.cutEnd = en;
+            const aimH = atan2(s.px - en.x, s.pv - en.v);
+            Object.assign(w, {x: st.x, v: st.v, y: st.y, f: 0, h: aimH, go: 0, path: null, turnTo: undefined});
+            this.lift = 0;
+            this.camFn = aspect => {
+              const u = sm(cl(this.s.cutT / 2.8, 0, 1));
+              const cx = mix(st.x, en.x, u), cv = mix(st.v, en.v, u), cy = mix(st.y, en.y, u);
+              const bob = Haunt.calm ? 0 : .026 * sin(this.s.cutT * 7.2) * (1 - u * .4);
+              const h = atan2(s.px - cx, s.pv - cv);
+              return Renderer.camera(cx, cy + 1.62 + bob, cv, h, .04, 62 * RAD, aspect, 0, 0, .06, 180);
+            };
+            const v = VERSES[(s.chantK++) % VERSES.length];
+            Night?.verse?.(v, .56, spots, .58, 1);
+            Den.dark(1);
+          }
+          return;
+        }
+        const u = cl(ct / 2.8, 0, 1), k = sm(u);
+        Den.dark(1 - sm(ct / 1.05));
+        if (s.cutStart && s.cutEnd) {
+          w.x = mix(s.cutStart.x, s.cutEnd.x, k);
+          w.v = mix(s.cutStart.v, s.cutEnd.v, k);
+          w.y = mix(s.cutStart.y, s.cutEnd.y, k);
+          w.h = atan2(s.px - w.x, s.pv - w.v);
+        }
+        if (ct >= 2.85) {
+          Den.dark(0);
+          this.lift = undefined;
+          this.camFn = null;
+          this.freeWalk = true; Haunt.frozen = 0;
+          this.cinema(false);
+          this.use?.back?.();
           s.stage = 'gather'; s.gatherT = 0; s.chantT = .4; s.chantPhase = 0;
         }
         return;
@@ -1487,14 +1573,15 @@ const Endings = {
         const gt = s.gatherT += dt;
         s.pushCd = max(0, (s.pushCd || 0) - dt);
         const fH = PI + .45;
-        // Hard outer crowd wall so player can never slip inside or in front of the group
+        const canSee = !Trap.hide && w.f === 0 && Haunt.sees(w, {x: s.px, v: s.pv});
+        // Hard outer crowd wall only when actually outside with the crowd (never shove through walls!)
         let pushing = false;
         const dx = w.x - s.px, dv = w.v - s.pv, dist = hypot(dx, dv);
-        if (dist < 4.25 && dist > .01) {
-          w.x = s.px + dx / dist * 4.25;
-          w.v = s.pv + dv / dist * 4.25;
+        if (canSee && dist < 4.25 && dist > .01) {
+          const nx = s.px + dx / dist * 4.25, nv = s.pv + dv / dist * 4.25;
+          if (!Own.place?.hit?.(nx, nv, .24, w.y + .15)) { w.x = nx; w.v = nv; }
           pushing = true;
-        } else if (dist < 4.85) {
+        } else if (canSee && dist < 4.85) {
           pushing = true;
         }
         // Per-cultist circle separation + subtle friction/head-turn
@@ -1502,9 +1589,9 @@ const Endings = {
         for (const a of this.actors) {
           if (!a.show || !a.id.startsWith('crowd')) continue;
           const cx = w.x - a.x, cv = w.v - a.v, cd = hypot(cx, cv);
-          if (cd < .56 && cd > .001) {
-            w.x = a.x + cx / cd * .56;
-            w.v = a.v + cv / cd * .56;
+          if (canSee && cd < .56 && cd > .001) {
+            const nx = a.x + cx / cd * .56, nv = a.v + cv / cd * .56;
+            if (!Own.place?.hit?.(nx, nv, .24, w.y + .15)) { w.x = nx; w.v = nv; }
             pushing = true;
           }
           if (cd < 2.2) nearCrowd.push([cd, a]);
@@ -1636,7 +1723,8 @@ const Endings = {
           if (tt >= 4.2) {
             s.trayPrompted = true;
             this.freeWalk = true; Haunt.frozen = 0; this.camFn = null;
-            this.cinema(false); this.line('', '');
+            this.cinema(false);
+            this.line('', '');
             this.use?.back?.();
           }
         }
@@ -1694,27 +1782,70 @@ const Endings = {
 
     if (this.id === 'willing') {
       const sp = this.actors.find(a => a.id === 'safePintu');
+      // Pintu waits near the entrance, exchanges a brief goodbye, then walks out along the real road
       if (sp && sp.show) {
-        if (sp.v > -36) {
-          sp.v -= dt * 1.15; sp.x = mix(-2.8, -1.2, cl((-11.5 - sp.v) / 24.5));
-          sp.y = Own.place.ground(sp.x, sp.v, .5); sp.gait += dt * 1.15; sp.go = 1;
-        } else { sp.show = false; }
+        if (s.pintuLeaving && s.pintuPath) {
+          const tgt = s.pintuPath[s.pintuIdx];
+          if (tgt) {
+            const dx = tgt[0] - sp.x, dv = tgt[1] - sp.v, d = hypot(dx, dv);
+            if (d < .45) s.pintuIdx++;
+            else {
+              const step = min(d, dt * 1.28);
+              sp.x += dx / d * step; sp.v += dv / d * step;
+              sp.h = ang(sp.h + cl(ang(atan2(dx, dv) - sp.h), -3.2 * dt, 3.2 * dt));
+              sp.y = Own.place.ground(sp.x, sp.v, .5); sp.gait += step; sp.go = 1; sp.face = 0; sp.mouth = 0;
+            }
+          } else {
+            sp.show = false;
+          }
+        } else {
+          sp.h = ang(sp.h + cl(ang(atan2(w.x - sp.x, w.v - sp.v) - sp.h), -2.4 * dt, 2.4 * dt));
+          sp.go = 0;
+        }
+      }
+      // Crowd silently turns heads & bodies to watch the player walk down the parted aisle
+      const dPlat = hypot(w.x - s.px, w.v - s.pv);
+      if (s.stage === 'walk' && w.f === 0 && dPlat < 13.5) {
+        for (const a of this.actors) {
+          if (!a.show || !a.id.startsWith('wcult')) continue;
+          const wantH = atan2(w.x - a.x, w.v - a.v);
+          const diff = ang(wantH - a.h);
+          a.h = ang(a.h + cl(diff, -.75 * dt, .75 * dt));
+          a.face = cl(diff, -.85, .85);
+        }
+      }
+      if (s.stage === 'meet') {
+        if (!s.meetStarted && (t >= .9 || (sp && hypot(w.x - sp.x, w.v - sp.v) < 6.5) || w.v > -9.2)) {
+          s.meetStarted = true; s.meetT = 0;
+        }
+        if (s.meetStarted) {
+          const mt = s.meetT += dt;
+          if (sp) sp.mouth = ((mt >= .1 && mt < 2.3) || (mt >= 4.9 && mt < 7.0)) ? .45 + .35 * sin(mt * 12) : 0;
+          if (mt >= .1) this.once('wm1', () => this.line('Pintu', 'Wait… bro? Why are you here?', 2.4, w));
+          if (mt >= 2.7) this.once('wm2', () => this.line('Me', 'Go home, Pintu. Don’t look back.', 2.1, w));
+          if (mt >= 4.9) this.once('wm3', () => this.line('Pintu', 'Bro, what did you do? Come with me—', 2.2, w));
+          if (mt >= 7.3) this.once('wm4', () => this.line('Me', 'I’m fine. Just go.', 2.0, w));
+          if (mt >= 9.4) {
+            this.once('wm5', () => { this.line('', ''); s.pintuLeaving = true; s.stage = 'walk'; });
+          }
+        }
+        if (w.f === 0 && w.v > 2.2) { s.pintuLeaving = true; s.stage = 'walk'; }
+        return;
       }
       if (s.stage === 'walk') {
-        if (t >= .6) this.once('w1', () => this.line('', '03:45 AM. The glass door stands open.'));
-        if (t >= 4.2) this.once('w2', () => this.line('', 'He made it out.'));
-        if (t >= 7.8) this.once('w3', () => this.line('', ''));
-        if (w.f === 0 && hypot(w.x - s.px, w.v - s.pv) < 2.3) this.beginAccept(w);
+        if (t >= 11.0 && s.pintuLeaving) this.once('w2', () => this.line('', 'He made it out.'));
+        if (t >= 14.5 && s.pintuLeaving) this.once('w3', () => this.line('', ''));
+        if (w.f === 0 && dPlat < 2.6 && Haunt.sees(w, {x: s.px, v: s.pv})) this.beginAccept(w);
         return;
       }
       if (s.stage === 'accept') {
         const at = s.acceptT += dt;
         const lead = this.actors.find(a => a.id === 'lead');
-        if (lead) lead.mouth = at >= 2.8 && at < 6.0 ? .5 + .5 * sin(t * 10) : 0;
-        if (at >= 2.8) this.once('wa2', () => this.line('Man in yellow', 'Thank you. He gets to go home.', 3.2, w));
-        if (typeof Blind !== 'undefined') Blind.show?.(at > 5.0 ? sm((at - 5.0) / 2.2) : 0, at, dt);
+        if (lead) lead.mouth = at >= 2.6 && at < 5.8 ? .5 + .5 * sin(t * 10) : 0;
+        if (at >= 2.6) this.once('wa2', () => this.line('Man in yellow', 'Thank you. He gets to go home.', 3.2, w));
+        if (typeof Blind !== 'undefined') Blind.show?.(at > 4.8 ? sm((at - 4.8) / 2.2) : 0, at, dt);
         Den.dark(at > 6.2 ? sm((at - 6.2) / 1.8) : 0);
-        if (at >= 8.2) this.toBlindMorning();
+        if (at >= 8.2) { Choir?.hush?.(); this.toBlindMorning(); }
       }
       return;
     }

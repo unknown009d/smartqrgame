@@ -6,7 +6,8 @@
 // Left hand always keeps the white cane. Story flags stay synced (Hostel.card, Folk.errand, Trap.has, Trap.plugged).
 const Bag = {
   on: false, held: '', last: '', coffee: false, racket: false, vball: false,
-  coffeeMeta: {cupType: 'paper', drink: 'coffee', roast: '', fill: 1, sipped: false, frothed: false, lidPopped: false, fromBoss: false},
+  coffeeMeta: {cupType: 'paper', drink: 'coffee', roast: '', fill: 1, sipped: false, frothed: false, milk: 'none', art: '', lidPopped: false, fromBoss: false},
+  savedCoffeeMeta: null,
   sipT: 0,
   cupCache: null, cupGl: null,
   slosh: {x: 0, z: 0, vx: 0, vz: 0, lastT: 0, lastX: null, lastV: null, lastH: null},
@@ -232,17 +233,23 @@ const Bag = {
       this.w?.hint(typeof Pad !== 'undefined' && Pad.on ? 'Press Y for item wheel · Right-click/E to inspect.' : 'Tab opens item wheel · Right-click or E lifts & rotates.', 5.5);
     }
   },
+  LATTE_ARTS: ['rosetta', 'tulip', 'heart', 'leaf'],
   takeCoffee(cupType = 'paper', opts = {}) {
+    const milk = opts.milk || (opts.frothed ? 'steamed' : 'none');
+    const rawArt = opts.art === 'circle' ? 'rosetta' : opts.art;
     this.coffeeMeta = {
       cupType: cupType || 'paper',
       drink: opts.drink === 'water' ? 'water' : opts.drink === 'tea' ? 'tea' : 'coffee',
       roast: opts.roast || '',
       fill: opts.fill ?? 1,
       sipped: !!opts.sipped,
-      frothed: !!opts.frothed,
-      lidPopped: false,
+      frothed: milk === 'steamed',
+      milk,
+      art: milk === 'steamed' ? (rawArt || this.LATTE_ARTS[floor(random() * this.LATTE_ARTS.length)]) : '',
+      lidPopped: !!opts.lidPopped,
       fromBoss: !!opts.fromBoss,
     };
+    this.savedCoffeeMeta = null;
     this.sipT = 0;
     this.take('coffee', opts);
   },
@@ -286,7 +293,7 @@ const Bag = {
 
   /** Remove an item (given away or dropped). */
   drop(id) {
-    if (id === 'coffee') { this.coffee = false; this.sipT = 0; this.coffeeMeta = {cupType: 'paper', drink: 'coffee', roast: '', fill: 1, sipped: false, frothed: false, lidPopped: false, fromBoss: false}; }
+    if (id === 'coffee') { this.coffee = false; this.sipT = 0; this.coffeeMeta = {cupType: 'paper', drink: 'coffee', roast: '', fill: 1, sipped: false, frothed: false, milk: 'none', art: '', lidPopped: false, fromBoss: false}; }
     if (id === 'racket') this.racket = false;
     if (id === 'vball') this.vball = false;
     if (id === 'note') this.hasNote = false;
@@ -301,7 +308,8 @@ const Bag = {
   },
   clear() {
     this.coffee = false; this.racket = false; this.vball = false; this.hasNote = false; this.noteNight = false;
-    this.coffeeMeta = {cupType: 'paper', drink: 'coffee', roast: '', fill: 1, sipped: false, frothed: false, lidPopped: false, fromBoss: false};
+    this.coffeeMeta = {cupType: 'paper', drink: 'coffee', roast: '', fill: 1, sipped: false, frothed: false, milk: 'none', art: '', lidPopped: false, fromBoss: false};
+    this.savedCoffeeMeta = null;
     this.sipT = 0;
     this.papers.clear(); this.paperOrder = []; this.paperIdx = 0;
     this.held = ''; this.last = ''; this.raised = false; this.raiseK = 0;
@@ -421,17 +429,213 @@ const Bag = {
     this.list(); this.syncBtn();
   },
 
-  /** Lazily build and cache crisp canvas decals for WebGL 3D items (key tag, charger mark). */
-  decalTex(key, gl, drawFn) {
+  /** Lazily build and cache crisp canvas decals for WebGL 3D items (key tag, charger mark, latte art). */
+  decalTex(key, gl, drawFn, size = 256) {
     if (this.gl !== gl) { this.tex.clear(); this.gl = gl; }
     let t = this.tex.get(key); if (t) return t;
-    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-    drawFn(c.getContext('2d'), 256, 256);
+    const c = document.createElement('canvas'); c.width = size; c.height = size;
+    drawFn(c.getContext('2d'), size, size);
     t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
     gl.generateMipmap(gl.TEXTURE_2D);
     for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
     this.tex.set(key, t); return t;
+  },
+
+  /** Draw cafe-style layered microfoam latte art on a square canvas matching the cel-shaded palette. */
+  drawLatteArt(g, w, h, artName) {
+    const art = artName === 'tulip' || artName === 'heart' || artName === 'leaf' ? artName : 'rosetta';
+    const cx = w * .5, cy = h * .5, R = w * .49;
+    const cream = '#fcf7ec', creamMid = '#f4ead7', cremaLite = '#cb7f33', cremaMid = '#a5511a', cremaDark = '#6a2e0b';
+
+    // Clip to liquid disc and fill warm golden-amber espresso crema base
+    g.save();
+    g.beginPath(); g.arc(cx, cy, w * .5, 0, PI * 2); g.clip();
+    const bg = g.createRadialGradient(cx, cy - R * .08, R * .04, cx, cy, R * 1.03);
+    bg.addColorStop(0, '#cf8438');
+    bg.addColorStop(.52, '#b05a1f');
+    bg.addColorStop(.82, '#823910');
+    bg.addColorStop(.95, '#5b2408');
+    bg.addColorStop(1, '#3d1604');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    // Subtle organic crema marbling glows
+    for (const [ox, oy, rr, col] of [
+      [-.24, -.18, .48, 'rgba(232,162,78,0.22)'],
+      [.22, .20, .44, 'rgba(130,54,14,0.24)'],
+      [0, .38, .42, 'rgba(220,145,68,0.18)'],
+    ]) {
+      const m = g.createRadialGradient(cx + ox * R, cy + oy * R, 0, cx + ox * R, cy + oy * R, rr * R);
+      m.addColorStop(0, col); m.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = m; g.fillRect(0, 0, w, h);
+    }
+
+    // Soft microfoam rim ring hugging the inner cup wall
+    g.strokeStyle = 'rgba(250,240,224,0.26)';
+    g.lineWidth = w * .018;
+    g.beginPath(); g.arc(cx, cy, R * .965, 0, PI * 2); g.stroke();
+
+    // Helper: crisp heart shape centered at (x, y)
+    const heartPath = (x, y, sx, sy, dip = .28) => {
+      g.beginPath();
+      g.moveTo(x, y + sy * .62);
+      g.bezierCurveTo(x - sx * 1.06, y + sy * .22, x - sx * 1.04, y - sy * .62, x - sx * .44, y - sy * .60);
+      g.bezierCurveTo(x - sx * .14, y - sy * .58, x - sx * .03, y - sy * .36, x, y - sy * dip);
+      g.bezierCurveTo(x + sx * .03, y - sy * .36, x + sx * .14, y - sy * .58, x + sx * .44, y - sy * .60);
+      g.bezierCurveTo(x + sx * 1.04, y - sy * .62, x + sx * 1.06, y + sy * .22, x, y + sy * .62);
+      g.closePath();
+    };
+
+    // Helper: winged cupped tulip/rosetta ribbon sweeping wide up the sides and pinching sharply down
+    const wingPath = (x, yTip, sx, sy, wrap = .45) => {
+      const yTop = yTip - sy;
+      g.beginPath();
+      g.moveTo(x, yTip);
+      g.bezierCurveTo(x - sx * .58, yTip - sy * .12, x - sx * 1.06, yTip - sy * .42, x - sx * .88, yTop + sy * wrap * .18);
+      g.bezierCurveTo(x - sx * .68, yTop - sy * wrap * .38, x - sx * .24, yTop - sy * .08, x, yTop + sy * .30);
+      g.bezierCurveTo(x + sx * .24, yTop - sy * .08, x + sx * .68, yTop - sy * wrap * .38, x + sx * .88, yTop + sy * wrap * .18);
+      g.bezierCurveTo(x + sx * 1.06, yTip - sy * .42, x + sx * .58, yTip - sy * .12, x, yTip);
+      g.closePath();
+    };
+
+    // Helper: subtle center drag crease drawn down through milk
+    const drawCrease = (y0, y1, width = .012) => {
+      const cg = g.createLinearGradient(cx, y0, cx, y1);
+      cg.addColorStop(0, 'rgba(130,58,18,0.52)');
+      cg.addColorStop(.55, 'rgba(165,81,26,0.34)');
+      cg.addColorStop(1, 'rgba(165,81,26,0.0)');
+      g.strokeStyle = cg;
+      g.lineWidth = w * width;
+      g.lineCap = 'round';
+      g.beginPath(); g.moveTo(cx, y0); g.lineTo(cx, y1); g.stroke();
+    };
+
+    if (art === 'rosetta') {
+      // Reference-matched layered winged rosetta wrapping edge-to-edge with nested top heart
+      const yTip = cy + R * .74;
+      const layers = [
+        [.88, 1.18, .92, creamMid],
+        [.81, 1.07, .86, cremaMid],
+        [.75, .98, .80, cream],
+        [.67, .86, .74, cremaLite],
+        [.60, .77, .68, cream],
+        [.51, .64, .60, cremaMid],
+        [.44, .56, .54, cream],
+        [.35, .43, .45, cremaLite],
+        [.29, .36, .40, cream],
+      ];
+      for (const [sx, sy, wrap, col] of layers) {
+        wingPath(cx, yTip - (1 - sx) * R * .06, sx * R, sy * R, wrap);
+        g.fillStyle = col; g.fill();
+      }
+      // Subtle curved inner heart lobes tucked at base center
+      heartPath(cx, cy + R * .18, R * .34, R * .40, .20);
+      g.fillStyle = cream; g.fill();
+      g.strokeStyle = 'rgba(148,72,22,0.35)'; g.lineWidth = w * .010; g.stroke();
+      // Fine top crema pocket framing the stacked crown heart
+      heartPath(cx, cy - R * .43, R * .27, R * .29, .24);
+      g.fillStyle = 'rgba(128,54,16,0.65)'; g.fill();
+      // Plump crisp white crown heart right at the top notch
+      heartPath(cx, cy - R * .45, R * .22, R * .24, .26);
+      g.fillStyle = cream; g.fill();
+      drawCrease(cy - R * .26, cy + R * .66, .011);
+    } else if (art === 'tulip') {
+      // 4-tier stacked winged tulip with concentric cream & crema folds
+      const tiers = [
+        {yTip: cy + R * .75, n: 6, sx: .86, sy: .88, step: .075, wrap: .76},
+        {yTip: cy + R * .34, n: 4, sx: .56, sy: .56, step: .075, wrap: .58},
+        {yTip: cy + R * .02, n: 3, sx: .36, sy: .38, step: .075, wrap: .44},
+      ];
+      for (const t of tiers) {
+        for (let i = 0; i < t.n; i++) {
+          const sx = (t.sx - i * t.step) * R;
+          const sy = (t.sy - i * t.step * 1.04) * R;
+          if (sx <= 4 || sy <= 4) continue;
+          wingPath(cx, t.yTip - i * R * .015, sx, sy, t.wrap);
+          g.fillStyle = i % 2 === 0 ? (i === 0 ? creamMid : cream) : (i === 1 ? cremaMid : cremaLite);
+          g.fill();
+        }
+      }
+      heartPath(cx, cy - R * .44, R * .23, R * .26, .28);
+      g.fillStyle = cremaDark; g.fill();
+      heartPath(cx, cy - R * .46, R * .19, R * .21, .28);
+      g.fillStyle = cream; g.fill();
+      drawCrease(cy - R * .32, cy + R * .70, .013);
+    } else if (art === 'heart') {
+      // Multi-ring wrapped milky heart filling the whole cup
+      const rings = [
+        [.82, .94, creamMid],
+        [.75, .86, cremaMid],
+        [.68, .78, cream],
+        [.60, .68, cremaLite],
+        [.53, .60, cream],
+        [.44, .50, cremaMid],
+        [.36, .41, cream],
+        [.26, .30, cremaLite],
+        [.19, .22, cream],
+      ];
+      for (let i = 0; i < rings.length; i++) {
+        const [sx, sy, col] = rings[i];
+        heartPath(cx, cy + R * (.05 + i * .014), sx * R, sy * R, .26 + i * .008);
+        g.fillStyle = col; g.fill();
+      }
+      drawCrease(cy - R * .36, cy + R * .58, .010);
+    } else {
+      // Classic fern rosetta leaf with hugging base wings and small crown heart
+      for (const [sx, sy, wrap, col] of [
+        [.82, .72, .80, creamMid],
+        [.75, .64, .74, cremaMid],
+        [.67, .55, .68, cream],
+        [.58, .46, .62, cremaLite],
+        [.50, .38, .55, cream],
+      ]) {
+        wingPath(cx, cy + R * .74, sx * R, sy * R, wrap);
+        g.fillStyle = col; g.fill();
+      }
+      const pairs = 8;
+      for (let i = 0; i < pairs; i++) {
+        const f = i / (pairs - 1);
+        const y = cy + R * (.38 - f * .74);
+        const len = R * (0.52 - Math.abs(f - .34) * .48) * (1 - f * .18);
+        const thick = R * (.062 - f * .018);
+        const tilt = .42 - f * .22;
+        for (const side of [-1, 1]) {
+          g.save();
+          g.translate(cx + side * R * .025, y);
+          g.rotate(side * (-tilt));
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.quadraticCurveTo(side * len * .45, -thick * 1.45, side * len, -thick * .22);
+          g.quadraticCurveTo(side * len * .55, thick * 1.25, 0, thick * .35);
+          g.closePath();
+          g.fillStyle = i % 2 === 0 ? cream : creamMid;
+          g.fill();
+          g.strokeStyle = 'rgba(160,82,26,0.34)';
+          g.lineWidth = w * .006;
+          g.stroke();
+          g.restore();
+        }
+      }
+      heartPath(cx, cy - R * .52, R * .16, R * .18, .25);
+      g.fillStyle = cream; g.fill();
+      drawCrease(cy - R * .40, cy + R * .66, .014);
+    }
+
+    // Glossy microfoam highlight arcs & tiny natural rim bubbles
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(255,255,255,0.30)';
+    g.lineWidth = w * .010;
+    g.beginPath(); g.arc(cx, cy, R * .88, -2.52, -1.78); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.18)';
+    g.lineWidth = w * .006;
+    g.beginPath(); g.arc(cx, cy, R * .81, .42, .96); g.stroke();
+    for (let i = 0; i < 10; i++) {
+      const a = i * 2.39996 + .4, rr = R * (.86 + (i % 3) * .042);
+      g.fillStyle = i % 2 ? 'rgba(250,240,224,0.32)' : 'rgba(65,24,6,0.28)';
+      g.beginPath(); g.arc(cx + cos(a) * rr, cy + sin(a) * rr, w * (.004 + (i % 3) * .0025), 0, PI * 2); g.fill();
+    }
+    g.restore();
   },
 
   /** Build cached hollow frustum cup VAOs (20-sided, open cavity, rolled lip, curved label, liquid disc). */
@@ -783,11 +987,17 @@ const Bag = {
               g.beginPath(); g.arc(w * .5, h * .5, w * .40, .50, 1.08); g.stroke();
             });
             drawMesh(cache.waterLiquid, waterTex, null, 0, yL, 0, rL, sc, rL, LX, LY, LZ);
+          } else if (!isWater && !isTea && (m.milk === 'steamed' || m.frothed)) {
+            const art = m.art === 'tulip' || m.art === 'heart' || m.art === 'leaf' ? m.art : 'rosetta';
+            const artTex = this.decalTex('latteArt_' + art + 'V2', gl, (g, w, h) => this.drawLatteArt(g, w, h, art), 512);
+            drawMesh(cache.waterLiquid, artTex, null, 0, yL, 0, rL, sc, rL, LX, LY, LZ);
           } else {
-            const liqCol = isTea ? [.64, .43, .24]
-              : m.frothed ? [.76, .64, .50]
+            const liqCol = (typeof Coffee !== 'undefined' && Coffee.drinkColor)
+              ? Coffee.drinkColor(m)
+              : isTea ? [.64, .43, .24]
+              : m.milk === 'plain' ? [.56, .39, .24]
               : type === 'espresso' ? [.22, .10, .05]
-              : [.15, .07, .03];
+              : [.16, .08, .04];
             drawMesh(cache.liquid, null, liqCol, 0, yL, 0, rL, sc, rL, LX, LY, LZ);
           }
         }
@@ -1161,14 +1371,29 @@ const Bag = {
   /** Called by Sprint when a held item drops / is picked back up so story flags stay in sync. */
   dropOut(id) {
     if (id === 'card' && typeof Hostel !== 'undefined' && Hostel.card === 'have') Hostel.card = 'dropped';
-    if (id === 'coffee') { this.coffee = false; if (typeof Folk !== 'undefined' && Folk.errand === 'carry') Folk.errand = 'coffee'; }
+    if (id === 'coffee') {
+      this.savedCoffeeMeta = {...this.coffeeMeta};
+      this.coffee = false;
+      if (typeof Folk !== 'undefined' && Folk.errand === 'carry') Folk.errand = 'coffee';
+    }
     if (id === 'key' && typeof Trap !== 'undefined') Trap.has = false;
     if (id === 'charger' && typeof Trap !== 'undefined') Trap.plugged = false;
     this.drop(id);
   },
   pickBack(id) {
     if (id === 'card' && typeof Hostel !== 'undefined') Hostel.card = 'have';
-    if (id === 'coffee') { this.coffee = true; if (typeof Folk !== 'undefined' && Folk.errand === 'coffee') Folk.errand = 'carry'; }
+    if (id === 'coffee') {
+      const saved = this.savedCoffeeMeta;
+      this.savedCoffeeMeta = null;
+      if (saved) {
+        this.takeCoffee(saved.cupType || 'paper', saved);
+      } else {
+        this.coffee = true;
+        this.take('coffee');
+      }
+      if (typeof Folk !== 'undefined' && Folk.errand === 'coffee') Folk.errand = 'carry';
+      return;
+    }
     if (id === 'key' && typeof Trap !== 'undefined') Trap.has = true;
     if (id === 'charger' && typeof Trap !== 'undefined') Trap.plugged = true;
     this.take(id);

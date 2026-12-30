@@ -966,8 +966,9 @@ const Badminton = {
         const pintu = pl.npcs.find(p => p.id === 'Pintu');
         if (pintu) {
           pl.pintuExiting = true;
-          pl.pintuPhoneT = 1.5;
+          pl.pintuPhoneT = 2.0;
           pintu.badmPhone = true;
+          if (!Folk.now && Talk.badmintonPlay.pintuCall) Folk.say(['Pintu', this.pick(Talk.badmintonPlay.pintuCall)]);
           return;
         }
       }
@@ -1095,7 +1096,7 @@ const Badminton = {
       }
     }
 
-    // Pintu finishes 1 round -> pulls out phone -> quiet cricket exit -> runs to Academic Building
+    // Pintu finishes 1 round -> quietly takes a call -> walks off for cricket while a sideline player steps in
     if (pl.pintuExiting) {
       const pintu = pl.npcs.find(p => p.id === 'Pintu');
       if (pintu) {
@@ -1111,6 +1112,26 @@ const Badminton = {
           pintu.badmPhone = false;
           Folk.say(['Pintu', this.pick(Talk.badmintonPlay.pintuLeave)]);
           this.pintuRun = {p: pintu, wp: 0};
+        }
+        const sub = pl.watchers.find(q => !q.off && !q.leaving && q.id !== 'bs_sit' && q.id !== 'bc1' && q.id !== 'Pintu' && !pl.npcs.includes(q));
+        if (sub && pintu) {
+          sub.queue = false; sub.side = 1;
+          sub.hx = -29.6; sub.hv = 5.6; sub.hh = -PI / 2;
+          sub.x = sub.hx; sub.v = sub.hv; sub.h = sub.hh;
+          sub.y = Own.place.ground(sub.x, sub.v, .2);
+          sub.swing = 0;
+          pl.watchers.splice(pl.watchers.indexOf(sub), 1);
+          if (pl.partner === pintu) pl.partner = sub;
+          const oi = pl.opps.indexOf(pintu);
+          if (oi >= 0) pl.opps[oi] = sub;
+          const ni = pl.npcs.indexOf(pintu);
+          if (ni >= 0) pl.npcs[ni] = sub;
+          pl.withPintu = false; pl.pintuExiting = false; pl.pintuPhoneT = 0;
+          pl.score = [0, 0]; pl.myMisses = 0; pl.badOffered = false;
+          pl.hogStreak = 0; pl.poaches = 0; pl.partnerAnger = 0; pl.partnerSteal = false;
+          pl.shuttle.state = 'held'; pl.shuttle.holder = 'me'; pl.shuttle.trail = [];
+          pl.serverSide = 1;
+          return;
         }
         this.endMatch('pintu');
       }
@@ -2138,7 +2159,7 @@ const Badminton = {
         const toP = this.strayLob.toP;
         this.strayLob = null;
         if (this.ball) this.ball.pause = .35;
-        if (!Folk.with && !Folk.now && w && toP && hypot(w.x - toP.x, w.v - toP.v) < 12) {
+        if (!Folk.with && !Folk.now && w && w.f === 0 && (w.y ?? 0) < 1.0 && !(typeof Volleyball !== 'undefined' && Volleyball.play) && toP && hypot(w.x - toP.x, w.v - toP.v) < 8) {
           const line = this.pick(Talk.badminton.strayThanks);
           if (Answers[line]) Folk.faces(toP, w, 9, [toP.name, line]);
           else Folk.say([toP.name, line]);
@@ -2225,12 +2246,19 @@ const Badminton = {
         if (random() < (isVolley ? .12 : .14)) {
           if (!isVolley) {
             this.rallyCount++;
-            if (this.rallyCount >= 3 && !this.stray && !this.strayLob && Folk.w && Folk.w.f === 0 && hypot(Folk.w.x - this.CX, Folk.w.v - this.CV) < 17) {
-              this.rallyCount = 0;
-              this.stray = {x: -26.4 + random() * 1.3, v: 1.0 + random() * 4.5, y: 0, t: 0};
-              bl.pause = 2.0;
-              if (!Folk.with && !Folk.now && !(typeof Wheel !== 'undefined' && Wheel.on)) Folk.say([h.name, this.pick(Talk.badminton.strayAsk)]);
-              return bl;
+            const pw = Folk.w;
+            const inVolley = typeof Volleyball !== 'undefined' && !!Volleyball.play;
+            const nearSide = pw && pw.f === 0 && (pw.y ?? 0) < 1.0 && !this.play && !inVolley
+              && pw.x > -27.8 && pw.x < -23.2 && pw.v > 0.2 && pw.v < 7.8;
+            if (this.rallyCount >= 3 && !this.stray && !this.strayLob && nearSide) {
+              const sx = -26.4 + random() * 1.3, sv = 1.0 + random() * 4.5;
+              if (hypot(pw.x - sx, pw.v - sv) < 4.5) {
+                this.rallyCount = 0;
+                this.stray = {x: sx, v: sv, y: 0, t: 0};
+                bl.pause = 2.0;
+                if (!Folk.with && !Folk.now && !(typeof Wheel !== 'undefined' && Wheel.on)) Folk.say([h.name, this.pick(Talk.badminton.strayAsk)]);
+                return bl;
+              }
             }
           }
           bl.pause = 1.1 + random() * .9;

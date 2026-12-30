@@ -284,9 +284,9 @@ Before you go home: charger!`,
     const calm = typeof Haunt !== 'undefined' && Haunt.calm;
     const tuliLook = (typeof Folk !== 'undefined' && Folk.CAST?.find(p => p.id === 'Tuli')?.look) || {hair: 'long', skin: '#b87f52', c: '#6b4a8c', c2: '#d8c9e6', wear: 'kurta', she: true, wide: .86};
     const skin = colour(tuliLook.skin || '#b87f52'), sleeve = colour(tuliLook.c || '#6b4a8c');
-    const phase = t < 3.4 ? -1 : t < 9.0 ? 0 : t < 14.8 ? 1 : t < 20.4 ? 2 : t < 24.6 ? 3 : 4;
-    const labels = {'-1': 'Intro', 0: '1. POV · Beans & Grinder', 1: '2. POV · Dose, Tamp & Lock', 2: '3. Cup & Pour', 3: '4. POV · Steam & Milk', 4: 'Finished Cup'};
-    // Smooth eased camera path: Intro (Tuli) -> POV Beans -> POV Portafilter/Tamp -> Tuli + Pour -> POV Steam/xmul -> Outro (Tuli)
+    const phase = t < 3.4 ? -1 : t < 9.0 ? 0 : t < 14.8 ? 1 : t < 20.4 ? 2 : t < 25.0 ? 3 : 4;
+    const labels = {'-1': 'Intro', 0: '1. POV · Beans & Grinder', 1: '2. POV · Dose, Tamp & Lock', 2: '3. Cup & Pour', 3: '4. POV · Milk, Steam & Latte Art', 4: 'Finished Cup'};
+    // Smooth eased camera path: Intro (Tuli) -> POV Beans -> POV Portafilter/Tamp -> Tuli + Pour -> POV xmul/Steam/Art -> Outro (Tuli)
     const keys = [
       [0.0,  -18.92, 1.50, 11.08, -19.58, 1.24, 12.18],
       [2.8,  -19.25, 1.50, 11.24, -19.65, 1.20, 12.26],
@@ -296,9 +296,9 @@ Before you go home: charger!`,
       [14.3, -19.72, 1.44, 11.72, -19.68, 1.04, 12.56],
       [15.4, -19.12, 1.46, 11.34, -19.66, 1.08, 12.48],
       [20.0, -19.18, 1.45, 11.38, -19.62, 1.08, 12.48],
-      [21.1, -19.22, 1.46, 11.74, -19.34, 1.02, 12.66],
-      [24.2, -19.18, 1.46, 11.72, -19.30, 1.03, 12.66],
-      [25.3, -18.95, 1.50, 11.16, -19.52, 1.20, 12.14],
+      [21.0, -19.16, 1.48, 11.70, -19.34, 1.02, 12.66],
+      [24.9, -19.22, 1.46, 11.72, -19.44, 1.03, 12.60],
+      [25.8, -18.95, 1.50, 11.16, -19.52, 1.20, 12.14],
       [28.0, -18.88, 1.52, 11.08, -19.52, 1.22, 12.10],
     ];
     let a = keys[0], b = keys.at(-1), u = 0;
@@ -320,13 +320,15 @@ Before you go home: charger!`,
     const gpx = -19.59, gpv = 12.56;
     const inPovBeans = t >= 3.6 && t < 8.8;
     const inPovPf = t >= 9.2 && t < 14.4;
-    const inPovSteam = t >= 20.7 && t < 24.4;
-    const showBody = !inPovBeans && !inPovPf && !inPovSteam;
+    const inPovSteam = t >= 20.6 && t < 25.4;
+    const outro = t >= 25.6;
+    const showBody = (t < 3.4) || (t >= 15.0 && t < 20.4) || outro;
     const pfLocked = t >= 13.2;
     const mugPlaced = t >= 15.0;
     const pouring = t >= 15.4 && t < 20.4;
-    const steaming = t >= 21.0 && t < 24.3;
-    const outro = t >= 24.7;
+    const pouringMilk = t >= 20.8 && t < 22.3;
+    const steaming = t >= 22.3 && t < 24.1;
+    const pouringArt = t >= 24.1 && t < 25.3;
     return {
       f: 2, x: cx, v: cv, y: cy, h: camH, p: camP, fov: .88,
       who: (r, yBase) => {
@@ -521,12 +523,29 @@ Before you go home: charger!`,
             r.bar(bAt(ty0 + .016), bAt(ty0 + .085), .014, [.36, .20, .12], .022);
           }
         } else if (inPovSteam) {
-          // Right hand holds stainless steel pitcher up beneath the steam wand
-          const wob = calm ? 0 : sin(t * 14) * .004;
-          r.bar(pt(.26, -.24, .22), pt(.10, -.09, .34), .027, sleeve, .023);
-          r.orb(...pt(.08, -.08, .35), .025, .023, skin, .025, camH);
-          r.bar(pt(.04 + wob, -.12, .37), pt(.04 + wob, -.03, .37), .038, [.74, .76, .80], .034);
-          r.bar(pt(.04 + wob, -.036, .37), pt(.04 + wob, -.029, .37), .032, [.95, .94, .90], .032);
+          if (pouringMilk) {
+            // Tilt xmul carton and pour cold milk into the stainless pitcher on counter
+            r.bar(pt(.28, -.20, .20), pt(.14, -.04, .31), .027, sleeve, .023);
+            r.orb(...pt(.12, -.02, .33), .024, .022, skin, .024, camH);
+            r.cube(...pt(.09, .01, .35), .082, .155, .082, camH, [.10, .54, .95]);
+            r.bar([-19.32, by, 12.66], [-19.32, by + .10, 12.66], .038, [.74, .76, .80], .034);
+            r.bar([-19.24, by + .26, 12.62], [-19.32, by + .08, 12.66], .0055, [.96, .95, .91], .0045);
+          } else if (steaming) {
+            // Hold stainless steel pitcher up beneath the steam wand
+            const wob = calm ? 0 : sin(t * 14) * .004;
+            r.bar(pt(.26, -.24, .22), pt(.10, -.09, .34), .027, sleeve, .023);
+            r.orb(...pt(.08, -.08, .35), .025, .023, skin, .025, camH);
+            r.bar(pt(.04 + wob, -.12, .37), pt(.04 + wob, -.03, .37), .038, [.74, .76, .80], .034);
+            r.bar(pt(.04 + wob, -.036, .37), pt(.04 + wob, -.029, .37), .032, [.95, .94, .90], .032);
+          } else if (pouringArt) {
+            // Pour steamed frothy milk into the brewed mug showing white latte art circle/heart!
+            r.bar(pt(.24, -.20, .20), pt(.08, -.05, .32), .027, sleeve, .023);
+            r.orb(...pt(.06, -.03, .33), .024, .022, skin, .024, camH);
+            r.bar(pt(.02, -.02, .36), pt(-.02, .05, .35), .036, [.74, .76, .80], .032);
+            r.bar([gpx + .04, by + .28, gpv - .02], [gpx, by + .19, gpv - .01], .006, [.97, .95, .91], .0045);
+            // White frothy circular art blooming on top of the mug
+            r.bar([gpx, by + .194, gpv - .01], [gpx, by + .198, gpv - .01], .020, [.97, .95, .91], .020);
+          }
         }
         // ---- Full-body Tuli presenting in Intro, Pour (reaching to button), and Outro (holding mug!) ----
         if (showBody) {
@@ -1084,11 +1103,11 @@ Before you go home: charger!`,
     this.chats = {
       pintu: {name: 'Pintu', role: 'Startup Incubation Centre', about: 'Maths, cricket, chai.', status: 'online', online: true, canSend: true, unread: 2, typing: false, pending: null, replyIdx: 0, storyChips: null, cards: null,
         log: [['Pintu', '09:44', 'hi bro everything fine na?'], ['Pintu', '09:45', 'did you eat?'], ['You', '09:50', 'yes, fine'], ['Pintu', '09:52', 'pakka na? tell me if any issue is there'], ['Pintu', '10:12', 'bro I typed git push, still showing red error. can you see once when free?'], ['You', '10:14', 'pull first'], ['Pintu', '10:15', 'some arrows came in the file so I cleaned out the extra lines… wait was that yours?'], ['You', '10:16', 'yeah, my fix from yesterday'], ['Pintu', '10:16', 'arre sorry bro haha'], ['Pintu', '12:58', 'wait for me for lunch, 2 mins finishing call with her. don’t go alone']],
-        chips: ['Checked your portfolio', 'Did pull work?', 'Everything is fine, Pintu'],
+        chips: ['Checked your notebook', 'Did pull work?', 'Everything is fine, Pintu'],
         replies: [
           ['Pakka everything is fine na? Tell me freely if any problem is there.', ['I’m fine, really', 'Back to Docker']],
           ['Wait for me at lunch, don’t go without me okay? Two minutes only.', ['It’s been 20 mins', 'Okay waiting']],
-          ['Oh nice, animations looked smooth on your phone too?', ['Footer says TemplateCraft', 'Looks clean']],
+          ['Pen and paper makes it so much clearer na? I wrote the table names on the side too.', ['Looks neat', 'Keep it safe']],
         ]},
       joy: {name: 'Joy', role: 'Frontend & Snack Patrol', about: 'Biscuits disappear near my desk. Pure coincidence.', status: 'in the pantry', online: true, canSend: true, unread: 1, typing: false, pending: null, replyIdx: 0,
         log: [['Joy', '10:02', 'is it tonight'], ['Joy', '10:02', null], ['Joy', '10:03', 'sorry wrong chat'], ['You', '10:04', 'what’s tonight?'], ['Joy', '10:09', 'cricket'], ['You', '10:09', 'there’s no cricket'], ['Joy', '10:31', null]],
@@ -1213,7 +1232,7 @@ Before you go home: charger!`,
       } else if (c.status === 'last seen 03:24') {
         c.status = 'online';
         c.online = true;
-        c.chips = ['Checked your portfolio', 'Did pull work?', 'Everything is fine, Pintu'];
+        c.chips = ['Checked your notebook', 'Did pull work?', 'Everything is fine, Pintu'];
       }
     } finally {
       this._syncingPintu = false;
@@ -1401,7 +1420,8 @@ Before you go home: charger!`,
     const c = this.ensureChats()[k], s = text.toLowerCase();
     if (k === 'self') return [`You: ${text}`, null];
     if (k === 'pintu') {
-      if (/portfolio|template|site|animat/.test(s)) return ['Arre good you noticed that footer line, I missed it while changing colours. Thanks bro!', ['No worries', 'Looks neat']];
+      if (/otp|code|login|table/.test(s)) return ['Someone called saying SMS didn’t come so I read it out from the table. Two seconds and sorted bro.', ['Don’t read OTPs', 'Okay…']];
+      if (/portfolio|template|site|animat/.test(s)) return ['Nothing like that bro, just doing my work quietly.', ['Okay', 'Good']];
       if (/password|1234|gitea|git|commit|merge|conflict|docker|pull|push/.test(s)) return ['Still showing red text on my terminal yaar. When you get one minute come see my screen na?', ['Try git add first', 'Coming in a bit']];
       if (/lunch|call|wait|alone|gf/.test(s)) return ['Two minutes bro promise, don’t go without me okay?', ['Hurry up', 'I’m hungry']];
       if (/fine|ok|okay|leave|go away|stop/.test(s)) return ['Okay okay bro, but you are pakka fine na? Tell me freely if anything.', ['Yes, really', 'I’m working']];

@@ -37,7 +37,6 @@ const Web = {
     ['page/coffee', 'How to Actually Use the 3rd-Floor Espresso Machine | Xlog', 'Beans first, grinder smoke, tamp flat, lock 45°, 9-bar shot and steam wand. Plus which cups shatter.', 'coffee espresso xlog guide blog recipe beans xtarbuks xestle xontinental grinder portafilter tamper steam wand pantry boss'],
     ['page/cricket', 'How to survive Pintu’s 5 PM cricket', 'A four-step guide. Step 1: do not become the stump.', 'cricket pintu lawn stump rules survive fun'],
     ['gitea/pintu/smartqrnav', 'pintu / smartqrnav — Gitea', 'A navigation system based on QR. Self-hosted campus Git server (git.xielitagt.in).', 'git gitea git.xielitagt.in xielitagt smartqrnav repo repository code commits docker'],
-    ['page/portfolio', 'Pintu — Developer Portfolio', 'Projects, skills, and Lorem ipsum dolor sit amet.', 'pintu portfolio website template developer projects resume'],
     ['page/smartqrnav', 'SmartQrNav | a guide that talks', 'A startup project from the NGIN group. Two people mainly developed it. Names on request. Requests are not answered.', 'smartqrnav developer who made ngin startup app names'],
     ['page/jacket', 'How to get wax out of a blue jacket', 'Step 1: ask yourself whose jacket it is.', 'jacket blue wax candle how to clean'],
     ['page/leave', 'how to resign so that they really let you go – Xoogle Answers', 'Top answer: “Do it by phone. From far away. In daylight.”', 'leave resign quit job letter how to go home'],
@@ -163,13 +162,17 @@ class Browser {
       this.go('gitea/' + (sub || 'pintu/smartqrnav'));
       return;
     }
+    if (/^punit\.click(\/.*)?$/.test(s)) {
+      this.go('punit');
+      return;
+    }
     if (/^(xoogle|xoutube|xocial|xikipedia)(\.\w+)*\/?$/.test(s)) this.go(s.split(/[./]/)[0]);
     else this.go('xoogle/' + q);
   }
   back() { if (this.log.length > 1) { this.log.pop(); this.show(this.log.at(-1)); } else this.on.leave?.(); }
   go(at) { this.log.push(at); if (this.log.length > 40) this.log.shift(); this.show(at); }
   show(at) {
-    const i = at.indexOf('/'), site = i < 0 ? at : at.slice(0, i), rest = i < 0 ? '' : at.slice(i + 1), f = this['at_' + site]; this.at = at; Desk.stopVideo(this); this.page.replaceChildren(...[f ? f.call(this, rest) : this.at_xoogle(at)].flat(9).filter(Boolean)); this.page.scrollTop = 0; this.bar.value = {xoogle: rest ? rest : '', gitea: `https://git.xielitagt.in/${rest || 'pintu/smartqrnav'}`, news: `eveninglamp.example/${rest}`, xikipedia: `xikipedia.example/${rest.replace(/ /g, '_')}`, xoutube: `xoutube.example/${rest}`, xocial: `xocial.example/${rest}`, page: `${rest}.example`}[site] ?? at; this.box.dataset.site = site;
+    const i = at.indexOf('/'), site = i < 0 ? at : at.slice(0, i), rest = i < 0 ? '' : at.slice(i + 1), f = this['at_' + site]; this.at = at; Desk.stopVideo(this); this.page.replaceChildren(...[f ? f.call(this, rest) : this.at_xoogle(at)].flat(9).filter(Boolean)); this.page.scrollTop = 0; this.bar.value = {xoogle: rest ? rest : '', punit: 'https://punit.click', gitea: `https://git.xielitagt.in/${rest || 'pintu/smartqrnav'}`, news: `eveninglamp.example/${rest}`, xikipedia: `xikipedia.example/${rest.replace(/ /g, '_')}`, xoutube: `xoutube.example/${rest}`, xocial: `xocial.example/${rest}`, page: `${rest}.example`}[site] ?? at; this.box.dataset.site = site;
   }
   logo(big) { return h_('div', {class: 'xoogle' + (big ? ' big' : '')}, ...[...'Xoogle'].map((c, i) => h_('span', {style: `color:${['#3f7fe0', '#d8483a', '#e2a92a', '#3f7fe0', '#3c9b55', '#d8483a'][i]}`}, c))); }
   field(v = '') { const i = h_('input', {'aria-label': 'Search', placeholder: 'Search the web', autocomplete: 'off'}); i.value = v; const f = h_('form', {class: 'field'}, icon('search'), i); f.onsubmit = e => { e.preventDefault(); this.search(i.value); }; return f; }
@@ -328,5 +331,144 @@ class Browser {
     }
     return [topbar, head, tabs, h_('div', {class: 'gt-wrap'}, main)];
   }
-  at_page(k) { return {canteen: () => h_('article', {class: 'text'}, h_('h1', {}, 'XIELIT Canteen Unofficial Review'), h_('p', {}, 'Samosas: 9/10 when fresh, 4/10 after Dipu leaves one in his bag. Tea: surprisingly good after 4 PM.'), h_('p', {}, 'Biscuits: currently monopolised by Joy. Please guard your desk.'), h_('p', {}, 'First-floor pantry coffee: technically free, spiritually expensive.')), coffee: () => h_('article', {class: 'text'}, h_('h1', {}, 'Xlog · How to Actually Use the 3rd-Floor Espresso Machine'), h_('p', {class: 'dim'}, 'Posted by Tuli · Executive Pantry Notes · 3 min read'), Desk.photo('coffee'), h_('h2', {}, '1. Start with the beans'), h_('p', {}, 'Never touch a cup first. On the left marble counter sit three roast pouches: Xtarbuks (dark punch), Xestle (smooth steady blend), and Xontinental (bold all-rounder). Aim at a bag to scoop whole beans.'), h_('h2', {}, '2. Grind fresh'), h_('p', {}, 'Pour the scoop into the grinder hopper and start grinding. The housing vibrates and releases light roast smoke while the burrs crush the beans fine.'), h_('h2', {}, '3. Dose, tamp, and lock 45°'), h_('p', {}, 'Lift the chrome portafilter from the mat, hold it under the grinder chute to catch fresh grounds, set it back, and press down flat with the wooden tamper. Lift it again and twist-lock it 45° into the left group head.'), h_('h2', {}, '4. Optional flush, then choose a cup and pull'), h_('p', {}, 'Press the Shot Button once with no cup under the spout for a quick preheat flush. Then pick a physical cup on the right: Espresso Cup (porcelain), Coffee Mug (ceramic), or Takeaway Cup (paper with lid). Hit the Shot Button to watch the 9-bar dial climb and twin honey-brown streams pour with steam.'), h_('h2', {}, '5. Steam wand and spent puck'), h_('p', {}, 'Tap the steam wand on the right to purge condensation or froth milk in the steel pitcher with billowing steam. When you pick up your drink, knock the spent puck out of the group head for the next person.'), h_('h2', {}, 'Warning: gravity hates porcelain'), h_('p', {}, 'If you sprint and stumble while carrying the ceramic Mug or porcelain Espresso Cup, it shatters into floor shards. Carry the Takeaway Cup if you are running late.'), h_('p', {}, 'Prefer watching it done? ', h_('a', {go: 'xoutube/coffee', href: '#', onclick: 'return false'}, 'Watch the Xoutube demo from the 3rd-floor pantry.')), h_('p', {class: 'dim'}, 'P.S. Do not drink anything that is already steaming on that counter after 03:03.')), cricket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to survive Pintu’s 5 PM cricket'), h_('p', {}, '1. Do not make eye contact at 16:55.'), h_('p', {}, '2. Never agree to be the stump. You will be the stump twice.'), h_('p', {}, '3. If the ball hits the solar lamp, blame physics.'), h_('p', {}, '4. The black dog is already on the team. His name is Hey.')), portfolio: () => h_('article', {class: 'text'}, h_('h1', {}, 'Pintu — Developer Portfolio'), h_('h2', {}, 'About Me'), h_('p', {}, 'Passionate problem solver building clean web and mobile solutions. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.'), h_('h2', {}, 'Featured Project'), h_('p', {}, h_('b', {}, 'SmartQrNav — Campus Navigation. '), 'Worked on routing logic and graph math for indoor navigation.'), h_('h2', {}, 'Contact'), h_('p', {}, 'Email: hello@example.com  |  Git: ', h_('a', {go: 'gitea/pintu/smartqrnav', href: '#', onclick: 'return false'}, 'git.xielitagt.in/pintu/smartqrnav')), h_('p', {class: 'dim'}, '© 2023 TemplateCraft — Replace this text with your name')), smartqrnav: () => h_('article', {class: 'text'}, h_('h1', {}, 'SmartQrNav'), h_('p', {}, 'A guide that talks. You hold the phone, it tells you where to go. For everybody, and first of all for people who can’t see.'), h_('p', {}, 'A startup project from the NGIN group. Two people mainly developed it.'), h_('h2', {}, 'Questions'), h_('p', {}, h_('b', {}, 'Who are they? '), 'Sorry, we can’t disclose that.'), h_('p', {}, h_('b', {}, 'Why does the detector find people in empty rooms? '), 'It is a prototype.'), h_('p', {}, h_('b', {}, 'Is it a prototype? '), 'No.')), jacket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to get wax out of a blue jacket'), h_('p', {}, 'Step 1: ask yourself whose jacket it is.'), h_('p', {}, 'Step 2: brown paper and a warm iron.'), h_('p', {}, 'Step 3: if there is a name in the collar, and it is yours, stop here and leave the building.')), leave: () => h_('article', {class: 'text'}, h_('h1', {}, 'how to resign so that they really let you go'), this.talk([['asker', 'they say “of course” and then nothing happens. third time now'], ['best answer', 'Do it by phone. From far away. In daylight.'], ['asker', 'they asked me to stay for one photo'], ['best answer', 'are you still there?'], ['best answer', 'hello?']]))}[k]?.() || this.at_xoogle(k); }
+  /** Strictly hidden Easter egg: only opens if the player types "punit.click" directly into the address bar. */
+  at_punit() {
+
+    const css = `
+      .pc-wrap{min-height:100%;background:#ffffff;background-image:linear-gradient(#eef3fa 1px,transparent 1px),linear-gradient(90deg,#eef3fa 1px,transparent 1px);background-size:28px 28px;color:#111;font:14px/1.45 "Comic Sans MS","Segoe UI",Hind,sans-serif;position:relative;overflow-x:hidden}
+      .pc-load{position:absolute;inset:0;z-index:9;background:#fff;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;transition:opacity .45s}
+      .pc-load.gone{opacity:0;pointer-events:none}
+      .pc-spin{width:54px;height:54px;border-radius:50%;border:6px solid #eee;border-top-color:#ff3366;border-right-color:#33aaff;animation:pcSpin .75s linear infinite}
+      @keyframes pcSpin{to{transform:rotate(360deg)}}
+      .pc-rain-bar{height:8px;background:linear-gradient(90deg,#ff2e2e,#ff9900,#ffe100,#1fd15a,#1e90ff,#9b30ff,#ff2e2e)}
+      .pc-nav{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 14px;background:#fff8dc;border-bottom:3px solid #1e90ff;font-size:12px;font-weight:700}
+      .pc-nav span{padding:3px 7px;background:#fff;border:1px solid #999;cursor:default}
+      .pc-nav .pc-cv{margin-left:auto;background:#1e90ff;color:#fff;border:2px solid #000;box-shadow:3px 3px 0 #ff2e2e;transform:rotate(1.6deg)}
+      .pc-marq{background:#111;color:#ffee44;font:700 11.5px/1.9 monospace;letter-spacing:.08em;text-align:center;border-bottom:2px dashed #ff44aa}
+      .pc-in{max-width:860px;margin:0 auto;padding:18px 14px 36px;display:grid;gap:20px}
+      .pc-ai{margin:0 0 -10px;padding:5px 10px;background:#fff3cd;border:1px dashed #b58900;color:#6e5200;font:italic 12px/1.3 "Segoe UI",sans-serif;width:fit-content}
+      .pc-hero{display:grid;grid-template-columns:255px 1fr;gap:20px;align-items:center;background:#fff;border:3px solid #111;box-shadow:7px 7px 0 #1e90ff;padding:18px 18px 22px;position:relative}
+      @media(max-width:620px){.pc-hero{grid-template-columns:1fr}}
+      .pc-pic-box{position:relative;transform:rotate(-2.2deg);border:4px solid #111;background:#fffae6;padding:6px;box-shadow:5px 5px 0 #ff3366}
+      .pc-pic-box canvas.shot{display:block;width:100%;height:210px;object-fit:cover;background:#d8e6f5}
+      .pc-cap{font-size:10.5px;text-align:center;margin-top:4px;font-weight:700;color:#333}
+      .pc-stk{position:absolute;padding:3px 8px;font:800 10px/1.2 "Segoe UI",sans-serif;border:2px solid #000;box-shadow:2px 2px 0 #000;white-space:nowrap;z-index:2}
+      .pc-stk.a{top:-12px;left:-10px;background:#ffe100;color:#000;transform:rotate(-8deg)}
+      .pc-stk.b{bottom:-10px;right:-16px;background:#22c55e;color:#fff;transform:rotate(6deg)}
+      .pc-stk.c{top:10px;right:-18px;background:#ff2e63;color:#fff;transform:rotate(11deg)}
+      .pc-rainbow{margin:6px 0 8px;font:900 clamp(24px,3.6vw,38px)/1.03 Impact,"Arial Black","Segoe UI",sans-serif;letter-spacing:.01em;background:linear-gradient(90deg,#ff2222,#ff8800,#d8b800,#17b852,#1e7eff,#8f28ff);-webkit-background-clip:text;background-clip:text;color:transparent;transform:rotate(-.8deg);display:inline-block}
+      .pc-hero p{margin:6px 0 0;color:#222;font-size:13.5px}
+      .pc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+      .pc-stat{border:2px solid #111;padding:8px 6px;text-align:center;background:#fefefe}
+      .pc-stat:nth-child(2){transform:translateY(5px) rotate(1deg);background:#fff4f4}
+      .pc-stat:nth-child(3){transform:translateY(-3px) rotate(-1deg);background:#f2f8ff}
+      .pc-stat b{display:block;font:900 20px/1.05 "Segoe UI",sans-serif;color:#1e56d9}
+      .pc-stat small{font:700 9.5px/1.2 "Segoe UI",sans-serif;color:#444}
+      .pc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px;align-items:start}
+      .pc-card{background:#fff;border:2.5px solid #111;box-shadow:5px 5px 0 #9b30ff;padding:10px;display:grid;gap:6px}
+      .pc-card:nth-child(2){transform:rotate(1.1deg);box-shadow:5px 5px 0 #1fd15a}
+      .pc-card:nth-child(3){transform:rotate(-.9deg);box-shadow:5px 5px 0 #ff8800}
+      .pc-card canvas.shot{display:block;width:100%;height:132px;object-fit:fill;border:2px solid #333;background:#d8e6f5}
+      .pc-broken-img{height:112px;border:2px dashed #999;background:#f4f4f4;display:grid;place-content:center;justify-items:center;gap:4px;font:11px monospace;color:#666}
+      .pc-broken-img b{display:inline-grid;place-items:center;width:24px;height:24px;border:2px solid #c00;color:#c00;background:#fff;font:900 14px/1 sans-serif}
+      .pc-card h3{margin:0;font:800 15px/1.2 "Segoe UI",sans-serif;color:#111}
+      .pc-card p{margin:0;font-size:12.5px;color:#333}
+      .pc-tags{display:flex;flex-wrap:wrap;gap:4px;margin:2px -12px 0 0}
+      .pc-tags span{font:700 10px/1.4 monospace;padding:2px 6px;background:#111;color:#ffee44;border-radius:3px}
+      .pc-skbox{background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #ff8800;padding:14px 16px;overflow:visible}
+      .pc-skbox h2{margin:0 0 10px;font:900 18px/1 "Arial Black",sans-serif;color:#1e56d9;text-transform:uppercase}
+      .pc-sk{display:grid;gap:10px}
+      .pc-row b{display:block;font:700 12.5px/1.2 monospace;color:#111;margin-bottom:2px}
+      .pc-track{height:12px;border:2px solid #111;background:#eee;overflow:visible}
+      .pc-track i{display:block;height:100%}
+      .pc-contact{background:#e9f4ff;border:2.5px solid #1e56d9;padding:12px 14px;display:flex;flex-wrap:wrap;gap:14px 26px;font-size:12.5px}
+      .pc-foot{border-top:3px solid #111;background:#222;color:#eee;padding:13px 16px;font:12px/1.4 "Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+      .pc-foot em{color:#9fd8ff;font-style:normal}
+    `;
+    const skill = (lbl, pct, col) => h_('div', {class: 'pc-row'},
+      h_('b', {}, lbl + pct + '%'),
+      h_('div', {class: 'pc-track'}, h_('i', {style: `width:${pct}%;background:${col}`})),
+    );
+    const load = h_('div', {class: 'pc-load'},
+      h_('div', {class: 'pc-spin'}),
+      h_('small', {}, 'LOADING PORTFOLIO.HTML (99.4%) — DO NOT CLOSE TAB'),
+    );
+    setTimeout(() => load.classList.add('gone'), 1050);
+
+    return h_('div', {class: 'pc-wrap'},
+      h_('style', {}, css),
+      load,
+      h_('div', {class: 'pc-rain-bar'}),
+      h_('div', {class: 'pc-nav'},
+        h_('span', {}, '🏠 HOME'),
+        h_('span', {}, 'ABOUT'),
+        h_('span', {}, 'MY WORKS'),
+        h_('span', {}, 'CONTACT ME'),
+        h_('span', {class: 'pc-cv'}, 'Download_Resume_FINAL_2(1).pdf'),
+      ),
+      h_('div', {class: 'pc-marq'}, '★ ONLINE NOW • CALL FOR SOURCE CODE LINK • BEST VIEWED ON LIGHT MODE ★'),
+      h_('div', {class: 'pc-in'},
+        h_('p', {class: 'pc-ai'}, 'Sure! Here is a catchy rainbow hero section tailored for your personal developer portfolio:'),
+        h_('section', {class: 'pc-hero'},
+          h_('div', {class: 'pc-pic-box'},
+            h_('span', {class: 'pc-stk a'}, '🏆 1ST PRIZE WINNER'),
+            h_('span', {class: 'pc-stk b'}, '✓ 100% VERIFIED'),
+            h_('span', {class: 'pc-stk c'}, 'PHP GURU'),
+            typeof Desk !== 'undefined' && Desk.photo ? Desk.photo('x_oc_stage') : null,
+            h_('div', {class: 'pc-cap'}, 'Receiving 1st prize on stage (real photo)'),
+          ),
+          h_('div', {},
+            h_('div', {class: 'pc-rainbow'}, 'WELCOME TO PINTU’S OFFICIAL WEBSITE!!'),
+            h_('p', {}, 'Dedicated logic thinker crafting high-impact web portals, end-to-end backend ecosystems, and award-winning digital solutions in bright crisp light mode.'),
+            h_('div', {class: 'pc-stats'},
+              h_('div', {class: 'pc-stat'}, h_('b', {}, '12+'), h_('small', {}, 'EVENTS & TALKS')),
+              h_('div', {class: 'pc-stat'}, h_('b', {style: 'color:#e11d48'}, '6+'), h_('small', {}, 'PORTALS MADE')),
+              h_('div', {class: 'pc-stat'}, h_('b', {style: 'color:#15803d'}, '99.9%'), h_('small', {}, 'WORKS ON MY PC')),
+            ),
+          ),
+        ),
+        h_('section', {class: 'pc-grid'},
+          h_('article', {class: 'pc-card'},
+            typeof Desk !== 'undefined' && Desk.photo ? Desk.photo('gate') : null,
+            h_('h3', {}, 'Campus Roll Call Portal'),
+            h_('p', {}, 'Built end-to-end attendance portal with daily logs, neat database columns, and clean reports.'),
+            h_('div', {class: 'pc-tags'}, h_('span', {}, '#DJANGO'), h_('span', {}, '#SOLO_BUILD'), h_('span', {}, '#NO_ERRORS')),
+          ),
+          h_('article', {class: 'pc-card'},
+            typeof Desk !== 'undefined' && Desk.photo ? Desk.photo('x_oc_stall') : null,
+            h_('h3', {}, 'Open Source Club Portal'),
+            h_('p', {}, '1st prize Python web portal. Not uploaded online — call me for zip folder after approval.'),
+            h_('div', {class: 'pc-tags'}, h_('span', {}, '#OPEN_SOURCE_CLUB'), h_('span', {}, '#PYTHON'), h_('span', {}, '#PATENT_SOON')),
+          ),
+          h_('article', {class: 'pc-card'},
+            h_('div', {class: 'pc-broken-img'}, h_('b', {}, '×'), h_('span', {}, 'prize_final_v2_REAL.jpg')),
+            h_('h3', {}, 'Smart Login Helper'),
+            h_('p', {}, 'Instant back-office OTP lookup whenever SMS takes too long to reach the phone.'),
+            h_('div', {class: 'pc-tags'}, h_('span', {}, '#CORE_PHP'), h_('span', {}, '#OTP_READY'), h_('span', {}, '#SECURE_99%')),
+          ),
+        ),
+        h_('section', {class: 'pc-skbox'},
+          h_('h2', {}, 'My Skills (Self Rated)'),
+          h_('div', {class: 'pc-sk'},
+            skill('Core PHP', 94, '#16a34a'),
+            skill('MySQL Tables', 91, '#0284c7'),
+            skill('Python & Django', 86, '#7c3aed'),
+            skill('Git & Branching', 97, '#e11d48'),
+            skill('Poster / Banner Design', 106, '#f59e0b'),
+          ),
+        ),
+        h_('section', {class: 'pc-contact'},
+          h_('div', {}, h_('b', {}, 'DESK: '), 'Startup Room, Ground Floor'),
+          h_('div', {}, h_('b', {}, 'EMAIL: '), 'pintu@xielit.example'),
+          h_('div', {}, h_('b', {}, 'HOURS: '), 'Daytime only (no late nights)'),
+        ),
+      ),
+      h_('div', {class: 'pc-rain-bar'}),
+      h_('footer', {class: 'pc-foot'},
+        h_('span', {}, '© 2026 Pintu. All Rights Reserved.'),
+        h_('em', {}, 'Certainly! Here is a clean responsive footer styled with Glassmorphism v4.'),
+      ),
+    );
+  }
+  at_page(k) { return {canteen: () => h_('article', {class: 'text'}, h_('h1', {}, 'XIELIT Canteen Unofficial Review'), h_('p', {}, 'Samosas: 9/10 when fresh, 4/10 after Dipu leaves one in his bag. Tea: surprisingly good after 4 PM.'), h_('p', {}, 'Biscuits: currently monopolised by Joy. Please guard your desk.'), h_('p', {}, 'First-floor pantry coffee: technically free, spiritually expensive.')), coffee: () => h_('article', {class: 'text'}, h_('h1', {}, 'Xlog · How to Actually Use the 3rd-Floor Espresso Machine'), h_('p', {class: 'dim'}, 'Posted by Tuli · Executive Pantry Notes · 3 min read'), Desk.photo('coffee'), h_('h2', {}, '1. Start with the beans'), h_('p', {}, 'Never touch a cup first. On the left marble counter sit three roast pouches: Xtarbuks (dark punch), Xestle (smooth steady blend), and Xontinental (bold all-rounder). Aim at a bag to scoop whole beans.'), h_('h2', {}, '2. Grind fresh'), h_('p', {}, 'Pour the scoop into the grinder hopper and start grinding. The housing vibrates and releases light roast smoke while the burrs crush the beans fine.'), h_('h2', {}, '3. Dose, tamp, and lock 45°'), h_('p', {}, 'Lift the chrome portafilter from the mat, hold it under the grinder chute to catch fresh grounds, set it back, and press down flat with the wooden tamper. Lift it again and twist-lock it 45° into the left group head.'), h_('h2', {}, '4. Optional flush, then choose a cup and pull'), h_('p', {}, 'Press the Shot Button once with no cup under the spout for a quick preheat flush. Then pick a physical cup on the right: Espresso Cup (porcelain), Coffee Mug (ceramic), or Takeaway Cup (paper with lid). Hit the Shot Button to watch the 9-bar dial climb and twin honey-brown streams pour with steam.'), h_('h2', {}, '5. Steam wand and spent puck'), h_('p', {}, 'Tap the steam wand on the right to purge condensation or froth milk in the steel pitcher with billowing steam. When you pick up your drink, knock the spent puck out of the group head for the next person.'), h_('h2', {}, 'Warning: gravity hates porcelain'), h_('p', {}, 'If you sprint and stumble while carrying the ceramic Mug or porcelain Espresso Cup, it shatters into floor shards. Carry the Takeaway Cup if you are running late.'), h_('p', {}, 'Prefer watching it done? ', h_('a', {go: 'xoutube/coffee', href: '#', onclick: 'return false'}, 'Watch the Xoutube demo from the 3rd-floor pantry.')), h_('p', {class: 'dim'}, 'P.S. Do not drink anything that is already steaming on that counter after 03:03.')), cricket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to survive Pintu’s 5 PM cricket'), h_('p', {}, '1. Do not make eye contact at 16:55.'), h_('p', {}, '2. Never agree to be the stump. You will be the stump twice.'), h_('p', {}, '3. If the ball hits the solar lamp, blame physics.'), h_('p', {}, '4. The black dog is already on the team. His name is Hey.')), smartqrnav: () => h_('article', {class: 'text'}, h_('h1', {}, 'SmartQrNav'), h_('p', {}, 'A guide that talks. You hold the phone, it tells you where to go. For everybody, and first of all for people who can’t see.'), h_('p', {}, 'A startup project from the NGIN group. Two people mainly developed it.'), h_('h2', {}, 'Questions'), h_('p', {}, h_('b', {}, 'Who are they? '), 'Sorry, we can’t disclose that.'), h_('p', {}, h_('b', {}, 'Why does the detector find people in empty rooms? '), 'It is a prototype.'), h_('p', {}, h_('b', {}, 'Is it a prototype? '), 'No.')), jacket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to get wax out of a blue jacket'), h_('p', {}, 'Step 1: ask yourself whose jacket it is.'), h_('p', {}, 'Step 2: brown paper and a warm iron.'), h_('p', {}, 'Step 3: if there is a name in the collar, and it is yours, stop here and leave the building.')), leave: () => h_('article', {class: 'text'}, h_('h1', {}, 'how to resign so that they really let you go'), this.talk([['asker', 'they say “of course” and then nothing happens. third time now'], ['best answer', 'Do it by phone. From far away. In daylight.'], ['asker', 'they asked me to stay for one photo'], ['best answer', 'are you still there?'], ['best answer', 'hello?']]))}[k]?.() || this.at_xoogle(k); }
 }

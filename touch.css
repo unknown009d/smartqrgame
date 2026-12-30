@@ -7,6 +7,7 @@
 }
 .touch dl::before{content:"Joystick: walk; pull it far out to hurry. Drag anywhere else to look around. The hand opens, takes and hides. Tap the app’s phone to bring it up, tap beside it to put it back. With it up you can turn it round: its volume keys and power button work."}.touch.tilts dl::before{content:"Joystick: walk; pull it far out to hurry. Turn your phone to look around, or drag anywhere on the picture. The hand opens, takes and hides. Tap the app’s phone to bring it up, tap beside it to put it back. With it up you can turn it round: its volume keys and power button work."}.touch dl div{display:none!important}
 .touch :is(kbd){display:none}
+.touch #wheel kbd{display:none!important}
 .touch:not(.title){position:fixed;inset:0;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .touch:not(.title) #pause-button{display:grid}.touch button{touch-action:manipulation}
 /* The app's phone: always drawn at one size, then made larger or smaller, words and all */
@@ -56,5 +57,31 @@ body:not(.raised) :is(#lower,#turn),.touch:is(.away,.phonedead) #mic,.hiding :is
 .touch:has(#book:not([hidden])) :is(#lamp,#stick,#deck){display:none!important}
 .touch.touring.raised:not(.wide) #right{bottom:12px!important}
 /* On the whole screen: clear of the camera's hole and the round corners */
-.touch:not(.title) :is(#pause-button,#quiet,#pocket,#mapCard,#story,#keys,#walkbar){margin-top:env(safe-area-inset-top)}.touch.wide:not(.title):not(.bigmap) :is(#pause-button,#mapCard){margin-left:env(safe-area-inset-left)}.touch.wide:not(.title) :is(#quiet,#pocket){margin-right:env(safe-area-inset-right)}
+.touch:not(.title) #pause-button{left:20px;top:20px}
+.touch:not(.title) #quiet{right:72px;top:20px}
+.touch:not(.title) #pocket{right:20px;top:20px}
+.touch:not(.title) #bag-btn{right:124px;top:20px}
+.touch:not(.title) #goal{left:74px;top:20px;max-width:calc(100vw - 200px)}
+.touch:not(.title):has(#bag-btn:not([hidden])) #goal{max-width:calc(100vw - 252px)}
+.touch.pintu-taken:not(.title) #goal{max-width:calc(100vw - 98px)}
+.touch.pintu-taken:not(.title):has(#bag-btn:not([hidden])) #goal{max-width:calc(100vw - 196px)}
+.touch:not(.title) :is(#pause-button,#quiet,#pocket,#bag-btn,#goal,#mapCard,#story,#keys,#walkbar){margin-top:env(safe-area-inset-top)}
+.touch.wide:not(.title):not(.bigmap) :is(#pause-button,#mapCard){margin-left:env(safe-area-inset-left)}
+.touch.wide:not(.title):not(.bigmap) #goal{left:calc(74px + env(safe-area-inset-left));max-width:calc(100vw - 200px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+.touch.wide:not(.title):not(.bigmap):has(#bag-btn:not([hidden])) #goal{max-width:calc(100vw - 252px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+.touch.wide:not(.title) :is(#quiet,#pocket,#bag-btn){margin-right:env(safe-area-inset-right)}
 body:not(.trapped) #behind,.hiding #behind{display:none!important}
+#phone-peek{display:none}
+.touch.hiding:not(.raised):not(.away):not(.phonedead):not(.pintu-taken) #phone-peek{display:grid}
+/* Keep touch movement controls above cinematic bars when playable; hide during locked cutscenes or talking */
+.touch:is(.cinema-soft,.cinema):not(.cinema-lock) :is(#stick,#deck){z-index:17}
+.touch.cinema-soft:not(.cinema-lock):not(.title,.touring) #stick{bottom:9.5vh}
+.touch.cinema-soft:not(.cinema-lock):not(.title,.touring) #deck{bottom:calc(var(--sh) + 30px + 9.5vh)}
+.touch.cinema-soft.wide:not(.cinema-lock):not(.title,.touring) #deck{bottom:calc(18px + 9.5vh)!important}
+.touch.cinema-soft.away:not(.cinema-lock):not(.title,.touring) #deck{bottom:calc(36px + 9.5vh)}
+.touch.cinema:not(.cinema-lock):not(.title,.touring) #stick{bottom:11.5vh}
+.touch.cinema:not(.cinema-lock):not(.title,.touring) #deck{bottom:calc(var(--sh) + 30px + 11.5vh)}
+.touch.cinema.wide:not(.cinema-lock):not(.title,.touring) #deck{bottom:calc(18px + 11.5vh)!important}
+.touch.cinema.away:not(.cinema-lock):not(.title,.touring) #deck{bottom:calc(36px + 11.5vh)}
+.touch.cinema-lock :is(#stick,#deck){display:none!important}
+.touch:is(.cinema,.cinema-soft,.talking) #deck :is(#sweep,#behind){display:none!important}
