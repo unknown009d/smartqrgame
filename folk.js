@@ -412,7 +412,7 @@ const Folk = {
     if (p.dirGone) return '';
     if (p.dirLeave) return 'dirBoard';
     if (p.id === 'Pintu' && this.pintuBlind()) {
-      let q = ''; for (const [t, k] of [[0, ''], [540, 'lobbyA'], [565, 'ne'], [750, 'lobbyA'], [840, 'porch'], [960, 'ne'], [1040, 'desk'], [1085, '']]) if (t <= m) q = k;
+      let q = ''; for (const [t, k] of [[0, ''], [540, 'porch'], [1040, 'desk'], [1085, '']]) if (t <= m) q = k;
       return q;
     }
     if (p.id === 'Pintu' && !this.pintuBlind() && typeof Ponit !== 'undefined' && Ponit.cricketSpot && Ponit.cricketGone && m >= Ponit.cricketAt && m < 995) {
@@ -614,9 +614,75 @@ const Folk = {
     p.end = {x: nx, v: nv, y: Own.place.ground(nx, nv, .1), f: 0, h: nh * RAD, sit: false, off: false, k: 'sweep0'};
     return false;
   },
+  BLIND_PINTU_SPOTS: [
+    [-3.0, -9.0, 100, 'Keep straight. Main entrance ahead.'],
+    [2.3, 4.2, 40, 'Admin lobby. Pillar on your right.'],
+    [3.1, 4.9, -80, 'Clear ahead. Ten metres.'],
+    [4.8, 8.9, -75, 'Turn left in three steps. Library ahead.'],
+    [-5.7, 9.3, 95, 'Keep straight. Reception ahead.'],
+  ],
+  moveBlindPintu(p, dt, w) {
+    if (p.sit || p.at !== 'porch') return false;
+    if (this.with?.g.includes(p)) {
+      p.bpScanK = max(0, (p.bpScanK || 0) - dt * 3);
+      p.go += -p.go * min(1, dt * 7);
+      if (w) p.h = ang(p.h + cl(ang(atan2(w.x - p.x, w.v - p.v) - p.h), -4.5 * dt, 4.5 * dt));
+      return true;
+    }
+    if (p.path || p.job || p.legs?.length) {
+      p.bpScanK = max(0, (p.bpScanK || 0) - dt * 3);
+      if (p.go > .08 && w && w.f === 0 && hypot(w.x - p.x, w.v - p.v) < 9 && Voice.on && !App.quietly && Voice.ctx?.state === 'running') {
+        const half = floor(p.gait / .72);
+        if (p.bpTapHalf !== half) {
+          p.bpTapHalf = half;
+          const c = Voice.ctx, now = c.currentTime, o = c.createOscillator(), g = c.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(1450 + random() * 250, now); o.frequency.exponentialRampToValueAtTime(620, now + .025);
+          const v = .018 * cl(1 - hypot(w.x - p.x, w.v - p.v) / 9);
+          g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(.0004, now + .03);
+          o.connect(g).connect(Voice.all || c.destination); o.start(now); o.stop(now + .035);
+        }
+      }
+      return false;
+    }
+    if (p.bpScanT === undefined) {
+      p.bpScanT = 2.6;
+      p.bpScanCue = false;
+      p.bpNext = p.bpNext ?? 0;
+    }
+    if (p.bpScanT > 0) {
+      p.bpScanT -= dt;
+      p.go += -p.go * min(1, dt * 7);
+      p.bpScanK = min(1, (p.bpScanK || 0) + dt * 3.5);
+      if (!p.bpScanCue && p.bpScanT < 2.2) {
+        p.bpScanCue = true;
+        const dist = w && w.f === 0 ? hypot(w.x - p.x, w.v - p.v) : 99;
+        if (dist < 10 && Voice.on && !App.quietly && Voice.ctx?.state === 'running') {
+          const c = Voice.ctx, now = c.currentTime, o = c.createOscillator(), g = c.createGain();
+          const k = cl(1 - dist / 10);
+          o.type = 'sine'; o.frequency.setValueAtTime(720, now); o.frequency.exponentialRampToValueAtTime(960, now + .09);
+          g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(.026 * k, now + .012); g.gain.exponentialRampToValueAtTime(.0005, now + .14);
+          o.connect(g).connect(Voice.all || c.destination); o.start(now); o.stop(now + .16);
+        }
+        if (dist < 3.6 && !this.with && !this.now && !this.lines.length) {
+          const line = this.BLIND_PINTU_SPOTS[p.bpNext % this.BLIND_PINTU_SPOTS.length][3];
+          this.say(['SmartQrNav', line]);
+        }
+      }
+      return true;
+    }
+    p.bpScanK = max(0, (p.bpScanK || 0) - dt * 3);
+    p.bpNext = ((p.bpNext ?? 0) + 1) % this.BLIND_PINTU_SPOTS.length;
+    const [nx, nv, nh] = this.BLIND_PINTU_SPOTS[p.bpNext];
+    p.pace = .72;
+    p.bpScanT = undefined;
+    p.legs = [[nx, nv, 0]];
+    p.end = {x: nx, v: nv, y: Own.place.ground(nx, nv, .1), f: 0, h: nh * RAD, sit: false, off: false, k: 'porch'};
+    return false;
+  },
   move(p, dt, w) {
     if (p.id === 'Woman' && !p.off && !p.legs?.length) { Fortune.move(p, dt, w); return; }
     if (p.id === 'Sweeper' && !p.off && !p.legs?.length && this.moveSweeper(p, dt, w)) return;
+    if (p.id === 'Pintu' && this.pintuBlind() && !p.off && this.moveBlindPintu(p, dt, w)) return;
     if (!p.path && !p.job && p.legs?.length) {
       const leg = p.legs[0];
       if (leg[4] === 'act') {
@@ -967,8 +1033,10 @@ const Folk = {
     if (g.key === 'Pintu' && this.pintuBlind()) {
       Endings.markRegretSeen();
       Wheel.open([
-        {s: 'How are you holding up?', do: () => { this.words(['Me', 'How are you holding up?'], .25, ['Pintu', 'Hm. I’m fine.']); this.say(() => this.close()); }},
-        {s: 'I’m sorry, Pintu.', do: () => { this.words(['Me', 'I’m sorry, Pintu.'], .25, ['Pintu', 'Go work, bro. Don’t stay late again.']); this.say(() => this.close()); }},
+        {s: 'Pintu… I’m sorry.', do: () => { this.words(['Me', 'Pintu… I’m sorry.'], .25, ['Pintu', 'Don’t do that, bro. Saying sorry won’t give them back. Just… go back to your desk.']); this.say(() => this.close()); }},
+        {s: 'How’s the app working?', do: () => { this.words(['Me', 'How’s the app working?'], .25, ['Pintu', 'Tells me where the pillars are, mostly. Funny, na? Whole month I couldn’t even fix one merge conflict, now I’m your beta tester.']); this.say(() => this.close()); }},
+        {s: 'Let me walk you to the Startup Room.', do: () => { this.words(['Me', 'Let me walk you to the Startup Room.'], .25, ['Pintu', 'No, let me do it myself. If I don’t learn the turns today, what’ll I do tomorrow?']); this.say(() => this.close()); }},
+        {s: 'Who was that in yellow?', do: () => { this.words(['Me', 'Who was that in yellow?'], .25, ['Pintu', 'I don’t know, bro. Nobody here even looks at me when I ask. Like nothing happened.']); this.say(() => this.close()); }},
         bye,
       ]);
       return;
@@ -1917,11 +1985,12 @@ const Folk = {
       const isBPWalk = isBP && !p.sit;
       const isSage = p.id === 'Sage';
       const bpTap = isBPWalk && p.go > .08 && !Haunt.calm ? .10 * sin(p.gait * PI / .72) : 0;
-      const bpLean = isBPWalk ? .06 : isSage ? .03 : actLean;
+      const bpSk = isBPWalk ? (p.bpScanK || 0) : 0;
+      const bpLean = isBPWalk ? .06 + .05 * bpSk : isSage ? .03 : actLean;
       const bpArms = isBPWalk
         ? q => q < 0
           ? [[-.22 * pw - bpTap * .28, .92, .22], [-.25 * pw, 1.13, .08]]
-          : [[.14 * pw, 1.14, .28], [.24 * pw, 1.10, .10]]
+          : [[.14 * pw, 1.14 - .09 * bpSk, .28 + .08 * bpSk], [.24 * pw, 1.10 - .03 * bpSk, .10]]
         : scanArms;
       fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : bpLean, shut: p.id === 'Hostel guard' && p.sit, ...(isHradhe && (talking || p.at === 'sofa2' || sin(t * .55 + 1.1) > .1) ? {squint: true} : null), dark: isBP, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(bpArms ? {arms: bpArms} : null), sit: isSage ? 'floor' : p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.id === 'Pintu' && !isBP ? Ponit.how(p, t) : null), ...(typeof Volleyball !== 'undefined' && Volleyball.isBusyWith(p) ? Volleyball.how(p, t) : (typeof Badminton !== 'undefined' && (Badminton.isBusyWith(p) && !(p.id === 'Pintu' && isBP)) ? Badminton.how(p, t) : null)), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
       if (isSage) {
@@ -1956,9 +2025,9 @@ const Folk = {
         r.bar(neck, tip, .026, [.78, .64, .34], .088);
       }
       if (isBP) {
-        const sn = sin(p.h), cs = cos(p.h), tall = .95 + .10 * (p.look.tall ?? .5);
+        const hDraw = p.h + torso, sn = sin(hDraw), cs = cos(hDraw), tall = .95 + .10 * (p.look.tall ?? .5);
         if (p.sit) {
-          // Seated at desk: white cane leans neatly beside chair, SmartQrNav phone rests flat on desk (no floating purple cylinder!)
+          // Seated at desk: white cane leans neatly beside chair, SmartQrNav phone rests flat on desk
           const cb = [p.x - cs * .36 + sn * .24, p.y + .02, p.v + sn * .36 + cs * .24];
           const ct = [p.x - cs * .28 + sn * .04, p.y + .84, p.v + sn * .28 + cs * .04];
           const on = u => cb.map((q, i) => mix(q, ct[i], u));
@@ -1966,8 +2035,8 @@ const Folk = {
           r.bar(on(.18), on(.82), .0095, [.94, .94, .92]);
           r.bar(on(.82), ct, .0125, [.06, .06, .07]);
           const px = p.x + sn * .56 - cs * .24, py = p.y + .762, pv = p.v + cs * .56 + sn * .24;
-          r.cube(px, py, pv, .072, .012, .138, p.h + .15, [.08, .09, .13]);
-          r.cube(px, py + .009, pv, .060, .004, .118, p.h + .15, [.34, .28, .66]);
+          r.cube(px, py, pv, .072, .012, .138, hDraw + .15, [.08, .09, .13]);
+          r.cube(px, py + .009, pv, .060, .004, .118, hDraw + .15, [.14, .17, .23]);
         } else {
           const bpAt = ([a, b, f]) => { const ff = f + bpLean * b; return [p.x + a * cs + ff * sn, p.y + b * tall, p.v - a * sn + ff * cs]; };
           const lh = bpAt([-.22 * pw - bpTap * .28, .92, .22]);
@@ -1976,9 +2045,11 @@ const Folk = {
           r.bar(lh, on(.20), .013, [.06, .06, .07]);
           r.bar(on(.20), on(.86), .010, [.94, .94, .92]);
           r.bar(on(.86), tip, .011, [.76, .12, .10]);
-          const rh = bpAt([.14 * pw, 1.14, .28]);
-          r.cube(rh[0], rh[1] - .055, rh[2], .072, .132, .016, p.h, [.08, .09, .13]);
-          r.cube(rh[0] - sn * .009, rh[1] - .046, rh[2] - cs * .009, .058, .112, .004, p.h, [.36, .30, .74]);
+          const rh = bpAt([.14 * pw, 1.14 - .09 * bpSk, .28 + .08 * bpSk]);
+          r.cube(rh[0], rh[1] - .055, rh[2], .072, .132, .016, hDraw, [.08, .09, .13]);
+          r.cube(rh[0] - sn * .009, rh[1] - .046, rh[2] - cs * .009, .058, .112, .004, hDraw, [.14, .17, .23]);
+          const orbGlow = Offering.glow(r.gl, 'wax'), pulse = Haunt.calm ? 1 : .82 + .18 * sin(t * 4.5);
+          r.bar([rh[0] - sn * .014, rh[1] + .004, rh[2] - cs * .014], [rh[0] - sn * .014, rh[1] + .020, rh[2] - cs * .014], .012, [.44 * pulse, .38 * pulse, .88 * pulse], .012, orbGlow);
         }
       }
       if (phoneW) {

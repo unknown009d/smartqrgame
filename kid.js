@@ -107,62 +107,90 @@ const Kid = {
     r.rise = p.y; Her.child(r, {x: p.x, v: p.v, h: a + PI, flip: -s}, {side: k * (off + .045), twist: -.55 + .15 * k, turn: .45 - .10 * k, tilt: -.10 - 1.0 * k * (off + .045) + .30 * sm(q * 1.4 - .4) + .14 * sm(this.stare / 1.6) + .02 * sin(t * 1.3), nod: -.16, fwd: .06, air: .02 * sin(t * 2.1), hold: back < .46 ? [off - .012 - .10 * gone, .80 + .015 * sin(t * .7), min(.30, back + .01)] : null}, [(this.up ? -.05 : -.16) * (1 - k), 0, .02 * sin(t * .9)]);
   },
 };
-/** Whoever stands there: peeking around corridor corners or flush against walls — never floating in open space, never fading.
- *  1st torch sweep holds him still; 2nd torch sweep (or walking into him) snaps him away in 1 frame with a brief lingering shadow. */
+/** Whoever stands at the far end of a long walk path — sharp, solid, unblinking.
+ *  Once spotted, he holds still while you freeze, then snaps away in 1 frame after 1–2 steps. */
 const Still = {
-  s: null, shadow: null, hush: false, next: 12, KIND: 4,
-  clear() { this.s = null; this.shadow = null; this.hush = false; this.next = 12 + 10 * random(); },
-  inBeam(w, s) {
-    if (!Trap.lamp || Glass.dead || Haunt.torch <= .35 || abs(s.y - w.y) > 1.3) return false;
-    const dx = s.x - w.x, dy = (s.y + 1.45) - (w.y + 1.62), dz = -(s.v - w.v);
-    const d = hypot(dx, dy, dz);
-    if (d > 24 || d < .2 || !Lurk.seen(w, s.x, s.v)) return false;
-    const dot = (dx * Haunt.beam[0] + dy * Haunt.beam[1] + dz * Haunt.beam[2]) / d;
-    return dot > .90;
-  },
-  findCorner(w, minD = 8.0, maxD = 22.0) {
-    if (!indoors(w.x, w.v)) return null;
-    // Primary: corner edge behind an indoor corridor corner, doorway edge, or pillar
-    const edges = Lurk.hides(w, w.h, Lurk.half() * 1.35, minD, maxD);
-    let best = null, bestScore = -1e9;
-    for (const q of edges) {
-      if (!indoors(q.x, q.v) || q.door || q.behind || abs(q.y - w.y) > .45) continue;
-      const a = atan2(q.x - w.x, q.v - w.v);
-      const off = Lurk.lean(w, q.x, q.v, q.s, a);
-      if (off === null || off > .44) continue;
-      const px = q.x + q.s * cos(a) * (off * .78), pv = q.v - q.s * sin(a) * (off * .78);
-      if (!indoors(px, pv) || !Lurk.seen(w, px, pv)) continue;
-      const fwd = abs(ang(q.h - w.h));
-      const score = (fwd < .75 ? 2.2 : 0) - fwd * .9 - abs(q.d - 14) * .12 + random() * .5;
-      if (score > bestScore) {
-        bestScore = score;
-        best = {x: px, v: pv, ax: q.x, av: q.v, y: q.y, h: atan2(w.x - px, w.v - pv), mode: 'corner', side: q.s, d: q.d, hits: 0, lit: false, offLit: 0, away: 0, moved: false, age: 0, pop: false};
+  s: null, shadow: null, hush: false, next: 5, lastId: '', KIND: 4,
+  SPOTS: [
+    // Library back computer aisle (Floor 0 — top priority)
+    {id: 'lib_w', f: 0, x: -11.20, v: 16.75, prio: 4.5},
+    {id: 'lib_e', f: 0, x: 5.80, v: 16.70, prio: 2.5},
+    // Admin Building main east-west corridors
+    {id: 'adm0_w', f: 0, x: -16.20, v: 9.25, prio: 2},
+    {id: 'adm0_e', f: 0, x: 6.40, v: 9.30, prio: 2},
+    {id: 'adm1_w', f: 1, x: -16.20, v: 9.30, prio: 2},
+    {id: 'adm1_e', f: 1, x: 6.50, v: 9.30, prio: 2},
+    {id: 'adm2_w', f: 2, x: -16.20, v: 9.30, prio: 2},
+    {id: 'adm2_e', f: 2, x: 8.80, v: 9.50, prio: 2},
+    // Admin Floor 2 Seminar Hall center aisle
+    {id: 'sem_w', f: 2, x: -5.40, v: 15.30, prio: 1.5},
+    {id: 'sem_e', f: 2, x: 8.50, v: 15.30, prio: 1.5},
+    // Academic Building 43m main corridors (Floors 0..3)
+    ...[0, 1, 2, 3].flatMap(f => [
+      {id: 'ac' + f + '_w', f, x: 44.40, v: -6.00, prio: 2},
+      {id: 'ac' + f + '_m', f, x: 66.00, v: -6.00, prio: 1.4},
+      {id: 'ac' + f + '_e', f, x: 87.60, v: -6.00, prio: 2},
+    ]),
+    // Hostel east wing corridor (Floor 0)
+    {id: 'hos_w', f: 0, x: 109.60, v: 50.00, prio: 1.5},
+    {id: 'hos_e', f: 0, x: 119.80, v: 50.00, prio: 1.5},
+    // Outdoor long straight walkways (Floor 0)
+    {id: 'way_e', f: 0, x: 38.50, v: -5.90, prio: 1.6, out: true},
+    {id: 'way_w', f: 0, x: 10.50, v: -5.90, prio: 1.6, out: true},
+    {id: 'west_f', f: 0, x: -50.00, v: -1.40, prio: 1.5, out: true},
+    {id: 'west_m', f: 0, x: -36.00, v: -2.90, prio: 1.5, out: true},
+    {id: 'wns_n', f: 0, x: -22.80, v: 18.20, prio: 1.5, out: true},
+    {id: 'wns_s', f: 0, x: -22.20, v: -3.50, prio: 1.5, out: true},
+    {id: 'wks_n', f: 0, x: 19.60, v: 42.00, prio: 1.5, out: true},
+    {id: 'wks_s', f: 0, x: 21.50, v: 8.00, prio: 1.5, out: true},
+  ],
+  clear() { this.s = null; this.shadow = null; this.hush = false; this.lastId = ''; this.next = 4 + 5 * random(); },
+  findPathSpot(w) {
+    const inNow = indoors(w.x, w.v), floorNow = w.f ?? 0;
+    if (Own.L?.base === 'nielit') {
+      let best = null, bestScore = -1e9;
+      for (const q of this.SPOTS) {
+        if (q.f !== floorNow || !!q.out === inNow) continue;
+        const d = hypot(q.x - w.x, q.v - w.v);
+        if (d < 9.0 || d > 28.0) continue;
+        const fwd = abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h));
+        if (fwd >= 1.25) continue;
+        const gy = Haunt.floorY(q.x, q.v, w);
+        if (abs(gy - w.y) >= 0.6 || !Lurk.stand(q.x, q.v, gy) || !Lurk.seen(w, q.x, q.v)) continue;
+        const score = q.prio - fwd * 1.4 - abs(d - 16) * 0.08 - (q.id === this.lastId ? 1.8 : 0) + random() * 0.35;
+        if (score > bestScore) {
+          bestScore = score;
+          best = {id: q.id, x: q.x, v: q.v, y: gy, h: atan2(w.x - q.x, w.v - q.v), out: !!q.out, spotted: false, walked: 0, vanishDist: rnd(1.05, 1.55), lastX: w.x, lastV: w.v, spotAge: 0, away: 0, age: 0, pop: false};
+        }
       }
+      return best;
     }
-    if (best) return best;
-    // Secondary: pressed flush against a solid corridor wall or corner alcove (never open floor)
-    for (let i = 0; i < 60; i++) {
-      const b = rnd(-1.1, 1.1), h = w.h + b, l = Lurk.far(w.x, w.v, h, maxD + .5, w.y);
-      if (l < minD + .3 || l > maxD + .4) continue;
-      const d = l - .24, wx = w.x + sin(h) * d, wv = w.v + cos(h) * d;
+    // Custom-level fallback: require a genuine long indoor corridor with side walls
+    if (!Own.on || Own.L?.base === 'nielit' || !inNow) return null;
+    let best = null, bestScore = -1e9;
+    for (let i = 0; i < 25; i++) {
+      const b = -0.55 + 1.1 * i / 24, h = w.h + b, l = Lurk.far(w.x, w.v, h, 26.5, w.y);
+      if (l < 11.5 || l > 26.0) continue;
+      const d = l - 0.45, wx = w.x + sin(h) * d, wv = w.v + cos(h) * d;
       if (!indoors(wx, wv) || !Lurk.stand(wx, wv, w.y)) continue;
-      let walls = 0;
-      for (let k = 0; k < 8; k++) if (Lurk.far(wx, wv, k * PI / 4, .42, w.y) < .40) walls++;
-      if (walls < 2) continue;
-      const score = walls * .45 - abs(b) * .8 - abs(d - 14) * .10 + random() * .4;
+      const left = Lurk.far(wx, wv, h - PI / 2, 2.8, w.y) < 2.6, right = Lurk.far(wx, wv, h + PI / 2, 2.8, w.y) < 2.6;
+      if (!left && !right) continue;
+      const gy = Haunt.floorY(wx, wv, w);
+      if (abs(gy - w.y) >= 0.6 || !Lurk.seen(w, wx, wv)) continue;
+      const score = (left && right ? 1.0 : 0.4) - abs(b) * 1.4 - abs(d - 16) * 0.08 + random() * 0.35;
       if (score > bestScore) {
         bestScore = score;
-        best = {x: wx, v: wv, ax: wx, av: wv, y: Haunt.floorY(wx, wv, w), h: atan2(w.x - wx, w.v - wv), mode: 'wall', side: 0, d, hits: 0, lit: false, offLit: 0, away: 0, moved: false, age: 0, pop: false};
+        best = {id: 'ray_' + i, x: wx, v: wv, y: gy, h: atan2(w.x - wx, w.v - wv), out: false, spotted: false, walked: 0, vanishDist: rnd(1.05, 1.55), lastX: w.x, lastV: w.v, spotAge: 0, away: 0, age: 0, pop: false};
       }
     }
     return best;
   },
   vanish(w, s) {
-    this.shadow = {x: s.x, v: s.v, y: s.y, h: s.h, t: .22};
-    if (hypot(s.x - w.x, s.v - w.v) < 14) Night.click();
+    this.shadow = {x: s.x, v: s.v, y: s.y, h: s.h, t: .14};
+    if (!s.out && hypot(s.x - w.x, s.v - w.v) < 22) { Night.click(); Haunt.dim = max(Haunt.dim || 0, .25); }
     this.s = null;
     this.hush = false;
-    Haunt.hold = max(Haunt.hold || 0, 5);
+    Haunt.hold = max(Haunt.hold || 0, 4);
   },
   popLight(s) {
     if (Night.c) {
@@ -177,60 +205,49 @@ const Still = {
     const s = this.s;
     if (!s) {
       this.hush = false;
-      if (free && indoors(w.x, w.v) && (this.next -= dt) <= 0) {
-        const got = this.findCorner(w, 8.0, 22.0);
-        if (got) { this.s = got; this.next = 30 + 22 * random(); }
-        else this.next = 3.5;
+      if (free && (this.next -= dt) <= 0) {
+        const got = this.findPathSpot(w);
+        if (got) { this.s = got; this.lastId = got.id; this.next = 18 + 16 * random(); }
+        else this.next = 1.2;
       }
       return;
     }
     s.age += dt;
-    if (!free || !indoors(w.x, w.v) || abs(s.y - w.y) > 1.3 || s.age > 55) { this.s = null; this.hush = false; return; }
     const d = hypot(s.x - w.x, s.v - w.v);
-    // Anticipation 1: Pre-corner silent vacuum drops ambient drone
-    this.hush = d < 18;
+    if (!free || abs(s.y - w.y) > 1.3 || s.age > 50 || (s.out === indoors(w.x, w.v)) || d > 34) { this.s = null; this.hush = false; return; }
+    // Emergency close-range safety net so the player never walks up into him
+    if (d < 4.5) { this.s = null; this.hush = false; return; }
+    this.hush = d < 24;
     if (this.hush) Haunt.hold = max(Haunt.hold || 0, 1.2);
-    // Anticipation 4: Dying corridor light buzz-pop ahead
-    if (d < 16 && !s.pop && Lurk.framed(w, s.x, s.v, .35)) { s.pop = true; this.popLight(s); }
-    // Rule B: Walk-into instant 1-frame vanish
-    if (d < 1.85 || (s.mode === 'corner' && d < 3.2 && Lurk.seen(w, s.ax, s.av))) { this.vanish(w, s); return; }
-    // Rule A: 2nd torch hit instant 1-frame vanish
-    const beam = this.inBeam(w, s);
-    if (beam) {
-      if (!s.lit) {
-        if (s.hits >= 1) { this.vanish(w, s); return; }
-        s.hits = 1; s.lit = true; s.offLit = 0;
-        Haunt.hold = max(Haunt.hold || 0, 6);
-      } else s.offLit = 0;
-    } else if (s.lit) {
-      s.offLit += dt;
-      if (s.offLit >= .22) s.lit = false;
-    }
-    // Anticipation 2: One-pillar closer while out of view or unlit
-    if (!Lurk.framed(w, s.x, s.v, .1)) s.h = atan2(w.x - s.x, w.v - s.v);
-    if (s.hits === 1 && !s.lit && !s.moved && (!Lurk.framed(w, s.x, s.v, .22) || !Trap.lamp || Haunt.torch < .1)) {
-      s.away += dt;
-      if (s.away > .75) {
-        s.moved = true;
-        if (d > 6.5 && random() < .42) {
-          const nearer = this.findCorner(w, max(4.2, d - 7.5), max(5.2, d - 2.2));
-          if (nearer) { nearer.hits = 1; nearer.moved = true; nearer.pop = true; this.s = nearer; return; }
-        }
+    const framed = Lurk.framed(w, s.x, s.v, -0.04) && Lurk.seen(w, s.x, s.v);
+    if (!s.spotted) {
+      if (!Lurk.framed(w, s.x, s.v, 0.1)) s.h = atan2(w.x - s.x, w.v - s.v);
+      if (framed && d <= 28) {
+        s.spotted = true; s.lastX = w.x; s.lastV = w.v; s.walked = 0; s.spotAge = 0; s.away = 0;
+        Haunt.hold = max(Haunt.hold || 0, 5);
+        if (!s.pop && !s.out && d < 22) { s.pop = true; this.popLight(s); }
       }
-    } else if (!s.moved) s.away = 0;
-    if (d > 30) { this.s = null; this.hush = false; }
+      return;
+    }
+    s.walked += hypot(w.x - s.lastX, w.v - s.lastV); s.lastX = w.x; s.lastV = w.v; s.spotAge += dt;
+    // Vanish abruptly after 1–2 steps once spotted, even from far down the corridor
+    if (s.walked >= s.vanishDist) { this.vanish(w, s); return; }
+    if (!Lurk.framed(w, s.x, s.v, 0.12)) {
+      s.away += dt;
+      if (s.spotAge > 0.35 && s.away > 0.45) { this.s = null; this.hush = false; return; }
+    } else s.away = 0;
   },
-  /** Sharp, non-fading silhouette peeking around corners/walls; snaps away with a brief lingering shadow. */
+  /** Solid, inked silhouette standing dead still down a long path; snaps away with a brief shadow afterimage. */
   draw(r, lens) {
     if (lens || Haunt.view !== 'eyes') return;
     if (this.shadow) {
       const sh = this.shadow;
       r.rise = sh.y;
-      Her.ghost(r, {kind: this.KIND, x: sh.x, v: sh.v, h: sh.h, size: 1, tall: 1.32}, .42);
+      Her.ghost(r, {kind: this.KIND, x: sh.x, v: sh.v, h: sh.h, size: 1, tall: 1.28}, .26);
     }
     const s = this.s;
     if (!s) return;
     r.rise = s.y;
-    Her.ghost(r, {kind: this.KIND, x: s.x, v: s.v, h: s.h, size: 1, tall: 1.32, lean: s.mode === 'corner' ? .08 * s.side : 0}, .96);
+    Her.ghost(r, {kind: this.KIND, x: s.x, v: s.v, h: s.h, size: 1, tall: 1.28, lean: 0}, 1);
   },
 };

@@ -49,7 +49,9 @@ const Offering = {
     const p = this.place(), all = [];
     if (p && (endOn || this.stage > 3)) {
       const [a, b] = this.middle(), t = endOn ? Endings.t : Haunt.t;
-      all.push([a, p.y + .55, -b, Haunt.calm ? .36 : .34 + .03 * sin(t * 8) * sin(t * 5.1), hypot(a - w.x, b - w.v)]);
+      const base = endOn && Endings.id === 'pintu' ? (1.55 + (Endings.s?.fireBoost || 0) * .55) : .34;
+      const flick = endOn && Endings.id === 'pintu' ? (Haunt.calm ? 1 : .90 + .10 * sin(t * 9.5) * sin(t * 5.7)) : (Haunt.calm ? 1 : (.34 + .03 * sin(t * 8) * sin(t * 5.1)) / .34);
+      all.push([a, p.y + (endOn ? .72 : .55), -b, base * flick, hypot(a - w.x, b - w.v)]);
     }
     const d = Trap.on && Glass.dead && Trap.desk(); if (d) all.push([...this.candle(d), hypot(d.x - w.x, d.v - w.v)]);
     if (!all.length) return null; all.sort((a, b) => a[4] - b[4]); const [x, y, z, k, l] = all[0]; return [x, y, z, k * (all[1] ? cl((all[1][4] - l) / 1.2) : 1)];
@@ -130,6 +132,13 @@ const Offering = {
     if (opts.candles) {
       const [mx, mv] = this.middle();
       for (let i = 0; i < 11; i++) { const b = i / 11 * 2 * PI, l = .33 + .03 * sin(i * 2.7); this.light(r, mx + sin(b) * l, y, mv + cos(b) * l, .10 + .055 * ((i * 5) % 4), i * 1.7, 1.7); }
+      if (typeof Endings !== 'undefined' && Endings.on && Endings.id === 'pintu') {
+        const rim = [
+          [L + .18, F + .18], [L + .58, F + .14], [x + .02, F + .14], [R - .16, F + .18],
+          [L + .18, B - .22], [R - .16, B - .22], [L + .18, v - .18], [R - .16, v - .18],
+        ];
+        rim.forEach(([cx, cv], i) => this.light(r, cx, top, cv, .20 + .04 * (i % 3), i * 2.3 + 4, 1.85));
+      }
       const a = PI + .45 + .35, c = [cos(a), -sin(a)], f = [sin(a), cos(a)], at = (p, q) => [mx + c[0] * p + f[0] * q, y + .004, mv + c[1] * p + f[1] * q], CH = [.95, .93, .86];
       for (const [p, q, u, w_] of [[-.05, -.095, .05, -.095], [.05, -.095, .05, .095], [.05, .095, -.05, .095], [-.05, .095, -.05, -.095]]) r.bar(at(p, q), at(u, w_), .008, CH);
     }

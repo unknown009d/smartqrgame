@@ -83,7 +83,7 @@ const Xocial = {
   said(p) { return [...p[6], ...(this.extra.get(p[0]) || [])].map(([who, t]) => h_('div', {class: 'said'}, h_('b', this.WHO[who] ? {go: 'xocial/u/' + who} : {}, who), t === null ? h_('span', {class: 'faint'}, 'This comment was deleted') : h_('span', {}, t))); },
   hearts(p) { return p[5] + this.liked.has(p[0]); },
   card(b, p, full) {
-    const [id, who, when, t, shot, , , o = {}] = p, all = h_('div', {class: 'talks', 'data-post': id}, this.said(p)), n = h_('span', {}, String(this.hearts(p))), heart = h_('button', {class: 'like', 'aria-pressed': this.liked.has(id), 'aria-label': 'Like', on: () => { this.liked.has(id) ? this.liked.delete(id) : this.liked.add(id); this.refresh(b, id); if (this.liked.has(id) && who === 'Pintu') this.later(2, 'Pintu', 'liked that you liked it'); }}, icon('heart', 18), n); heart.dataset.like = id;
+    const [id, who, when, t, shot, , , o = {}] = p, all = h_('div', {class: 'talks', 'data-post': id}, this.said(p)), n = h_('span', {}, String(this.hearts(p))), heart = h_('button', {class: 'like', 'aria-pressed': this.liked.has(id), 'aria-label': 'Like', on: () => { this.liked.has(id) ? this.liked.delete(id) : this.liked.add(id); this.refresh(b, id); if (this.liked.has(id) && who === 'Pintu' && !(typeof Endings !== 'undefined' && Endings.isPintuTaken())) this.later(2, 'Pintu', 'liked that you liked it'); }}, icon('heart', 18), n); heart.dataset.like = id;
     const line = h_('input', {placeholder: 'Write a comment', 'aria-label': 'Write a comment', autocomplete: 'off', maxlength: 160}), form = h_('form', {class: 'write'}, this.face('You', 32), line, h_('button', {'aria-label': 'Send'}, icon('send', 18))); form.onsubmit = e => { e.preventDefault(); const q = line.value.trim(); if (!q) return; line.value = ''; this.comment(id, 'You', q); this.answer(p, q); };
     const qchips = o.shut ? null : h_('div', {class: 'x-qchips'}, ['Haha', 'Same', 'No way'].map(w => h_('button', {type: 'button', on: () => { this.comment(id, 'You', w); this.answer(p, w); }}, w)));
     return h_('article', {class: 'post'}, h_('div', {class: 'who'}, this.face(who), h_('div', {}, h_('b', {go: 'xocial/u/' + who}, who === '—' ? '(no name)' : who), h_('small', {}, when))), t ? h_('p', {}, t) : null, o.poll ? this.poll(p, o.poll) : null, shot && !full ? h_('button', {class: 'shotb', 'aria-label': o.video ? 'Watch video' : 'Open the picture', on: () => o.video ? b.go(o.video) : this.view(b, [[shot, id]], 0)}, Desk.photo(shot, o.video ? 'VIDEO' : '')) : null, h_('div', {class: 'acts'}, heart, h_('button', {class: 'like', on: () => line.focus()}, icon('chat', 18), 'Comment'), o.video ? h_('button', {class: 'like', go: o.video}, icon('play', 18), 'Watch') : null), all, qchips, o.shut ? null : form);
@@ -102,19 +102,22 @@ const Xocial = {
   comment(id, who, t) { const l = this.extra.get(id) || []; l.push([who, t]); this.extra.set(id, l); this.refresh(null, id); },
   answer(p, q) {
     const who = p[1], own = this.BACK[who], one = l => l[(this.turn = (this.turn || 0) + 1) % l.length];
-    if (/\bcricket\b/i.test(q)) { this.after(1.6, () => this.comment(p[0], 'Pintu', 'Evening near lawn bro, come na.')); return; }
+    const pTaken = typeof Endings !== 'undefined' && Endings.isPintuTaken();
+    if (who === 'Pintu' && pTaken) return;
+    if (/\bcricket\b/i.test(q)) { if (!pTaken) this.after(1.6, () => this.comment(p[0], 'Pintu', 'Evening near lawn bro, come na.')); return; }
     if (/biometric|scanner|thumb/i.test(q)) { this.after(1.8, () => this.comment(p[0], 'Joy', 'six tries today. new personal record')); return; }
     if (/samosa|biscuit|coffee/i.test(q)) { this.after(1.7, () => this.comment(p[0], 'Joy', 'meet me at the canteen in 2')); return; }
-    if (/portfolio|template/i.test(q)) { this.after(1.7, () => this.comment(p[0], 'Pintu', 'Haha footer text only bro, main look is clean na.')); return; }
-    if (/dog|hey/i.test(q)) { this.after(1.7, () => this.comment(p[0], 'Pintu', 'Good dog only, he always sits near gate.')); return; }
+    if (/portfolio|template/i.test(q)) { if (!pTaken) this.after(1.7, () => this.comment(p[0], 'Pintu', 'Haha footer text only bro, main look is clean na.')); return; }
+    if (/dog|hey/i.test(q)) { if (!pTaken) this.after(1.7, () => this.comment(p[0], 'Pintu', 'Good dog only, he always sits near gate.')); return; }
     if (/scooter|bike|hatchback/i.test(q)) { this.after(1.7, () => this.comment(p[0], 'Dipu', 'it was parked with passion')); return; }
     if (/cane|boss/i.test(q)) { this.after(2.0, () => this.comment(p[0], 'Mampi', '…don’t ask about that here')); return; }
     if (/ritual|chosen|sacrifice|who.s the tenth|empty chair/i.test(q)) { this.after(2.2, () => { const l = this.extra.get(p[0]), m = l.findLast(c => c[0] === 'You'); if (m) m[1] = null; this.refresh(null, p[0]); this.later(1.2, 'Campus Life XIELIT', 'removed your comment. Be nice!'); }); return; }
-    if (own) this.after(2 + random() * 2, () => this.comment(p[0], who, one(own))); if (who !== 'Pintu' && random() < .55) this.after(4 + random() * 3, () => this.comment(p[0], 'Pintu', one(this.BACK.Pintu)));
+    if (own) this.after(2 + random() * 2, () => this.comment(p[0], who, one(own))); if (!pTaken && who !== 'Pintu' && random() < .55) this.after(4 + random() * 3, () => this.comment(p[0], 'Pintu', one(this.BACK.Pintu)));
   },
   post(b, t) {
     const n = [...t.replace(/\s/g, '')].length, id = 'u' + this.mine.length, p = [id, 'You', 'now', t, null, 0, []]; this.mine.unshift(p); b.go('xocial'); const say = this.UNDER[(this.mine.length - 1) % this.UNDER.length].replace('{n}', n).replace('{fact}', this.fact(n));
-    this.after(1.4, () => { p[5]++; this.comment(id, 'Pintu', say); }); this.after(4, () => { p[5]++; this.comment(id, ...[['Mampi', 'Nicely set.'], ['Joy', 'you live!'], ['Tuli', 'are you still at your desk? it’s late. or is it. I can’t tell here'], ['Rupa', 'We’re all so fond of you.']][(this.mine.length - 1) % 4]); }); if (this.mine.length > 1) this.after(8, () => { p[5]++; this.refresh(null, id); this.note('—', 'liked your post', 'xocial/u/—'); });
+    const pTaken = typeof Endings !== 'undefined' && Endings.isPintuTaken();
+    if (!pTaken) this.after(1.4, () => { p[5]++; this.comment(id, 'Pintu', say); }); this.after(4, () => { p[5]++; this.comment(id, ...[['Mampi', 'Nicely set.'], ['Joy', 'you live!'], ['Tuli', 'are you still at your desk? it’s late. or is it. I can’t tell here'], ['Rupa', 'We’re all so fond of you.']][(this.mine.length - 1) % 4]); }); if (this.mine.length > 1) this.after(8, () => { p[5]++; this.refresh(null, id); this.note('—', 'liked your post', 'xocial/u/—'); });
   },
   after(s, f) { this.due.push([this.t + s, f]); }, later(s, who, t) { this.after(s, () => this.note(who, t, 'xocial/u/' + who)); },
   /** The bell. */

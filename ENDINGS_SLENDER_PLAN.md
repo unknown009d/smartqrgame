@@ -1,7 +1,7 @@
 # Endings, Toilet Hiding & Slender Man — Master Plan & Progress Tracker
 
-**Status:** All Phases Complete (1, 2 & 3 Verified)  
-**Last Updated:** 2026-12-29  
+**Status:** Slender Man rework + Overhaul Phases 1–3 & 3B Complete — Overhaul Phase 4 (`willing`) Pending  
+**Last Updated:** 2026-12-30  
 **Purpose:** Single source of truth for the multi-ending system, toilet stall hiding, Pintu's sacrifice aftermath, time rewind, and Slender Man (`Still`) redesign. When finishing a task, change `- [ ]` to `- [x] ~~...~~` and update the status header so any AI agent can pick up seamlessly where the previous one stopped.
 
 ---
@@ -87,4 +87,16 @@
 | `simulator/lore.js` | 2nd-floor Director photo inspection triggering regret flag when `pintu_taken === '1'`. |
 
 ### Next Step for Next Agent
-All 3 phases are complete and CLI-verified. Ready for owner playtesting on live URL (`https://hp.tail13d1dc.ts.net:8444`) and any follow-up tuning requested.
+All 3 original phases are complete. See the overhaul tracker below for the remaining Ending 4 / 4B polish before moving back to [`IMMERSION_PACING_PLAN.md`](IMMERSION_PACING_PLAN.md).
+
+---
+
+## Endings Overhaul & Polish Tracker (2026-12-30)
+
+- [x] ~~**Overhaul Phase 1 — Foundation, Outfits & World Fixes (`ba76b6b`)** — Boss collar drag-out + fall, player/Pintu (Ujala neel stained short tee, 360° chest lines, black sport shoes)/Security Guard (navy uniform, moustache, stockier build) outfits & unified 3D ball hands, biometric screen redesign, Dawn/lift/note/washroom (instant wash credit, stall/day+night pee limits, water-only bladder with higher capacity)/midnight coffee roasts/Admin top-floor-only Aquaguard/Boss car heading fixes, legacy simulator redirect (`?campus=simulator`) + `New Game -`, `#ending-tag` & `cinema-soft` framing (raised text above bars).~~
+- [x] ~~**Overhaul Phase 2 — Endings 2, 3, 5 & 6 + Prompt Guards (`ba76b6b`, `a40c766`)** — Ending 2 (`lastday` clean road walk + redirect to peaceful `?campus=simulator`), Ending 3 (`shift` glitch-free `fadeOut`, guard gaslighting, 23 shadowed believers + real shadow-mapped morning window sunlight & bloom, `09:30 · SHIFT CHANGE` office drop-in), Ending 5 (`calm` night desk-work sleep → random colleague chin-down wake-up, soft horizontal squinting lids & blur, 3D ball-hand eye-rub & desk-brace physical stand-up, empty-handed pocket stow, full-length title card, seamless `Folk.calmWalk` walk-away), Ending 6 (`loop` gear-hidden dark road loop), and suppressed invisible daytime prompts/markers during `Endings.on`.~~
+- [x] ~~**Slender Man (`Still`) Long-Path & 1–2 Step Vanish Rework (`kid.js`)** — Curated long walk-path endpoints (prioritizing Library back computer aisle west dead-end `lib_w` at `(-11.20, 16.75)` plus Admin/Academic/Hostel corridors & outdoor straight walkways), custom-level long-corridor fallback, instant 1-frame vanish after 1–2 steps (`1.05–1.55 m`) once spotted (even from far down the corridor), solid inked rendering (`much = 1`) with brief `.14 s` shadow afterimage.~~
+- [x] ~~**Overhaul Phase 3 — `pintuSnatch` Jumpscare Drag & Ending 4 (`pintu`) Rework** — Ghost screaming & dragging Pintu in the lobby with echo-wave knockdown (also fires at `03:28 AM` if phone died / text missed, persisting `03:24 AM` messages); Ending 4 no blue entrance lamp, dense 20+ believer semicircle with clear climax camera corridor, soft crowd pushback, chanting climax with Man in yellow stepping up & hands-to-eyes silhouette horror, red cloth & hammered brass offering tray handover (prompt + gear removal), emotional blind Pintu aftermath with cane & dark slate phone attached properly in-hand, seamless `09:30 · IN YOUR PLACE` drop-in, visible Blind Pintu porch/lobby schedule, 3 human morning dialogue choices, and silenced blind Xocial replies.~~
+- [x] ~~**Overhaul Phase 3B — Phone-Under-Table, Xhatsapp Sync, Charger Photo & Ending 4 / Aftermath Polish** — Phone usable while hiding under a table without turning on the torch (pauses drowsiness); fixed Xhatsapp Back/`#ping` navigation & added `sessionStorage` Phone↔PC persistence (`sim_xhatsapp_v1`); fixed Joy's charger photo (`Trap.lastPlug` + `Desk.prefetchShot` + removed gate fallback); upgraded Ending 4 with strong warm candle firelight, 8 rim candles + cultist handheld taper candles, repeating 4-spot `Choir` gibberish chanting & `maaao`, hard crowd wall (`r >= 4.25 m`) + walk-speed friction + head-turn pushback lines, flank holders & emotional Pintu climax/aftermath lines, animated 3D-hand tray handover (`placing` stage); added Blind Pintu ground-floor SmartQrNav roaming (cane taps, scan pauses, violet orb dot) + 4 morning dialogue choices; moved `#ending-tag` to top-center.~~
+- [ ] **Overhaul Phase 4 — Ending 4B (`willing`) Rework** — Walkable candle path following real walkways, Pintu entrance emotional exchange + road exit, crowd turning to gaze at the player, seamless `06:45 · THE WILLING WALK`.
+- [ ] **Parked / Optional — Notes App & Separate Inventory** — Separate notes inventory / discard option + synced Phone ↔ Xindows **Notes** app.

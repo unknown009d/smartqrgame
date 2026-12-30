@@ -49,9 +49,10 @@ const Desk = {
   },
   goBack() {
     if (this.vidFs) { this.closeVideoFs(); return true; }
+    const pic = this.apps?.querySelector('.wa-pic-big'); if (pic) { pic.remove(); return true; }
     if (typeof Xocial !== 'undefined' && Xocial.shut?.()) return true;
     if (this.small) { this.small.back(); return true; }
-    if (this.activeChat) { const box = this.apps?.firstElementChild; if (box) this.chatList(box); else this.leave(); return true; }
+    if (this.activeChat) { const box = this.apps?.querySelector('.body') || this.apps?.firstElementChild; if (box) this.chatList(box); else this.leave(); return true; }
     if (this.call) { const box = this.call.box; this.hang(); if (box) this.callList(box); else this.leave(); return true; }
     if (this.app) { this.leave(); return true; }
     return false;
@@ -152,6 +153,8 @@ Before you go home: charger!`,
   // ---- Pictures of the campus itself ----
   /** A place for a photo; the campus draws it as soon as there's a moment. */
   photo(k, badge) { const c = h_('canvas', {class: 'shot', width: /^(wall|big_)/.test(k) ? 1280 : 480, height: /^(wall|big_)/.test(k) ? 720 : 270, role: 'img', 'aria-label': {frame: 'A framed group photograph with an empty chair', corridor: 'A dark corridor, blurred', road: 'An empty road at night', gate: 'The gate of the campus', floor: 'A corridor at night', desk: 'Somebody at a desk, seen from behind'}[k] || ''}), box = h_('div', {class: 'pic'}, c, badge ? h_('em', {}, badge) : null), had = this.shots.get(k); if (had) this.copy(had, c); else this.wait.push([k, c]); return box; },
+  /** Eagerly queue a still capture (e.g. charger photo while Trap.plug is active). */
+  prefetchShot(k) { if (!this.shots.has(k) && !this.wait.some(q => q[0] === k)) this.wait.push([k, h_('canvas', {width: 480, height: 270})]); },
   copy(from, c) { const s = max(c.width / from.width, c.height / from.height), w = from.width * s, h = from.height * s; c.getContext('2d').drawImage(from, (c.width - w) / 2, (c.height - h) / 2, w, h); },
   /** One look from x, v at height y, along h; [q.night]; [q.lamp]: with a light in the hand; [q.who]: draws whoever is there. */
   shoot(q, c) {
@@ -165,7 +168,7 @@ Before you go home: charger!`,
   STILLS: {
     gate: () => ({x: 1, v: -79, y: 1.7, h: .16, fov: .95}), road: () => ({x: 24, v: -73.6, y: 1.6, h: -1.57, night: true, lamp: .9, who: (r, y) => Photos.figure(r, -2, 0, -77.4, Desk.HER, {h: 1.6})}), floor: () => ({f: 2, x: -9.6, v: 9.3, y: 1.7, h: 1.6, night: true, lamp: .8}),
     corridor: () => ({f: 2, x: -8.4, v: 9.2, y: 1.45, h: 1.52, p: .06, night: true, lamp: 1.1, who: (r, y) => Photos.figure(r, 5.2, y, 9.2, Desk.HER, {h: PI / 2})}), desk: () => Desk.behind(false),
-    plug_day: () => (typeof Trap !== 'undefined' && Trap.plugShot?.(false)) || {x: 1, v: -79, y: 1.7, h: .16, fov: .95},
+    plug_day: () => (typeof Trap !== 'undefined' && Trap.plugShot?.(false)) || Desk.behind(false),
     plug_night: () => (typeof Trap !== 'undefined' && Trap.plugShot?.(true)) || {f: 2, x: -9.6, v: 9.3, y: 1.7, h: 1.6, night: true, lamp: .5},
     badminton: () => Desk.badmFrame(2.4, true),
     volleyball: () => Desk.volleyFrame(2.4, true),
@@ -989,7 +992,7 @@ Before you go home: charger!`,
   spin() { const g = this.orb.getContext('2d'), t = Haunt.calm ? 1 : this.t; g.clearRect(0, 0, 220, 220); for (let i = 0; i < 260; i++) { const y = 1 - 2 * (i + .5) / 260, r = Math.sqrt(1 - y * y), a = i * 2.4 + t * .5, z = cos(a) * r, x = sin(a) * r; g.globalAlpha = .35 + .5 * (z + 1) / 2; g.fillStyle = z > .3 ? '#cfd4ff' : '#8f7bff'; g.beginPath(); g.arc(110 + x * 84, 110 + y * 84, 1.1 + 1.1 * (z + 1), 0, 7); g.fill(); } g.globalAlpha = 1; },
 
   // ---- The phone ----
-  start(k, openChat) { this.app = k; this.apps.hidden = false; const box = h_('div', {class: 'body'}); this.apps.replaceChildren(box); this.apps.dataset.app = k; const leave = () => this.leave(); if (k === 'web') this.small = new Browser(box, {phone: true, leave}); else if (k === 'xoutube') this.small = new Browser(box, {phone: true, only: true, at: 'xoutube', leave}); else if (k === 'xocial') this.small = new Browser(box, {phone: true, only: true, at: 'xocial', leave}); else if (k === 'weather') this.weatherApp(box); else if (k === 'chats' && openChat) this.talk(openChat, box); else this[k === 'chats' ? 'chatList' : 'callList'](box); },
+  start(k, openChat) { if (k === 'chats') this.clearPing(); this.app = k; this.apps.hidden = false; const box = h_('div', {class: 'body'}); this.apps.replaceChildren(box); this.apps.dataset.app = k; const leave = () => this.leave(); if (k === 'web') this.small = new Browser(box, {phone: true, leave}); else if (k === 'xoutube') this.small = new Browser(box, {phone: true, only: true, at: 'xoutube', leave}); else if (k === 'xocial') this.small = new Browser(box, {phone: true, only: true, at: 'xocial', leave}); else if (k === 'weather') this.weatherApp(box); else if (k === 'chats' && openChat) this.talk(openChat, box); else this[k === 'chats' ? 'chatList' : 'callList'](box); },
   weatherApp(box) {
     const MODES = [['auto', 'Auto', 'refresh'], ['clear', 'Clear', 'sun'], ['clouds', 'Clouds', 'cloud'], ['mist', 'Mist', 'mist'], ['rain', 'Rain', 'rain'], ['snow', 'Snow', 'snow']];
     const LABELS = {clear: 'Clear', clouds: 'Cloudy', mist: 'Misty', rain: 'Rain', snow: 'Snow'};
@@ -1048,7 +1051,7 @@ Before you go home: charger!`,
       this.pinged = setTimeout(() => { e.lastChild.textContent = 'This message was deleted'; this.pinged = setTimeout(() => { e.classList.remove('on'); e.hidden = true; }, 3500); }, 4200);
     }
     if (!this.on) this.use.hint(Touch.on ? 'A message on your phone.' : 'A message on your phone. H opens its home screen.', 6);
-    e.onclick = () => { e.hidden = true; clearTimeout(this.pinged); this.start('chats', chatKey); };
+    e.onclick = () => { this.clearPing(); this.use?.raise?.(true); if (typeof App !== 'undefined' && App.phase !== 'home') App.reset(); this.start('chats', chatKey); };
   },
   clearPing() { clearTimeout(this.pinged); const e = document.getElementById('ping'); if (e) { e.classList.remove('on', 'rem'); e.hidden = true; } },
   remind(title, body, meta = 'now', ms = 9500) { if ((typeof Glass !== 'undefined' && Glass.dead) || (typeof Haunt !== 'undefined' && Haunt.frozen)) return; const e = document.getElementById('ping'); if (!e) return; const head = h_('div', {class: 'rem-h'}, h_('i', {class: 'rem-ic', 'aria-hidden': 'true'}, icon('bell', 12)), h_('b', {}, title), meta ? h_('small', {}, meta) : null); e.replaceChildren(head, h_('span', {}, body)); e.hidden = false; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on', 'rem'); this.msgSound(true); e.onclick = () => this.clearPing(); clearTimeout(this.pinged); this.pinged = setTimeout(() => this.clearPing(), ms); },
@@ -1124,8 +1127,54 @@ Before you go home: charger!`,
       self: {name: '+91 ••••• ••303', role: 'Unknown', about: 'This is your own number.', status: 'last seen 03:03', online: false, canSend: true, unread: 0, typing: false, pending: null,
         log: [['You', '03:03', 'come up'], ['You', '03:03', 'you forgot your charger'], ['You', '03:03', 'You: come up'], ['', '', 'This is your own number']], chips: ['hello?', 'stop messaging me']},
     };
+    this.loadChats();
     this.syncPintuAftermath();
     return this.chats;
+  },
+  saveChats() {
+    if (!this.chats) return;
+    try {
+      const data = {};
+      for (const [k, c] of Object.entries(this.chats)) {
+        data[k] = {
+          name: c.name, role: c.role, about: c.about, status: c.status, online: c.online,
+          canSend: c.canSend, unread: c.unread || 0, blocked: !!c.blocked, foot: c.foot || '',
+          chips: c.chips || null, log: c.log || [],
+        };
+      }
+      sessionStorage.setItem('sim_xhatsapp_v1', JSON.stringify(data));
+    } catch {}
+  },
+  loadChats() {
+    if (!this.chats) return;
+    try {
+      const raw = sessionStorage.getItem('sim_xhatsapp_v1');
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+      for (const [k, saved] of Object.entries(data)) {
+        if (!saved || !Array.isArray(saved.log)) continue;
+        if (!this.chats[k]) {
+          this.chats[k] = {
+            name: saved.name || k, role: saved.role || '', about: saved.about || '',
+            status: saved.status || 'online', online: !!saved.online, canSend: !!saved.canSend,
+            unread: saved.unread || 0, blocked: !!saved.blocked, foot: saved.foot || '',
+            typing: false, pending: null, replyIdx: 0, storyChips: null, cards: null,
+            chips: saved.chips || null, log: saved.log.slice(),
+          };
+        } else {
+          const c = this.chats[k];
+          c.log = saved.log.slice();
+          c.unread = saved.unread || 0;
+          c.blocked = !!saved.blocked;
+          c.canSend = saved.canSend !== undefined ? !!saved.canSend : c.canSend;
+          c.foot = saved.foot ?? c.foot;
+          if (saved.status !== undefined) c.status = saved.status;
+          if (saved.online !== undefined) c.online = !!saved.online;
+          if (saved.chips !== undefined) c.chips = saved.chips;
+        }
+      }
+    } catch {}
   },
   /** Persist Pintu's 03:24 AM messages into Xhatsapp (survives Trap.stop() and morning reload). */
   recordPintuNight(live = false) {
@@ -1142,6 +1191,7 @@ Before you go home: charger!`,
     }
     if (added) c.unread = max(c.unread || 0, 2);
     if (live) { c.chips = ['Don’t come! Go back!']; c.status = 'last seen 03:24'; c.online = false; }
+    this.saveChats();
     this.syncChats();
   },
   /** Keep Pintu offline at 03:24 and silence sighted chats during Living Aftermath. */
@@ -1187,6 +1237,7 @@ Before you go home: charger!`,
       if (c.blocked) { c.blocked = false; c.canSend = true; c.foot = ''; c.status = 'online'; }
       c.nightCount = 0; c.pending = null; c.typing = false;
     }
+    this.saveChats();
   },
   nightMateMsg(key) {
     if (typeof Glass !== 'undefined' && Glass.dead) return;
@@ -1195,6 +1246,7 @@ Before you go home: charger!`,
     c.log.push([c.name, this.nowTime(), line]);
     c.log.push([c.name, this.nowTime(), '#plug_day']);
     c.unread = (c.unread || 0) + 1;
+    this.saveChats();
     this.ping(c.name, 'Sent a photo · ' + line, key, true);
     this.syncChats();
   },
@@ -1209,6 +1261,7 @@ Before you go home: charger!`,
     u.log.push(['Unknown', this.nowTime(), msg]);
     u.log.push(['Unknown', this.nowTime(), '#plug_night']);
     u.unread = (u.unread || 0) + 1;
+    this.saveChats();
     this.ping('Unknown', msg, 'unknown', true);
     this.syncChats();
   },
@@ -1297,6 +1350,7 @@ Before you go home: charger!`,
       if (opts.notify && this.on && typeof this.toast === 'function') this.toast('chats', c.name, text, k);
     }
     this.msgSound(true);
+    this.saveChats();
     this.syncChats();
   },
   ensureNpcChat(npcId, name, role = 'XIELIT Staff') {
@@ -1322,6 +1376,7 @@ Before you go home: charger!`,
     const viewing = (this.waDesk && this.waDesk.active === k && !this.wins?.get('chats')?.away) || (this.app === 'chats' && this.activeChat === k);
     this.pushFrom(k, text, {chips: opts.chips, notify: true});
     if (!viewing && opts.ping !== false) this.ping(c.name, text, k, true);
+    this.saveChats();
     return k;
   },
   pushGroup(sender, text, opts = {}) {
@@ -1405,6 +1460,7 @@ Before you go home: charger!`,
       if (res?.block) {
         c.blocked = true; c.canSend = false; c.online = false; c.status = 'blocked'; c.foot = 'You were blocked by ' + c.name + '.';
         c.log.push(['', this.nowTime(), `You were blocked by ${c.name}.`]);
+        this.saveChats();
         if (this.activeChat === k && this.apps && !this.apps.hidden) { this.talk(k, this.apps.querySelector('.body') || this.apps); return; }
         this.syncChats(); return;
       }
@@ -1429,6 +1485,7 @@ Before you go home: charger!`,
       if (this.headSub) this.headSub.textContent = 'typing…';
       if (this.chipBox && k !== 'self') this.chipBox.replaceChildren();
     }
+    this.saveChats();
     this.syncChats();
   },
   renderSideList(target, active, q, filter, onPick) {
@@ -1558,6 +1615,7 @@ Before you go home: charger!`,
         const viewing = (this.waDesk && this.waDesk.active === k && !this.wins?.get('chats')?.away) || (this.app === 'chats' && this.activeChat === k);
         if (viewing) this.msgSound(true);
         else c.unread = (c.unread || 0) + 1;
+        this.saveChats();
         this.syncChats();
       }
     }
@@ -1626,6 +1684,7 @@ Before you go home: charger!`,
   },
   fill(g) { this.fillInto(this.log_, g, this.activeChat === 'group', this.foot); },
   talk(k, box) {
+    box = this.apps?.querySelector('.body') || box;
     const log = h_('div', {class: 'log'});
     this.activeChat = k; this.chipBox = null; this.cardsBox = null; this.foot = null;
     if (k === 'group') {

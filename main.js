@@ -405,7 +405,7 @@ function walk(dt) {
     if (d < (you.path.length > 1 ? .3 : .12)) { you.path.shift(); if (!you.path.length) { you.path = null; if (you.face !== undefined) { you.turnTo = you.face; you.face = undefined; } } }
     else { you.h = ang(you.h + cl(e * 3.4, -2, 2) * dt); const s = you.pace * slow * (tour && App.camera && App.visit ? .4 : 1) * cl(1.25 - abs(e) * 1.5, abs(e) > 1 ? 0 : .12) * min(1, .35 + d); wx = sin(you.h) * s; wv = cos(you.h) * s; quick = 30; }
   } else if (you.turnTo !== undefined) { const e = ang(you.turnTo - you.h); you.h = ang(you.h + cl(e * 3, -1.8, 1.8) * dt); if (abs(e) < .02) you.turnTo = undefined; }
-  else if (f || r) { const peeing = typeof Wash !== 'undefined' && !!Wash.pee?.active; const faintSlow = typeof Wash !== 'undefined' && (Wash.pee?.faint || 0) > .2 ? .78 : 1; const top = Sprint.winded > 0 ? 1.85 : 2.7 + .85 * Sprint.surge, s = (peeing ? .32 : wantFast ? top : inSport ? 1.85 : raised() ? 1.2 : 1.45) * faintSlow * (f < 0 ? .7 : 1) / max(1, hypot(f, r)), a = sin(you.h), b = cos(you.h); wx = (a * f + b * r) * s; wv = (b * f - a * r) * s; }
+  else if (f || r) { const peeing = typeof Wash !== 'undefined' && !!Wash.pee?.active; const faintSlow = typeof Wash !== 'undefined' && (Wash.pee?.faint || 0) > .2 ? .78 : 1; const crowdSlow = typeof Endings !== 'undefined' && Endings.crowdSlow ? Endings.crowdSlow(you) : 1; const top = Sprint.winded > 0 ? 1.85 : 2.7 + .85 * Sprint.surge, s = (peeing ? .32 : wantFast ? top : inSport ? 1.85 : raised() ? 1.2 : 1.45) * faintSlow * crowdSlow * (f < 0 ? .7 : 1) / max(1, hypot(f, r)), a = sin(you.h), b = cos(you.h); wx = (a * f + b * r) * s; wv = (b * f - a * r) * s; }
   { const q = 1 - exp(-dt * quick); vel.x += (wx - vel.x) * q; vel.v += (wv - vel.v) * q; }
   { const q = Folk.shoved(dt); if (q) { vel.x = q.x; vel.v = q.v; } } if (typeof SportDive !== 'undefined') { const dv = SportDive.vel(); if (dv) { vel.x = dv.x; vel.v = dv.v; } } const want = hypot(vel.x, vel.v) * dt; let gone = 0;
   if (want > 2e-5) {
@@ -560,7 +560,7 @@ let pane = null; const asWindow = () => asEyes() && pane && back.k < .02 && !Ins
 /** Before anything is drawn, so that both pictures are of the same moment. */
 function settle(dt) { mid += (middle() - mid) * min(1, dt * 9); near_ += ((raised() && asEyes() ? 1 : 0) - near_) * min(1, dt * 9); }
 function measure() { const s = stage.getBoundingClientRect(); pane = corners.map(c => { const r = c.getBoundingClientRect(); return [(r.left - s.left) / s.width * 2 - 1, 1 - (r.top - s.top) / s.height * 2]; }); }
-const caneShown = () => you.cane && !Folk.with && !document.body.classList.contains('talking') && !Wash.on && !Home.on && !(typeof Endings !== 'undefined' && Endings.on && (!Endings.freeWalk || Endings.id === 'loop')) && !activeSport();
+const caneShown = () => you.cane && !Folk.with && !document.body.classList.contains('talking') && !Wash.on && !Home.on && !(typeof Endings !== 'undefined' && Endings.on && (!Endings.freeWalk || Endings.id === 'loop' || (Endings.id === 'pintu' && Endings.s?.gearPlaced))) && !activeSport();
 function drawStage(dt) {
   Haunt.view = asEyes() ? 'eyes' : '';
   Haunt.aim(asEyes() ? eyes() : Renderer.camera(you.x, 1.3, you.v, you.h, .15, 1, 1), you.y, dt);
@@ -644,7 +644,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let kept = false, held2 = false, away = false, torch = 1;
 const raised = () => document.body.classList.contains('raised');
 const coffeeToolHeld = () => document.body.classList.contains('holding-coffee-tool');
-const phoneInHand = () => !away && !Sprint.dropped.phone && !Glass.dead && !Bag.held && !coffeeToolHeld() && !(typeof Endings !== 'undefined' && Endings.on && Endings.id === 'loop');
+const phoneInHand = () => !away && !Sprint.dropped.phone && !Glass.dead && !Bag.held && !coffeeToolHeld() && !(typeof Endings !== 'undefined' && Endings.on && (Endings.id === 'loop' || (Endings.id === 'pintu' && Endings.s?.gearPlaced)));
 const lift = () => {
   const itemUp = !!Bag.held && (kept || held2);
   const phoneUp = !Bag.held && !coffeeToolHeld() && ((!away && !Sprint.dropped.phone && (kept || held2 || !$('sheet').hidden)) || (Inspect.on && !Sprint.dropped.phone));
@@ -1009,7 +1009,7 @@ else if (typeof sessionStorage === 'undefined' || sessionStorage.getItem('uninst
   let hasEnding = false; try { hasEnding = JSON.parse(localStorage.getItem('sim_endings') || '[]').length > 0; } catch {}
   if (!Own.on || hasEnding) {
     $('tours').append(el('button', 'New Game -', () => {
-      try { sessionStorage.removeItem('uninstalled_sim'); for (const k of ['pintu_taken', 'pintu_regret_seen', 'pintu_night_msg', 'offered']) localStorage.removeItem(k); } catch {}
+      try { sessionStorage.removeItem('uninstalled_sim'); sessionStorage.removeItem('sim_xhatsapp_v1'); for (const k of ['pintu_taken', 'pintu_regret_seen', 'pintu_night_msg', 'offered']) localStorage.removeItem(k); } catch {}
       location.href = 'index.html';
     }, {id: 'new-game-minus'}));
   }
@@ -1179,7 +1179,7 @@ Gyro.init(() => Touch.on && asEyes() && !tour && !paused && !Pause.on && !big())
 function homeScreen() { if (Home.on || (typeof Endings !== 'undefined' && (Endings.on || (Endings.isPintuTaken() && !Haunt.on))) || Haunt.frozen || Den.locked || Glass.dead || Desk.on || Sprint.dropped.phone || coffeeToolHeld()) return; if (away) pocket(false, false); if (kept && App.phase === 'home') { Desk.leave(); raise(false); return; } if (App.phase !== 'home') App.reset(); raise(true); for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']) held.delete(k); $('keys').classList.add('gone'); }
 function sitAt(x, v, h) { place(x, v, h / RAD); you.y = Own.place.ground(x, v, Own.ys[0] + .6); you.f = 0; eyeTilt = 0; }
 Folk.put = sitAt; Desk.init({free: () => { free_(); held.clear(); vel.x = vel.v = 0; }, back: () => grab(), hint, raise}); if (typeof Coffee !== 'undefined') Coffee.init({free: () => { free_(); held.clear(); vel.x = vel.v = 0; }, back: () => grab(), hint}); Bag.init({free: () => { free_(); held.clear(); vel.x = vel.v = 0; }, back: () => grab(), hint, raise, pocket: (on, quiet = false) => pocket(on, !on, quiet), unpocket: () => { if (away) pocket(false, false); }, isAway: () => away}); Home.init({free: () => { free_(); if (!$('sheet').hidden) listen(false); if (big()) enlarge(false); held.clear(); Touch.drop(); fast = held2 = false; lift(); vel.x = vel.v = mouse.x = mouse.y = 0; you.path = null; you.turnTo = undefined; you.go = 0; Murmur.stop?.(); Choir.hush?.(); Voice.hush?.(); Voice.stop?.(); if (air) air.g.gain.value = 0; if (drops) for (const d of drops) d.g.gain.value = 0; window.speechSynthesis?.cancel?.(); for (const id of ['spot', 'goal', 'item-tip', 'smash', 'lamp', 'walkbar']) { const e = $(id); if (e) e.hidden = true; } }, back: () => grab(), hours});
-if (typeof Endings !== 'undefined') Endings.init({free: () => { free_(); if (!$('sheet').hidden) listen(false); if (big()) enlarge(false); held.clear(); Touch.drop(); fast = held2 = false; lift(); vel.x = vel.v = mouse.x = mouse.y = 0; you.path = null; you.turnTo = undefined; you.go = 0; }, back: () => grab(), hours, startAgain, sitAt, syncGear, hideGear: () => { you.cane = false; if (typeof Bag !== 'undefined' && Bag.unequipAll) Bag.unequipAll({quiet: true}); else pocket(true, false, true); }}); { // Phone touch gestures: bottom swipe-up (or tap #nav-pill) -> Home / lower phone; left-edge swipe-right -> Back
+if (typeof Endings !== 'undefined') Endings.init({free: () => { free_(); if (!$('sheet').hidden) listen(false); if (big()) enlarge(false); held.clear(); Touch.drop(); fast = held2 = false; lift(); vel.x = vel.v = mouse.x = mouse.y = 0; you.path = null; you.turnTo = undefined; you.go = 0; }, back: () => grab(), hours, startAgain, sitAt, syncGear, lowerPhone: () => { kept = held2 = false; lift(); PhoneNav.clear(); }, hideGear: () => { you.cane = false; if (typeof Bag !== 'undefined' && Bag.unequipAll) Bag.unequipAll({quiet: true}); else pocket(true, false, true); }}); { // Phone touch gestures: bottom swipe-up (or tap #nav-pill) -> Home / lower phone; left-edge swipe-right -> Back
   const scr = $('screen'), pill = $('nav-pill');
   let gest = null;
   const goHome = fromSwipe => {
