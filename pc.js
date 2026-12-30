@@ -1726,7 +1726,7 @@ Before you go home: charger!`,
     };
     this.waSelect = openPane;
     const side = h_('aside', {class: 'wa-side'},
-      h_('header', {class: 'wa-top'}, this.waAvatar('You', 32), h_('b', {}, 'Xhatsapp'), unreadEl),
+      h_('header', {class: 'wa-top'}, h_('div', {class: 'wa-av'}, this.waAvatar('You', 32)), h_('b', {}, 'Xhatsapp'), unreadEl),
       h_('div', {class: 'wa-search'}, icon('search', 15), search),
       filterRow,
       sideList,

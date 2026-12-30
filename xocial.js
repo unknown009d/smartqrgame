@@ -198,8 +198,8 @@ const Xocial = {
 
   // ---- The pieces ----
   face(id, s = 42, go = true) {
-    const e = h_('i', {class: 'face', style: `width:${s}px;height:${s}px;` + (id === '—' ? 'background:#0b0d10' : `background:hsl(${id.length * 47 % 360} 42% 46%)`), ...(go ? {go: 'xocial/u/' + id} : {})}), w = this.WHO[id]; if (!w || id === 'You' || id === '—') { e.textContent = id === '—' ? '' : id[0]; return e; }
-    const c = h_('canvas', {width: 128, height: 128, 'aria-hidden': 'true'}), k = 'x_face_' + w[0]; Desk.STILLS[k] ??= () => { const p = this.look(w[0]), t = .95 + .10 * (p.tall ?? .5); return this.snap(5.8, -29, 175, [[w[0], 0, .80, .12]], {y: 1.665 * t, fov: .52}); }; const had = Desk.shots.get(k); if (had) Desk.copy(had, c); else Desk.wait.push([k, c]); e.append(c); return e;
+    const e = h_('i', {class: 'face', style: `width:${s}px;height:${s}px;` + (id === '—' ? 'background:#0b0d10' : `background:hsl(${id.length * 47 % 360} 42% 46%)`), ...(go ? {go: 'xocial/u/' + id} : {})}), w = this.WHO[id]; if (!w || id === '—') { e.textContent = id === '—' ? '' : id[0]; return e; }
+    const c = h_('canvas', {width: 128, height: 128, 'aria-hidden': 'true'}), k = 'x_face_' + w[0]; Desk.STILLS[k] ??= () => { const p = this.look(w[0]), t = .95 + .10 * (p.tall ?? .5), me = w[0] === 'you'; return this.snap(5.8, -29, 175, [[w[0], 0, .80, .12]], {y: (me ? 1.56 : 1.665) * t, fov: me ? .64 : .52}); }; const had = Desk.shots.get(k); if (had) Desk.copy(had, c); else Desk.wait.push([k, c]); e.append(c); return e;
   },
   posts() { return [...this.mine, ...this.POSTS]; }, of(id) { return this.posts().find(p => p[0] === id); },
   /** The comments under a post: what stood there and what has come since. */
