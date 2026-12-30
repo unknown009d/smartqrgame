@@ -123,7 +123,33 @@ function buildStorey(L, f, ys) {
   for (const w of walls) {
     const S = styleOf(w), {l, h, ux, uv} = wallLine(w), t = w.t || S.t, tall = min(w.h || S.h || H, 60), full = !w.h && !S.h, c = w.c ? colour(w.c) : S.c, k = w.m ?? S.k ?? '', mat = STUFF[k]?.[1] || 0, see = isGlass(k) && !S.wood, kit = see ? glass : b, up_ = wallUp(L, w), y0 = yb + up_, hi = full ? yb + H - .004 : y0 + tall;
     const at_ = (p, o) => { const q = wallLine(o), dx = p[0] - o.a[0], dv = p[1] - o.a[1], u = dx * q.ux + dv * q.uv; return o !== w && u > -.05 && u < q.l + .05 && abs(dx * q.uv - dv * q.ux) < .06; }, meets = p => walls.find(o => at_(p, o)), looks = o => `${o.c || o.k}|${o.in || ''}|${!!o.skirt}`,
-      /* across a wall of another look it ends just under that one's face, or its end shows there as a strip */ across = p => min(t / 2, ...walls.filter(o => !styleOf(o).h && !o.h && (o.t || styleOf(o).t) > .1 && looks(o) !== looks(w) && at_(p, o) && abs(wallLine(o).ux * ux + wallLine(o).uv * uv) < .3).map(o => (o.t || styleOf(o).t) / 2 - .003)), past = p => { const o = t < .5 && meets(p); return !o ? 0 : S.h && styleOf(o).wood && !styleOf(o).h ? -.012 : across(p); /* a low board ends at the pane of a high one, or it would show on the other side */ }, e0 = -past(w.a), e1 = l + past(w.b);
+      isPerp = o => !styleOf(o).h && !o.h && (o.t || styleOf(o).t) > .1 && abs(wallLine(o).ux * ux + wallLine(o).uv * uv) < .3,
+      /* across a wall of another look it ends just under that one's face, or its end shows there as a strip.
+       * When two walls of the same look meet at an L-corner, one owns the corner (+ot/2) and the other tucks just inside (-ot/2 + .002)
+       * so their outer faces never share the same plane and z-fight. */
+      past = p => {
+        const o = t < .5 && meets(p);
+        if (!o) return 0;
+        if (S.h && styleOf(o).wood && !styleOf(o).h) return -.012; /* a low board ends at the pane of a high one, or it would show on the other side */
+        if (!S.h && !w.h && t > .1) {
+          const hits = walls.filter(q => at_(p, q) && isPerp(q));
+          if (hits.length) {
+            let best = t / 2;
+            for (const q of hits) {
+              const ql = wallLine(q), qt = q.t || styleOf(q).t;
+              if (looks(q) !== looks(w)) best = min(best, qt / 2 - .003);
+              else {
+                const u = (p[0] - q.a[0]) * ql.ux + (p[1] - q.a[1]) * ql.uv;
+                const corner = min(u, ql.l - u) < .08;
+                const owns = corner && (abs(ux) - abs(uv) > .01 || (abs(abs(ux) - abs(uv)) <= .01 && walls.indexOf(w) < walls.indexOf(q)));
+                best = min(best, owns ? qt / 2 : -(qt / 2) + .002);
+              }
+            }
+            return best;
+          }
+        }
+        return t / 2;
+      }, e0 = -past(w.a), e1 = l + past(w.b);
     const wMat = isGlass(k) ? 'glass' : w.k === 'fence' || w.k === 'rail' ? 'metal' : S.wood || w.k === 'lining' || w.k === 'board' ? 'wood' : w.k === 'hedge' || w.k === 'jungle' ? 'foliage' : w.k === 'kerb' || w.k === 'kerb2' ? 'kerb' : 'wall';
     const stop = (a, z, lo, up, step = false) => solids.push({x: w.a[0], v: w.a[1], c: cos(h), s: sin(h), x1: -t / 2, x2: t / 2, v1: a, v2: z, y1: lo, y2: up, step, mat: wMat, see: isGlass(k) && k !== 'mirror'});
     if (up_) b.at(w.a[0], 0, w.a[1], h, 0, 0, () => b.box(-t / 2 - .02, e0 - .02, t / 2 + .02, e1 + .02, yb, y0 + .002, [.34, .38, .36], 30));
@@ -415,7 +441,7 @@ void main(){
 #endif
   bool dead = devOff > .5 && m == 5;
   if (dead) b = vec3(.04, .045, .055);
-  float spark = dread.x > 0. && (pool > .003 || m == 5 && !dead) ? loose(P) * dread.x : 0., lamp_ = pool * spark; pool *= 1. - dread.x;
+  float spark = dread.x > 0. && devOff > -.5 && (pool > .003 || m == 5 && !dead) ? loose(P) * dread.x : 0., lamp_ = pool * spark; pool *= 1. - dread.x;
   vec3 lit; float w = .82 + .12 * f.x * f.x + (f.y > 0. ? .18 : -.10) * f.y; float base = P.y - ys[k]; if (base < .3 && !up) w *= .84 + .53 * max(base, 0.);
   vec3 inSun = (1. - open) * SK[5] * vec3(2.19, 1.67, 1.21) * t * s;
   vec3 inside = (mix(vec3(.31, .36, .42), vec3(.55, .65, .67), hour.x) + vec3(.50, .37, .23) * min(pool, 1.25) * mix(1.35, 1., hour.x) + open * vec3(.20, .16, .11)) * w + inSun;
@@ -435,7 +461,7 @@ void main(){
 #else
     float edge = 0.;
 #endif
-    if (m == 31) lit = vec3(1.); else { if (m == 5 && !dead) lit = mix(lit, vec3(.07 + 1.1 * spark), dread.x); else lit = lit * mix(1., mix(.44, .06, in_), dread.x) + inSun * in_ * dread.x * (1. - hour.w) * smoothstep(.2, .6, hour.x) * (.82 + .36 * pow(1. - abs(dot(f, d)), 2.6)) + vec3(1., .78, .50) * min(lamp_, 1.25) * .8; lit += torch(P, f, edge) + blaze(P, f); }
+    if (m == 31) lit = vec3(1.); else { if (m == 5 && !dead) lit = devOff < -.5 ? vec3(.95) : mix(lit, vec3(.07 + 1.1 * spark), dread.x); else lit = lit * mix(1., mix(.44, .06, in_), dread.x) + inSun * in_ * dread.x * (1. - hour.w) * smoothstep(.2, .6, hour.x) * (.82 + .36 * pow(1. - abs(dot(f, d)), 2.6)) + vec3(1., .78, .50) * min(lamp_, 1.25) * .8; lit += torch(P, f, edge) + blaze(P, f); }
   } else if (m == 31) lit = vec3(1.); else lit += blaze(P, f); // the fire in the evening
   if (pane) {
     // Is one looking in from outside? By day one hardly sees through then
@@ -681,7 +707,13 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
     let storey = 0; while (storey + 1 < this.ys.length - 1 && cam.eye[1] > this.ys[storey + 1] + .3) storey++; const inside = !open && !bare && this.within(cam.eye[0], -cam.eye[2], storey); // what stands indoors is mostly hidden from outside and from other storeys
     const list = ghost ? [...L.objects, ...ghost] : L.objects; for (const o of list) { if (o.f > upTo || o === skip || o.hidden || hide?.(o)) continue; const q = this.at(o); if (!q || q.d.walks && people || q.d.plan && !open && !bare) continue; const x = o.x, y = q.y, z = -o.v; if (planes.some(k => k[0] * x + k[1] * y + k[2] * z + k[3] < -q.r)) continue; const far = hypot(x - cam.eye[0], y - cam.eye[1], z - cam.eye[2]); if (!open && far - q.r > objMax) continue; if (!open && !(inside && o.f === storey && far <= 6.5) && q.r / far < (!q.inner || bare || q.d.tall || q.d.on === 'opening' ? .0035 : inside && o.f === storey ? .012 : .035) * less) continue; q.far = far; seen.push([o, q]); } if (LIGHT) seen.sort((a, b) => a[1].far - b[1].far);
     const swung = (o, q, k) => { const at = q.e.parts[k].at, name = k.split('.')[0]; let t; if (name === 'spin') { const a = o.o?.off ? .4 : (this.fans ?? this.time) * (at[3] ? 14 : 7); t = at[3] ? matrixOf(at[0], at[1], at[2], 0, 0, a) : matrixOf(at[0], at[1], at[2], a); } else if (name === 'swivel') { t = matrixOf(at[0], at[1], at[2], this.swivel?.get(o.id) ?? 0); } else if (name === 'glass_curtain') { const sway = (typeof Haunt !== 'undefined' && Haunt.calm) ? 0 : (typeof Coffee !== 'undefined' && Coffee.curtainSway ? Coffee.curtainSway(o, this.time) : sin(this.time * 1.15) * .045 + .018 * sin(this.time * 2.3)); t = matrixOf(at[0], at[1], at[2], 0, sway, 0); } else if (name === 'lid' && o.m === 'toilet') { const a = typeof Wash !== 'undefined' && Wash.lidAngle ? Wash.lidAngle(o) : 0; t = matrixOf(at[0], at[1], at[2], 0, -a, 0); } else if (name === 'lever' && o.m === 'toilet') { const a = typeof Wash !== 'undefined' && Wash.flushAnim ? Wash.flushAnim(o) : 0; t = matrixOf(at[0], at[1], at[2], 0, a * .55, 0); } else if (name === 'btn' && o.m === 'urinal') { const a = typeof Wash !== 'undefined' && Wash.flushAnim ? Wash.flushAnim(o) : 0; t = matrixOf(at[0], at[1], at[2] - a * .014, 0, 0, 0); } else if (q.d.stall && name === 'leaf') { const g = this.swing.get(o.id) ?? (o.o?.open ? 1 : 0); t = matrixOf(at[0], at[1], at[2], g * 1.25); } else if (q.d.door && (name === 'leaf' || name === 'leaf2')) { const w = o.o?.way, g = sel?.has(o) && !o.o?.locked ? .85 : this.swing.get(o.id) ?? (o.o?.open ? 1 : 0), a = g * 1.45 * (w === 'back' ? -1 : w === 'front' ? 1 : this.side?.(o.id) ?? 1), over = name === 'leaf' && !q.e.parts.leaf2 && o.o?.hinge; if (w === 'slide') t = matrixOf(at[0] + (name === 'leaf' ? 1 : -1) * (over ? 1 : -1) * g * abs(at[0]) * (q.e.parts.leaf2 ? .94 : 1.9), at[1], at[2] + (g ? .15 : 0), 0); else t = over ? matrixOf(-at[0], at[1], at[2], PI + a) : matrixOf(at[0], at[1], at[2], name === 'leaf' ? -a : a); } else if (q.d.gate && (name === 'bigL' || name === 'bigR')) { const g = this.bigSwing?.get(o.id) ?? (o.o?.closed ? 0 : 1); t = matrixOf(at[0], at[1], at[2], (name === 'bigL' ? 1.42 : -1.42) * g); } else t = matrixOf(at[0], at[1], at[2], q.d.gate ? this.gate(o) : 0); return times(q.m, t); };
-    const own = (o, q) => { gl.uniform3fv(u.tint, q.tint); gl.uniform1f(u.stuff, q.stuff); gl.uniform1f(u.pane, q.pane); if (u.devOff) gl.uniform1f(u.devOff, pwrOff && DEV_MODELS.has(o.m) ? 1 : 0); const s = sel?.has(o); gl.uniform3f(u.glow, s ? .10 : 0, s ? .05 : 0, 0); gl.uniform1f(u.clip, o.f < upTo ? 1e6 : q.d.tall || q.d.on === 'opening' ? (cut < 9 && (q.d.on === 'opening' || q.d.lift || /pillar/.test(q.d.id)) ? topY : roofY) : 1e6); };
+    const mp = pwrOff && typeof Lore !== 'undefined' && Lore.mine;
+    const mineKey = mp ? `${mp[0]},${mp[1]}` : '';
+    if (mp && (this.minePcL_ !== L || this.minePcKey_ !== mineKey)) {
+      this.minePcL_ = L; this.minePcKey_ = mineKey;
+      this.minePc_ = L.objects.filter(x => x.m === 'computer' && !x.f).sort((a, b) => hypot(a.x - mp[0], a.v - mp[1]) - hypot(b.x - mp[0], b.v - mp[1]))[0] || null;
+    }
+    const own = (o, q) => { gl.uniform3fv(u.tint, q.tint); gl.uniform1f(u.stuff, q.stuff); gl.uniform1f(u.pane, q.pane); if (u.devOff) gl.uniform1f(u.devOff, pwrOff && DEV_MODELS.has(o.m) ? (mp && o === this.minePc_ ? -1 : 1) : 0); const s = sel?.has(o); gl.uniform3f(u.glow, s ? .10 : 0, s ? .05 : 0, 0); gl.uniform1f(u.clip, o.f < upTo ? 1e6 : q.d.tall || q.d.on === 'opening' ? (cut < 9 && (q.d.on === 'opening' || q.d.lift || /pillar/.test(q.d.id)) ? topY : roofY) : 1e6); };
     const lifts = (o, q, see) => { const t = this.lifts.get(o.id), base = q.y, y = (t?.y ?? base) - base; if (!see) part(q.e.parts.cabin.gpu, times(q.m, matrixOf(0, y, 0, 0)), q.s2); if (see) return; for (let f = o.f; f <= topOf(L, o) && f <= upTo; f++) { const k = f === o.f ? 0 : this.ys[f] - base, d = t && abs(t.y - base - k) < .05 ? sm(t.open) * .46 : 0; gl.uniform1f(u.clip, f === upTo && open ? topY : 1e6); part(q.e.parts.leaf.gpu, times(q.m, matrixOf(-d, k, 0, 0)), q.s2); part(q.e.parts.leaf2.gpu, times(q.m, matrixOf(d, k, 0, 0)), q.s2); } };
     for (const [o, q] of seen) { own(o, q); part(q.e.gpu, q.m, q.s2); if (q.d.lift) { lifts(o, q); continue; } for (const k in q.e.parts) if (!/glass/.test(k)) part(q.e.parts[k].gpu, swung(o, q, k), q.s2); }
     gl.uniform1f(u.clip, 1e6); gl.uniform1f(u.stuff, 0); gl.uniform3f(u.glow, 0, 0, 0);

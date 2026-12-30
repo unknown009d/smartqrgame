@@ -58,6 +58,122 @@ const SportDive = {
   },
 };
 
+const WrongSide = {
+  active: false, graceT: 0, stayT: 0, stage: 0, count: 0, clapCd: 0, used: new Set(),
+  reset() { this.active = false; this.graceT = 0; this.stayT = 0; this.stage = 0; this.count = 0; this.clapCd = 0; this.used.clear(); },
+  pick(list) {
+    if (!list?.length) return '';
+    const left = list.filter(x => !this.used.has(x));
+    const pool = left.length ? left : list;
+    const v = pool[floor(random() * pool.length)];
+    this.used.add(v);
+    return v;
+  },
+  speaker(pl) {
+    const cands = [...(pl.opps || []), ...(pl.mates || []), pl.partner].filter(p => p && !p.off && !p.leaving);
+    return cands[0] || pl.npcs?.[0] || null;
+  },
+  sayOne(pl, text, quietPintu = false) {
+    if (!text || Folk.with) return;
+    if (quietPintu) { Folk.say(['Pintu', text]); return; }
+    const sp = this.speaker(pl);
+    if (sp) Folk.say([sp.name, text]);
+  },
+  lookAtPlayer(pl, w, dt) {
+    const all = [...(pl.npcs || []), ...(pl.watchers || [])];
+    for (const p of all) {
+      if (!p || p.off || p.leaving) continue;
+      p.go = (p.go || 0) * max(0, 1 - dt * 8);
+      p.swing = max(0, (p.swing || 0) - dt * 4);
+      const to = atan2(w.x - p.x, w.v - p.v);
+      p.h = ang(p.h + cl(ang(to - p.h), -4.5 * dt, 4.5 * dt));
+    }
+  },
+  clapback(pl, sport) {
+    if (!this.active || this.clapCd > 0) return;
+    this.clapCd = 1.8;
+    if (this.stage < 1) this.stage = 1;
+    const T = Talk.wrongSide;
+    if (!T) return;
+    const extra = sport === 'volleyball' ? T.clapbackVolley : T.clapbackBadm;
+    const text = pl.withPintu ? this.pick(T.pintuFirst) : this.pick([...T.clapback, ...extra]);
+    this.sayOne(pl, text, !!pl.withPintu);
+  },
+  /** Returns true while play is paused waiting for the player to walk back to their side. */
+  tick(dt, w, cx, court, pl, opts) {
+    this.clapCd = max(0, this.clapCd - dt);
+    const T = Talk.wrongSide;
+    const onCourtV = w.v >= court.v0 - 1.2 && w.v <= court.v1 + 1.2;
+    const pastNet = onCourtV && w.x < cx - .35;
+    const backEast = w.x >= cx + .45;
+
+    if (!this.active) {
+      if (pastNet) {
+        this.graceT += dt;
+        if (this.graceT >= .45) {
+          this.active = true; this.graceT = 0; this.stayT = 0; this.stage = 0; this.count++;
+          pl.charging = false; pl.charge = 0; pl.qte = null; pl.focusT = 0;
+          opts.onReset?.();
+          document.body.classList.remove('badminton-focus');
+          if (this.count >= 4) {
+            this.sayOne(pl, pl.withPintu ? this.pick(T.pintuWalkOff) : this.pick(T.walkOff), !!pl.withPintu);
+            this.active = false;
+            opts.onWalkOff?.();
+            return true;
+          }
+          if (T) {
+            let line;
+            if (pl.withPintu) line = this.pick(T.pintuFirst);
+            else if (this.count === 2) line = this.pick(T.repeat2);
+            else if (this.count === 3) line = this.pick(T.repeat3);
+            else line = this.pick([...T.first, ...(opts.sport === 'volleyball' ? T.firstVolley : [])]);
+            this.sayOne(pl, line, !!pl.withPintu);
+          }
+          return true;
+        }
+      } else {
+        this.graceT = max(0, this.graceT - dt * 2);
+      }
+      return false;
+    }
+
+    if (backEast) {
+      const prevStage = this.stage;
+      this.active = false; this.stayT = 0; this.graceT = 0; this.stage = 0;
+      pl.serveDelay = max(pl.serveDelay || 0, .75);
+      if (T && !pl.withPintu) {
+        const pool = prevStage >= 3 ? T.return3 : prevStage >= 1 ? T.return12 : T.return0;
+        this.sayOne(pl, this.pick(pool), false);
+      }
+      return false;
+    }
+
+    // Still on opponent's side: pause match & stare directly at the player
+    this.stayT += dt;
+    this.lookAtPlayer(pl, w, dt);
+    if (T && !Folk.with) {
+      if (this.stage < 2 && this.stayT >= 6.0) {
+        this.stage = 2;
+        const pool = pl.withPintu ? T.pintuFirst : [...T.linger2, ...(opts.sport === 'volleyball' ? T.linger2Volley : [])];
+        this.sayOne(pl, this.pick(pool), !!pl.withPintu);
+      } else if (this.stage < 3 && this.stayT >= 13.0) {
+        this.stage = 3;
+        if (!pl.withPintu && random() < .4 && pl.opps?.length >= 2 && T.linger3Pair?.length) {
+          const [a, b] = T.linger3Pair[0];
+          Folk.say([pl.opps[0].name, a], .3, [pl.opps[1].name, b]);
+        } else {
+          this.sayOne(pl, this.pick(pl.withPintu ? T.pintuFirst : T.linger3), !!pl.withPintu);
+        }
+      } else if (this.stayT >= 22.0) {
+        this.sayOne(pl, pl.withPintu ? this.pick(T.pintuWalkOff) : this.pick(T.walkOff), !!pl.withPintu);
+        this.active = false;
+        opts.onWalkOff?.();
+      }
+    }
+    return true;
+  },
+};
+
 const Badminton = {
   CX: -33.5, CV: 4.2,
   VX: -33.5, VV: 14.5,
@@ -216,6 +332,7 @@ const Badminton = {
     if (typeof Folk === 'undefined' || !Folk.by) return null;
     const p = Folk.by[id];
     if (!p || p.off || p.path || p.legs?.length || p.at !== atKey || p.f !== 0) return null;
+    if (p.rainRun || p.rainWait || p.rainSpot) return null;
     return p;
   },
 
@@ -257,6 +374,15 @@ const Badminton = {
     if (this.pintuRun?.p === p) return true;
     if (this.play && (this.play.npcs.includes(p) || this.play.watchers.includes(p))) return true;
     return false;
+  },
+
+  isCourtActive(p) {
+    if (!p || p.off || p.path || p.legs?.length || p.rainRun || p.rainWait || p.rainSpot || p.queue) return false;
+    if (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .25) return false;
+    if (typeof Folk !== 'undefined' && !Folk.here) return false;
+    if (p.id === 'Pintu' && typeof Folk !== 'undefined' && Folk.pintuBlind?.()) return false;
+    return (p.id === 'Dipu' && p.at === 'badmDipu' && p.f === 0)
+      || (p.id === 'Pintu' && p.at === 'badmPintu' && p.f === 0 && this.pintuPlays && !p.badmPhone && this.pintuRun?.p !== p);
   },
 
   stepPintuRun(dt) {
@@ -308,7 +434,7 @@ const Badminton = {
     }
     const dipu = this.activeFolkPlayer('Dipu', 'badmDipu');
     if (dipu && !eligible.includes(dipu)) eligible.unshift(dipu);
-    const pintu = withPintu ? (Folk.by?.Pintu || null) : null;
+    const pintu = withPintu && !Folk.pintuBlind?.() ? (Folk.by?.Pintu || null) : null;
     const forcePintu = !!(pintu && inviter === pintu && pickup);
     if (pintu && !pintu.off && (!pintu.path || forcePintu) && pintu.f === 0 && (!this.pintuDone || forcePintu)) {
       pintu.badmPhone = false;
@@ -399,6 +525,7 @@ const Badminton = {
     };
     this.queued = false; this.readyStepIn = false; this.stray = null; this.strayLob = null; this.ball = null;
     SportDive.reset();
+    WrongSide.reset();
     document.body.classList.add('playing-badminton');
     document.body.classList.remove('badminton-focus');
     this.focusHud();
@@ -481,6 +608,62 @@ const Badminton = {
     }
   },
 
+  RAIN_SLOTS: [[-2.9, -6.3], [-.9, -6.7], [.9, -6.8], [2.7, -6.4], [4.4, -6.6], [6.0, -5.8], [6.5, -5.0], [3.6, -3.5], [-.4, -4.3], [2.4, -4.5], [-2.5, -4.4], [5.1, -3.5]],
+  RAIN_MID: [2.0, -5.2],
+  rainHuddle: false,
+  startRainShelter() {
+    this.rainHuddle = true;
+    const all = [...this.cast, ...this.vcast];
+    let idx = 0;
+    for (const p of all) {
+      if (p.off || p.leaving) continue;
+      if (p.rainSpot) { idx++; continue; }
+      const xy = this.RAIN_SLOTS[idx++ % this.RAIN_SLOTS.length];
+      p.sit = false; p.queue = false; p.swing = 0; p.badmPhone = false; p.jumpY = 0; p.vPose = '';
+      p.rainRun = true; p.rainWait = false; p.rainSpot = xy;
+      p.rainWay = [[-22.2, -4.45], [-9.0, -5.9], xy];
+      p.rainWp = p.x > -14 ? 2 : p.x > -24 ? 1 : 0;
+    }
+  },
+  onRainClear() {
+    if (!this.rainHuddle) return;
+    this.rainHuddle = false;
+    for (const p of [...this.cast, ...this.vcast]) {
+      p.rainRun = false; p.rainWait = false; p.rainSpot = null; p.rainWay = null; p.rainWp = 0;
+      if (p.id === 'bs_sit') p.sit = 'floor';
+    }
+  },
+  stepRainShelter(dt, w) {
+    let any = false;
+    for (const p of [...this.cast, ...this.vcast]) {
+      if (p.off || !p.rainSpot) continue;
+      any = true;
+      p.swing = max(0, (p.swing || 0) - dt * 3);
+      if (p.rainRun && p.rainWay) {
+        const pt = p.rainWay[p.rainWp];
+        if (!pt) { p.rainRun = false; p.rainWait = true; continue; }
+        const dx = pt[0] - p.x, dv = pt[1] - p.v, d = hypot(dx, dv);
+        if (d < .65) {
+          p.rainWp++;
+          if (p.rainWp >= p.rainWay.length) { p.rainRun = false; p.rainWait = true; p.go = 0; }
+          continue;
+        }
+        const to = atan2(dx, dv), spd = 2.8;
+        p.h = ang(p.h + cl(ang(to - p.h), -5.5 * dt, 5.5 * dt));
+        p.x += sin(p.h) * spd * dt; p.v += cos(p.h) * spd * dt;
+        p.gait = (p.gait || 0) + spd * dt;
+        p.go = (p.go || 0) + (min(1, spd / 1.4) - (p.go || 0)) * min(1, dt * 7);
+        p.y = Own.place.ground(p.x, p.v, p.y + .2);
+      } else {
+        p.go += -p.go * min(1, dt * 7);
+        const talk = typeof Folk !== 'undefined' && Folk.with?.g?.includes(p);
+        const to = talk ? atan2(w.x - p.x, w.v - p.v) : atan2(this.RAIN_MID[0] - p.x, this.RAIN_MID[1] - p.v);
+        p.h = ang(p.h + cl(ang(to - p.h), -(talk ? 5.5 : 2.2) * dt, (talk ? 5.5 : 2.2) * dt));
+      }
+    }
+    if (!any) this.rainHuddle = false;
+  },
+
   endMatch(reason) {
     const pl = this.play;
     if (!pl) return;
@@ -491,12 +674,14 @@ const Badminton = {
     this.play = null;
     this.ball = null;
     SportDive.reset();
+    WrongSide.reset();
     document.body.classList.remove('playing-badminton');
     document.body.classList.remove('badminton-focus');
     const fe = document.getElementById('badm-focus');
     if (fe) fe.classList.remove('show', 'active', 'cooling');
     this.powerHud();
     this.qteHud(null);
+    const keepForRain = reason === 'rain';
     for (const p of [...pl.npcs, ...pl.watchers]) {
       p.queue = false;
       p.swing = 0;
@@ -506,10 +691,11 @@ const Badminton = {
         p._courtWalk = false;
       } else if (typeof Folk !== 'undefined' && Folk.all?.includes(p)) {
         p.at = ''; p.path = null; p.legs = null; p.go = 0;
-      } else if (pl.pickup && !p.off) {
+      } else if (pl.pickup && !p.off && !keepForRain) {
         p.leaving = true; p.wp = 0; p.pairOff = (random() - .5) * .6;
       }
     }
+    if (keepForRain) { this.startRainShelter(); return; }
     if (pl.pickup) {
       this.pickupCleanup = [...this.pickupCleanup, ...pl.npcs.filter(p => p.leaving && !Folk.all?.includes(p))];
     }
@@ -559,7 +745,9 @@ const Badminton = {
     el.classList.add('show');
     el.classList.toggle('high', pl.charge >= .60 && pl.charge < .92);
     el.classList.toggle('max', pl.charge >= .92);
-    el.firstElementChild.style.transform = `scaleX(${cl(pl.charge).toFixed(3)})`;
+    const p = cl(pl.charge).toFixed(3);
+    el.style.setProperty('--p', p);
+    el.firstElementChild.style.transform = `scaleX(${p})`;
   },
 
   qteHud(mode, u = 0) {
@@ -594,6 +782,7 @@ const Badminton = {
   onSpaceDown(w, sprinting = false, side = 0, fwd = 0) {
     const pl = this.play;
     if (!pl || pl.pintuExiting) return;
+    if (WrongSide.active) { WrongSide.clapback(pl, 'badminton'); return; }
     if (pl.qte) { this.resolveQte(w); return; }
     const ho = this.handoverOffer(w);
     if (ho) { ho.do(); return; }
@@ -619,6 +808,7 @@ const Badminton = {
     pl.charging = false;
     pl.charge = 0;
     this.powerHud();
+    if (WrongSide.active) { WrongSide.clapback(pl, 'badminton'); return; }
     const s = pl.shuttle;
     if (s.state === 'held' && s.holder === 'me') {
       pl.swingT = .32;
@@ -669,6 +859,7 @@ const Badminton = {
   onSmashPress(w) {
     const pl = this.play;
     if (!pl || pl.pintuExiting) return;
+    if (WrongSide.active) { WrongSide.clapback(pl, 'badminton'); return; }
     if (pl.qte) { this.resolveQte(w); return; }
     const s = pl.shuttle;
     if ((s.state === 'ground' && hypot(s.x - w.x, s.v - w.v) < 2.15) || (s.state === 'held' && s.holder === 'me')) {
@@ -747,7 +938,9 @@ const Badminton = {
     el.classList.toggle('active', active);
     el.classList.toggle('cooling', cooling);
     const frac = pl.qte ? (1 - pl.qte.t / pl.qte.dur) : active ? pl.focusT / pl.focusMax : cooling ? 1 - pl.focusCd / pl.focusCdMax : 1;
-    el.firstElementChild.style.transform = `scaleX(${cl(frac).toFixed(3)})`;
+    const p = cl(frac).toFixed(3);
+    el.style.setProperty('--p', p);
+    el.firstElementChild.style.transform = `scaleX(${p})`;
   },
 
   predictLanding(s) {
@@ -818,6 +1011,7 @@ const Badminton = {
   onSwing(w, smash = false, power = .5) {
     const pl = this.play;
     if (!pl || pl.pintuExiting) return;
+    if (WrongSide.active) { WrongSide.clapback(pl, 'badminton'); return; }
     const s = pl.shuttle;
 
     // 1. Ground scoop & toss straight off the ground with the racket
@@ -1004,7 +1198,8 @@ const Badminton = {
   stepPlay(dt, w, m, ok, wrapping) {
     const pl = this.play;
     if (!ok || (!pl.pickup && wrapping) || w.f !== 0 || Haunt.on) {
-      this.endMatch('closed');
+      const wet = typeof Weather !== 'undefined' && (Weather.rain || 0) >= .25;
+      this.endMatch(wet ? 'rain' : 'closed');
       return;
     }
     // Exit automatically if player walks far away from the court
@@ -1022,6 +1217,31 @@ const Badminton = {
         Folk.say([speaker.name, this.pickFresh('goBadm', Talk.sportSwitch.backToBadm)]);
         pl.wrongCourtT = 9.5;
       }
+    }
+
+    // Wrong-side net-cross pause: everyone stops, stares, and escalates until the player returns east
+    if (WrongSide.tick(dt, w, this.CX, this.COURT, pl, {
+      sport: 'badminton',
+      onReset: () => {
+        const s = pl.shuttle;
+        if (s.state === 'flight' || s.state === 'scoop') {
+          s.state = 'held';
+          s.holder = pl.serverSide === 1 ? 'me' : (pl.opps[0] || pl.npcs[0]);
+          s.tossTo = null; s.picker = null; s.netFault = false; s.vx = s.vy = s.vv = 0; s.trail = [];
+        }
+        this.powerHud();
+        this.qteHud(null);
+        this.focusHud();
+      },
+      onWalkOff: () => this.endMatch('troll'),
+    })) {
+      if (pl.shuttle.state === 'held' && pl.shuttle.holder === 'me') {
+        pl.shuttle.x = w.x + sin(w.h) * .52; pl.shuttle.v = w.v + cos(w.h) * .52; pl.shuttle.y = 1.10;
+      } else if (pl.shuttle.state === 'held' && pl.shuttle.holder) {
+        const hd = pl.shuttle.holder;
+        pl.shuttle.x = hd.x + sin(hd.h) * .35; pl.shuttle.v = hd.v + cos(hd.h) * .35; pl.shuttle.y = hd.y + 1.15;
+      }
+      return;
     }
 
     // Smooth bullet-time visual intensity & impact burst decay
@@ -1795,7 +2015,10 @@ const Badminton = {
 
   startPickup(w, sport) {
     if (!w || !Own.on || Own.L?.base !== 'nielit' || Haunt.on || w.f !== 0) return false;
-    if (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .3) return false;
+    if (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .25) {
+      if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say(['', 'Not in this rain — court’s soaked.']);
+      return false;
+    }
     if (typeof Sky !== 'undefined' && Sky.powerOff()) return false;
     if (!this.ready) this.init();
     if (this.play || (typeof Volleyball !== 'undefined' && Volleyball.play) || this.pickupWalk) return false;
@@ -1946,7 +2169,8 @@ const Badminton = {
   tick(dt, w, m) {
     if (!Own.on || Own.L?.base !== 'nielit') return;
     if (!this.ready) this.init();
-    const dry = typeof Weather === 'undefined' || (Weather.rain || 0) < .3;
+    const wet = typeof Weather !== 'undefined' && (this.rainHuddle ? (Weather.rain || 0) >= .12 : (Weather.rain || 0) >= .25);
+    const dry = !wet;
     const ok = Folk.here && !Haunt.on && dry && !(typeof Sky !== 'undefined' && Sky.powerOff());
     if (this.inviteWalk) {
       if (!ok) this.cancelInviteWalk(true);
@@ -1981,18 +2205,26 @@ const Badminton = {
       this.pintuDone = false;
     } else if (!win && !wrapping) {
       if (this.play?.pickup) { this.stepPlay(dt, w, m, ok, false); return; }
-      if (this.play) this.endMatch('closed');
+      if (this.play) this.endMatch(wet ? 'rain' : 'closed');
       if (typeof Volleyball !== 'undefined' && Volleyball.play?.pickup) return;
       this.lastWin = '';
       this.ball = null; this.vball = null;
       this.stray = null; this.strayLob = null; this.queued = false; this.readyStepIn = false; this.lightFixer = null; this.packCalled = false;
+      if (wet && Folk.here && !Haunt.on) {
+        if (!this.rainHuddle && [...this.cast, ...this.vcast].some(p => !p.off && !p.leaving)) this.startRainShelter();
+        if (this.rainHuddle) { this.stepRainShelter(dt, w); this.stepPintuRun(dt); return; }
+      } else if (this.rainHuddle && dry) {
+        this.onRainClear();
+      }
       for (const p of [...this.cast, ...this.vcast]) {
         if (this.pickupCleanup.includes(p)) continue;
         p.off = true; p.leaving = false; p.wp = 0; p.swing = 0; p.queue = false; p.badmPhone = false;
+        p.rainRun = false; p.rainWait = false; p.rainSpot = null; p.rainWay = null;
       }
       this.stepPintuRun(dt);
       return;
     }
+    if (this.rainHuddle && dry) this.onRainClear();
     if (!wrapping) this.packCalled = false;
     this.stepPintuRun(dt);
     if (this.play) {
@@ -2530,7 +2762,7 @@ const Badminton = {
     }
     for (const p of this.shownCast(this.cast, false)) {
       if (p.leaving) continue;
-      if (p.queue || p.id === 'bs_sit' || p.id === 'bc1') try_(p.x, p.v, p.y, 2.6, {p: [p.x, p.y + (p.sit === 'floor' ? .85 : p.sit ? 1.0 : 1.35), p.v], text: 'Talk', do: () => Folk.open(p, w)});
+      if (p.rainWait || p.rainRun || p.queue || p.id === 'bs_sit' || p.id === 'bc1') try_(p.x, p.v, p.y, 2.6, {p: [p.x, p.y + (p.sit === 'floor' ? .85 : p.sit ? 1.0 : 1.35), p.v], text: 'Talk', do: () => Folk.open(p, w)});
       else try_(p.x, p.v, p.y, 2.6, {p: [p.x, p.y + 1.35, p.v], text: 'Talk', do: () => Folk.faces(p, w, 5.5, [p.name, this.pick(Talk.badminton.busy)])});
     }
     for (const p of this.shownCast(this.vcast, true)) {
@@ -2575,8 +2807,9 @@ const Badminton = {
     for (const p of this.shownCast(this.cast, false)) {
       const isWatch = p.id === 'bs_sit' || p.id === 'bc1';
       const inPlay = this.play ? this.play.npcs.includes(p) : false;
-      const idleHold = this.play ? (!isWatch && !inPlay && !p.leaving) : (p.queue && !p.leaving);
-      const active = this.play ? inPlay : (!isWatch && !idleHold && !p.leaving);
+      const sheltering = !!(p.rainRun || p.rainWait || p.rainSpot);
+      const idleHold = sheltering ? (!isWatch && !p.leaving) : (this.play ? (!isWatch && !inPlay && !p.leaving) : (p.queue && !p.leaving));
+      const active = sheltering ? false : (this.play ? inPlay : (!isWatch && !idleHold && !p.leaving));
       const sw = p.swing || 0;
       const talking = Folk.with?.g.includes(p);
       const to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0;

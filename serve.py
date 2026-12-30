@@ -9,6 +9,7 @@ and walk around; only who opens the link for editing, which holds a secret key, 
 import argparse
 import hmac
 import json
+import mimetypes
 import os
 import re
 import secrets
@@ -19,11 +20,23 @@ import time
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
+
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/jpeg", ".jpg")
+mimetypes.add_type("image/jpeg", ".jpeg")
+mimetypes.add_type("image/png", ".png")
+mimetypes.add_type("font/woff2", ".woff2")
 
 HERE = Path(__file__).resolve().parent
+LOADING_DIR = (HERE / "loading-images").resolve()
+LOADING_EXTS = {".png", ".webp", ".jpg", ".jpeg"}
 FILE = re.compile(r"/levels/([A-Za-z0-9_-]{1,64})\.json")
 SHOWN = {".html", ".js", ".css", ".json", ".png", ".svg", ".webp", ".ico", ".woff2"}
+
+
+def natural_key(path):
+    return [int(s) if s.isdigit() else s.lower() for s in re.split(r"(\d+)", path.name)]
 THROUGH = ("Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "Cf-Connecting-Ip", "Cf-Ray")  # a tunnel
 BIGGEST = 200 * 1024 * 1024
 COPIES, EVERY = 20, 600  # so many older copies of a campus, at most one in ten minutes
@@ -64,6 +77,19 @@ def key_for(levels):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".webp": "image/webp",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".svg": "image/svg+xml",
+        ".woff2": "font/woff2",
+        ".css": "text/css",
+        ".js": "application/javascript",
+        ".json": "application/json",
+    }
+
     def __init__(self, *args, levels, key=None, **more):
         self.levels, self.key = levels, key  # no key: only for this computer
         super().__init__(*args, **more)
@@ -108,13 +134,26 @@ class Handler(SimpleHTTPRequestHandler):
         if not self.here() and not self.key:
             self.send_error(403, "Not shared", "Start it with --share to open it from elsewhere.")
             return None
-        if file != HERE and (file.parent != HERE or file.suffix not in SHOWN):
+        in_loading = file.parent == LOADING_DIR and file.is_file() and file.suffix.lower() in LOADING_EXTS
+        if file != HERE and not in_loading and (file.parent != HERE or file.suffix not in SHOWN):
             self.send_error(404)
             return None
         return super().send_head()
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path in ("/loading-images", "/loading-images/"):
+            if not self.here() and not self.key:
+                self.send_error(403, "Not shared", "Start it with --share to open it from elsewhere.")
+                return
+            imgs = []
+            if LOADING_DIR.is_dir():
+                imgs = [
+                    f"loading-images/{quote(p.name)}"
+                    for p in sorted(LOADING_DIR.iterdir(), key=natural_key)
+                    if p.is_file() and p.suffix.lower() in LOADING_EXTS
+                ]
+            return self.answer(200, {"images": imgs})
         if not path.startswith("/levels"):
             return super().do_GET()
         if not self.ours():

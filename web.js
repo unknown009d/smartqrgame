@@ -151,7 +151,7 @@ const Web = {
 /** A browser in [box]. [on.phone]: narrow, for the phone; [on.only]: a site as an app of its own, without an address bar. */
 class Browser {
   constructor(box, on = {}) {
-    this.on = on; this.log = []; this.page = h_('div', {class: 'page'}); this.bar = h_('input', {'aria-label': 'Address or search', autocomplete: 'off', spellcheck: 'false'}); const form = h_('form', {class: 'bar'}, h_('button', {type: 'button', 'aria-label': 'Back', on: () => this.back()}, icon('back')), h_('button', {type: 'button', 'aria-label': 'Xoogle', on: () => this.go('xoogle')}, icon('home')), this.bar); form.onsubmit = e => { e.preventDefault(); this.search(this.bar.value); };
+    this.on = on; this.log = []; this.page = h_('div', {class: 'page'}); this.bar = h_('input', {'aria-label': 'Address or search', placeholder: 'xoogle.xn', autocomplete: 'off', spellcheck: 'false'}); const addr = h_('div', {class: 'addr'}, this.bar); const form = h_('form', {class: 'bar'}, h_('button', {type: 'button', 'aria-label': 'Back', on: () => this.back()}, icon('back')), h_('button', {type: 'button', 'aria-label': 'Xoogle', on: () => this.go('xoogle')}, icon('home')), addr); form.onsubmit = e => { e.preventDefault(); this.search(this.bar.value); };
     this.box = h_('div', {class: 'web' + (on.phone ? ' small' : '') + (on.only ? ' only' : '')}, form, this.page); this.page.onclick = e => { const a = e.target.closest('[data-go]'); if (a) this.go(a.dataset.go); }; box.replaceChildren(this.box); this.go(on.at || 'xoogle');
   }
   search(q) {

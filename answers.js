@@ -139,12 +139,10 @@ const Answers = {
   'No. Don’t sit down. Go home.': [['You’re the third who says that.', ['', 'Then why are you still counting?'], {end: 1}], ['What’s in that diary?', ['', 'You. A little. Near the end.'], {end: 1, k: 'ritual'}]],
   // ---- The guards ----
   'The night shift just wrapped up. Nothing opens till nine—you can grab your things or come back at daylight.': [
-    ['I left my charger at my desk.', ['', 'Go grab it quick, then. The power’s off till morning anyway.'], {k: 'charger', end: 1}],
     ['Did anything happen here last night?', ['', 'Quiet as always. Nobody was inside.'], .5, ['', 'Go get some sleep, brother.'], {end: 1}],
     ['Alright, I’ll head back.', ['', 'Smart. Dawn’s coming anyway.'], {end: 1}],
   ],
   'It’s past midnight. What are you doing coming in now?': [
-    ['I left my charger at my desk.', ['', 'Your charger.'], .6, ['', 'Everybody says the charger.'], .5, ['', 'Go in if you must. Get out before ten to three.'], {k: 'charger', end: 1}],
     ['I work here. Just finishing something.', ['', 'At twelve in the night?'], .5, ['', 'Your Startup Centre has been dark since six. Show me your badge, then.'], {r: [
       ['I left my badge inside.', ['', 'Of course you did.'], .6, ['', 'Go on, then. I’m writing your name down.'], {end: 1}],
       ['It’s right here.', ['', 'Hm. All right.'], .5, ['', 'Don’t take the lift to the second floor. Not after twelve.'], {end: 1}],
@@ -154,7 +152,7 @@ const Answers = {
     ['Why are you still awake?', ['', 'Because the last guard who slept at twelve didn’t wake up here.'], .7, ['', 'Now go home before I lock the small gate.'], {k: 'walk', end: 1}],
   ],
   'Everybody left hours ago. What brings you back this late?': [
-    ['Forgot my charger inside.', ['', 'Go fast, then.'], .5, ['', 'Don’t still be in there when the clock turns.'], {k: 'charger', end: 1}],
+    ['Is anyone still up?', ['', 'Standing right in front of you, oh and ya don’t go to that bonfire they are weirdos.'], {end: 1}],
     ['Checking the server.', ['', 'You IT people never sleep.'], .5, ['', 'If the lights flicker in the corridor, come straight back out.'], {end: 1}],
     ['Just passing by.', ['', 'Then keep passing. Nothing good stays open after ten.'], {end: 1}],
   ],
@@ -164,7 +162,7 @@ const Answers = {
     ['Is the gate still open?', ['', 'For now.'], .6, ['', 'Until ten to three. After that it’s not up to me.'], {end: 1}],
   ],
   'ID card? Or did you forget something inside?': [
-    ['Forgot my charger.', ['', 'Always the charger.'], .6, ['', 'Take it and leave. Don’t sit down at your desk.'], {k: 'charger'}],
+    ['Is anyone still up?', ['', 'Standing right in front of you, oh and ya don’t go to that bonfire they are weirdos.']],
     ['I’m staff. You saw me this morning.', ['', 'I see a lot of people in the morning.'], .6, ['', 'Not all of them are the same people at night.']],
     ['Just checking the campus.', ['', 'Nobody checks a campus at this hour except me.'], .5, ['', 'Keep your phone light ready.']],
   ],
@@ -381,6 +379,18 @@ const Answers = {
   'He told us never to wave back.': [
     ['Has anyone ever waved back?', ['', 'Not that they admitted. Guard quit asking questions after that.'], {k: 'walk', end: 1}],
     ['Good advice.', ['', 'Yeah. Keep your head down if you pass at night.'], {end: 1}],
+  ],
+  'One senior swore he saw someone in white standing completely still near the Admin gate. Didn’t move, didn’t blink.': [
+    ['At 3 AM? Who’d even be there?', ['', 'That’s the point. Don’t go checking at that hour.'], {k: '303', end: 1}],
+    ['Sounds like a prank.', ['', 'Sure, bro. You go stand there at 3 and tell me tomorrow.'], {end: 1}],
+  ],
+  'Not a drunk guy, not a prank. Just don’t be on campus at that hour.': [
+    ['Did you actually see it?', ['', 'No thanks. Guard’s face was enough for me.'], {k: 'walk', end: 1}],
+    ['I’ll leave before midnight.', ['', 'Good. Go home, sleep, forget about this place till morning.'], {end: 1}],
+  ],
+  'They turned back from the lobby in ten seconds. Said some pale figure was just standing there watching them.': [
+    ['Could’ve been the guard.', ['', 'Guard doesn’t stand in the dark facing nobody at 3 AM.'], {k: '303', end: 1}],
+    ['Okay, definitely not coming at three.', ['', 'Smart. Leave it alone.'], {end: 1}],
   ],
   'Some senior uploaded a blurry clip of the second-floor corridor at 3 AM. Probably fake… still creepy though.': [
     ['Show me the clip.', ['', 'Hold on, buffering… yeah, campus Wi-Fi’s dead again. You can just hear footsteps, though.'], {k: 'walk', end: 1}],

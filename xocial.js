@@ -2,7 +2,7 @@
 // Xocial, on the computer and on the phone: people of the campus, what they post, their photographs, their stories, and the player's own quiet page. One can
 // like, comment, post, add friends and look at every picture in full. The photographs are taken in the campus itself (Desk.shoot), so they show the people as
 // they really look here. Some of them aren't quite the same the second time (`again`). Nothing leaves this page and nothing is kept after the visit.
-Object.assign(LUCIDE, {send: '<path d="m22 2-7 20-4-9-9-4ZM22 2 11 13"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M20 6 9 17l-5-5"/>', next: '<path d="m9 18 6-6-6-6"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'});
+Object.assign(LUCIDE, {send: '<path fill="currentColor" stroke="none" d="M3.7 4.4a1.4 1.4 0 0 1 1.9-.6l14.6 7a1.4 1.4 0 0 1 0 2.5l-14.6 7a1.4 1.4 0 0 1-1.9-.6 1.5 1.5 0 0 1-.1-1.1l1.7-5.2a.8.8 0 0 1 .7-.5h6.1a.9.9 0 1 0 0-1.8H6a.8.8 0 0 1-.7-.5L3.6 5.5a1.5 1.5 0 0 1 .1-1.1Z"/>', plus: '<path d="M12 5v14M5 12h14"/>', check: '<path d="M20 6 9 17l-5-5"/>', next: '<path d="m9 18 6-6-6-6"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'});
 const Xocial = {
   ME: 'You', liked: new Set(), friends: new Set(['Joy', 'Mampi', 'Bikram', 'Pintu', 'Rupa', 'Tuli', 'Hradhe']), seen: new Set(), mine: [], notes: [], extra: new Map(), t: 0, due: [], when: '',
   /** Everybody who has a page: [name on it, who that is, a line about them, friends in common]. */
@@ -28,7 +28,7 @@ const Xocial = {
     gate: () => Xocial.snap(3.2, -61, 200, [['Guard', -.45, 2.2, .1]]), films: () => Xocial.snap(6.4, -12.2, 200, [['Rana', -.28, 1.0, .2, {arms: Xocial.arm(-1)}], ['Dipu', .36, 1.45, -.2, {mouth: .9}]]),
     saha: () => Xocial.snap(...Xocial.AT.saha), bus: () => Xocial.snap(18, -72, -98, [['Pintu', -.45, 1.3, .2, {arms: Xocial.up(1), mouth: .6}], ['p1', .15, 1.7, 0], ['p2', .72, 1.9, -.2], ['p3', 1.4, 2.4, -.2]]),
     clock: () => Xocial.snap(-1.6, -2.6, 170, [['Bikram', 0, 1.5, 0]]), tuli: () => Xocial.snap(3.6, -6.4, 200, [['Tuli', .1, 1.4, .2]]), quiet: () => Xocial.snap(16.4, -30.5, -90, [], {y: 1.5}),
-    sujit: () => Xocial.snap(1, -76, 180, [['sujit', 0, 2.2, 0]]), sujit2: () => Xocial.snap(1, -76, 180, [['sujit', 0, 2.2, PI], ['her', .75, 3.6, 0]], {night: true, lamp: 1}),
+    sujit: () => Xocial.snap(3.6, -75.5, 12, [['sujit', 0, 2.8, 0]]), sujit2: () => Xocial.snap(3.6, -75.5, 12, [['sujit', 0, 2.8, PI], ['her', .95, 5.2, 0]], {night: true, lamp: 1}),
     sky: () => Xocial.snap(16, -40, 40, [], {p: -.38, fov: 1.2}), step: () => Xocial.snap(-9.6, 4.6, 250, [], {p: .95, y: 1.75}), rupa: () => Xocial.snap(.8, 1.7, 185, [['Rupa', -.05, 1.3, .1]]),
     bio_real: () => {
       const m = (typeof Folk !== 'undefined' && Folk.bio?.[0]) || {x: 2.06, v: 11, nx: 1, nv: 0, h: -PI / 2};

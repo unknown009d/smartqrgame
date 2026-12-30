@@ -13,7 +13,7 @@ const Bag = {
   slosh: {x: 0, z: 0, vx: 0, vz: 0, lastT: 0, lastX: null, lastV: null, lastH: null},
   hasNote: false, noteNight: false, papers: new Map(), paperOrder: [], paperIdx: 0,
   raised: false, raiseK: 0, yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, dragging: false,
-  wheelMode: '', tabAt: 0, aimX: 0, aimY: 0, hoverIdx: 0, slots: [],
+  wheelMode: '', view: 'wheel', pocketTab: 'notes', pocketIdx: 0, tabAt: 0, aimX: 0, aimY: 0, hoverIdx: 0, slots: [],
   el: null, btn: null, rightEl: null, stageEl: null, objEl: null, tipEl: null,
   tex: new Map(), gl: null, told: false,
   ITEMS: {
@@ -51,17 +51,17 @@ const Bag = {
     return this.ITEMS[id] || {name: id, note: ''};
   },
 
-  /** Compact hand-inked SVG icons for the radial wheel slices. */
-  iconSvg(id, ink = '#f4efe6') {
-    if (id === 'phone') return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="10" y="4" width="16" height="28" rx="3.2" fill="#211e2c" stroke="${ink}" stroke-width="2.4"/><rect x="12.5" y="7" width="11" height="19" rx="1.5" fill="#6b52b8"/><circle cx="18" cy="29" r="1.2" fill="${ink}"/></svg>`;
+  /** Compact hand-inked SVG icons for the radial wheel & Pocket drawer. */
+  iconSvg(id, ink = 'currentColor') {
+    if (id === 'phone') return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="10" y="4" width="16" height="28" rx="3.2" fill="#23222b" stroke="${ink}" stroke-width="2.4"/><rect x="12.5" y="7" width="11" height="19" rx="1.5" fill="#4f4868"/><circle cx="18" cy="29" r="1.2" fill="${ink}"/></svg>`;
     if (id === 'empty') return `<svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V9.5a2 2 0 1 1 4 0V16M16 15V7.5a2 2 0 1 1 4 0V15M20 15V9.5a2 2 0 1 1 4 0V18M24 16V12.5a2 2 0 1 1 4 0V21a9 9 0 0 1-9 9h-2a8 8 0 0 1-8-8v-4a2 2 0 1 1 3 0"/></svg>`;
-    if (id === 'note' || id === 'papers' || id?.startsWith('paper:')) return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="7" y="4" width="22" height="28" rx="2.5" fill="#dfe9f2" stroke="#181310" stroke-width="2.4"/><path d="M11 11h14M11 16h14M11 21h10M11 26h12" stroke="#2b3a54" stroke-width="2" stroke-linecap="round"/></svg>`;
-    if (id === 'card') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M12 2l6 6 6-6" fill="none" stroke="#2f6fb0" stroke-width="2.5"/><rect x="8" y="8" width="20" height="24" rx="3" fill="#f3ecdb" stroke="#181310" stroke-width="2.3"/><rect x="9" y="9" width="18" height="6" fill="#1f5182"/><circle cx="14.5" cy="20.5" r="3" fill="#8f5932"/><path d="M20 19h5M20 23h5M11.5 27h13" stroke="#181310" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-    if (id === 'coffee') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M10 11h16l-2 21H12z" fill="#f2ead8" stroke="#181310" stroke-width="2.3" stroke-linejoin="round"/><path d="M11 17h14l-1 9H12z" fill="#a36e42" stroke="#181310" stroke-width="2"/><path d="M8 11h20l-1-4H9z" fill="#322c2a" stroke="#181310" stroke-width="2.2"/></svg>`;
-    if (id === 'key') return `<svg viewBox="0 0 36 36" width="32" height="32"><g transform="rotate(-35 18 18)"><circle cx="18" cy="10" r="6" fill="#d8a62c" stroke="#181310" stroke-width="2.2"/><circle cx="18" cy="10" r="2.2" fill="#14323a"/><rect x="16" y="16" width="4" height="15" rx="1" fill="#d8a62c" stroke="#181310" stroke-width="2"/><path d="M20 24h4v3h-2v2h3v2h-5z" fill="#b88416" stroke="#181310" stroke-width="1.6"/></g></svg>`;
-    if (id === 'racket') return `<svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"><ellipse cx="20" cy="12" rx="7" ry="9" transform="rotate(28 20 12)" fill="#e8ecee22"/><path d="M16 19 9 31" stroke="#d44b2c" stroke-width="3"/><path d="M11 27 8 32" stroke="#181310" stroke-width="4.2"/></svg>`;
-    if (id === 'vball') return `<svg viewBox="0 0 36 36" width="32" height="32"><circle cx="18" cy="18" r="11" fill="#f0ead6" stroke="#181310" stroke-width="2.2"/><path d="M8 14c6 2 14 2 20-2M12 27c3-7 8-12 15-14M14 8c5 6 7 13 6 21" fill="none" stroke="#2c6eb5" stroke-width="2"/></svg>`;
-    return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="13" y="4" width="3" height="7" rx="1" fill="#b6bec4" stroke="#181310" stroke-width="1.6"/><rect x="20" y="4" width="3" height="7" rx="1" fill="#b6bec4" stroke="#181310" stroke-width="1.6"/><rect x="8" y="10" width="20" height="16" rx="3.5" fill="#f2f3f5" stroke="#181310" stroke-width="2.3"/><path d="M18 26c0 5 6 6 8 2" fill="none" stroke="#edeef0" stroke-width="2.8" stroke-linecap="round"/></svg>`;
+    if (id === 'note' || id === 'papers' || id?.startsWith('paper:')) return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="7" y="4" width="22" height="28" rx="2.5" fill="#f2ead7" stroke="#181310" stroke-width="2.4"/><path d="M11 11h14M11 16h14M11 21h10M11 26h12" stroke="#3a3028" stroke-width="2" stroke-linecap="round"/></svg>`;
+    if (id === 'card') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M12 2l6 6 6-6" fill="none" stroke="#3c608a" stroke-width="2.5"/><rect x="8" y="8" width="20" height="24" rx="3" fill="#f3ecdb" stroke="#181310" stroke-width="2.3"/><rect x="9" y="9" width="18" height="6" fill="#2f4b70"/><circle cx="14.5" cy="20.5" r="3" fill="#8f5932"/><path d="M20 19h5M20 23h5M11.5 27h13" stroke="#181310" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    if (id === 'coffee') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M10 11h16l-2 21H12z" fill="#f2ead8" stroke="#181310" stroke-width="2.3" stroke-linejoin="round"/><path d="M11 17h14l-1 9H12z" fill="#9a6b44" stroke="#181310" stroke-width="2"/><path d="M8 11h20l-1-4H9z" fill="#322c2a" stroke="#181310" stroke-width="2.2"/></svg>`;
+    if (id === 'key') return `<svg viewBox="0 0 36 36" width="32" height="32"><g transform="rotate(-35 18 18)"><circle cx="18" cy="10" r="6" fill="#c79a3a" stroke="#181310" stroke-width="2.2"/><circle cx="18" cy="10" r="2.2" fill="#2b2622"/><rect x="16" y="16" width="4" height="15" rx="1" fill="#c79a3a" stroke="#181310" stroke-width="2"/><path d="M20 24h4v3h-2v2h3v2h-5z" fill="#9d7424" stroke="#181310" stroke-width="1.6"/></g></svg>`;
+    if (id === 'racket') return `<svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"><ellipse cx="20" cy="12" rx="7" ry="9" transform="rotate(28 20 12)" fill="#efe8da22"/><path d="M16 19 9 31" stroke="#a93c33" stroke-width="3"/><path d="M11 27 8 32" stroke="#181310" stroke-width="4.2"/></svg>`;
+    if (id === 'vball') return `<svg viewBox="0 0 36 36" width="32" height="32"><circle cx="18" cy="18" r="11" fill="#f0ead6" stroke="#181310" stroke-width="2.2"/><path d="M8 14c6 2 14 2 20-2M12 27c3-7 8-12 15-14M14 8c5 6 7 13 6 21" fill="none" stroke="#2f4b70" stroke-width="2"/></svg>`;
+    return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="13" y="4" width="3" height="7" rx="1" fill="#b6b1a8" stroke="#181310" stroke-width="1.6"/><rect x="20" y="4" width="3" height="7" rx="1" fill="#b6b1a8" stroke="#181310" stroke-width="1.6"/><rect x="8" y="10" width="20" height="16" rx="3.5" fill="#ede6d6" stroke="#181310" stroke-width="2.3"/><path d="M18 26c0 5 6 6 8 2" fill="none" stroke="#d8d0c0" stroke-width="2.8" stroke-linecap="round"/></svg>`;
   },
 
   /** Escape HTML safely for note/paper text rendered inside the 3D right-hand face. */
@@ -84,7 +84,7 @@ const Bag = {
       const raw = isMy
         ? (typeof Lore !== 'undefined' ? Lore.NOTE_DAY + (night ? Lore.NOTE_NIGHT_ADD : '') : '')
         : (p?.t || '');
-      const col = isMy ? '#dfe9f2' : (p?.c || '#ece6d6');
+      const col = isMy ? '#f2ead7' : (p?.c || '#ece2cd');
       const backNote = night ? `<div class="hr-night-mark">03:03 · don’t look back</div>` : '';
       return `<div class="hr-note" style="--sheet:${this.esc(col)}">
         <div class="hr-edge" style="transform:translateZ(0px)"></div>
@@ -150,7 +150,7 @@ const Bag = {
 
     const el = this.el = document.createElement('div');
     el.id = 'bag'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Item wheel');
-    el.addEventListener('pointerdown', e => { if (e.target === el) this.close(false); });
+    el.addEventListener('pointerdown', e => { if (e.target === el) this.close(true); });
     el.addEventListener('wheel', e => {
       if (!this.on) return;
       const cur = this.slots[this.hoverIdx];
@@ -228,9 +228,10 @@ const Bag = {
     this.paintHand(); this.syncBtn();
     if (this.on) this.render();
     if (opts.raise) this.w?.raise?.(true);
-    if (!this.told) {
+    else this.w?.raise?.(false);
+    if (!this.told && typeof Pad !== 'undefined' && Pad.on) {
       this.told = true;
-      this.w?.hint(typeof Pad !== 'undefined' && Pad.on ? 'Press Y for item wheel · Right-click/E to inspect.' : 'Tab opens item wheel · Right-click or E lifts & rotates.', 5.5);
+      this.w?.hint('Press Y for item wheel · Right-click/E to inspect.', 5.5);
     }
   },
   LATTE_ARTS: ['rosetta', 'tulip', 'heart', 'leaf'],
@@ -272,6 +273,7 @@ const Bag = {
     this.held = '';
     this.yaw = this.pitch = this.tyaw = this.tpitch = 0;
     this.raised = false; this.raiseK = 0;
+    this.w?.raise?.(false);
     document.body.classList.remove('holstered');
     this.w?.unpocket?.();
     this.paintHand(); this.syncBtn();
@@ -301,7 +303,7 @@ const Bag = {
       this.papers.delete(id);
       this.paperOrder = this.paperOrder.filter(x => x !== id);
     }
-    if (this.held === id) { this.held = ''; this.raised = false; this.raiseK = 0; this.yaw = this.pitch = this.tyaw = this.tpitch = 0; }
+    if (this.held === id) { this.held = ''; this.raised = false; this.raiseK = 0; this.yaw = this.pitch = this.tyaw = this.tpitch = 0; this.w?.raise?.(false); }
     if (this.last === id) this.last = '';
     this.paintHand(); this.syncBtn();
     if (this.on) this.render();
@@ -1110,7 +1112,7 @@ const Bag = {
     }
   },
 
-  // ---- GTA V / VI-style Radial Inventory Wheel ----
+  // ---- Ink & Paint Quick Wheel (Tab) + Pocket Drawer (E in wheel) ----
   buildSlots() {
     const phoneDropped = typeof Sprint !== 'undefined' && !!Sprint.dropped?.phone;
     const phoneGiven = typeof Endings !== 'undefined' && Endings.isPintuTaken() && !Haunt.on;
@@ -1118,73 +1120,100 @@ const Bag = {
     const out = phoneGiven ? [] : [{
       id: 'phone',
       name: 'Phone',
-      note: phoneDropped ? 'Dropped on the ground' : isAway ? 'In pocket · Select to open' : 'SmartQrNav',
+      note: phoneDropped ? 'Dropped on the ground' : isAway ? 'In pocket' : 'SmartQrNav',
       disabled: phoneDropped,
       equipped: !this.held && !isAway && !phoneDropped,
     }];
-    const carried = this.list();
-    for (const id of carried) {
-      if (id.startsWith('paper:')) continue;
+    // Keep fast actionable items on the wheel (key & charger stay here for night grabs);
+    // flat readable items (notes, campus papers, Dipu's ID card) live in Pocket (E).
+    for (const id of ['coffee', 'racket', 'vball', 'key', 'charger']) {
+      if (!this.has(id)) continue;
       const m = this.meta(id);
       const note = id === 'coffee' && typeof Folk !== 'undefined' && (Folk.errand === 'coffee' || Folk.errand === 'carry') ? 'For Tuli · Reception' : m.note;
       out.push({id, name: m.name, note, equipped: this.held === id});
     }
-    if (this.paperOrder.length <= 2) {
-      for (const pid of this.paperOrder) {
-        if (!this.papers.has(pid)) continue;
-        const m = this.meta(pid);
-        out.push({id: pid, name: m.name, note: m.note, equipped: this.held === pid});
-      }
-    } else {
-      const idx = this.paperIdx % this.paperOrder.length;
-      const pid = this.paperOrder[idx];
-      const m = this.meta(pid);
-      out.push({
-        id: 'papers',
-        name: `Notes (${idx + 1}/${this.paperOrder.length})`,
-        note: `${m.name} · Q/E or scroll`,
-        equipped: this.held?.startsWith('paper:'),
-      });
-    }
     out.push({
       id: 'empty',
       name: 'Empty hand',
-      note: 'Put away what you’re holding',
+      note: 'Put away',
       equipped: !this.held && (isAway || phoneDropped),
     });
     this.slots = out;
     return out;
   },
 
+  pocketItems(tab = this.pocketTab) {
+    const notes = [];
+    if (this.hasNote) notes.push({id: 'note', ...this.meta('note'), equipped: this.held === 'note'});
+    for (const pid of this.paperOrder) {
+      if (!this.papers.has(pid)) continue;
+      notes.push({id: pid, ...this.meta(pid), equipped: this.held === pid});
+    }
+    const things = [];
+    for (const id of ['card', 'key', 'charger']) {
+      if (!this.has(id)) continue;
+      things.push({id, ...this.meta(id), equipped: this.held === id});
+    }
+    if (tab === 'all') return {notes, things};
+    return tab === 'things' ? things : notes;
+  },
+
+  setView(v) {
+    this.view = v === 'pocket' ? 'pocket' : 'wheel';
+    if (this.view === 'pocket') {
+      this.wheelMode = 'tap';
+      this.w?.free?.();
+      const {notes, things} = this.pocketItems('all');
+      if (this.pocketTab === 'notes' && !notes.length && things.length) this.pocketTab = 'things';
+      else if (this.pocketTab === 'things' && !things.length && notes.length) this.pocketTab = 'notes';
+      this.pocketIdx = 0;
+    }
+    this.render();
+  },
+
+  inspectFromPocket(id) {
+    if (!id || !this.has(id)) return;
+    this.close(true);
+    this.take(id);
+    this.w?.raise?.(true);
+  },
+
   tabDown() {
-    if (this.on) { this.close(false); return; }
+    if (this.on) { this.close(true); return; }
     this.open('hold');
   },
   tabUp() {
-    if (!this.on || this.wheelMode !== 'hold') return;
+    if (!this.on || this.view !== 'wheel' || this.wheelMode !== 'hold') return;
     const heldMs = performance.now() - this.tabAt;
     if (heldMs >= 220 || hypot(this.aimX, this.aimY) > 18) this.commit();
     else { this.wheelMode = 'tap'; this.w?.free?.(); this.render(); }
   },
-  toggle() { this.on ? this.close(false) : this.open('tap'); },
+  toggle() { this.on ? this.close(true) : this.open('tap'); },
 
   open(mode = 'tap') {
     if (this.on || !this.el) return;
-    this.on = true; this.wheelMode = mode; this.tabAt = performance.now();
+    this.on = true; this.view = 'wheel'; this.wheelMode = mode; this.tabAt = performance.now();
     this.aimX = 0; this.aimY = 0;
     const slots = this.buildSlots();
     this.hoverIdx = max(0, slots.findIndex(s => s.equipped));
     this.el.hidden = false; document.body.classList.add('bagging');
+    if (typeof ArtUI !== 'undefined') ArtUI.usedTab();
     if (mode === 'tap') this.w?.free?.();
     this.render();
   },
   close(restoreLock = true) {
     if (!this.on || !this.el) return;
-    this.on = false; this.wheelMode = '';
+    this.on = false; this.view = 'wheel'; this.wheelMode = '';
     this.el.hidden = true; document.body.classList.remove('bagging');
     if (restoreLock) this.w?.back?.();
   },
   commit(idx = this.hoverIdx) {
+    if (this.view === 'pocket') {
+      const list = this.pocketItems(this.pocketTab);
+      const item = list[this.pocketIdx];
+      if (item) this.inspectFromPocket(item.id);
+      return;
+    }
     const slot = this.slots[idx];
     this.close(true);
     if (slot && !slot.disabled) this.equip(slot.id);
@@ -1205,7 +1234,7 @@ const Bag = {
     return floor(((deg + step / 2) % 360) / step) % n;
   },
   pointerMove(dx, dy, isLocked, clientX, clientY) {
-    if (!this.on) return;
+    if (!this.on || this.view !== 'wheel') return;
     let next = this.hoverIdx;
     if (isLocked) {
       this.aimX = cl(this.aimX + dx, -140, 140);
@@ -1218,7 +1247,7 @@ const Bag = {
     if (next !== this.hoverIdx) { this.hoverIdx = next; this.updateHover(); }
   },
   stickSelect(rx, ry) {
-    if (!this.on || hypot(rx, ry) < .35) return;
+    if (!this.on || this.view !== 'wheel' || hypot(rx, ry) < .35) return;
     const next = this.angleToIdx(rx, ry);
     if (next !== this.hoverIdx) { this.hoverIdx = next; this.updateHover(); }
   },
@@ -1234,6 +1263,14 @@ const Bag = {
 
   updateHover() {
     if (!this.el) return;
+    if (this.view === 'pocket') {
+      const rows = [...this.el.querySelectorAll('.bp-row')];
+      if (!rows.length) return;
+      this.pocketIdx = cl(this.pocketIdx, 0, rows.length - 1);
+      rows.forEach((r, i) => r.classList.toggle('hot', i === this.pocketIdx));
+      rows[this.pocketIdx]?.scrollIntoView?.({block: 'nearest'});
+      return;
+    }
     for (const g of this.el.querySelectorAll('.wheel-slice')) {
       const i = +g.dataset.idx;
       g.classList.toggle('hot', i === this.hoverIdx);
@@ -1241,16 +1278,53 @@ const Bag = {
     const hub = this.el.querySelector('.wheel-hub');
     const cur = this.slots[this.hoverIdx];
     if (hub && cur) {
-      const state = cur.disabled ? 'Unavailable' : cur.equipped ? (cur.id === 'empty' ? 'Active' : 'Equipped · click to unpick') : 'Select to equip';
-      hub.innerHTML = `<b>${this.esc(cur.name)}</b><small>${this.esc(cur.note)}</small><span class="w-state">${state}</span>`;
+      const badge = cur.disabled ? '<span class="w-state">Unavailable</span>' : (cur.equipped && cur.id !== 'empty' ? '<span class="w-state eq">In hand</span>' : '');
+      hub.innerHTML = `<b>${this.esc(cur.name)}</b><small>${this.esc(cur.note)}</small>${badge}`;
+    }
+  },
+
+  renderPocket() {
+    const {notes, things} = this.pocketItems('all');
+    const list = this.pocketTab === 'things' ? things : notes;
+    if (this.pocketIdx >= list.length) this.pocketIdx = max(0, list.length - 1);
+    const rowsHtml = list.length
+      ? list.map((it, i) => `<button type="button" class="bp-row${i === this.pocketIdx ? ' hot' : ''}${it.equipped ? ' eq' : ''}" data-idx="${i}">
+          <span class="bp-ic">${this.iconSvg(it.id, 'currentColor')}</span>
+          <span class="bp-tx"><b>${this.esc(it.name)}</b><small>${this.esc(it.note)}</small></span>
+          ${it.equipped ? '<span class="bp-dot" aria-label="In hand"></span>' : ''}
+        </button>`).join('')
+      : `<div class="bp-empty">Nothing here yet.</div>`;
+    this.el.innerHTML = `<div class="bag-pocket" role="region" aria-label="Pocket">
+      <div class="bp-head">
+        <b>Pocket</b>
+        <div class="bp-tabs">
+          <button type="button" class="${this.pocketTab === 'notes' ? 'on' : ''}" data-tab="notes">Notes <span>${notes.length}</span></button>
+          <button type="button" class="${this.pocketTab === 'things' ? 'on' : ''}" data-tab="things">Things <span>${things.length}</span></button>
+        </div>
+        <button type="button" class="bp-x" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="bp-list">${rowsHtml}</div>
+    </div>
+    <div class="wheel-tip">Click or Enter to inspect · <kbd>E</kbd> Wheel · <kbd>Esc</kbd> Close</div>`;
+    for (const tb of this.el.querySelectorAll('.bp-tabs button')) {
+      tb.onclick = e => { e.stopPropagation(); this.pocketTab = tb.dataset.tab; this.pocketIdx = 0; this.renderPocket(); };
+    }
+    this.el.querySelector('.bp-x').onclick = e => { e.stopPropagation(); this.close(true); };
+    for (const r of this.el.querySelectorAll('.bp-row')) {
+      const i = +r.dataset.idx;
+      r.addEventListener('pointerenter', () => { this.pocketIdx = i; this.updateHover(); });
+      r.addEventListener('click', e => { e.stopPropagation(); if (list[i]) this.inspectFromPocket(list[i].id); });
     }
   },
 
   render() {
     if (!this.el) return;
+    if (this.view === 'pocket') { this.renderPocket(); return; }
     const slots = this.buildSlots();
     if (this.hoverIdx >= slots.length) this.hoverIdx = 0;
-    const n = slots.length, step = 360 / n, cx = 220, cy = 220, rIn = 92, rOut = 206, gap = n > 2 ? 2.4 : 0;
+    const {notes, things} = this.pocketItems('all');
+    const pCount = notes.length + things.length;
+    const n = slots.length, step = 360 / n, cx = 220, cy = 220, rIn = 92, rOut = 204, gap = n > 2 ? 2.6 : 0;
     const slices = slots.map((s, i) => {
       const mid = -90 + i * step;
       const d = this.arcPath(cx, cy, rIn, rOut, mid - step / 2 + gap / 2, mid + step / 2 - gap / 2);
@@ -1264,9 +1338,11 @@ const Bag = {
         ${s.equipped ? `<circle class="w-dot" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.5"/>` : ''}
       </g>`;
     }).join('');
-    const tip = this.wheelMode === 'hold' ? 'Move mouse to choose · Release Tab to equip · Esc cancel' : 'Hover & click (or arrows + Enter) · Esc close';
-    this.el.innerHTML = `<div class="wheel-wrap"><svg class="wheel-svg" viewBox="0 0 440 440">${slices}</svg><div class="wheel-hub"></div></div><div class="wheel-tip">${tip}</div>`;
+    const pocketBtn = `<button type="button" class="bag-pocket-btn"><kbd>E</kbd><span>Pocket</span>${pCount ? `<em>${pCount}</em>` : ''}</button>`;
+    const tip = this.wheelMode === 'hold' ? 'Release Tab to equip · Esc cancel' : 'Click or Enter to equip · Esc close';
+    this.el.innerHTML = `<div class="wheel-wrap"><svg class="wheel-svg" viewBox="0 0 440 440">${slices}</svg><div class="wheel-hub"></div></div>${pocketBtn}<div class="wheel-tip">${tip}</div>`;
     this.updateHover();
+    this.el.querySelector('.bag-pocket-btn')?.addEventListener('pointerdown', e => { e.stopPropagation(); this.setView('pocket'); });
     for (const g of this.el.querySelectorAll('.wheel-slice')) {
       const i = +g.dataset.idx;
       g.addEventListener('pointerenter', () => { this.hoverIdx = i; this.updateHover(); });
@@ -1278,11 +1354,16 @@ const Bag = {
     if (!this.on) return false;
     const k = e.key.toLowerCase();
     if (k === 'escape') { e.preventDefault(); if (!e.repeat) this.close(true); return true; }
-    if (k === 'tab') { e.preventDefault(); if (!e.repeat) this.close(true); return true; }
+    if (k === 'e') { e.preventDefault(); if (!e.repeat) this.setView(this.view === 'pocket' ? 'wheel' : 'pocket'); return true; }
+    if (k === 'tab') { e.preventDefault(); if (!e.repeat) { if (this.view === 'pocket') this.setView('wheel'); else this.close(true); } return true; }
     if (k === 'enter' || k === ' ') { e.preventDefault(); if (!e.repeat) this.commit(); return true; }
     if (k === 'b') { e.preventDefault(); if (!e.repeat) { this.close(true); this.stow(); } return true; }
-    if ((k === 'q' || k === 'e') && this.slots[this.hoverIdx]?.id === 'papers') {
-      e.preventDefault(); this.cyclePaper(k === 'e' ? 1 : -1); return true;
+    if (this.view === 'pocket') {
+      const list = this.pocketItems(this.pocketTab);
+      if (k === 'arrowdown' || k === 's') { e.preventDefault(); if (list.length) { this.pocketIdx = (this.pocketIdx + 1) % list.length; this.updateHover(); } return true; }
+      if (k === 'arrowup' || k === 'w') { e.preventDefault(); if (list.length) { this.pocketIdx = (this.pocketIdx - 1 + list.length) % list.length; this.updateHover(); } return true; }
+      if (k === 'arrowleft' || k === 'arrowright' || k === 'a' || k === 'd') { e.preventDefault(); this.pocketTab = this.pocketTab === 'notes' ? 'things' : 'notes'; this.pocketIdx = 0; this.renderPocket(); return true; }
+      return false;
     }
     const n = this.slots.length;
     if (n && (k === 'arrowright' || k === 'arrowdown' || k === 'd' || k === 's')) {

@@ -320,37 +320,48 @@ const Trap = {
   toward(w, x, v, far = 16) { const d = hypot(x - w.x, v - w.v), k = min(1, far / (d || 1)); return [w.x + (x - w.x) * k, w.v + (v - w.v) * k]; },
   /** One link of the chain over the bars. */
   link(k, w = Haunt.w) { if (!Night.c) return; const o = Night.from(...this.toward(w, this.gate.x, this.gate.v), .6); for (let i = 0; i < 4; i++) { const f = 1500 + 1500 * random(); Night.rush(o, f, f * .7, .045, .34 * k, {q: 6, at: i * .035 + .02 * random(), soft: .001}); Night.tone(o, f * .8, f * .78, .10, .05 * k, {type: 'triangle', at: i * .035, soft: .001}); } },
-  /** Real in-world photo of the charger inside the same room (never through an outside window), pitched down onto it. */
+  /** Real in-world photo of the charger inside the same room with a true 3D sightline check (never inside a wall/desk). */
   plugShot(night = false) {
     const p = this.plug || this.lastPlug; if (!p) return null;
     const f = p.f || 0, y0 = Own.ys[f] || 0, ly = p.y - y0;
     const rm = Own.roomAt?.({x: p.x, v: p.v, f, y: y0}), inP = Own.place.indoors(p.x, p.v, y0);
-    const tryFind = (strictRoom, dists) => {
+    // Walk the actual 3D ray from camera (cx, cy, cv) toward the charger (p.x, p.y, p.v), stopping before its own desk
+    const rayClear = (cx, cv, cy, targetY) => {
+      const steps = 8;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * 0.78;
+        const qx = mix(cx, p.x, t), qv = mix(cv, p.v, t), qy = mix(cy, targetY, t);
+        if (Own.place.hit(qx, qv, i === 0 ? .28 : .14, qy - .08, .22)) return false;
+      }
+      return true;
+    };
+    const tryFind = (strictRoom, dists, lifts) => {
       for (const d of dists) {
-        for (let i = 0; i < 12; i++) {
-          const a = (p.h || 0) + i * PI / 6;
-          const cx = p.x + sin(a) * d, cv = p.v + cos(a) * d;
-          if (Own.place.hit(cx, cv, .20, y0)) continue;
-          if (Own.place.indoors(cx, cv, y0) !== inP) continue;
-          if (strictRoom && rm?.set && !rm.set.has(floor(cx / .25) + ',' + floor(cv / .25))) continue;
-          if (!Own.clearLine(p.x, p.v, cx, cv, p.y + .18, .05, .30)) continue;
-          if (!Own.clearLine(p.x, p.v, cx, cv, y0 + 1.05, .05, .30)) continue;
-          const camY = max(ly + .46, 1.18);
-          return {
-            x: cx, v: cv, y: camY, f, h: atan2(p.x - cx, p.v - cv), p: atan2(camY - ly, d),
-            fov: .78, night, lamp: night ? .78 : undefined,
-            who: r => this.white(r, p),
-          };
+        for (const extraY of lifts) {
+          const camY = max(ly + extraY, 1.32);
+          const worldCamY = y0 + camY;
+          for (let i = 0; i < 16; i++) {
+            const a = (p.h || 0) + i * PI / 8;
+            const cx = p.x + sin(a) * d, cv = p.v + cos(a) * d;
+            if (Own.place.hit(cx, cv, .28, y0, 1.5)) continue;
+            if (Own.place.indoors(cx, cv, y0) !== inP) continue;
+            if (strictRoom && rm?.set && !rm.set.has(floor(cx / .25) + ',' + floor(cv / .25))) continue;
+            if (!rayClear(cx, cv, worldCamY, p.y + .06)) continue;
+            return {
+              x: cx, v: cv, y: camY, f, h: atan2(p.x - cx, p.v - cv), p: atan2(camY - ly, d) - .04,
+              fov: .86, night, lamp: night ? .82 : undefined,
+              who: r => this.white(r, p),
+            };
+          }
         }
       }
       return null;
     };
-    const lyCam = max(ly + .48, 1.2);
-    return tryFind(true, [.92, 1.25, 1.65, 2.05])
-      || tryFind(false, [.92, 1.25, 1.65, 2.05])
+    return tryFind(true, [1.45, 1.85, 2.25, 1.1], [.58, .82, .38])
+      || tryFind(false, [1.45, 1.85, 2.25, 1.1, 2.75], [.58, .82, .38])
       || {
-        x: p.x, v: p.v + 1.2, y: lyCam, f, h: PI, p: atan2(lyCam - ly, 1.2),
-        fov: .84, night, lamp: night ? .78 : undefined,
+        x: p.x, v: p.v + 1.4, y: max(ly + .65, 1.45), f, h: PI, p: atan2(max(ly + .65, 1.45) - ly, 1.4) - .04,
+        fov: .88, night, lamp: night ? .82 : undefined,
         who: r => this.white(r, p),
       };
   },
@@ -371,22 +382,22 @@ const Trap = {
           const phoneUp = document.body.classList.contains('raised');
           if (!phoneUp) {
             this.stillHideTime = (this.stillHideTime || 0) + dt;
-            if (!this.blinkWarned && this.stillHideTime >= 22) {
+            if (!this.blinkWarned && this.stillHideTime >= 180) {
               this.blinkWarned = true;
               if (typeof Endings !== 'undefined') Endings.blinkWarn?.();
             }
-            if (this.stillHideTime >= 34 && typeof Endings !== 'undefined') {
+            if (this.stillHideTime >= 240 && typeof Endings !== 'undefined') {
               this.stillHideTime = 0; this.blinkWarned = false;
               Endings.sleepTo?.('pintu', w, {from: 'hide'});
               return;
             }
           }
         } else {
-          this.stillHideTime = 0;
+          this.stillHideTime = 0; this.blinkWarned = false;
         }
         if (this.deskSit && !this.lamp) {
           this.deskStillTime = (this.deskStillTime || 0) + dt;
-          if ((this.deskStillTime >= 22 || this.clock >= 239) && typeof Endings !== 'undefined') {
+          if ((this.deskStillTime >= 180 || this.clock >= 239) && typeof Endings !== 'undefined') {
             this.deskStillTime = 0; this.blinkWarned = false;
             Endings.sleepTo?.('calm', w, {from: 'desk'});
             return;
@@ -445,11 +456,9 @@ const Trap = {
     }
     this.clock = this.realClock
       ? min(240, this.clock + dt / 60)
-      : this.deskSit
-        ? min(240, this.clock + dt * (typeof Desk !== 'undefined' && Desk.on ? 2.2 : .35))
-        : this.clock < 193
-          ? this.clock + dt * max(.09, (193 - this.from_()) / 220)
-          : min(240, this.clock + dt * .19);
+      : this.deskSit && typeof Desk !== 'undefined' && Desk.on
+        ? min(240, this.clock + dt * 2.2)
+        : min(240, this.clock + dt * (70 / 1200));
     if (this.deskSit) {
       if (!(typeof Desk !== 'undefined' && Desk.on) && (w.go > .15 || abs(ang(w.h - (-PI / 2))) > 1.05 || Haunt.frozen)) { this.standDesk(w); }
       else {
@@ -601,7 +610,7 @@ const Trap = {
   /** Whether she sees them just now: nothing in between, and she is after them, or looks their way while she searches. In the dark she has to be closer. */
   spies(w) { const g = Haunt.her; if (!g || !/^(follow|crawl|climb|behind|seek|snap|dash)$/.test(g.state) || abs((g.y ?? w.y) - w.y) > 1.2) return false; const d = hypot(g.x - w.x, g.v - w.v), seek = g.state === 'seek'; if (d > (this.lamp ? 14 : seek ? 3.5 : 6) || seek && d > 2.5 && abs(ang(atan2(w.x - g.x, w.v - g.v) - g.h - PI)) > 1.3) return false; return Haunt.sees(w, g); },
   enter(q) {
-    const w = Haunt.w, g = Haunt.her, saw = !!g && (this.spies(w) || this.eyed > 0); /* or a moment ago: she knows where they went */ this.eyed = 0; this.hide = q; q.tilt = undefined; this.back = [...q.out]; Object.assign(w, {x: q.x, v: q.v, h: q.h, path: null, turnTo: undefined, go: 0}); document.body.classList.add('hiding'); document.body.dataset.hide = q.kind === 'stall' ? 'stall' : q.kind === 'in' ? (/steel|lock/.test(q.o.m) ? 'steel' : 'wood') : 'under'; this.rustle(); if (q.kind === 'stall') { Night.lock(q.x, q.v); const st = Own.place?.stalls?.find(s => s.o === q.o); if (st) { st.forcedClosed = true; Own.place.swing.set(st.o.id, 0); st.bar.off = false; } } if (this.lamp && !this.warned) { this.warned = true; this.lines = []; this.line = 0; this.say(.7, 'The light. Turn off the light.'); } this.search = this.seeks ? 9 + 16 * random() : 6;
+    const w = Haunt.w, g = Haunt.her, saw = !!g && (this.spies(w) || this.eyed > 0); /* or a moment ago: she knows where they went */ this.eyed = 0; this.hide = q; q.tilt = undefined; this.back = [...q.out]; Object.assign(w, {x: q.x, v: q.v, h: q.h, path: null, turnTo: undefined, go: 0}); if (typeof Bag !== 'undefined' && Bag.held) Bag.equipPhone?.(); document.body.classList.remove('holstered'); document.body.classList.add('hiding'); document.body.dataset.hide = q.kind === 'stall' ? 'stall' : q.kind === 'in' ? (/steel|lock/.test(q.o.m) ? 'steel' : 'wood') : 'under'; this.rustle(); if (q.kind === 'stall') { Night.lock(q.x, q.v); const st = Own.place?.stalls?.find(s => s.o === q.o); if (st) { st.forcedClosed = true; Own.place.swing.set(st.o.id, 0); st.bar.off = false; } } if (this.lamp && !this.warned) { this.warned = true; this.lines = []; this.line = 0; this.say(.7, 'The light. Turn off the light.'); } this.search = this.seeks ? 9 + 16 * random() : 6;
     Haunt.chase = false; Shades.clear(); Kid.clear(); Still.clear(); if (g) { g.up = g.fw = undefined; g.ly = 0; g.over = 0; g.y = Own.place.ground(g.x, g.v, w.y + .1); if (!this.trek(g, saw) && !(saw && this.trek(g, saw, [this.back]))) Haunt.her = null; }
   },
   come(quiet) {

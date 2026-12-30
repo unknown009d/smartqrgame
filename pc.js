@@ -152,7 +152,82 @@ Before you go home: charger!`,
   ],
   // ---- Pictures of the campus itself ----
   /** A place for a photo; the campus draws it as soon as there's a moment. */
-  photo(k, badge) { const c = h_('canvas', {class: 'shot', width: /^(wall|big_)/.test(k) ? 1280 : 480, height: /^(wall|big_)/.test(k) ? 720 : 270, role: 'img', 'aria-label': {frame: 'A framed group photograph with an empty chair', corridor: 'A dark corridor, blurred', road: 'An empty road at night', gate: 'The gate of the campus', floor: 'A corridor at night', desk: 'Somebody at a desk, seen from behind'}[k] || ''}), box = h_('div', {class: 'pic'}, c, badge ? h_('em', {}, badge) : null), had = this.shots.get(k); if (had) this.copy(had, c); else this.wait.push([k, c]); return box; },
+  photo(k, badge) {
+    const isGit = /^(big_)?pintu_git_(err|pushed)$/.test(k);
+    const c = h_('canvas', {class: 'shot', width: /^(wall|big_)/.test(k) ? 1280 : 480, height: /^(wall|big_)/.test(k) ? 720 : 270, role: 'img', 'aria-label': {frame: 'A framed group photograph with an empty chair', corridor: 'A dark corridor, blurred', road: 'An empty road at night', gate: 'The gate of the campus', floor: 'A corridor at night', desk: 'Somebody at a desk, seen from behind', pintu_git_err: 'Terminal showing git commit failed with unstaged changes', pintu_git_pushed: 'Terminal showing git commit -m "<whatever i did>" pushed to main', big_pintu_git_err: 'Terminal showing git commit failed with unstaged changes', big_pintu_git_pushed: 'Terminal showing git commit -m "<whatever i did>" pushed to main'}[k] || ''}), box = h_('div', {class: 'pic'}, c, badge ? h_('em', {}, badge) : null);
+    if (isGit) { const had = this.shots.get(k) || this.drawGitShot(k); this.shots.set(k, had); this.copy(had, c); return box; }
+    const had = this.shots.get(k); if (had) this.copy(had, c); else this.wait.push([k, c]); return box;
+  },
+  /** Render Pintu's terminal screenshots directly to a crisp 1280×720 2D canvas. */
+  drawGitShot(k) {
+    const err = /err$/.test(k), W = 1280, H = 720;
+    const c = h_('canvas', {width: W, height: H}), g = c.getContext('2d');
+    g.fillStyle = '#0c0f14'; g.fillRect(0, 0, W, H);
+    // Title bar
+    g.fillStyle = '#1b1f27'; g.fillRect(0, 0, W, 46);
+    g.fillStyle = '#2d333e'; g.fillRect(0, 45, W, 1);
+    g.fillStyle = '#2b6cb0'; g.fillRect(18, 12, 24, 22);
+    g.fillStyle = '#fff'; g.font = 'bold 13px Consolas, "JetBrains Mono", monospace'; g.fillText('>_', 22, 28);
+    g.fillStyle = '#d1d5db'; g.font = '500 15px Hind, "Segoe UI", system-ui, sans-serif';
+    g.fillText('Windows PowerShell — C:\\Users\\Pintu\\smartqrnav', 54, 28);
+    g.fillStyle = '#9ca3af'; g.font = '400 16px "Segoe UI", system-ui, sans-serif';
+    g.fillText('—', W - 118, 28); g.fillText('□', W - 76, 28); g.fillText('×', W - 36, 28);
+    // Terminal text
+    const mono = '500 19px "JetBrains Mono", Consolas, "Cascadia Mono", ui-monospace, monospace';
+    g.font = mono; g.textBaseline = 'top';
+    let y = 76; const x0 = 32, lh = 31;
+    const line = (segs, gap = lh) => {
+      let x = x0;
+      for (const [text, color] of segs) {
+        g.fillStyle = color || '#e2e8f0';
+        g.fillText(text, x, y);
+        x += g.measureText(text).width;
+      }
+      y += gap;
+    };
+    const prompt = (cmd) => line([['PS C:\\Users\\Pintu\\smartqrnav> ', '#7dd3a7'], [cmd, '#f8fafc']]);
+    if (err) {
+      line([['Windows PowerShell', '#cbd5e1']]);
+      line([['Copyright (C) Microsoft Corporation. All rights reserved.', '#94a3b8']], 48);
+      prompt('git commit -m "fixed backend"');
+      line([['On branch main', '#e2e8f0']]);
+      line([["Your branch is up to date with 'origin/main'.", '#e2e8f0']], 46);
+      line([['Changes not staged for commit:', '#e2e8f0']]);
+      line([['  (use "git add <file>..." to update what will be committed)', '#94a3b8']]);
+      line([['  (use "git restore <file>..." to discard changes in working directory)', '#94a3b8']]);
+      line([['        modified:   backend/app/services/routing.py', '#f87171']]);
+      line([['        modified:   backend/app/api/routes.py', '#f87171']], 48);
+      line([['no changes added to commit (use "git add" and/or "git commit -a")', '#fca5a5']], 52);
+      prompt('');
+      g.fillStyle = '#e2e8f0'; g.fillRect(x0 + g.measureText('PS C:\\Users\\Pintu\\smartqrnav> ').width, y - lh + 2, 11, 22);
+    } else {
+      prompt('git add .');
+      line([["warning: in the working copy of 'backend/app/services/routing.py', LF will be replaced by CRLF", '#fbbf24']]);
+      line([["warning: in the working copy of 'backend/app/api/routes.py', LF will be replaced by CRLF", '#fbbf24']], 46);
+      prompt('git commit -m "<whatever i did>"');
+      line([['[main 7a4c91e] ', '#4ade80'], ['<whatever i did>', '#f8fafc']]);
+      line([[' 2 files changed, 14 insertions(+), 6 deletions(-)', '#cbd5e1']], 46);
+      prompt('git push');
+      line([['Enumerating objects: 11, done.', '#cbd5e1']]);
+      line([['Counting objects: 100% (11/11), done.', '#cbd5e1']]);
+      line([['Delta compression using up to 8 threads', '#cbd5e1']]);
+      line([['Compressing objects: 100% (6/6), done.', '#cbd5e1']]);
+      line([['Writing objects: 100% (6/6), 618 bytes | 618.00 KiB/s, done.', '#cbd5e1']]);
+      line([['Total 6 (delta 4), reused 0 (delta 0), pack-reused 0', '#cbd5e1']]);
+      line([['To https://git.xielitagt.in/pintu/smartqrnav.git', '#e2e8f0']]);
+      line([['   0beafb3..7a4c91e  main -> main', '#4ade80']], 46);
+      prompt('');
+      g.fillStyle = '#e2e8f0'; g.fillRect(x0 + g.measureText('PS C:\\Users\\Pintu\\smartqrnav> ').width, y - lh + 2, 11, 22);
+    }
+    return c;
+  },
+  syncPintuGitCommit() {
+    if (typeof Web !== 'undefined' && Web.GITEA && !Web.GITEA.COMMITS.some(x => x[0] === '7a4c91ed02')) {
+      Web.GITEA.COMMITS.unshift(['7a4c91ed02', 'pintu', '<whatever i did>', 'just now']);
+      Web.GITEA.head = ['pintu', '7a4c91ed02', '<whatever i did>', 'just now'];
+      Web.GITEA.totalCommits = (Web.GITEA.totalCommits || 68) + 1;
+    }
+  },
   /** Eagerly queue a still capture (e.g. charger photo while Trap.plug is active). */
   prefetchShot(k) { if (!this.shots.has(k) && !this.wait.some(q => q[0] === k)) this.wait.push([k, h_('canvas', {width: 480, height: 270})]); },
   copy(from, c) { const s = max(c.width / from.width, c.height / from.height), w = from.width * s, h = from.height * s; c.getContext('2d').drawImage(from, (c.width - w) / 2, (c.height - h) / 2, w, h); },
@@ -1054,13 +1129,15 @@ Before you go home: charger!`,
     };
     render();
   },
-  leave() { this.closeVideoFs(); this.hang(); if (this.vid?.of === this.small) this.vid = null; this.small = null; this.app = ''; this.apps.hidden = true; this.apps.replaceChildren(); this.log_ = null; this.activeChat = null; this.headSub = null; this.chipBox = null; },
+  leave() { this.closeVideoFs(); this.hang(); this.clearPhoneChips(); if (this.vid?.of === this.small) this.vid = null; this.small = null; this.app = ''; this.apps.hidden = true; this.apps.replaceChildren(); this.log_ = null; this.activeChat = null; this.headSub = null; this.chipBox = null; },
   head(t, back, sub) { return h_('header', {class: 'head'}, h_('button', {'aria-label': 'Back', on: back}, icon('back')), h_('div', {}, h_('b', {}, t), sub ? h_('small', {}, sub) : null)); },
   /** A line at the top of the phone's screen. */
   ping(who, t, chatKey = null, keep = false) {
     if (typeof Glass !== 'undefined' && Glass.dead) return;
+    if (typeof Endings !== 'undefined' && Endings.isPintuTaken?.() && document.body.classList.contains('pintu-taken')) return;
     const e = document.getElementById('ping'); if (!e) return;
-    e.replaceChildren(h_('b', {}, who), h_('span', {}, t));
+    const tx = h_('div', {class: 'ping-tx'}, h_('b', {}, who), h_('span', {}, t));
+    e.replaceChildren(h_('span', {class: 'ping-ic'}, icon('chat', 15)), tx);
     e.hidden = false; e.classList.remove('rem'); e.classList.add('on');
     clearTimeout(this.pinged);
     if (keep) {
@@ -1070,7 +1147,7 @@ Before you go home: charger!`,
       this.pinged = setTimeout(() => { e.lastChild.textContent = 'This message was deleted'; this.pinged = setTimeout(() => { e.classList.remove('on'); e.hidden = true; }, 3500); }, 4200);
     }
     if (!this.on) this.use.hint(Touch.on ? 'A message on your phone.' : 'A message on your phone. H opens its home screen.', 6);
-    e.onclick = () => { this.clearPing(); this.use?.raise?.(true); if (typeof App !== 'undefined' && App.phase !== 'home') App.reset(); this.start('chats', chatKey); };
+    e.onclick = () => { this.clearPing(); this.use?.raise?.(true, true); if (typeof App !== 'undefined' && App.phase !== 'home') App.reset(); this.start('chats', chatKey); };
   },
   clearPing() { clearTimeout(this.pinged); const e = document.getElementById('ping'); if (e) { e.classList.remove('on', 'rem'); e.hidden = true; } },
   remind(title, body, meta = 'now', ms = 9500) { if ((typeof Glass !== 'undefined' && Glass.dead) || (typeof Haunt !== 'undefined' && Haunt.frozen)) return; const e = document.getElementById('ping'); if (!e) return; const head = h_('div', {class: 'rem-h'}, h_('i', {class: 'rem-ic', 'aria-hidden': 'true'}, icon('bell', 12)), h_('b', {}, title), meta ? h_('small', {}, meta) : null); e.replaceChildren(head, h_('span', {}, body)); e.hidden = false; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on', 'rem'); this.msgSound(true); e.onclick = () => this.clearPing(); clearTimeout(this.pinged); this.pinged = setTimeout(() => this.clearPing(), ms); },
@@ -1158,7 +1235,7 @@ Before you go home: charger!`,
         data[k] = {
           name: c.name, role: c.role, about: c.about, status: c.status, online: c.online,
           canSend: c.canSend, unread: c.unread || 0, blocked: !!c.blocked, foot: c.foot || '',
-          chips: c.chips || null, log: c.log || [],
+          chips: c.chips || null, log: c.log || [], gitStage: c.gitStage || 0,
         };
       }
       sessionStorage.setItem('sim_xhatsapp_v1', JSON.stringify(data));
@@ -1191,6 +1268,8 @@ Before you go home: charger!`,
           if (saved.status !== undefined) c.status = saved.status;
           if (saved.online !== undefined) c.online = !!saved.online;
           if (saved.chips !== undefined) c.chips = saved.chips;
+          if (saved.gitStage) c.gitStage = saved.gitStage;
+          if (k === 'pintu' && (c.gitStage >= 2 || c.log.some(x => x[2] === '#pintu_git_pushed'))) this.syncPintuGitCommit();
         }
       }
     } catch {}
@@ -1420,9 +1499,39 @@ Before you go home: charger!`,
     const c = this.ensureChats()[k], s = text.toLowerCase();
     if (k === 'self') return [`You: ${text}`, null];
     if (k === 'pintu') {
+      if (!c.gitStage && /password|1234|gitea|git|commit|merge|conflict|docker|pull|push/.test(s)) {
+        c.gitStage = 1;
+        return {
+          text: 'still red yaar see',
+          extra: ['#pintu_git_err'],
+          chips: ['git add .\ngit commit -m "<whatever you did>"\ngit push', 'Coming in a bit'],
+        };
+      }
+      if (c.gitStage === 1 && /git\s+add/.test(s)) {
+        c.gitStage = 2;
+        return {
+          text: 'done bro pushed',
+          extra: ['#pintu_git_pushed'],
+          chips: ['gosh!! i didn’t mean thattt'],
+          onSend: () => this.syncPintuGitCommit(),
+        };
+      }
+      if (c.gitStage === 1 && /coming in a bit/.test(s)) {
+        return ['okay waiting bro, screenshot is right there', ['git add .\ngit commit -m "<whatever you did>"\ngit push']];
+      }
+      if (c.gitStage === 2 && /didn.?t mean|gosh/.test(s)) {
+        c.gitStage = 3;
+        return {
+          text: 'aree bhai sorry, you fix it tomorrow',
+          chips: [],
+          onSend: () => { c.online = false; c.status = 'last seen ' + this.nowTime(); },
+        };
+      }
+      if (c.gitStage === 2) {
+        return ['bro what happened? did it work?', ['gosh!! i didn’t mean thattt']];
+      }
       if (/otp|code|login|table/.test(s)) return ['Someone called saying SMS didn’t come so I read it out from the table. Two seconds and sorted bro.', ['Don’t read OTPs', 'Okay…']];
       if (/portfolio|template|site|animat/.test(s)) return ['Nothing like that bro, just doing my work quietly.', ['Okay', 'Good']];
-      if (/password|1234|gitea|git|commit|merge|conflict|docker|pull|push/.test(s)) return ['Still showing red text on my terminal yaar. When you get one minute come see my screen na?', ['Try git add first', 'Coming in a bit']];
       if (/lunch|call|wait|alone|gf/.test(s)) return ['Two minutes bro promise, don’t go without me okay?', ['Hurry up', 'I’m hungry']];
       if (/fine|ok|okay|leave|go away|stop/.test(s)) return ['Okay okay bro, but you are pakka fine na? Tell me freely if anything.', ['Yes, really', 'I’m working']];
       if (/cricket|over|bat|ball/.test(s)) return ['Nice bro, evening we can play one over together. Wait for me okay?', ['Maybe', 'Don’t break the lamp']];
@@ -1497,8 +1606,21 @@ Before you go home: charger!`,
       }
       this.syncChats(); return;
     }
-    const [reply, nextChips] = this.smartReply(k, text);
-    c.pending = {t: 1.3 + random() * 1.1, text: reply, chips: nextChips};
+    if (k === 'pintu' && c.gitStage === 3 && !(typeof Trap !== 'undefined' && Trap.on)) {
+      c.typing = false; c.pending = null; c.chips = [];
+      if (this.activeChat === k && this.log_) {
+        this.fill({log: c.log, out: false});
+        if (this.headSub) this.headSub.textContent = c.status;
+        if (this.chipBox) this.chipBox.replaceChildren();
+      }
+      this.saveChats(); this.syncChats(); return;
+    }
+    const res = this.smartReply(k, text);
+    if (Array.isArray(res)) {
+      c.pending = {t: 1.3 + random() * 1.1, text: res[0], chips: res[1]};
+    } else {
+      c.pending = {t: 1.3 + random() * 1.1, ...res};
+    }
     c.typing = true;
     if (this.activeChat === k && this.log_) {
       this.fill({log: c.log, out: false});
@@ -1599,7 +1721,8 @@ Before you go home: charger!`,
         main.replaceChildren(hd, infoBar, log, W.foot);
       }
       this.syncChats();
-      log.scrollTop = 1e6;
+      log.scrollTop = log.scrollHeight;
+      requestAnimationFrame(() => { if (log.isConnected) log.scrollTop = log.scrollHeight; });
     };
     this.waSelect = openPane;
     const side = h_('aside', {class: 'wa-side'},
@@ -1612,7 +1735,19 @@ Before you go home: charger!`,
     openPane(W.active);
   },
   // The group: [who, when, what]; what null: deleted; what a word with # before it: a picture
+  phoneChipsHost() {
+    const ph = document.getElementById('phone');
+    if (!ph) return null;
+    let el = document.getElementById('wa-chips-out');
+    if (!el) {
+      el = h_('div', {id: 'wa-chips-out', class: 'x-chips wa-chips-out'});
+      ph.append(el);
+    }
+    return el;
+  },
+  clearPhoneChips() { document.getElementById('wa-chips-out')?.replaceChildren(); },
   chatList(box) {
+    this.clearPhoneChips();
     const list = h_('div', {class: 'list'});
     this.renderSideList(list, null, '', 'all', k => this.talk(k, box));
     box.replaceChildren(this.head('Xhatsapp', () => this.leave()), list);
@@ -1631,7 +1766,9 @@ Before you go home: charger!`,
         const p = c.pending; c.pending = null; c.typing = false;
         if (p.cancel || (typeof Glass !== 'undefined' && Glass.dead)) { this.syncChats(); continue; }
         c.log.push([k === 'self' ? 'You' : c.name, this.nowTime(), p.text]);
-        if (p.chips) c.chips = p.chips;
+        if (p.extra?.length) for (const ex of p.extra) c.log.push([k === 'self' ? 'You' : c.name, this.nowTime(), ex]);
+        if (p.chips !== undefined) c.chips = p.chips;
+        if (p.onSend) p.onSend();
         const viewing = (this.waDesk && this.waDesk.active === k && !this.wins?.get('chats')?.away) || (this.app === 'chats' && this.activeChat === k);
         if (viewing) this.msgSound(true);
         else c.unread = (c.unread || 0) + 1;
@@ -1684,13 +1821,15 @@ Before you go home: charger!`,
     el.replaceChildren(...list.map(txt => h_('button', {type: 'button', on: () => this.sendChat(k, txt)}, txt)));
   },
   showBigPhoto(key) {
-    if (!this.apps || this.apps.hidden) return;
-    this.apps.querySelector('.wa-pic-big')?.remove();
+    const deskBox = this.waDesk?.box?.isConnected && !this.wins?.get('chats')?.away ? this.waDesk.box : null;
+    const host = deskBox || (this.apps && !this.apps.hidden ? this.apps : null);
+    if (!host) return;
+    host.querySelector('.wa-pic-big')?.remove();
     const wrap = h_('div', {class: 'wa-pic-big', on: () => wrap.remove()},
       h_('button', {'aria-label': 'Close photo', on: e => { e.stopPropagation(); wrap.remove(); }}, icon('x', 18)),
       this.photo('big_' + key),
     );
-    this.apps.append(wrap);
+    host.append(wrap);
   },
   drawChips(k, c) { this.drawChipsInto(this.chipBox, k, c); },
   fillInto(e, g, isGroup, foot) {
@@ -1700,11 +1839,13 @@ Before you go home: charger!`,
       ...g.log.map(([who, at, t]) => !who ? h_('p', {class: 'note'}, t) : h_('div', {class: who === 'You' ? 'mine' : ''}, who === 'You' ? null : h_('b', {style: `color:hsl(${who.length * 71 % 360} 45% 38%)`}, who), t === null ? h_('span', {class: 'gone'}, icon('ban', 14), 'This message was deleted') : /^#/.test(t) ? (() => { const pk = t.slice(1), el = this.photo(pk); el.onclick = () => this.showBigPhoto(pk); return el; })() : h_('span', {}, t), h_('small', {}, at, who === 'You' ? h_('i', {class: 'ticks'}, ' ✓✓') : null))),
     );
     if (isGroup && foot) foot.replaceChildren(g.out ? 'You can’t send messages to this group because you’re no longer a member.' : 'Only admins can send messages.');
-    e.scrollTop = 1e6;
+    e.scrollTop = e.scrollHeight;
+    requestAnimationFrame(() => { if (e.isConnected) e.scrollTop = e.scrollHeight; });
   },
   fill(g) { this.fillInto(this.log_, g, this.activeChat === 'group', this.foot); },
   talk(k, box) {
     box = this.apps?.querySelector('.body') || box;
+    this.clearPhoneChips();
     const log = h_('div', {class: 'log'});
     this.activeChat = k; this.chipBox = null; this.cardsBox = null; this.foot = null;
     if (k === 'group') {
@@ -1720,17 +1861,19 @@ Before you go home: charger!`,
       this.log_ = log;
       if (c.canSend) {
         this.cardsBox = h_('div', {class: 'x-cards'}); this.drawCardsInto(this.cardsBox, c);
-        this.chipBox = h_('div', {class: 'x-chips'}); this.drawChipsInto(this.chipBox, k, c);
+        const side = matchMedia('(min-width: 761px)').matches && !document.body.classList.contains('phone-land') && this.phoneChipsHost();
+        this.chipBox = side || h_('div', {class: 'x-chips'}); this.drawChipsInto(this.chipBox, k, c);
         const inp = h_('input', {placeholder: `Message ${c.name}`, 'aria-label': `Message ${c.name}`, autocomplete: 'off', maxlength: 160});
         const form = h_('form', {class: 'x-bar'}, inp, h_('button', {type: 'submit', 'aria-label': 'Send'}, icon('send', 16)));
         form.onsubmit = e => { e.preventDefault(); const v = inp.value; inp.value = ''; this.sendChat(k, v); };
-        box.replaceChildren(hd, log, this.cardsBox, this.chipBox, form);
+        box.replaceChildren(...(side ? [hd, log, this.cardsBox, form] : [hd, log, this.cardsBox, this.chipBox, form]));
       } else {
         this.foot = h_('footer', {}, c.foot || '');
         box.replaceChildren(hd, log, this.foot);
       }
       this.fill({log: c.log, out: false});
     }
-    log.scrollTop = 1e6;
+    log.scrollTop = log.scrollHeight;
+    requestAnimationFrame(() => { if (log.isConnected) log.scrollTop = log.scrollHeight; });
   },
 };

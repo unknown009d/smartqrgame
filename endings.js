@@ -460,7 +460,7 @@ const Endings = {
       this.start('calm', w);
       return;
     }
-    if (Trap.hide || (Trap.roomStayTime || 0) >= 45 || (Trap.lateTotalTime > 20 && Trap.lateHideTime / max(1, Trap.lateTotalTime) >= .45)) {
+    if (Trap.hide || (Trap.lateHideTime >= 210 && Trap.lateHideTime / max(1, Trap.lateTotalTime) >= .70)) {
       this.start('pintu', w);
       return;
     }
@@ -851,44 +851,15 @@ const Endings = {
       return;
     }
     if (id === 'willing') {
-      this.prepScene(w, {hauntLit: false, freeWalk: true});
-      Trap.clock = 225; Sky.choose('midnight', true, false);
-      Haunt.k = 0; Haunt.on = false;
-      if (Own.place) Own.place.empty = true;
-      const plat = (typeof Offering !== 'undefined' && Offering.place()) || {x: 6.2, v: 14.1, y: .45, top: .67};
-      const px = plat.x + .02, pv = plat.v - .06, py = plat.top;
-      if (w) {
-        w.x = 0; w.v = -11.5; w.f = 0; w.h = 0; w.y = Own.place.ground(w.x, w.v, .5);
-      }
-      const {lead, crowd} = this.buildRitualCrowd(plat, {ask: false, prefix: 'wcult', openAngle: .42});
-      // Walkable candle aisle strictly along real walkways: entrance -> porch -> open glass door -> lobby -> east corridor -> Library blue platform
-      const route = [[0, -9.8], [0, -6.2], [0, -2.5], [0, 1.4], [0, 4.4], [0, 7.6], [1.8, 8.6], [3.8, 8.9], [5.0, 10.6], [5.4, 12.1]];
-      const candles = [];
-      route.forEach(([rx, rv], i) => {
-        const nxt = route[min(route.length - 1, i + 1)], prv = route[max(0, i - 1)];
-        const tx = nxt[0] - prv[0], tv = nxt[1] - prv[1], tl = hypot(tx, tv) || 1;
-        const side = i % 2 ? 1 : -1, off = .78;
-        const cx = rx - tv / tl * side * off, cv = rv + tx / tl * side * off;
-        if (!Own.place?.hit?.(cx, cv, .12, .5)) {
-          candles.push([cx, Own.place.ground(cx, cv, .25), cv, i]);
-        } else {
-          candles.push([rx, Own.place.ground(rx, rv, .25), rv, i]);
-        }
-      });
-      const pintuPath = [[-1.35, -7.2], [-.6, -12.2], [-1.8, -18.5], [1.2, -26.5], [5.8, -36.5], [6.6, -50.5]];
-      this.actors = [
-        {id: 'safePintu', look: this.PINTU, x: -1.35, y: Own.place.ground(-1.35, -7.2, .5), v: -7.2, h: atan2(1.35, -4.3), go: 0, gait: 0, show: true},
-        {id: 'youBody', look: this.YOU, x: px, y: py, v: pv, h: PI + .45, go: 0, gait: 0, show: false},
-        lead,
-        ...crowd,
-      ];
-      this.s = {stage: 'meet', px, pv, py, baseY: plat.y, ritualSet: true, pole: true, candles, candlesOn: true, ritualLamps: true, ritualShoes: true, acceptT: 0, meetT: 0, meetStarted: false, pintuLeaving: false, pintuIdx: 1, pintuPath, cues: new Set()};
+      this.prepScene(w, {hauntLit: false, freeWalk: false});
+      Den.dark(0);
+      this.s = {stage: 'fadeOut', fadeT: 0, cues: new Set()};
       return;
     }
     if (id === 'retry') {
-      this.prepScene(w, {hauntLit: false});
-      Den.dark(1);
-      this.s = {cues: new Set()};
+      this.prepScene(w, {hauntLit: false, freeWalk: false});
+      Den.dark(0);
+      this.s = {stage: 'fadeOut', fadeT: 0, cues: new Set()};
     }
   },
 
@@ -1781,6 +1752,57 @@ const Endings = {
     }
 
     if (this.id === 'willing') {
+      if (s.stage === 'fadeOut') {
+        const ft = s.fadeT += dt;
+        Den.dark(sm(ft / 1.0));
+        if (ft >= 1.35) {
+          Den.dark(1);
+          Trap.clock = 225; Sky.choose('midnight', true, false);
+          Haunt.k = 0; Haunt.on = false;
+          if (Own.place) Own.place.empty = true;
+          const plat = (typeof Offering !== 'undefined' && Offering.place()) || {x: 6.2, v: 14.1, y: .45, top: .67};
+          const px = plat.x + .02, pv = plat.v - .06, py = plat.top;
+          if (w) {
+            w.x = 0; w.v = -11.5; w.f = 0; w.h = 0; w.y = Own.place.ground(w.x, w.v, .5);
+          }
+          const {lead, crowd} = this.buildRitualCrowd(plat, {ask: false, prefix: 'wcult', openAngle: .42});
+          // Walkable candle aisle strictly along real walkways: entrance -> porch -> open glass door -> lobby -> east corridor -> Library blue platform
+          const route = [[0, -9.8], [0, -6.2], [0, -2.5], [0, 1.4], [0, 4.4], [0, 7.6], [1.8, 8.6], [3.8, 8.9], [5.0, 10.6], [5.4, 12.1]];
+          const candles = [];
+          route.forEach(([rx, rv], i) => {
+            const nxt = route[min(route.length - 1, i + 1)], prv = route[max(0, i - 1)];
+            const tx = nxt[0] - prv[0], tv = nxt[1] - prv[1], tl = hypot(tx, tv) || 1;
+            const side = i % 2 ? 1 : -1, off = .78;
+            const cx = rx - tv / tl * side * off, cv = rv + tx / tl * side * off;
+            if (!Own.place?.hit?.(cx, cv, .12, .5)) {
+              candles.push([cx, Own.place.ground(cx, cv, .25), cv, i]);
+            } else {
+              candles.push([rx, Own.place.ground(rx, rv, .25), rv, i]);
+            }
+          });
+          const pintuPath = [[-1.35, -7.2], [-.6, -12.2], [-1.8, -18.5], [1.2, -26.5], [5.8, -36.5], [6.6, -50.5]];
+          this.actors = [
+            {id: 'safePintu', look: this.PINTU, x: -1.35, y: Own.place.ground(-1.35, -7.2, .5), v: -7.2, h: atan2(1.35, -4.3), go: 0, gait: 0, show: true},
+            {id: 'youBody', look: this.YOU, x: px, y: py, v: pv, h: PI + .45, go: 0, gait: 0, show: false},
+            lead,
+            ...crowd,
+          ];
+          Object.assign(s, {stage: 'fadeIn', fadeT: 0, px, pv, py, baseY: plat.y, ritualSet: true, pole: true, candles, candlesOn: true, ritualLamps: true, ritualShoes: true, acceptT: 0, meetT: 0, meetStarted: false, pintuLeaving: false, pintuIdx: 1, pintuPath});
+        }
+        return;
+      }
+      if (s.stage === 'fadeIn') {
+        const ft = s.fadeT += dt;
+        Den.dark(1 - sm(ft / 1.0));
+        if (ft >= 1.0) {
+          Den.dark(0);
+          s.stage = 'meet'; s.meetT = 0; s.meetStarted = false;
+          this.t = 0;
+          this.freeWalk = true; Haunt.frozen = 0;
+          this.cinema(false);
+        }
+        return;
+      }
       const sp = this.actors.find(a => a.id === 'safePintu');
       // Pintu waits near the entrance, exchanges a brief goodbye, then walks out along the real road
       if (sp && sp.show) {
@@ -1843,27 +1865,74 @@ const Endings = {
         const lead = this.actors.find(a => a.id === 'lead');
         if (lead) lead.mouth = at >= 2.6 && at < 5.8 ? .5 + .5 * sin(t * 10) : 0;
         if (at >= 2.6) this.once('wa2', () => this.line('Man in yellow', 'Thank you. He gets to go home.', 3.2, w));
-        if (typeof Blind !== 'undefined') Blind.show?.(at > 4.8 ? sm((at - 4.8) / 2.2) : 0, at, dt);
-        Den.dark(at > 6.2 ? sm((at - 6.2) / 1.8) : 0);
-        if (at >= 8.2) { Choir?.hush?.(); this.toBlindMorning(); }
+        Den.dark(at > 5.8 ? sm((at - 5.8) / 1.6) : 0);
+        if (at >= 7.6) {
+          Choir?.hush?.();
+          this.setPintuTaken(false);
+          this.record('willing');
+          this.stop();
+          if (typeof Dawn !== 'undefined' && typeof Offering !== 'undefined' && Offering.place()) {
+            if (typeof Haunt !== 'undefined') Haunt.stir?.();
+            if (typeof Trap !== 'undefined') Trap.find?.();
+            if (Own.place) Own.place.empty = true;
+            Dawn.begin(w, 'willing');
+          } else {
+            this.toBlindMorning();
+          }
+        }
       }
       return;
     }
 
     if (this.id === 'retry') {
-      Den.dark(1);
-      if (t >= .6) this.once('rt1', () => {
-        this.sound('tap');
-        if (typeof Desk !== 'undefined') {
-          const p = Desk.ensureChats?.().pintu;
-          if (p) p.log.push(['You', '02:50', 'Don’t come inside tonight, Pintu. I’m fine.']);
+      if (s.stage === 'fadeOut') {
+        const ft = s.fadeT += dt;
+        Den.dark(sm(ft / 1.0));
+        if (ft >= 1.25) {
+          Den.dark(1);
+          s.stage = 'black';
+          s.blackT = 0;
         }
-        this.line('Me', 'Don’t come inside tonight, Pintu.');
-      });
-      if (t >= 3.4) {
-        this.retryRun = true;
-        this.toMidnight();
+        return;
       }
+      if (s.stage === 'black') {
+        Den.dark(1);
+        const bt = s.blackT += dt;
+        if (bt >= .5) this.once('rt1', () => {
+          this.sound('tap');
+          if (typeof Desk !== 'undefined') {
+            const p = Desk.ensureChats?.().pintu;
+            if (p) p.log.push(['You', '02:50', 'Don’t come inside tonight, Pintu. I’m fine.']);
+          }
+          this.line('Me', 'Don’t come inside tonight, Pintu.');
+        });
+        if (bt >= 3.3) {
+          this.retryRun = true;
+          this.line('', '');
+          Trap.stop(); Trap.over = false;
+          if (w && typeof Hostel !== 'undefined' && Hostel.go) Hostel.go(w, [2.2, -64.4, 4]);
+          Sky.choose('midnight', true, false);
+          Haunt.k = 1; Haunt.on = true; Haunt.reset(); Haunt.frozen = 1;
+          Trap.clock = Haunt.START; // 02:50 AM (170)
+          if (Own.place) { Own.place.gone = true; Own.place.empty = true; }
+          this.use?.syncGear?.();
+          this.use?.hours?.();
+          s.stage = 'fadeIn';
+          s.fadeT = 0;
+        }
+        return;
+      }
+      if (s.stage === 'fadeIn') {
+        const ft = s.fadeT += dt;
+        Den.dark(1 - sm(ft / 1.0));
+        if (ft >= 1.0) {
+          Den.dark(0);
+          this.stop();
+          if (w) Trap.tick(0, w, true);
+          this.use?.back?.();
+        }
+      }
+      return;
     }
   },
 

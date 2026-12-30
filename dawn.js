@@ -40,13 +40,13 @@ const Dawn = {
     const s = this.s, on = (t, f) => s.cues.push([t, f]), say = (t, ...l) => on(t, () => Trap.say(...l)), all = f => { for (const a of [-.45, .1, .75]) f(...this.at(3, a)); };
     // In the dark: they are being tied, and people come in, without hurry
     on(.3, () => Night.rope(1)); on(1.3, () => Night.rope(.8)); on(2.0, () => { for (let i = 0; i < 9; i++) Night.patter(...this.at(2.6 + 1.8 * random(), rnd(-.5, 1)), i * .27 + rnd(0, .1), 1.5); }); on(2.7, () => Night.rope(1.1)); on(4.4, () => all((x, v) => Night.whisper(x, v)));
-    say(7.6, 'I can’t move my arms.'); say(11.6, 'Sir?', .7, 'Sir… it’s me.'); if (from) say(16.2, 'My phone. They’ve got my phone.'); else { on(14.6, () => Night.shield(true)); say(17.8, 'It’s still trying.'); } this.from = from;
+    say(7.6, 'I can’t move my arms.'); say(11.6, 'Sir?', .7, 'Sir… it’s me.'); if (from === 'hostel') say(16.2, 'My phone. They’ve got my phone.'); else if (from === 'willing') say(16.2, 'Just let him get home.'); else { on(14.6, () => Night.shield(true)); say(17.8, 'It’s still trying.'); } this.from = from;
     const lead = () => this.at(2.22, -.035), crowd = [[2.1, .3], [2.9, -.35], [2.9, .75], [3.6, .1]], L = this.lines, D = this.late + 4; for (const [t, f] of Gouge.cues()) on(t + this.late, f);
     L.forEach((l, i) => {
       const words = this.VERSES[i], text = words.join('').replace(/ /g, '…  ') + '…', loud = .75 + .07 * i, there = () => crowd.map(q => this.at(...q)); if (i) on(l.t - .55, () => this.nearer(i));
       on(l.t, () => { Night.verse(words, l.syl, [lead()], .30 + .05 * i, i); Trap.sung(text, l.all - l.t - .15); }); on(l.all, () => { Night.verse(words, l.syl, there(), loud, i); Trap.sung(text, 6 * l.syl + .12); }); on(l.maa, () => { Night.maaao(l.long, there(), i === 4 ? 1.25 : loud, i); Trap.sung(i === 4 ? 'maaaaaaaaao' : 'maaao…', l.long - .2); });
     });
-    say(L[2].end + .35, from ? 'Please. I won’t tell anybody about the board.' : 'Please. I only came back for my charger.');
+    say(L[2].end + .35, from === 'hostel' ? 'Please. I won’t tell anybody about the board.' : from === 'willing' ? 'He’s gone. You have me now.' : 'Please. I only came back for my charger.');
     say(L[4].maa - this.LULL + 1.3, 'They’ve stopped.', .3, 'Now. Pull!');
     on(this.CLOSE - .3, () => { all((x, v) => Night.puff(x, v)); Night.heart(1); }); say(62.6 + D, 'It’s warm.', 1.4, 'The sun must be up.'); on(60.2 + D, () => { for (let i = 0; i < 22; i++) { const a = rnd(-.5, 1); Night.patter(...this.at(2.6 + i * .28, a), i * .36 + rnd(0, .16), 1.5); } }); on(65.5 + D, () => Night.birds()); on(70.5 + D, () => Night.birds()); say(71.2 + D, 'I can’t see it.'); on(76.4 + D, () => Night.wake());
     s.cues.sort((a, b) => a[0] - b[0]);

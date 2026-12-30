@@ -143,7 +143,7 @@ const Home = {
     const noPhone = typeof Endings !== 'undefined' && Endings.isPintuTaken();
     const kick = mk('span', 'home-kicker', 'Home · After dinner');
     const h = mk('h2', '', noPhone ? 'Stay home tonight' : 'Go back to campus tonight?');
-    const p = mk('p', '', noPhone ? 'You don’t have your phone anymore. The gate stays closed at night—only open in the morning.' : 'You left your charger at the office. Head back at night after dinner to bring it, or stay home and sleep?');
+    const p = mk('p', '', noPhone ? 'You don’t have your phone anymore. Better wait till morning.' : 'You left your charger at the office. Head back at night after dinner to bring it, or stay home and sleep?');
     const btns = mk('div', 'home-btns');
     if (!noPhone) {
       const yes = mk('button', 'yes', 'Yes, go back tonight');

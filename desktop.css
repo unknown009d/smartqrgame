@@ -138,7 +138,7 @@
 .term .odd_{color:#ffd79a}
 
 /* Desktop 2-pane Xhatsapp communication platform */
-.wa-desk{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);height:100%;background:#fff;color:#1d2529;overflow:hidden}
+.wa-desk{position:relative;display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);height:100%;background:#fff;color:#1d2529;overflow:hidden}
 .wa-side{display:flex;flex-direction:column;min-height:0;border-right:1px solid #d9e0e3;background:#f7f9fa}
 .wa-top{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1f6b4a;color:#fff;flex:none}
 .wa-top b{font-size:16px;font-weight:700;flex:1}

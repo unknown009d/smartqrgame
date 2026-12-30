@@ -437,6 +437,77 @@ const Talk = {
       'Your volleyball team’s going to yell at you — fine, your serve!',
     ],
   },
+  wrongSide: {
+    first: [
+      'Bro, wrong side. Go back over the net.',
+      'Arre, not your side — no points from here.',
+      'Oi, where are you going? Your court is that side.',
+    ],
+    firstVolley: [
+      '3v4 now or what? Go back.',
+    ],
+    pintuFirst: [
+      'Wrong side, bro.',
+    ],
+    clapback: [
+      'Are you trying to serve to yourself?',
+      'Not counting that. Come back across.',
+      'Nice shot, zero points. Now move.',
+      'Yes yes, world champion. Walk back please.',
+    ],
+    clapbackBadm: [
+      'Shuttle isn’t moving until you do.',
+    ],
+    clapbackVolley: [
+      'Keep spiking at your own team, very helpful.',
+    ],
+    linger2: [
+      'Should I bring a chair for you?',
+      'We can wait all evening. Nothing better to do.',
+      'Bro is playing for the other team now.',
+      'Hello? Need GPS to find the east side?',
+      'Even the mosquitoes are getting bored.',
+    ],
+    linger2Volley: [
+      'Our serve, not your turn to model.',
+    ],
+    linger3: [
+      'Ek kaam kar, stay there — I’ll go stand on your side.',
+      'Hostel warden walks faster than you coming back.',
+      'Wait kar, calling the director to explain the net.',
+    ],
+    linger3Pair: [
+      ['Chhod na, he’s not moving.', 'Call someone else in.'],
+    ],
+    repeat2: [
+      'Again? You just came back from there.',
+      'Seriously bro?',
+    ],
+    repeat3: [
+      'One more time and I’m walking off, pakka.',
+      'Okay, last warning.',
+    ],
+    walkOff: [
+      'Okay forget it, we’re done. You play alone.',
+      'Time waste only. Pack up guys.',
+      'Ping us when you figure out which side is yours.',
+    ],
+    pintuWalkOff: [
+      'Leave it bro, let’s play later.',
+    ],
+    return0: [
+      'Chalo, play.',
+      'Okay, ready.',
+    ],
+    return12: [
+      'Finally! Thank you.',
+      'About time, boss.',
+      'Welcome back to your own country.',
+    ],
+    return3: [
+      'Arre waah, miracle! Shall we start before night?',
+    ],
+  },
   stumbleRoast: {
     fall3: 'Okay… what’s the hurry? Stop sprinting so much.',
     fall4: 'Ow— I think my nose just cracked. Seriously, who’s controlling me right now?',
@@ -492,6 +563,9 @@ const Talk = {
       {k: 'walk', l: [['', 'Last week our shuttle flew into the dark grass past the net after ten.'], .6, ['', 'Nobody went to get it. Two seconds later, it floated right back over.']]},
       {k: 'ritual', l: [['', 'There are only six numbered rooms in our hostel wing.'], .5, ['', 'Dipu’s old card says Room 7. Nobody counts the last door without a number.']]},
       {k: 'walk', l: [['', 'The guard swears someone waved at him from the second-floor window at two in the morning.'], .5, ['', 'He told us never to wave back.']]},
+      {k: '303', l: [['', 'Seriously, never come back here around 3 AM.'], .5, ['', 'One senior swore he saw someone in white standing completely still near the Admin gate. Didn’t move, didn’t blink.']]},
+      {k: 'walk', l: [['', 'People say a spirit walks out of the second floor around three in the morning.'], .5, ['', 'Not a drunk guy, not a prank. Just don’t be on campus at that hour.']]},
+      {k: '303', l: [['', 'Two guys tried sneaking in at 3 AM last winter.'], .5, ['', 'They turned back from the lobby in ten seconds. Said some pale figure was just standing there watching them.']]},
       {l: [['', 'Don’t walk straight out down the forest road at night.'], .5, ['', 'One senior tried walking to town last year and ended up right back at the main gate.']]},
     ],
     stuff: [
@@ -547,18 +621,20 @@ const Talk = {
     {id: 6, who: ['Director', 'Assistant'], dark: true, l: [['Assistant', 'The list, sir. For tonight.'], ['Boss', 'Is it still the same name?'], ['Assistant', 'Yes, sir.']]}, {id: 7, who: ['Director', 'Assistant'], l: [['Assistant', 'Your tea is getting cold, sir.'], ['Boss', 'It was cold when it came.']]}, {id: 8, who: ['Director', 'Officer'], dark: true, k: 'four', l: [['Officer', 'Four is early.'], ['Boss', 'Four is when it is.']]}, {id: 9, who: ['Officer', 'Officer 2'], at: [690, 962], l: [['Officer', 'Who takes the minutes?'], ['Officer', 'Nobody takes the minutes.']]},
     {id: 20, who: ['Joy', 'Bikram'], at: [1112, 1440], k: 'walk', l: [['Joy', 'My uncle was a guard here. One night he saw somebody on the second floor. At the window, waving.'], ['Bikram', 'And?'], ['Joy', 'He waved back.'], 1, ['Joy', 'You shouldn’t wave back.']]}, {id: 21, who: ['Dipu', 'Rana'], at: [1112, 1440], k: '303', l: [['Dipu', 'I was in there at three. I only heard the bell.'], ['Rana', 'We don’t have a bell.'], ['Dipu', 'I know.']]},
     {id: 22, who: ['Joy', 'Dipu'], at: [1112, 1440], l: [['Dipu', 'It’s a drunk man.'], ['Joy', 'Then why do you sit with your back to the fire?'], ['Dipu', 'To see him.']]}, {id: 23, who: ['Bikram', 'Rana'], at: [1112, 1440], k: 'phone', l: [['Rana', 'She doesn’t come near a lit phone, they say.'], ['Bikram', 'So keep it lit.'], ['Rana', 'And when it’s empty?'], 1, ['Bikram', 'Put some more wood on.']]}, {id: 24, who: ['Joy', 'Rana'], at: [1112, 1440], l: [['Joy', 'Who’s missing tonight?'], ['Rana', 'Nobody. Why?'], ['Joy', 'I counted five shadows.']]}, {id: 25, who: ['Dipu', 'Bikram'], at: [1300, 1440], l: [['Bikram', 'It’s late. I’m going to sleep.'], ['Dipu', 'Lock the door.'], ['Bikram', 'It locks from outside.']]},
-    {id: 61, who: ['Dipu', 'FireStu1'], at: [1110, 1400], k: 'walk', l: [['Dipu', 'I swear our shuttle went past the pole after ten.'], ['Student', 'Okay bro.'], ['Dipu', 'It came back over the net by itself!'], ['Student', 'Cool, cool. Hold on, this reel is funny.']]},
-    {id: 62, who: ['Joy', 'FireStu1'], at: [1110, 1400], l: [['Joy', 'Hey, turn your phone down a bit. I’m at the best part of the story.'], ['Student', 'Sorry! Lowering it.'], ['Joy', 'Anyway… then the tap upstairs turned back on by itself.']]},
-    {id: 63, who: ['Bikram', 'Dipu'], at: [1110, 1400], l: [['Bikram', 'Nice serve today, Dipu.'], ['Dipu', 'Thanks. That pole came out of nowhere though.'], ['Bikram', 'The pole has been there two years.']]},
-    {id: 64, who: ['Rana', 'Dipu'], at: [1110, 1400], l: [['Dipu', 'Pintu took one call after our match and quietly went off for cricket.'], ['Rana', 'Who plays cricket at six in the evening?'], ['Dipu', 'Pintu does. Always.']]},
-    {id: 65, who: ['FireStu1', 'FireStu2'], at: [1110, 1400], l: [['Student', 'Mess dinner’s dal again?'], ['Student', 'Probably. Might just order rolls.'], ['Student', 'Wi-Fi just died here too.']]},
-    {id: 66, who: ['FireStu2', 'Rana'], at: [1110, 1400], k: 'walk', l: [['Student', 'Did something just move by the substation wall?'], ['Rana', 'Don’t look there, man. Just look at your phone.'], ['Student', '…Okay, not looking.']]},
-    {id: 67, who: ['Joy', 'Bikram'], at: [1110, 1400], k: '303', l: [['Joy', 'My cousin’s hostel room faces the Admin building. Says the second-floor light blinks at 3:03.'], ['Bikram', 'Bad tube light.'], ['Joy', 'On the whole floor at once?']]},
-    {id: 68, who: ['Dipu', 'Rana'], at: [1110, 1400], k: 'ritual', l: [['Dipu', 'Count the doors in our wing next time we walk back.'], ['Rana', 'No thanks. Six rooms, sleep.'], ['Dipu', 'Then why is there one more door at the end?']]},
-    {id: 69, who: ['Joy', 'Rana'], at: [1110, 1400], l: [['Joy', 'At least moving the fire near the court keeps us warm between games.'], ['Rana', 'Yeah, and nobody has to walk back to the hostel in the dark alone.']]},
-    {id: 70, who: ['Bikram', 'FireStu2'], at: [1110, 1400], l: [['Bikram', 'Watching a movie?'], ['Student', 'Match highlights.'], ['Bikram', 'Sit closer to the fire, your hands look freezing.']]},
-    {id: 71, who: ['Joy', 'Dipu'], at: [1110, 1400], l: [['Joy', 'That forest road outside the gate feels longer after dark.'], ['Dipu', 'My senior walked ten minutes and swore he passed the same pole twice.']]},
-    {id: 72, who: ['Rana', 'FireStu1'], at: [1110, 1400], l: [['Rana', 'Bro, you’ve been on that screen since you sat down.'], ['Student', 'Better than hearing Dipu talk about ghosts before dinner.']]},
+    {id: 61, who: ['Dipu', 'FireStu1'], at: [1110, 1440], k: 'walk', l: [['Dipu', 'I swear our shuttle went past the pole after ten.'], ['Student', 'Okay bro.'], ['Dipu', 'It came back over the net by itself!'], ['Student', 'Cool, cool. Hold on, this reel is funny.']]},
+    {id: 62, who: ['Joy', 'FireStu1'], at: [1110, 1440], l: [['Joy', 'Hey, turn your phone down a bit. I’m at the best part of the story.'], ['Student', 'Sorry! Lowering it.'], ['Joy', 'Anyway… then the tap upstairs turned back on by itself.']]},
+    {id: 63, who: ['Bikram', 'Dipu'], at: [1110, 1440], l: [['Bikram', 'Nice serve today, Dipu.'], ['Dipu', 'Thanks. That pole came out of nowhere though.'], ['Bikram', 'The pole has been there two years.']]},
+    {id: 64, who: ['Rana', 'Dipu'], at: [1110, 1440], l: [['Dipu', 'Pintu took one call after our match and quietly went off for cricket.'], ['Rana', 'Who plays cricket at six in the evening?'], ['Dipu', 'Pintu does. Always.']]},
+    {id: 65, who: ['FireStu1', 'FireStu2'], at: [1110, 1440], l: [['Student', 'Mess dinner’s dal again?'], ['Student', 'Probably. Might just order rolls.'], ['Student', 'Wi-Fi just died here too.']]},
+    {id: 66, who: ['FireStu2', 'Rana'], at: [1110, 1440], k: 'walk', l: [['Student', 'Did something just move by the substation wall?'], ['Rana', 'Don’t look there, man. Just look at your phone.'], ['Student', '…Okay, not looking.']]},
+    {id: 67, who: ['Joy', 'Bikram'], at: [1110, 1440], k: '303', l: [['Joy', 'My cousin’s hostel room faces the Admin building. Says the second-floor light blinks at 3:03.'], ['Bikram', 'Bad tube light.'], ['Joy', 'On the whole floor at once?']]},
+    {id: 68, who: ['Dipu', 'Rana'], at: [1110, 1440], k: 'ritual', l: [['Dipu', 'Count the doors in our wing next time we walk back.'], ['Rana', 'No thanks. Six rooms, sleep.'], ['Dipu', 'Then why is there one more door at the end?']]},
+    {id: 69, who: ['Joy', 'Rana'], at: [1110, 1440], l: [['Joy', 'At least moving the fire near the court keeps us warm between games.'], ['Rana', 'Yeah, and nobody has to walk back to the hostel in the dark alone.']]},
+    {id: 70, who: ['Bikram', 'FireStu2'], at: [1110, 1440], l: [['Bikram', 'Watching a movie?'], ['Student', 'Match highlights.'], ['Bikram', 'Sit closer to the fire, your hands look freezing.']]},
+    {id: 71, who: ['Joy', 'Dipu'], at: [1110, 1440], l: [['Joy', 'That forest road outside the gate feels longer after dark.'], ['Dipu', 'My senior walked ten minutes and swore he passed the same pole twice.']]},
+    {id: 72, who: ['Rana', 'FireStu1'], at: [1110, 1440], l: [['Rana', 'Bro, you’ve been on that screen since you sat down.'], ['Student', 'Better than hearing Dipu talk about ghosts before dinner.']]},
+    {id: 73, who: ['Dipu', 'Joy'], at: [1110, 1440], k: '303', l: [['Dipu', 'Bro, whatever you do, don’t come out of the hostel at 3 AM.'], ['Joy', 'Why, you actually saw it?'], ['Dipu', 'Saw someone standing by the Admin steps. Too tall, dead still. I didn’t wait to see the face.']]},
+    {id: 74, who: ['Bikram', 'Rana'], at: [1110, 1440], k: 'walk', l: [['Rana', 'If the lights go dim around three, that’s it — nobody’s supposed to be in there.'], ['Bikram', 'Yeah, seniors always say stay home at 3 AM.'], ['Rana', 'Better listen to them for once.']]},
   ],
 };
 /** What lies about: another handful in other places on every visit. [who]: at the top; [k]: one of the things to know; [c]: the paper's colour. */

@@ -132,6 +132,7 @@ const Volleyball = {
 
   startMatch(w, inviter, pickup = false, orig = null) {
     if (!w || !Own.on || Own.L?.base !== 'nielit' || Haunt.on || w.f !== 0) return false;
+    if (inviter?.id === 'Pintu' && typeof Folk !== 'undefined' && Folk.pintuBlind?.()) return false;
     const m = typeof Sky !== 'undefined' ? Sky.shown() : 720;
     if (typeof Badminton === 'undefined' || (!pickup && !Badminton.windowOf(m)) || (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .3) || (typeof Sky !== 'undefined' && Sky.powerOff())) return false;
     if (!Badminton.ready) Badminton.init();
@@ -212,6 +213,7 @@ const Volleyball = {
     this.queued = false; this.readyStepIn = false;
     Badminton.vball = null;
     SportDive.reset();
+    if (typeof WrongSide !== 'undefined') WrongSide.reset();
     document.body.classList.add('playing-badminton');
     document.body.classList.remove('badminton-focus');
     this.focusHud();
@@ -264,12 +266,14 @@ const Volleyball = {
     if (reason === 'leave') { this.handOver(Folk.w, null); return; }
     this.play = null;
     SportDive.reset();
+    if (typeof WrongSide !== 'undefined') WrongSide.reset();
     document.body.classList.remove('playing-badminton');
     document.body.classList.remove('badminton-focus');
     const fe = document.getElementById('badm-focus');
     if (fe) fe.classList.remove('show', 'active', 'cooling');
     this.powerHud();
     this.qteHud(null);
+    const keepForRain = reason === 'rain';
     const vslots = Badminton.volleySlots();
     for (const p of [...pl.npcs, ...pl.watchers]) {
       p.queue = false; p.swing = 0; p.jumpY = 0; p.vPose = '';
@@ -284,8 +288,9 @@ const Volleyball = {
         p._courtWalk = false;
       } else if (typeof Folk !== 'undefined' && Folk.all?.includes(p)) {
         p.at = ''; p.path = null; p.legs = null; p.go = 0;
-      } else if (pl.pickup) { p.leaving = true; p.wp = 0; p.pairOff = (random() - .5) * .6; }
+      } else if (pl.pickup && !keepForRain) { p.leaving = true; p.wp = 0; p.pairOff = (random() - .5) * .6; }
     }
+    if (keepForRain && typeof Badminton !== 'undefined') { Badminton.startRainShelter?.(); return; }
     if (pl.pickup && typeof Badminton !== 'undefined') {
       Badminton.pickupCleanup = [...(Badminton.pickupCleanup || []), ...pl.npcs.filter(p => p.leaving && !Folk.all?.includes(p))];
     }
@@ -299,13 +304,17 @@ const Volleyball = {
     if (!pl) { el.classList.remove('show', 'active', 'cooling'); return; }
     if (pl.qte || pl.focusT > 0) {
       el.classList.add('show', 'active'); el.classList.remove('cooling');
-      const frac = pl.qte ? cl(1 - pl.qte.t / pl.qte.dur) : cl(pl.focusT / pl.focusMax);
-      el.firstElementChild.style.transform = `scaleX(${frac.toFixed(3)})`;
+      const p = (pl.qte ? cl(1 - pl.qte.t / pl.qte.dur) : cl(pl.focusT / pl.focusMax)).toFixed(3);
+      el.style.setProperty('--p', p);
+      el.firstElementChild.style.transform = `scaleX(${p})`;
     } else if (pl.focusCd > 0) {
       el.classList.add('show', 'cooling'); el.classList.remove('active');
-      el.firstElementChild.style.transform = `scaleX(${cl(1 - pl.focusCd / pl.focusCdMax).toFixed(3)})`;
+      const p = cl(1 - pl.focusCd / pl.focusCdMax).toFixed(3);
+      el.style.setProperty('--p', p);
+      el.firstElementChild.style.transform = `scaleX(${p})`;
     } else {
       el.classList.add('show'); el.classList.remove('active', 'cooling');
+      el.style.setProperty('--p', '1');
       el.firstElementChild.style.transform = 'scaleX(1)';
     }
   },
@@ -317,7 +326,9 @@ const Volleyball = {
     el.classList.add('show');
     el.classList.toggle('high', pl.charge >= .58 && pl.charge < .90);
     el.classList.toggle('max', pl.charge >= .90);
-    el.firstElementChild.style.transform = `scaleX(${cl(pl.charge).toFixed(3)})`;
+    const p = cl(pl.charge).toFixed(3);
+    el.style.setProperty('--p', p);
+    el.firstElementChild.style.transform = `scaleX(${p})`;
   },
   qteHud(mode, u = 0) {
     const el = document.getElementById('badm-qte');
@@ -345,6 +356,7 @@ const Volleyball = {
   onSpaceDown(w, sprinting = false, side = 0, fwd = 0) {
     const pl = this.play;
     if (!pl) return;
+    if (typeof WrongSide !== 'undefined' && WrongSide.active) { WrongSide.clapback(pl, 'volleyball'); return; }
     if (pl.qte) { this.resolveQte(w); return; }
     const ho = this.handoverOffer(w);
     if (ho) { ho.do(); return; }
@@ -366,6 +378,7 @@ const Volleyball = {
     if (!pl || !pl.charging) return;
     const power = cl(pl.charge, 0, 1);
     pl.charging = false; pl.charge = 0; this.powerHud();
+    if (typeof WrongSide !== 'undefined' && WrongSide.active) { WrongSide.clapback(pl, 'volleyball'); return; }
     const b = pl.ball;
     if (b.state === 'held' && b.holder === 'me') {
       pl.swingT = .30; pl.swingKind = 'bump'; pl.swingHit = true;
@@ -434,6 +447,7 @@ const Volleyball = {
   onSmashPress(w) {
     const pl = this.play;
     if (!pl) return;
+    if (typeof WrongSide !== 'undefined' && WrongSide.active) { WrongSide.clapback(pl, 'volleyball'); return; }
     if (pl.qte) { this.resolveQte(w); return; }
     const b = pl.ball;
     if (b.state === 'ground' && hypot(b.x - w.x, b.v - w.v) < 2.25) { this.pickupBall(w); return; }
@@ -532,6 +546,7 @@ const Volleyball = {
   onSwing(w, power = .5, trySpike = false) {
     const pl = this.play;
     if (!pl) return;
+    if (typeof WrongSide !== 'undefined' && WrongSide.active) { WrongSide.clapback(pl, 'volleyball'); return; }
     const b = pl.ball;
     const d = hypot(b.x - w.x, b.v - w.v);
     const maxReach = SportDive.active ? 3.6 : 2.95;
@@ -707,7 +722,7 @@ const Volleyball = {
     const ok = Folk.here && !Haunt.on && dry && !(typeof Sky !== 'undefined' && Sky.powerOff());
     const win = ok ? Badminton.windowOf(m) : '';
     const wrapping = ok && Badminton.isWrapping(m);
-    if (!ok || (!pl.pickup && (!win || wrapping)) || w.f !== 0) { this.endMatch('closed'); return; }
+    if (!ok || (!pl.pickup && (!win || wrapping)) || w.f !== 0) { this.endMatch(!dry ? 'rain' : 'closed'); return; }
 
     if (hypot(w.x - this.CX, w.v - this.CV) > 13.5) {
       pl.offCourtT += dt;
@@ -723,6 +738,30 @@ const Volleyball = {
         Folk.say([speaker.name, this.pickFresh('goVol', Talk.sportSwitch.backToVolley)]);
         pl.wrongCourtT = 9.5;
       }
+    }
+
+    // Wrong-side net-cross pause: everyone stops, stares, and escalates until the player returns east
+    if (typeof WrongSide !== 'undefined' && WrongSide.tick(dt, w, this.CX, this.COURT, pl, {
+      sport: 'volleyball',
+      onReset: () => {
+        const b = pl.ball;
+        if (b.state === 'flight') {
+          b.state = 'held';
+          b.holder = pl.serverSide === 1 ? 'me' : (pl.opps[1] || pl.opps[0]);
+          b.tossTo = null; b.picker = null; b.netFault = false; b.sideTouches = 0; b.vx = b.vy = b.vv = 0; b.trail = [];
+        }
+        this.powerHud();
+        this.qteHud(null);
+        this.focusHud();
+      },
+      onWalkOff: () => this.endMatch('troll'),
+    })) {
+      if (pl.ball.state === 'held' && pl.ball.holder === 'me') {
+        pl.ball.x = w.x + sin(w.h) * .38; pl.ball.v = w.v + cos(w.h) * .38; pl.ball.y = 1.25;
+      } else if (pl.ball.state === 'held' && pl.ball.holder && !pl.ball.holder.off) {
+        pl.ball.x = pl.ball.holder.x + sin(pl.ball.holder.h) * .34; pl.ball.v = pl.ball.holder.v + cos(pl.ball.holder.h) * .34; pl.ball.y = 1.32;
+      }
+      return;
     }
 
     // Bullet-time & hitstop

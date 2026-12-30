@@ -53,9 +53,14 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
     this.desk = h_('div', {class: 'desk'}, this.paper, list, this.area = h_('div', {class: 'area'}), h_('div', {class: 'task'}, h_('button', {class: 'begin', 'aria-label': 'Start', on: e => this.start_(e)}, this.sign(24)), h_('button', {class: 'seek', on: e => this.start_(e)}, icon('search', 17), 'Search'), this.tasks, h_('div', {class: 'tray'}, h_('button', {'aria-label': 'Network, sound and battery', on: e => this.quick(e)}, icon('wifi', 17), icon('sound', 17), icon('charge', 19)), h_('button', {class: 'when', 'aria-label': 'Calendar', on: e => this.days(e)}, this.clock, this.date), h_('button', {class: 'bare', 'aria-label': 'Show the desktop', on: () => this.bare_()}))));
     this.screen = this.desk; this.desk.addEventListener('pointerdown', e => { if (this.menu && !e.target.closest('.fly,.task')) this.shut(); if (e.target === this.paper || e.target === list) for (const q of list.children) q.setAttribute('aria-pressed', false); }); this.desk.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); if (!e.target.closest('.window,.task,.fly')) this.right(e); }); addEventListener('resize', () => { if (this.on) { this.syncCompact(); if (this.isCompact()) { this.el.classList.add('lit'); this.lit = true; } } }); this.bar();
   },
-  paint() { const k = this.WALLS[this.wall]; this.paper.replaceChildren(k === 'bloom' ? this.bloom() : this.photo(k)); },
-  /** The sign of Xindows: four bars that meet in an X. */
-  sign(s) { const e = h_('span', {class: 'sign'}); e.innerHTML = `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><g stroke-width="6.4" fill="none"><path stroke="#2f9bf0" d="M2.6 2.6 10.6 10.6"/><path stroke="#1c7fe0" d="M21.4 2.6 13.4 10.6"/><path stroke="#1c7fe0" d="M2.6 21.4 10.6 13.4"/><path stroke="#0b62c4" d="M21.4 21.4 13.4 13.4"/></g></svg>`; return e; },
+  paint() { const k = this.WALLS[this.wall]; if (k === 'bloom' && typeof ArtUI !== 'undefined') { ArtUI.paintDesk(this.paper); return; } this.paper.replaceChildren(k === 'bloom' ? this.bloom() : this.photo(k)); },
+  /** The sign of Xindows: four hand-inked painted bars that meet in an X. */
+  sign(s) {
+    const e = h_('span', {class: 'sign'});
+    const bar = (x, y, rot, fill, hi) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-3.4" y="-6.2" width="6.8" height="12.4" rx="2.1" fill="${fill}" stroke="#151210" stroke-width="1.55" stroke-linejoin="round"/><path d="M-1.8-4.2h3.4" stroke="${hi}" stroke-width="1.15" stroke-linecap="round" opacity=".48"/></g>`;
+    e.innerHTML = `<svg viewBox="0 0 28 28" width="${s}" height="${s}" aria-hidden="true">${bar(8.3, 8.3, -45, '#5b8ec4', '#d8e7f2')}${bar(19.7, 8.3, 45, '#487ab0', '#c7dbf0')}${bar(8.3, 19.7, 45, '#3e6a9c', '#b7cfe8')}${bar(19.7, 19.7, -45, '#2f537e', '#9cb9d9')}</svg>`;
+    return e;
+  },
   /** The blue wallpaper that comes with it: folded cloth opening like a flower, drawn here. */
   bloom() {
     if (this.bloom_) return this.bloom_; const c = this.bloom_ = h_('canvas', {width: 1920, height: 1080}), g = c.getContext('2d'), X = 960, Y = 930; { const b = g.createRadialGradient(X, 620, 60, X, 620, 1250); b.addColorStop(0, '#e4f0fb'); b.addColorStop(.45, '#b9d6f2'); b.addColorStop(1, '#7fb0e2'); g.fillStyle = b; g.fillRect(0, 0, 1920, 1080); }
@@ -95,11 +100,40 @@ Object.defineProperties(Desk, Object.getOwnPropertyDescriptors({
   quick(e) {
     const dim = this.dim ??= 100, nets = [['XIELIT_guest', 'Ask for the password again tomorrow'], ['XIELIT_guest_2', 'Full signal at the stairs'], ['room_303', 'Out of reach. There is no such room.']], box = h_('div'), list = () => box.replaceChildren(...nets.map(([n, s]) => h_('button', {class: 'net', 'aria-pressed': (this.net || nets[0][0]) === n, on: () => { if (n === 'room_303') { this.reach = (this.reach || 0) + 1; this.toast('pc', 'room_303', this.reach < 3 ? 'Can’t connect. Come closer.' : 'Connected for a moment. Did you feel that?'); return; } this.net = n; list(); if (n === 'XIELIT_guest_2') this.toast('files', 'XIELIT_guest_2', 'Welcome back, Sujit.'); }}, icon('wifi', 18), h_('span', {}, h_('b', {}, n), h_('small', {}, (this.net || nets[0][0]) === n ? 'Connected' : s))))); list();
     const slide = h_('input', {type: 'range', min: 5, max: 100, value: dim, 'aria-label': 'Brightness'}); slide.value = dim; slide.oninput = () => { this.dim = +slide.value; this.light_(); }; const warm = h_('button', {class: 'net', 'aria-pressed': !!this.warm, on: () => { this.warm = !this.warm; warm.setAttribute('aria-pressed', this.warm); this.light_(); }}, icon('lamp', 18), h_('span', {}, h_('b', {}, 'Night light'), h_('small', {}, 'Warmer colours')));
-    this.fly('quick', e, box, warm, h_('label', {class: 'slide'}, icon('sun', 18), slide), h_('p', {}, icon('charge', 19), h_('span', {}, h_('b', {}, 'Battery'), h_('small', {}, 'Your charger is on the desk.'))));
+    const curUi = typeof ArtUI !== 'undefined' ? ArtUI.theme : 'dark';
+    const thLbl = h_('b', {}, 'Dark mode');
+    const themeBtn = h_('button', {class: 'net', 'aria-pressed': curUi === 'dark', on: () => { if (typeof ArtUI === 'undefined') return; const next = ArtUI.toggleTheme(); themeBtn.setAttribute('aria-pressed', next === 'dark'); }}, icon('sun', 18), h_('span', {}, thLbl));
+    this.fly('quick', e, box, warm, themeBtn, h_('label', {class: 'slide'}, icon('sun', 18), slide), h_('p', {}, icon('charge', 19), h_('span', {}, h_('b', {}, 'Battery'), h_('small', {}, 'Your charger is on the desk.'))));
   },
   /** How bright and how warm the screen is. Nearly dark it is only a sheet of glass, and shows what glass shows. */
   light_() { this.shade ??= h_('div', {class: 'shade'}); if (!this.shade.isConnected) this.desk.append(this.shade); const d = this.dim ?? 100; this.shade.style.background = `linear-gradient(rgba(255,150,40,${this.warm ? .17 : 0}) 0 0), rgba(4,6,10,${(1 - d / 100) * .9})`; const glass = d < 12; if (glass && !this.shade.firstChild) this.shade.append(this.photo('mirror')); this.shade.classList.toggle('glass', glass); },
-  days(e) { const PLAN = {3: 'Contrast check with four people', 9: 'Pintu’s birthday. They told everybody.', 14: 'New jacket: measurements', 20: 'Lunch with everybody. Everybody.', 25: 'Office closed. You came anyway.', 26: 'Charger!!', 27: '17:00 Cricket (declined)\nGroup photograph. You said yes.', 28: 'Home to Ma'}, plan = h_('small', {class: 'plan'}, 'Nothing planned after today.'), d = Sky.date(), Y = d.getFullYear(), M = d.getMonth(), first = (new Date(Y, M, 1).getDay() + 6) % 7, n = new Date(Y, M + 1, 0).getDate(); this.fly('days', e, h_('b', {}, d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})), h_('div', {class: 'month'}, ...'MTWTFSS'.split('').map(q => h_('small', {}, q)), ...Array.from({length: first}, () => h_('span')), ...Array.from({length: n}, (_, i) => h_('button', {class: i + 1 === d.getDate() ? 'now' : i + 1 > d.getDate() ? 'none' : '', on: () => { plan.textContent = PLAN[i + 1] || (i + 1 > d.getDate() ? 'Nothing planned after today.' : 'Nothing'); }}, i + 1))), plan); },
+  days(e) {
+    const d = Sky.date(), Y = d.getFullYear(), M = d.getMonth(), today = d.getDate();
+    const first = (new Date(Y, M, 1).getDay() + 6) % 7, n = new Date(Y, M + 1, 0).getDate();
+    // Anchor calendar events dynamically relative to today (so key dates always land around the player's current day)
+    const PLAN = {};
+    for (const [off, txt] of [
+      [-24, 'Contrast check with four people'],
+      [-18, 'Pintu’s birthday. They told everybody.'],
+      [-13, 'New jacket: measurements'],
+      [-7, 'Lunch with everybody. Everybody.'],
+      [-2, 'Office closed. You came anyway.'],
+      [-1, 'Charger!!'],
+      [0, '17:00 Cricket (declined)\nGroup photograph. You said yes.'],
+      [1, 'Home to Ma'],
+    ]) { const day = today + off; if (day >= 1 && day <= n) PLAN[day] = txt; }
+    const textFor = day => PLAN[day] || (day > today ? 'Nothing planned after today.' : 'Nothing');
+    const plan = h_('small', {class: 'plan'}, textFor(today));
+    const btns = Array.from({length: n}, (_, i) => {
+      const day = i + 1, cls = [day === today ? 'now' : '', day > today && !PLAN[day] ? 'none' : '', PLAN[day] ? 'has-ev' : ''].filter(Boolean).join(' ');
+      const b = h_('button', {class: cls, 'aria-pressed': day === today, on: () => {
+        for (const q of btns) q.setAttribute('aria-pressed', q === b);
+        plan.textContent = textFor(day);
+      }}, day);
+      return b;
+    });
+    this.fly('days', e, h_('b', {}, d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})), h_('div', {class: 'month'}, ...'MTWTFSS'.split('').map(q => h_('small', {}, q)), ...Array.from({length: first}, () => h_('span')), ...btns), plan);
+  },
   right(e) { const r = this.desk.getBoundingClientRect(), el = this.fly('right', e, h_('button', {on: () => { this.shut(); this.desk.classList.remove('new'); void this.desk.offsetWidth; this.desk.classList.add('new'); }}, 'Refresh'), h_('button', {on: () => { this.shut(); this.wall = (this.wall + 1) % this.WALLS.length; this.paint(); }}, 'Next desktop background'), h_('button', {on: () => this.run('term')}, 'Open in Terminal')); if (el) el.style.cssText = `left:${min(e.clientX - r.left, r.width - 250)}px;top:${min(e.clientY - r.top, r.height - 200)}px`; },
   toast(k, who, t, more) { const el = h_('button', {class: 'toast', 'data-k': k, on: () => { el.remove(); this.run(k, more); }}, this.tile(k, 30), h_('div', {}, h_('b', {}, who), h_('small', {}, t)), h_('span', {class: 'no', role: 'button', 'aria-label': 'Close this message', on: e => { e.stopPropagation(); el.remove(); }}, icon('x', 15))); this.desk.querySelector('.toast')?.remove(); this.desk.append(el); setTimeout(() => el.remove(), 7000); },
   /** Called with every picture while they sit there. */

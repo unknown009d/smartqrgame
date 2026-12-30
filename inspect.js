@@ -159,10 +159,14 @@ const Inspect = {
   },
   /** Its back, with what the night has done to it. */
   paint() {
-    this.level(); const c = this.back.firstChild, W = 340, H = 729; c.width = W * 3; c.height = H * 3; const g = c.getContext('2d'), n = Glass.hurt; g.scale(3, 3); let s = 7; const luck = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, '#4b4660'); q.addColorStop(.45, '#38344a'); q.addColorStop(1, '#28253a'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff10'; g.beginPath(); g.moveTo(0, 190); g.lineTo(W, 20); g.lineTo(W, 150); g.lineTo(0, 330); g.fill();
+    this.level(); const c = this.back.firstChild, W = 340, H = 729; c.width = W * 3; c.height = H * 3; const g = c.getContext('2d'), n = Glass.hurt; g.scale(3, 3); let s = 7; const luck = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, '#444052'); q.addColorStop(.48, '#333040'); q.addColorStop(1, '#262330'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(244,235,218,0.065)'; g.beginPath(); g.moveTo(0, 190); g.lineTo(W, 20); g.lineTo(W, 150); g.lineTo(0, 330); g.fill();
+    for (let i = 0; i < 42; i++) { const x = luck() * W, y = luck() * H; g.save(); g.translate(x, y); g.rotate((luck() - .5) * .3); g.fillStyle = luck() > .5 ? '#4e485c' : '#24202d'; g.globalAlpha = .07 + luck() * .06; g.beginPath(); g.ellipse(0, 0, 26 + luck() * 56, 12 + luck() * 24, 0, 0, PI * 2); g.fill(); g.restore(); }
+    const vig = g.createRadialGradient(W * .5, H * .46, W * .24, W * .5, H * .5, H * .62); vig.addColorStop(0, 'rgba(20,16,14,0)'); vig.addColorStop(1, 'rgba(18,14,12,0.32)'); g.fillStyle = vig; g.fillRect(0, 0, W, H);
     g.save();
     // Lyme bitten-lime emblem rendered on an offscreen canvas so cutouts never punch through the back finish
-    const m = document.createElement('canvas'); m.width = 240; m.height = 280; const k = m.getContext('2d'); k.scale(2, 2); k.translate(60, 82); k.fillStyle = k.strokeStyle = '#fff';
+    const m = document.createElement('canvas'); m.width = 240; m.height = 280; const k = m.getContext('2d'); k.scale(2, 2); k.translate(60, 82); k.fillStyle = k.strokeStyle = '#efe5d2';
     k.beginPath(); k.arc(0, 0, 43, 0, PI * 2); k.fill();
     k.beginPath(); k.moveTo(-10, 41.5); k.bezierCurveTo(-5, 43, -4, 46.5, 0, 46.5); k.bezierCurveTo(4, 46.5, 5, 43, 10, 41.5); k.closePath(); k.fill();
     k.globalCompositeOperation = 'destination-out'; k.beginPath(); k.arc(0, 0, 36.5, 0, PI * 2); k.fill();
@@ -173,16 +177,16 @@ const Inspect = {
     k.beginPath(); k.moveTo(2, -40); k.quadraticCurveTo(3, -51, -3, -59); k.stroke();
     k.beginPath(); k.moveTo(4, -43); k.quadraticCurveTo(10, -61, 31, -57); k.quadraticCurveTo(24, -40, 4, -43); k.fill();
     k.globalCompositeOperation = 'destination-out'; k.lineWidth = 1.8; k.beginPath(); k.moveTo(8, -45); k.quadraticCurveTo(16, -50, 25, -54); k.stroke();
-    g.globalAlpha = .24; g.drawImage(m, W / 2 - 60, H * .475 - 82, 120, 140); g.globalAlpha = 1;
+    g.globalAlpha = .26; g.drawImage(m, W / 2 - 60, H * .475 - 82, 120, 140); g.globalAlpha = 1;
     // Lower-back wordmark, regulatory fine print, and Easter eggs
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.font = '700 26px Hind, "Segoe UI", sans-serif'; g.fillStyle = '#ffffff36'; g.fillText('Lyme', W / 2, H * .785);
-    g.font = '500 7.2px Hind, "Segoe UI", sans-serif'; g.fillStyle = '#ffffff24';
+    g.font = '700 26px "Bricolage Grotesque", Rubik, "Segoe UI", sans-serif'; g.fillStyle = 'rgba(239,229,210,0.34)'; g.fillText('Lyme', W / 2, H * .785);
+    g.font = '500 7.2px Rubik, "Segoe UI", sans-serif'; g.fillStyle = 'rgba(239,229,210,0.25)';
     g.fillText('Designed by Druba  ·  Assembled in Nowhere', W / 2, H * .822);
     g.fillText('Model L-0303  EMC 2812  XCC ID: LYM-XIELIT-04  3.13GHz', W / 2, H * .840);
     g.fillText('S/N: MAAA0-NGIN-00  DO NOT FORGET CHARGER  04:00', W / 2, H * .858);
     // Etched regulatory-style icon row: XC, crossed-out bin, CE-style mark, 0303, alert circle
-    const iy = H * .896; g.strokeStyle = '#ffffff28'; g.fillStyle = '#ffffff28'; g.lineWidth = 1.25; g.lineCap = 'round'; g.lineJoin = 'round';
+    const iy = H * .896; g.strokeStyle = 'rgba(239,229,210,0.28)'; g.fillStyle = 'rgba(239,229,210,0.28)'; g.lineWidth = 1.25; g.lineCap = 'round'; g.lineJoin = 'round';
     // XC mark
     const fx = W / 2 - 58; g.beginPath(); g.moveTo(fx - 7, iy - 6.5); g.lineTo(fx + 1.5, iy + 6.5); g.moveTo(fx + 1.5, iy - 6.5); g.lineTo(fx - 7, iy + 6.5); g.stroke();
     g.beginPath(); g.arc(fx + 11, iy, 7, PI * .28, PI * 1.72); g.stroke();

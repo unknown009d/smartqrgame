@@ -365,19 +365,39 @@ const Aura = {
     const q = this.q, c = this.cam, t = this.t, n = c.win ? c.k : 0, F0 = H / 2 / Math.tan(c.fov / 2), F = n ? mix(F0, H / 2 * c.win.focus, sm(n)) : F0, sy = sin(c.yaw), cy = cos(c.yaw), st = sin(c.tilt), ct = cos(c.tilt), see = (x, y, v) => {
       const dx = x - c.x, dv = v - c.v, dy = y - c.y, f = dx * sy + dv * cy, d = f * ct - dy * st, X = W / 2 + F0 * (dx * cy - dv * sy) / d, Y = H / 2 - F0 * (dy * ct + f * st) / d; if (!n) return [X, Y, d];
       const p = Renderer.project(c.win, x, y, v), a = c.win.ahead, e = c.win.eye, k = sm(n); return [mix(X, (p[0] + 1) / 2 * W, k), mix(Y, (1 - p[1]) / 2 * H, k), mix(d, (x - e[0]) * a[0] + (y - e[1]) * a[1] + (-v - e[2]) * a[2], k)]; };
-    q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, H); q.globalCompositeOperation = 'lighter'; const lead = this.mode === 'lead', first = this.P[52];
+    q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, H); const lead = this.mode === 'lead', first = this.P[52];
     { let e; if (lead) e = see(this.orb.x, this.orb.y, this.orb.v); else { const a = this.P[10], b = this.P[409]; e = see((a.x + b.x) / 2, (a.yy + b.yy) / 2, (a.v + b.v) / 2); } const seen = lead ? 1 - first.hid : first.a;
-      if (e[2] > .3 && seen > .02 && this.mode !== 'off') { const [x, y] = e, r = F * (lead ? .5 : .62) / e[2], a = q.createRadialGradient(x, y, 0, x, y, r), k = this.tone.map(n => n * 255 | 0); a.addColorStop(0, `rgba(${k},${.2 * seen})`); a.addColorStop(.4, `rgba(${k},${.07 * seen})`); a.addColorStop(1, `rgba(${k},0)`); q.fillStyle = a; q.fillRect(x - r, y - r, 2 * r, 2 * r); } }
+      if (e[2] > .3 && seen > .02 && this.mode !== 'off') { const [x, y] = e, r = F * (lead ? .52 : .64) / e[2], a = q.createRadialGradient(x, y, 0, x, y, r), k = this.tone.map(n => round((n * 255) * .88 + 20)); a.addColorStop(0, `rgba(${k},${.28 * seen})`); a.addColorStop(.48, `rgba(${k},${.10 * seen})`); a.addColorStop(1, `rgba(${k},0)`); q.fillStyle = a; q.fillRect(x - r, y - r, 2 * r, 2 * r); } }
+    // Collect & sort back-to-front so matte gouache particles and espresso-ink rims layer cleanly in ALL modes
+    const list = this._drawList || (this._drawList = []); list.length = 0;
     for (const p of this.P) {
       const al0 = p.a * (1 - p.hid); if (al0 < .01) continue; const e = see(p.x, p.yy, p.v), d = e[2]; if (d < .15) continue; const [x, y] = e; if (x < -60 || x > W + 60 || y < -60 || y > H + 60) continue;
-      const size = lead && p.small ? p.small : p.size, rc = min(H * .012, size * F * .0052 / d + .6), blur = cl((d - 3.4) / 6), rb = rc * (1 + 3 * blur * blur), haze = 1 - .45 * sm((d - 4) / 8), tw = .6 + .4 * sin(t * 2 + p.ph) ** 2;
-      const al = cl(1.35 * al0 * p.grain * tw * haze * (rc / rb) ** .6 * sm((d - .35) / .8) * (1 + .18 * this.gold)); if (al < .01) continue;
-      const m = mix(p.kind === 3 && lead ? .35 : .5 + .35 * p.fly, .9, this.gold), s = .5 + .5 * (lead && !p.kind ? p.oy : p.uy), hz = .4 * (1 - haze), lo = App.dying ? [70, 0, 6] : DEEP, hi = App.dying ? [255, 92, 70] : PALE, col = [0, 1, 2].map(j => mix(mix(mix(lo[j], hi[j], s), this.tone[j] * 255, m), lo[j], hz) | 0);
-      q.fillStyle = `rgb(${col})`; const disc = (r, a) => { q.globalAlpha = a; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); };
-      if (rb > rc * 1.6) { disc(rb, al * .35); disc(rb * .5, al * .75); }
-      else { const sp = t * p.spin + p.ph, tb = 1 - p.fly * (1 - (.3 + .7 * abs(cos(sp)))), flat = tb + (max(.2, (c.y - p.yy) / hypot(d, c.y - p.yy)) - tb) * p.lie; q.globalAlpha = al; q.beginPath(); q.ellipse(x, y, rb, rb * flat, sp * .5 * p.fly * (1 - p.lie), 0, 7); q.fill(); if (size > 1.5) disc(rb * 2, al * .08); }
+      list.push({p, x, y, d, al0});
     }
-    q.globalAlpha = 1; q.globalCompositeOperation = 'destination-out'; q.save(); const k = max(1, dpr * .9); q.scale(k, k); const ox = random() * 128, oy = random() * 128; q.translate(-ox, -oy); q.fillStyle = q.createPattern(this.speck, 'repeat'); q.fillRect(0, 0, W / k + 128, H / k + 128); q.restore();
+    list.sort((u, v) => v.d - u.d);
+    for (let i = 0; i < list.length; i++) {
+      const {p, x, y, d, al0} = list[i];
+      const size = lead && p.small ? p.small : p.size, rc = min(H * .012, size * F * .0052 / d + .6), blur = cl((d - 3.4) / 6), rb = rc * (1 + 3 * blur * blur), haze = 1 - .45 * sm((d - 4) / 8), tw = .68 + .32 * sin(t * 2 + p.ph) ** 2;
+      const al = cl(1.18 * al0 * p.grain * tw * haze * (rc / rb) ** .55 * sm((d - .35) / .8) * (1 + .15 * this.gold)); if (al < .01) continue;
+      const m = mix(p.kind === 3 && lead ? .35 : .5 + .35 * p.fly, .9, this.gold), s = .5 + .5 * (lead && !p.kind ? p.oy : p.uy), hz = .4 * (1 - haze), lo = App.dying ? [70, 0, 6] : DEEP, hi = App.dying ? [255, 92, 70] : PALE;
+      // Warm matte cel pigment matching the campus gouache palette (no harsh neon additive blowout)
+      const col = [0, 1, 2].map(j => round(mix(mix(mix(lo[j], hi[j], s), this.tone[j] * 255, m), lo[j], hz) * .84 + [28, 24, 20][j]));
+      if (rb > rc * 1.6) {
+        q.fillStyle = `rgb(${col})`;
+        q.globalAlpha = al * .32; q.beginPath(); q.arc(x, y, rb, 0, 7); q.fill();
+        q.globalAlpha = al * .72; q.beginPath(); q.arc(x, y, rb * .5, 0, 7); q.fill();
+      } else {
+        const sp = t * p.spin + p.ph, tb = 1 - p.fly * (1 - (.3 + .7 * abs(cos(sp)))), flat = tb + (max(.2, (c.y - p.yy) / hypot(d, c.y - p.yy)) - tb) * p.lie, rot = sp * .5 * p.fly * (1 - p.lie);
+        // Subtle espresso-ink rim on every larger foreground particle (in both REST and LEAD modes!)
+        if (rb > 1.45 && al > .25) {
+          q.fillStyle = '#1b1612'; q.globalAlpha = min(.82, al * .72);
+          q.beginPath(); q.ellipse(x, y, rb + .85, rb * flat + .85, rot, 0, 7); q.fill();
+        }
+        q.fillStyle = `rgb(${col})`; q.globalAlpha = al;
+        q.beginPath(); q.ellipse(x, y, rb, rb * flat, rot, 0, 7); q.fill();
+      }
+    }
+    q.globalAlpha = 1;
     g.drawImage(this.layer, 0, 0);
   },
 };

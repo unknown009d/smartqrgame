@@ -75,15 +75,18 @@ const Pad = {
     const idx = all.indexOf(cur);
     if (idx < 0) { const t = all[0]; t.focus({preventScroll: true}); t.scrollIntoView?.({block: 'nearest', inline: 'nearest'}); return t; }
     const cr = cur.getBoundingClientRect(), cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+    const ov = (a0, a1, b0, b1) => max(0, min(a1, b1) - max(a0, b0));
     let best = null, bestS = Infinity;
     for (let i = 0; i < all.length; i++) {
       if (i === idx) continue;
       const r = all[i].getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, dx = x - cx, dy = y - cy;
+      const ovX = ov(cr.left, cr.right, r.left, r.right), ovY = ov(cr.top, cr.bottom, r.top, r.bottom);
+      const minW = min(cr.width, r.width), minH = min(cr.height, r.height);
       let prim = 0, gap = 0, centerPerp = 0;
-      if (dir === 'up' && dy < -3) { prim = -dy; centerPerp = abs(dx); gap = max(0, max(cr.left, r.left) > min(cr.right, r.right) ? max(r.left - cr.right, cr.left - r.right) : 0); }
-      else if (dir === 'down' && dy > 3) { prim = dy; centerPerp = abs(dx); gap = max(0, max(cr.left, r.left) > min(cr.right, r.right) ? max(r.left - cr.right, cr.left - r.right) : 0); }
-      else if (dir === 'left' && dx < -3) { prim = -dx; centerPerp = abs(dy); gap = max(0, max(cr.top, r.top) > min(cr.bottom, r.bottom) ? max(r.top - cr.bottom, cr.top - r.bottom) : 0); }
-      else if (dir === 'right' && dx > 3) { prim = dx; centerPerp = abs(dy); gap = max(0, max(cr.top, r.top) > min(cr.bottom, r.bottom) ? max(r.top - cr.bottom, cr.top - r.bottom) : 0); }
+      if (dir === 'up' && dy < -3 && ovY < minH * .5) { prim = -dy; centerPerp = abs(dx); gap = max(0, max(cr.left, r.left) > min(cr.right, r.right) ? max(r.left - cr.right, cr.left - r.right) : 0); }
+      else if (dir === 'down' && dy > 3 && ovY < minH * .5) { prim = dy; centerPerp = abs(dx); gap = max(0, max(cr.left, r.left) > min(cr.right, r.right) ? max(r.left - cr.right, cr.left - r.right) : 0); }
+      else if (dir === 'left' && dx < -3 && ovX < minW * .5) { prim = -dx; centerPerp = abs(dy); gap = max(0, max(cr.top, r.top) > min(cr.bottom, r.bottom) ? max(r.top - cr.bottom, cr.top - r.bottom) : 0); }
+      else if (dir === 'right' && dx > 3 && ovX < minW * .5) { prim = dx; centerPerp = abs(dy); gap = max(0, max(cr.top, r.top) > min(cr.bottom, r.bottom) ? max(r.top - cr.bottom, cr.top - r.bottom) : 0); }
       else continue;
       const s = prim + 2.5 * gap + .05 * centerPerp;
       if (s < bestS) { bestS = s; best = all[i]; }

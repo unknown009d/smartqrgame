@@ -4,6 +4,7 @@
 const Weather = {
   KINDS: {clear: [0, 0, 0], clouds: [.62, 0, 0], mist: [.35, 1, 0], rain: [1, .15, 1], snow: [.95, .12, 0, 1]}, SPAN: 6, // minutes one weather lasts
   pick: 'clear', v: new Float32Array(4), turn: 0, hurry: 0, out: 1, fresh: true, gust: 0, t: 0, // [v]: clouds, mist, rain, how wet the ground is
+  get rain() { return this.v[2]; },
   // Snow goes by the campus's clock (minutes of the day): it begins at four in the afternoon, builds up through the night, covers everything in the morning and melts all day
   DAY: {clouds: [[0, .95], [420, .9], [600, .35], [840, .25], [930, .7], [960, .92], [1080, .95]], falls: [[0, 1], [300, .9], [420, .35], [510, 0], [958, 0], [975, .3], [1080, .8], [1200, 1]], lies: [[0, .80], [360, 1], [510, 1], [780, .60], [900, .28], [960, .10], [1080, .20], [1200, .44]]},
   snow: new Float32Array(2), blown: [0, 0, 0], // [snow]: how much falls, how much lies; [blown]: how far the flakes have come
