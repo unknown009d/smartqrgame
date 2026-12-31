@@ -58,7 +58,7 @@ Drafted 2026-12-29. **Status:** Planning only — no UI code edited yet. Impleme
 *Files: `simulator/web.js`, `simulator/pc.css`, `simulator/desktop.js`*
 
 - [ ] **U4.1 Random 35% work-hour outage:** During working hours (`09:30–18:00`), roll a **35% chance** per work window / browser session that campus internet is temporarily down. Show an offline browser page and update the taskbar Wi-Fi icon to reflect the dropped connection. Provide a **Retry** button and automatic recovery after a short cooldown.
-- [x] (2026-12-31, `net.js`; the Wi-Fi menu switches the network off and on) **U4.2 Playable Offline Dino Runner:** Built directly into the browser offline page (canvas runner styled in the simulator's clean ink/cel look).
+- [x] (2026-12-31, `net.js`; the Wi-Fi menu switches the network off and on) **U4.2 Playable Offline Dino Runner:** Built directly into the browser offline page (canvas runner in one colour and in pixels, like the real one; the owner's wish, not the ink look).
   - Controls: `Space` / `ArrowUp` / tap to jump, `ArrowDown` to duck.
   - Tracks live score and persists high score in `localStorage`.
   - Cleanly pauses/resets when the user leaves the browser, stands up from the desk, or reconnects.

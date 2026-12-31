@@ -580,7 +580,7 @@ Pintu's line isn't counted. All six walked: `Home. 6 ways, 6 walked. Go home.`
 Belongs to [`UI_POLISH_PLAN.md`](UI_POLISH_PLAN.md), U4.2; it isn't in the game yet. Only build it here if it still isn't there.
 **Files:** `web.js`, `desktop.js` (`quick`), `shell.js`, `pc.css`.
 - A click on the network one is connected to (Wi-Fi menu) disconnects: `Net.online = false`; a click on one connects again. The Wi-Fi icon shows it.
-- Offline every page of the browser except `localhost` shows `No internet` and Dino. `Space`, arrow up or a tap: starts and jumps; arrow down: ducks. Points at the top right, the best kept in `localStorage`. Ink and paint, drawn on a canvas. It stops when one leaves the browser or stands up.
+- Offline every page of the browser except `localhost` shows `No internet` and Dino. `Space`, arrow up or a tap: starts and jumps; arrow down: ducks. Points at the top right, the best kept in `localStorage`. One colour in squares, like the real one (the owner, 2026-12-31: not ink and paint), drawn on a canvas. It stops when one leaves the browser or stands up.
 - `ping` offline: names as unknown host, numbers `PING: transmit failed. General failure.`; `git push`, `pull`, `fetch`: `fatal: unable to access 'git.xielitagt.in/pintu/smartqrnav': Could not resolve host`.
 - The random breakdowns of U4.1 aren't part of this step.
 
