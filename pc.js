@@ -1182,12 +1182,12 @@ Before you go home: charger!`,
           ['Samosa came in canteen. Come before Dipu takes all.', ['Keep one for me', 'On my way']],
           ['Mampi is asking which violet is better. To me both are same. What to say?', ['Say the left one', 'They are same only']],
         ]},
-      mampi: {name: 'Mampi', role: 'UI / Design', about: 'Please stop saying “make it pop”.', status: 'online', online: true, canSend: true, unread: 1, typing: false, pending: null, replyIdx: 0,
-        log: [['Mampi', '09:58', 'I showed the client the new button'], ['Mampi', '09:59', 'they asked if it can spin and play a horn'], ['Mampi', '10:12', 'also the biometric scanner hated my thumb again']],
+      mampi: {name: 'Mampi', role: 'UI / Design', about: 'No, the logo is big enough.', status: 'online', online: true, canSend: true, unread: 1, typing: false, pending: null, replyIdx: 0,
+        log: [['Mampi', '09:58', 'I showed the client the new button'], ['Mampi', '09:59', 'they asked if it can turn round and play music also'], ['Mampi', '10:12', 'and the biometric didn’t take my thumb again']],
         chips: ['Show me violet #41', 'Biometric rejected you too?', 'Did Joy finish your tiffin?'],
         replies: [
-          ['It’s #5a46b8. Completely different from #5945b7. Obviously.', ['Literally identical', 'Masterpiece']],
-          ['SIX TIMES. Guard offered me a wet tissue like that helps.', ['Skill issue', 'It only likes the Boss']],
+          ['It’s #5a46b8. Completely different from #5945b7. Obviously.', ['Both are same', 'Very nice']],
+          ['SIX TIMES. Guard gave me a wet tissue, like that will help.', ['Try the other hand', 'It only likes the Boss']],
           ['Yes, again. Then he asked who cooked it.', ['Classic Joy', 'Lock your drawer']],
         ]},
       dipu: {name: 'Dipu', role: 'Student · Scooter Owner', about: 'I did NOT scream on the second floor.', status: 'online', online: true, canSend: true, unread: 1, typing: false, pending: null, replyIdx: 0,
@@ -1538,8 +1538,8 @@ Before you go home: charger!`,
     }
     if (k === 'mampi') {
       if (/tiffin|snack|joy/.test(s)) return ['Yes, again. Then he asked who cooked it.', ['Classic Joy', 'Lock your drawer']];
-      if (/violet|colou?r|button|spin|gold/.test(s)) return ['One more person says “make it pop” and I’m replacing every button with beige.', ['Please do', 'Stay strong']];
-      if (/bio|thumb|scanner/.test(s)) return ['I pressed so hard I think I cracked the screen. Still red.', ['Rip scanner', 'Relatable']];
+      if (/violet|colou?r|button|spin|gold/.test(s)) return ['If one more person says “make it bigger”, I’ll make every button brown.', ['Please do', 'Don’t listen to them']];
+      if (/bio|thumb|scanner/.test(s)) return ['I pressed so hard I think I broke it. Still red.', ['Poor machine', 'Same here']];
     }
     if (k === 'dipu') {
       if (/scooter|bike|guard|hatchback|car/.test(s)) return ['Parked it behind the trees! Nobody saw a thing! Definitely!', ['Guard knows', 'Sure bro']];

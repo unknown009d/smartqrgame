@@ -7,7 +7,7 @@ const Xocial = {
   ME: 'You', liked: new Set(), friends: new Set(['Joy', 'Mampi', 'Bikram', 'Pintu', 'Rupa', 'Tuli', 'Hradhe']), seen: new Set(), mine: [], notes: [], extra: new Map(), t: 0, due: [], when: '',
   /** Everybody who has a page: [name on it, who that is, a line about them, friends in common]. */
   WHO: {
-    Joy: ['Joy', 'Snacks. Orange shirts. In that order.', 23], Mampi: ['Mampi', 'I draw buttons. Please don’t ask me to make them pop.', 24], Bikram: ['Bikram', 'Bikram.', 22], Pintu: ['Pintu', 'Maths, cricket, chai. Always around if you need company.', 29], Rupa: ['Rupa', 'Front desk. If you can read this, please sign the register.', 26], Tuli: ['Tuli', 'waiting for a file since august', 11], Hradhe: ['Hradhe', 'Music, tea, and quiet afternoons.', 27],
+    Joy: ['Joy', 'Snacks. Orange shirts. In that order.', 23], Mampi: ['Mampi', 'I draw buttons. No, they are big enough.', 24], Bikram: ['Bikram', 'Bikram.', 22], Pintu: ['Pintu', 'Maths, cricket, chai. Always around if you need company.', 29], Rupa: ['Rupa', 'Front desk. If you can read this, please sign the register.', 26], Tuli: ['Tuli', 'waiting for a file since august', 11], Hradhe: ['Hradhe', 'Music, tea, and quiet afternoons.', 27],
     'Mr. Saha': ['Mr. Saha', 'Library, back desk. Quiet, please. Also here.', 17], 'Rana Films': ['Rana', 'we film it so you don’t have to', 9], Dipu: ['Dipu', 'I did NOT scream', 9], Guard: ['Guard', 'I know when you came.', 28], Director: ['Boss', 'This page is managed by the office.', 28],
     You: ['you', 'Fewer words.', 0], Sujit: ['sujit', `Last here: ${Eve.eveLong}, last year`, 28], '—': ['none', '', 29],
   },
