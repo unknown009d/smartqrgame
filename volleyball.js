@@ -1109,9 +1109,9 @@ const Volleyball = {
       arm([-.36, -.38, .12], [-.18, -.24 + .16 * arc, .34], [-.02, -.12 + .20 * arc, .52]);
     } else if (pl.ball.state === 'held' && pl.ball.holder === 'me') {
       const hop = pl.trickT > 0 ? abs(sin((1 - pl.trickT / .58) * PI * 4)) * .14 : 0;
-      const bp = pt(.02, -.10 + sway * .5 + hop, .50);
-      arm([-.38, -.38, .12], [-.24, -.26 + sway * .4, .32], [-.10, -.18 + sway * .4, .46]);
-      arm([.38, -.38, .12], [.26, -.28 + sway * .4, .30], [.14, -.20 + sway * .4, .44]);
+      // Both palms lie against the ball, low on its sides; a trick throws it up out of them
+      const cx = .01, cy = -.12 + sway * .5, bp = pt(cx, cy + hop, .50);
+      for (const s of [-1, 1]) arm([.38 * s, -.40, .12], [.27 * s, -.30 + sway * .5, .32], [cx + .112 * s, cy - .062, .475]);
       this.drawBall(r, bp[0], bp[1], bp[2], t * (pl.trickT > 0 ? 9 : 1.5), false);
     } else {
       const ch = pl.charging ? pl.charge * .06 : 0;

@@ -4,10 +4,10 @@
 // their hand starts by itself, and it does what it was made for. It asks where they'd like to go, and leads them there.
 // Nobody explains anything.
 const Led = {
-  on: false, t: 0, cues: [], asked: 0, wait: 0, been: false, hummed: false, tapped: 0, pulse: 0, sweptHint: false,
+  on: false, t: 0, cues: [], asked: 0, wait: 0, been: false, hummed: false, tapped: 0, pulse: 0,
   WAKE: 7.2, // seconds until the phone starts
   begin() {
-    this.stop(); Object.assign(this, {on: true, t: 0, asked: 0, wait: 0, been: false, hummed: false, tapped: 0, pulse: 0, sweptHint: false}); document.body.classList.add('unseeing'); App.setQuiet(false); /* whatever they told it that night, now they need its voice */ App.reset(); Trap.lines = []; Trap.line = 0; this.gather();
+    this.stop(); Object.assign(this, {on: true, t: 0, asked: 0, wait: 0, been: false, hummed: false, tapped: 0, pulse: 0}); document.body.classList.add('unseeing'); App.setQuiet(false); /* whatever they told it that night, now they need its voice */ App.reset(); Trap.lines = []; Trap.line = 0; this.gather();
     Den.dark(0); this.sing = 14; this.cues = [[.6, () => Night.birds()], [3.0, () => Trap.say('The gate.')], [5.0, () => Night.birds()], [this.WAKE, () => { Trap.lines = []; Trap.line = 0; App.open(); }]];
   },
   stop() { if (!this.on) return; this.on = false; this.scatter(); Choir.hush(); document.body.classList.remove('unseeing'); this.hum(0); const e = this.el('said'); if (e) e.hidden = true; },
@@ -16,10 +16,8 @@ const Led = {
     if (!this.on) return; this.use = use; if (!Haunt.on) Night.ears(w); if (this.groups) this.meet(); const t = this.t += dt; if (document.body.matches('.title,.touring') || Haunt.frozen || t > 8 && Haunt.on) { this.stop(); return; } while (this.cues[0]?.[0] <= t) this.cues.shift()[1]();
     if (!Haunt.k && !Own.place?.empty) Trap.talk(dt); // the night does that as long as it isn't quite over
     this.words(); this.feel(dt); this.around(dt, w); this.gossip(dt, w); if (t < this.WAKE + 1) return;
-    // It has asked where to; how one answers is shown once, and again if nothing happens
-    this.wait = App.phase === 'idle' && !Voice.busy && this.el('sheet').hidden && w.go < .3 ? this.wait + dt : 0; if (this.wait > (this.asked ? 26 : .8) && this.asked < 3) { this.wait = 0; this.asked++; use.hint(Touch.on ? 'Tap the microphone and tell it where to take you.' : 'Hold the left mouse button and tell it where to take you.', 11); }
-    if (!this.sweptHint && typeof Cane !== 'undefined' && Cane.active && (w.go > .2 || t > this.WAKE + 4) && !Cane.wasSweep && this.asked !== 1) { this.sweptHint = true; use.hint(Touch.on ? 'Tap the cane button to sweep ahead.' : 'Middle mouse button to move stick so that you know what’s in front.', 9); }
-    if (typeof Cane !== 'undefined' && Cane.wasSweep) this.sweptHint = true;
+    // It has asked where to; if nothing happens it asks again
+    this.wait = App.phase === 'idle' && !Voice.busy && this.el('sheet').hidden && w.go < .3 ? this.wait + dt : 0; if (this.wait > (this.asked ? 26 : .8) && this.asked < 3) { this.wait = 0; this.asked++; if (this.asked > 1) Voice.say(this.asked === 2 ? "Hold the screen if you'd like to go somewhere else." : 'Where would you like to go?', {polite: true}); }
     if (App.phase === 'go' && this.asked && this.asked < 9) { this.asked = 9; this.el('keys').classList.add('gone'); } // they know how now
     if (App.phase === 'there' && !this.been && !Voice.busy) { this.been = true; Trap.say(1.4, 'I walked here. By myself.'); }
     // The platform is empty and bare in the morning. Their ears don't believe it

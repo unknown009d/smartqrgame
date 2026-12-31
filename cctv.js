@@ -45,7 +45,7 @@ const Cctv = {
   shoot(i, people) {
     const s = Own.scene, gl = s.gl, [w, h] = this.SHOT, q = this.CAMS[i], lift = Own.ys[q.f], [a, b, c] = q.to, keep = [Haunt.give, s.ink]; if (gl.canvas.width < w || gl.canvas.height < h) return false;
     const cam = Renderer.camera(q.x, q.y, q.v, atan2(a - q.x, b - q.v), atan2(q.y - c, hypot(a - q.x, b - q.v)), q.fov, w / h, 0, 0, .1, 200); cam.look = s.sunAt.slice(); // the shadows stay as they are, for a picture this small
-    Haunt.give = (gl, u) => { for (const k of ['dread', 'fire', 'blue', 'red', 'her', 'guide']) if (u[k]) gl.uniform4f(u[k], 0, k === 'dread' ? 1 : 0, 0, 0); }; s.ink = null;
+    Haunt.give = (gl, u) => { for (const k of ['dread', 'cut', 'fire', 'blue', 'red', 'her', 'guide']) if (u[k]) gl.uniform4f(u[k], 0, k === 'dread' ? 1 : 0, 0, 0); }; s.ink = null;
     try { s.draw(cam, w, h, {people: r => { const rise = r.rise; people(r, lift); r.rise = rise; }, hide: Haunt.on ? Haunt.person : null, codes: false, mist: .004, lift}); } finally { [Haunt.give, s.ink] = keep; } this.tile(i, gl.canvas); return true;
   },
 

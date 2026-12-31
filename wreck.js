@@ -42,7 +42,7 @@ const Wreck = {
   /** Everything as it was. */
   heal() {
     if (!this.changed.size && !this.rubble.length && !this.doors.size && !this.bodies.length) return; const S = this.S || Own.scene; this.S = this.L = null; for (const {o, mine} of this.changed.values()) { for (const k in mine) S.drop(mine[k]); S.touch(o); } for (const s of this.doors.values()) S.drop(s.gear); for (const q of this.rubble) if (q) S.drop(q.gpu); if (this.fall) S.drop(this.fall.gpu);
-    this.changed.clear(); this.doors.clear(); this.rubble = []; this.bodies = []; this.fall = null; this.soon = 0; Den.chips = []; Den.mine = null; for (const q of Trap.hides || []) q.gone = false;
+    this.changed.clear(); this.doors.clear(); this.rubble = []; this.bodies = []; this.fall = null; this.soon = 0; Den.chips = []; Den.mine = null; for (const q of Trap.hides || []) q.gone = false; for (const st of Own.place?.stalls || []) if (st.torn) { st.torn = false; Own.place.swing.set(st.o.id, 0); st.bar.off = false; }
   },
 
   // ---- What lies on the floor ----

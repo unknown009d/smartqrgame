@@ -382,7 +382,7 @@ const Bio = {
     g.fillStyle = '#e8e1d3';
     g.font = `600 21.5px ${sans}`;
     g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillText('https://attendance.xov.xn./today', 84, 67);
+    g.fillText('https://attendance.xov.xn/today', 84, 67);
 
     // 3. Aged parchment cream body (cel-shaded warmth matching lobby walls)
     const bgGrad = g.createLinearGradient(0, 104, 0, H);

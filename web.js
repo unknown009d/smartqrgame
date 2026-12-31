@@ -25,6 +25,7 @@ const Web = {
     ['xoutube/app', 'SmartQrNav demo: from the gate to the lobby – Xoutube', '1,204 views. NGIN', 'smartqrnav app demo video navigation blind orb qr ngin startup'],
     ['xoutube/badminton', 'XIELIT Court Badminton Guide — Smashes, Dives & Tricks – Xoutube', '642 views. dipu_plays', 'badminton guide tutorial how to play controls smash dive tricks racket sport court xielit dipu'],
     ['xoutube/volleyball', 'XIELIT Grass Court Volleyball — Sets, Jump Spikes & Dive Digs – Xoutube', '418 views. dipu_plays', 'volleyball guide tutorial how to play controls bump set spike block dive sport court xielit dipu'],
+    ['xoutube/carrom', 'XIELIT Hostel Carrom — Aim, Bank Shots & Power Shots – Xoutube', '307 views. dipu_plays', 'carrom guide tutorial how to play controls striker queen bank power shot board game hostel xielit dipu'],
     ['xoutube/coffee', 'Top-Floor Espresso Machine — Real Bean-to-Cup Demo – Xoutube', '219 views. tuli_exec', 'coffee espresso machine guide tutorial how to make grinder portafilter tamp steam xtarbuks xestle xontinental pantry third floor bosch'],
     ['xoutube/hradhe_room', 'Raat Bhor — cover | Hradhe – Xoutube', '1,842 views. hradhe_sings', 'hradhe raat bhor cover song singing music xielit'],
     ['xoutube/hradhe_seminar', 'Bhorer Hawa — unplugged – Xoutube', '934 views. hradhe_sings', 'hradhe bhorer hawa unplugged song singing music xielit'],
@@ -33,11 +34,13 @@ const Web = {
     ['xocial', 'Xocial | see what they’re saying', 'Posts from people near you. Nearer than you think.', 'xocial social posts friends people'],
     ['xocial/believers', 'Do you believe in ghosts? 214 answers – Xocial', '“No.” “No.” “Not by day.” “No, but I moved away.”', 'believe ghost poll people talk drunk man thief forum'],
     ['news/biometric', 'Campus biometric scanner achieves 0% accuracy before 6 PM | The Evening Lamp', 'Staff report pressing their thumbs until losing feeling. The scanner only accepts the Boss and vibes.', 'biometric scanner thumb machine login queue attendance fail xielit'],
-    ['page/canteen', 'XIELIT Canteen Unofficial Review', 'Samosa temperature scale, Joy’s biscuit monopoly, and why the 1st-floor coffee tastes free.', 'canteen samosa tea biscuit coffee food snack review xielit'],
+    ['page/canteen', 'XIELIT Canteen Unofficial Review', 'Which day there is fish, when the samosa is hot, and why the 1st-floor coffee is free.', 'canteen samosa tea biscuit coffee food snack review xielit'],
     ['page/coffee', 'How to Actually Use the 3rd-Floor Espresso Machine | Xlog', 'Beans first, grinder smoke, tamp flat, lock 45°, 9-bar shot and steam wand. Plus which cups shatter.', 'coffee espresso xlog guide blog recipe beans xtarbuks xestle xontinental grinder portafilter tamper steam wand pantry boss'],
     ['page/cricket', 'How to survive Pintu’s 5 PM cricket', 'A four-step guide. Step 1: do not become the stump.', 'cricket pintu lawn stump rules survive fun'],
     ['gitea/pintu/smartqrnav', 'pintu / smartqrnav — Gitea', 'A navigation system based on QR. Self-hosted campus Git server (git.xielitagt.in).', 'git gitea git.xielitagt.in xielitagt smartqrnav repo repository code commits docker'],
     ['page/smartqrnav', 'SmartQrNav | a guide that talks', 'A startup project from the NGIN group. Two people mainly developed it. Names on request. Requests are not answered.', 'smartqrnav developer who made ngin startup app names'],
+    ['xdn/scroll', 'Animate on scroll with CSS – XDN Web Docs', 'Keep a section in place, let its content come in, tie it to the scroll bar.', 'scroll animation css animate on scroll xsap gsap about page docs xdn sticky timeline html web'],
+    ['xoudflare', 'Xoudflare | DNS', 'Point a name at a container.', 'xoudflare cloudflare dns domain name cname record hosting me.in container'],
     ['page/jacket', 'How to get wax out of a blue jacket', 'Step 1: ask yourself whose jacket it is.', 'jacket blue wax candle how to clean'],
     ['page/leave', 'how to resign so that they really let you go – Xoogle Answers', 'Top answer: “Do it by phone. From far away. In daylight.”', 'leave resign quit job letter how to go home'],
   ],
@@ -52,7 +55,7 @@ const Web = {
     old: ['1998: Young clerk leaves for home, never arrives', 'floor', 'From our archive. The clerk, new to the campus and well liked, left the building at about four in the morning. The gate was locked from the inside.', 'A colleague: “We had taken the group photograph that same week. There was one chair left over, so we said: you sit there.”', 'The parents received a letter, a framed picture and a phone charger.', '', [['archivist', 'There is one of these for every year. I stopped at eleven.']]],
   },
   WIKI: {
-    'XIELIT Agartala': ['XIELIT Agartala is an institute of electronics and information technology near Agartala. It has an Administrative Building, an Academic Building, a hostel and a gate that is higher from the inside.[citation needed]', ['History', 'The campus was opened with a group photograph. The tradition has been kept up every year. The number of chairs has never changed.'], ['Buildings', 'The Administrative Building has three storeys. The lift serves four.[dubious]'], ['Traditions', 'Every year, before the sun rises on the 28th of December, ', '██████████', '. Visitors are not invited. One is.'], ['Edit history', '14:02  Office: removed a section\n14:01  Anonymous: added a section (“please read before”)\n13:40  Office: removed a section\n13:39  Anonymous: added a section (“PLEASE”)']],
+    'XIELIT Agartala': ['XIELIT Agartala is an institute of electronics and information technology near Agartala. It has an Administrative Building, an Academic Building, a hostel and a gate that is higher from the inside.[citation needed]', ['History', 'The campus was opened with a group photograph. The tradition has been kept up every year. The number of chairs has never changed.'], ['Buildings', 'The Administrative Building has three storeys. The lift serves four.[dubious]'], ['Traditions', `Every year, before the sun rises on the ${Eve.day} of ${Eve.dayMonth}, `, '██████████', '. Visitors are not invited. One is.'], ['Edit history', '14:02  Office: removed a section\n14:01  Anonymous: added a section (“please read before”)\n13:40  Office: removed a section\n13:39  Anonymous: added a section (“PLEASE”)']],
     Ghost: ['A ghost is somebody who has not been told.', ['Belief', 'In surveys 18% believe in ghosts by day, 71% at night, and 100% in the second-floor corridor.'], ['Explanations', 'Common explanations are a drunk man, a thief, the wind, the pipes, and “you must be tired”. No explanation has been seen together with a ghost.'], ['What to do', 'Do not run. Do not wave. Keep a light on. If you own a phone, see: Phone charger.']],
     'Drunk man': ['The drunk man is the most frequent explanation for footsteps at night.', ['Features', 'He comes every night at the same minute. He takes no bottle and leaves none. He weighs nothing.'], ['Criticism', 'Critics object that he would have to be over a hundred years old by now.'], ['See also', 'Thief; Wind; Ghost']],
     '3:03': ['3:03 is a time of day. It comes after 3:02.', ['Properties', 'On most nights 3:03 lasts for 60 seconds.'], ['Culture', 'Students dare each other to spend it alone. The record is 41 seconds. The holder of the record has not commented.'], ['Bell', 'The bell that is said to ring at this time was sold in 1987.']],
@@ -62,6 +65,7 @@ const Web = {
   VIDEOS: {
     badminton: {t: 'XIELIT Court Badminton Guide — Smashes, Dives & Tricks', by: 'dipu_plays', n: '642 views', d: 'Everyone keeps asking how to hit smashes, dive saves and spin tricks on the west court. Filmed a quick demo before 6 PM.', c: [['rana_films', 'you edited out the 4 times you hit the pole'], ['dipu_plays', 'shut up rana'], ['pintu_dev', 'bro cricket tutorial when'], ['joy.ngin', 'why does that corner lamp STILL not work'], ['bikram', 'good video. still pack up before 10']]},
     volleyball: {t: 'XIELIT Grass Court Volleyball — Sets, Jump Spikes & Dive Digs', by: 'dipu_plays', n: '418 views', d: 'Quick north-court guide: bumping, setting, jump spikes, blocks and sprint+Space dive saves. Forgiving campus rules — only 4th touch faults!', c: [['rana_films', 'tall pole still unbeaten against dipu'], ['dipu_plays', 'that was ONE time'], ['pintu_dev', 'still waiting for cricket tutorial bro'], ['mampi', 'that pancake dive at 0:18 was actually clean'], ['bikram', 'wrap up before 10 please']]},
+    carrom: {t: 'XIELIT Hostel Carrom — Aim, Bank Shots & Power Shots', by: 'dipu_plays', n: '307 views', d: 'The board outside the hostel is for everybody. White 20, black 10, queen 50, striker in the pocket minus 10. Bring your own powder.', c: [['rana_films', 'show them the shot where the striker hit the warden'], ['dipu_plays', 'that video is private for a reason'], ['suman_07', 'your elbow is over the line at 0:14'], ['pintu_dev', 'okay but cricket tutorial WHEN'], ['joy.ngin', 'who ate the queen. serious question'], ['bikram', 'nice. now return the powder to the badminton bag']]},
     coffee: {t: 'Top-Floor Espresso Machine — Real Bean-to-Cup Demo', by: 'tuli_exec', n: '219 views', d: 'Everyone kept pressing random switches on the 3rd-floor bar, so I filmed the real workflow: pick a roast bag, grind fresh beans, dose and tamp the portafilter, lock it 45°, choose your cup and pull a 9-bar shot.', c: [['joy.ngin', 'wait you actually grind beans first? I thought it was instant'], ['mampi', 'broke a ceramic mug tripping near reception. never again, takeaway cup for life'], ['tuli_exec', 'Xontinental Bold if you have a deadline. Xtarbuks hits hardest.'], ['bikram', 'rinse the steam wand when you are done please'], ['[deleted]', 'why are there four steaming cups on the counter at 03:03']]},
     app: {t: 'SmartQrNav demo: from the gate to the lobby', by: 'NGIN', n: '1,204 views', d: 'Our guide for blind people, on a normal working day.', c: [['asha', 'This helps my father so much. Thank you!'], ['kiran', 'who are the developers?'], ['NGIN', 'two of us, mostly'], ['kiran', 'I only ever see one of you in the pictures'], ['NGIN', '…']]},
     hradhe_room: {t: 'Raat Bhor — cover | Hradhe', by: 'hradhe_sings', n: '1,842 views', d: 'Late night practice, hope you like it.', c: [['tuli', 'very nice voice Hradhe da!'], ['pintu_dev', 'so peaceful yaar'], ['joy.ngin', 'next song when?'], ['hradhe_sings', 'Haha thank you all!']]},
@@ -75,73 +79,26 @@ const Web = {
     ['Mampi', '2 h', 'New buttons for the app. Forty shades of violet. Send help.', null, 14, [['Joy', 'the third violet is the same as the second'], ['Mampi', 'I know where you sit']]], ['Rana Films', '5 h', 'We tried to walk the corridor. We got as far as the lift. Photo is blurry because of WIND.', 'corridor', 87, [['dipu', 'indoors?'], ['Rana Films', 'strong wind']]],
     ['Campus Life XIELIT', '8 h', 'Reminder: lunch is from 13:00 to 13:45. The building closes at 18:00. Please really leave.', null, 31, [['Joy', '“really”?'], ['Campus Life XIELIT', 'really']]], ['Somebody', '11 h', 'Found this on my phone this morning. I sleep alone.', 'desk', 303, [['mou', 'that’s your office??'], ['Somebody', 'that isn’t my phone either']]],
     ['Believers & Sceptics', '1 d', 'Poll: what walks on the second floor?\nA drunk man 41%\nA thief 12%\nThe wind 9%\nA ghost 37%\nMy boss 1%', null, 214, [['sceptic_84', 'drunk man. obviously'], ['jhuma', 'you voted 41 times'], ['old_colleague', 'you’re all asking WHAT. ask WHO FOR']]], ['Dipu', '1 d', 'Whoever texts me “come up” from my own number: funny. Stop.', null, 45, [['Rana Films', 'your number called me too'], ['Dipu', 'my phone was empty since six']]],
-    ['Old Colleague', '27 Dec last year', 'They’ve taken this year’s photo. I was asked to sit in the front row. I said my back hurts.', null, 2, [['Old Colleague', 'My back is fine.']]], ['Evening Lamp', '2 d', 'Lights on the campus road: “next year”.', 'road', 12, [['raju', 'lol']]],
+    ['Old Colleague', `${Eve.eveShort} last year`, 'They’ve taken this year’s photo. I was asked to sit in the front row. I said my back hurts.', null, 2, [['Old Colleague', 'My back is fine.']]], ['Evening Lamp', '2 d', 'Lights on the campus road: “next year”.', 'road', 12, [['raju', 'lol']]],
   ],
-  /** Self-hosted Gitea repository (strictly fictional authors/host). */
+  /** The Gitea server (strictly fictional). Its commits and files are in dev.js; here is what people wrote on it. */
   GITEA: {
-    owner: 'pintu',
-    repo: 'smartqrnav',
-    desc: 'A navigation system based on QR',
-    size: '90 MiB',
-    branch: 'main',
-    branches: 3,
-    tags: 0,
-    totalCommits: 68,
-    head: ['you', '0beafb3aa3', 'feat(sim): walkable campus prototype and evening routines', '2 hours ago'],
-    FILES: [
-      ['dir', 'admin-web', 'feat(admin): Reports page for the hazards people tell of', '4 days ago'],
-      ['dir', 'android-app', 'fix(nav): voice turn cadence and QR checkpoint fallback', '7 hours ago'],
-      ['dir', 'backend', 'feat(api): PostGIS graph closure endpoints', '7 hours ago'],
-      ['dir', 'docs', 'feat(android): reply cards, notices read aloud, calls', 'last week'],
-      ['dir', 'simulator', 'feat(sim): walkable campus prototype and evening routines', '2 hours ago'],
-      ['file', '.env.example', 'feat: survey walks, graph editor tools and admin rework', '2 weeks ago'],
-      ['file', '.gitignore', 'chore: keep local test APKs on this computer', 'last week'],
-      ['file', 'docker-compose.yml', 'feat(docker): self-hosted gitea, backend and postgis', 'last week'],
-      ['file', 'Makefile', 'feat: workspace setup for backend, PostGIS and admin web', '4 months ago'],
-      ['file', 'README.md', 'docs: hazards people report by voice', '4 days ago'],
-    ],
-    COMMITS: [
-      ['0beafb3aa3', 'you', 'feat(sim): walkable campus prototype and evening routines', '2 hours ago'],
-      ['9d124e8c01', 'you', 'fix(route): restore obstacle checks after merge', '7 hours ago'],
-      ['p0029a1f10', 'pintu', 'fix merge', '8 hours ago'],
-      ['p0013d7b04', 'pintu', 'update', 'yesterday'],
-      ['4f21c8e2aa', 'you', 'feat(docker): self-hosted gitea + api compose', '3 days ago'],
-      ['a91f0b238c', 'you', 'fix(lift): announce floor before door opens', '4 days ago'],
-      ['7c02e4185d', 'you', 'feat(orb): softer wind feedback', 'last week'],
-      ['e5d198a303', 'you', 'revert 303a..303c. Not funny, whoever it was.', 'last week'],
-      ['303c000303', 'unknown', 'check the last picture', '03:03'],
-      ['303a000303', 'unknown', 'help', '03:03'],
-      ['0b77f2d9c1', 'sujit', 'chore: initial QR checkpoint schema', '4 months ago'],
-    ],
+    ABOUT: {smartqrnav: 'A navigation system based on QR', portfolio: 'My site. Soon.'},
     ISSUES: [
       [14, 'open', 'ObstacleDetector reports PERSON in empty rooms at night', 'you', 'bug', '2 days ago', 'Reports a person standing 1.6 m behind the phone in empty corridors after midnight. Cannot reproduce during daylight hours.'],
       [11, 'open', 'RouteHome returns null between 00:00 and 06:00', 'you', 'bug', '5 days ago', 'The campus graph is valid and Main Gate is reachable from every floor, yet aStar(from, gate) returns null past midnight.'],
       [9, 'open', 'Biometric kiosk API times out before 18:00', 'pintu', 'infra', 'last week', 'Bro it keeps showing server unreachable on the first try. Second try says Goodbye. Everything okay with Docker?'],
     ],
+    /** Number, title, who, from, to, text. Whether it is merged or has conflicts comes from the repository (dev.js). */
     PULLS: [
-      [12, 'open', 'update routing math', 'pintu', 'math-draft', 'main', '1 day ago', true, 'Bro git is showing conflict arrows here, I tried pulling twice. Can you check once when free?'],
+      [12, 'update routing math', 'pintu', 'math-draft', 'main', 'Bro git is showing conflict arrows here, I tried pulling twice. Can you check once when free?'],
+      [15, 'fix(route): there is a way', '303', 'way-home', 'main', 'Closes #11. The graph is fine, it was only missing edges. You\'ve walked one already.'],
     ],
-    LANGS: [
-      ['JavaScript', 75.3, '#f1e05a'],
-      ['Kotlin', 14.0, '#a97bff'],
-      ['Python', 5.6, '#3572a5'],
-      ['TypeScript', 3.3, '#3178c6'],
-      ['HTML', 1.0, '#e34c26'],
-      ['Other', 0.7, '#9ba3af'],
-    ],
-    DIRS: {
-      'admin-web': ['src/', 'package.json', 'vite.config.ts', 'ReportsPage.tsx'],
-      'android-app': ['app/src/main/java/com/smartqrnav/sos/SosDetector.kt', 'app/src/main/java/com/smartqrnav/ui/AuraOrb.kt', 'app/src/main/java/com/smartqrnav/nav/ObstacleDetector.kt', 'app/src/main/java/com/smartqrnav/nav/RouteHome.kt'],
-      'backend': ['app/main.py', 'app/graph.py', 'app/routes/hazards.py', 'requirements.txt'],
-      'docs': ['ARCHITECTURE.md', 'SURVEY_GUIDE.md', 'QR_PLACEMENT.md'],
-      'simulator': ['index.html', 'main.js', 'own.js', 'folk.js', 'ponit.js', 'web.js', 'pc.js'],
-    },
+    /** Texts of a few files for the repository (dev-seed.js). */
     PREVIEWS: {
       '.env.example': 'DATABASE_URL=postgres://smartqrnav:change_me@postgres:5432/smartqrnav\nAPI_PORT=8000\nGITEA_HOST=git.xielitagt.in\nJWT_SECRET=replace_with_random_bytes\n# Do not reuse short onboarding passwords in production.',
       '.gitignore': 'node_modules/\n__pycache__/\n*.apk\n*.keystore\n.env\nsimulator/levels/.edit-key\n',
       'Makefile': '.PHONY: up down logs migrate\n\nup:\n\tdocker compose up -d --build\n\ndown:\n\tdocker compose down\n\nlogs:\n\tdocker compose logs -f --tail=100\n\nmigrate:\n\tdocker compose exec backend python -m app.migrate\n',
-      'README.md': '# SmartQrNav — QR-Based Campus Navigation Platform\n\nA multi-institute indoor/outdoor campus navigation system designed primarily for visually impaired users.\nNavigation is driven by a graph of nodes and edges (the single source of truth) with QR checkpoints for reliable indoor positioning and voice guidance.\n\n## Services\n- backend/     FastAPI + PostGIS graph routing\n- admin-web/   Floor editor, QR generator and hazard reports\n- android-app/ Hands-free voice assistant with SOS detection\n- simulator/   Walkable 3D campus testbed\n',
-      'docker-compose.yml': 'services:\n  gitea:\n    image: gitea/gitea:1.22\n    ports: ["3000:3000", "2222:22"]\n    restart: unless-stopped\n\n  smartqrnav-api:\n    build: ./backend\n    depends_on: [postgres]\n    restart: unless-stopped\n\n  postgres:\n    image: postgres:16-alpine\n    restart: unless-stopped\n',
     },
   },
   /** Which pages fit what they typed. */
@@ -166,171 +123,85 @@ class Browser {
       this.go('punit');
       return;
     }
+    const at = q.replace(/^https?:\/\//i, '').replace(/^www\./i, '').match(/^(me\.in|(?:localhost|127\.0\.0\.1)(?::\d+)?|xdn\.xn|xoudflare\.xn)(?:\/(.*))?$/i); if (at) { const n = at[1].toLowerCase(), more = at[2] ? '/' + at[2] : ''; this.go(n === 'xdn.xn' ? 'xdn' + more.toLowerCase() : n === 'xoudflare.xn' ? 'xoudflare' : 'host/' + n + more); return; }
     if (/^(xoogle|xoutube|xocial|xikipedia)(\.\w+)*\/?$/.test(s)) this.go(s.split(/[./]/)[0]);
     else this.go('xoogle/' + q);
   }
   back() { if (this.log.length > 1) { this.log.pop(); this.show(this.log.at(-1)); } else this.on.leave?.(); }
   go(at) { this.log.push(at); if (this.log.length > 40) this.log.shift(); this.show(at); }
-  show(at) {
-    const i = at.indexOf('/'), site = i < 0 ? at : at.slice(0, i), rest = i < 0 ? '' : at.slice(i + 1), f = this['at_' + site]; this.at = at; Desk.stopVideo(this); this.page.replaceChildren(...[f ? f.call(this, rest) : this.at_xoogle(at)].flat(9).filter(Boolean)); this.page.scrollTop = 0; this.bar.value = {xoogle: rest ? rest : '', punit: 'https://punit.click', gitea: `https://git.xielitagt.in/${rest || 'pintu/smartqrnav'}`, news: `eveninglamp.example/${rest}`, xikipedia: `xikipedia.example/${rest.replace(/ /g, '_')}`, xoutube: `xoutube.example/${rest}`, xocial: `xocial.example/${rest}`, page: `${rest}.example`}[site] ?? at; this.box.dataset.site = site;
+  /** [stay]: the same page once more, where they had scrolled to. */
+  show(at, stay) {
+    const y = this.page.scrollTop;
+    const i = at.indexOf('/'), site = i < 0 ? at : at.slice(0, i), rest = i < 0 ? '' : at.slice(i + 1), f = this['at_' + site]; this.at = at; Desk.stopVideo(this); this.page.replaceChildren(...[Net.page(this, at) || (f ? f.call(this, rest) : this.at_xoogle(at))].flat(9).filter(Boolean)); this.page.scrollTop = stay ? y : 0; if (site === 'gitea') Dev.saw(this.page.textContent); this.bar.value = {xoogle: rest ? rest : '', punit: 'https://punit.click', gitea: `https://git.xielitagt.in/${rest || 'pintu/smartqrnav'}`, news: `eveninglamp.example/${rest}`, xikipedia: `xikipedia.example/${rest.replace(/ /g, '_')}`, xoutube: `xoutube.example/${rest}`, xocial: `xocial.example/${rest}`, page: `${rest}.example`, host: (/^me\.in/.test(rest) ? 'https://' : '') + rest, xdn: 'xdn.xn/' + rest, xoudflare: 'xoudflare.xn'}[site] ?? at; this.box.dataset.site = site;
   }
   logo(big) { return h_('div', {class: 'xoogle' + (big ? ' big' : '')}, ...[...'Xoogle'].map((c, i) => h_('span', {style: `color:${['#3f7fe0', '#d8483a', '#e2a92a', '#3f7fe0', '#3c9b55', '#d8483a'][i]}`}, c))); }
   field(v = '') { const i = h_('input', {'aria-label': 'Search', placeholder: 'Search the web', autocomplete: 'off'}); i.value = v; const f = h_('form', {class: 'field'}, icon('search'), i); f.onsubmit = e => { e.preventDefault(); this.search(i.value); }; return f; }
   at_xoogle(q) {
-    const ask = t => h_('button', {class: 'try', on: () => this.search(t)}, t); if (!q) return [h_('div', {class: 'mid'}, this.logo(true), this.field(), h_('div', {class: 'tries'}, ['badminton guide', 'volleyball guide', 'coffee guide', 'git.xielitagt.in', 'biometric scanner fail'].map(ask)), h_('p', {class: 'faint'}, 'Searched here most this week: “how to leave quietly”'))];
+    const ask = t => h_('button', {class: 'try', on: () => this.search(t)}, t); if (!q) return [h_('div', {class: 'mid'}, this.logo(true), this.field(), h_('div', {class: 'tries'}, ['badminton guide', 'volleyball guide', 'carrom guide', 'coffee guide', 'git.xielitagt.in', 'biometric scanner fail'].map(ask)), h_('p', {class: 'faint'}, 'Searched here most this week: “how to leave quietly”'))];
     const hits = Web.find(q), me = /\b(me|my name|chosen|ritual|sacrifice|who is next|director|boss)\b/i.test(q); return [h_('div', {class: 'top'}, this.logo(), this.field(q)), h_('p', {class: 'faint'}, me ? 'About 1 result. It knows you’re looking.' : hits.length ? `About ${hits.length * 303} results` : 'No results. Not even one. That’s unusual.'), me ? h_('article', {class: 'hit'}, h_('small', {}, 'xielit.example › internal'), h_('h3', {}, 'This page has been removed by the office'), h_('p', {}, 'Last seen: today. By: you.')) : null, hits.map(([to, t, d]) => h_('article', {class: 'hit', go: to}, h_('small', {}, to.replace(/\/.*/, '') + '.example › ' + to.replace(/^[^/]*\/?/, '')), h_('h3', {}, t), h_('p', {}, d))), h_('div', {class: 'tries more'}, h_('span', {}, 'People also ask'), Web.MORE.slice(1).filter((_, i) => (i + q.length) % 2).slice(0, 4).map(ask))];
   }
   at_news(k) { const [t, shot, ...p] = Web.NEWS[k] || Web.NEWS.ghost, talk = p.pop(); return [h_('header', {class: 'lamp'}, 'The Evening Lamp'), h_('article', {class: 'text'}, h_('h1', {}, t), Desk.photo(shot), p.filter(Boolean).map(s => h_('p', {}, s)), h_('h2', {}, 'Comments'), this.talk(talk), h_('h2', {}, 'More from this paper'), Object.entries(Web.NEWS).filter(([q]) => q !== k).slice(0, 4).map(([q, n]) => h_('p', {}, h_('a', {go: 'news/' + q, href: '#', onclick: 'return false'}, n[0]))))]; }
   talk(all) { return all.map(([who, t]) => h_('div', {class: 'said'}, h_('b', {}, who), h_('span', {}, t))); }
   at_xikipedia(k) { const a = Web.WIKI[k]; if (!a) return [h_('header', {class: 'wiki'}, 'Xikipedia'), h_('article', {class: 'text'}, h_('h1', {}, k || 'Welcome to Xikipedia'), h_('p', {}, k ? 'There is no article with this name. There was one this morning.' : 'The encyclopedia that anyone can edit. Someone is editing right now.'), Object.keys(Web.WIKI).map(q => h_('p', {}, h_('a', {go: 'xikipedia/' + q}, q))))]; const [lead, ...parts] = a; return [h_('header', {class: 'wiki'}, 'Xikipedia'), h_('article', {class: 'text serif'}, h_('h1', {}, k), k === 'XIELIT Agartala' ? Desk.photo('gate') : k === 'Group photograph' ? Desk.photo('frame') : null, h_('p', {}, lead), parts.map(([t, ...s]) => [h_('h2', {}, t), h_('p', {}, s.map(q => /^█/.test(q) ? h_('span', {class: 'black', title: 'Removed by the office'}, q) : q))]), h_('h2', {}, 'Other articles'), h_('p', {}, Object.keys(Web.WIKI).filter(q => q !== k).map((q, i) => [i ? ' · ' : '', h_('a', {go: 'xikipedia/' + q}, q)])))]; }
   at_xoutube(k) {
-    const V = Web.VIDEOS, card = q => h_('article', {class: 'clip', go: 'xoutube/' + q}, Desk.photo({corridor: 'corridor', road: 'road', app: 'gate', badminton: 'badminton', volleyball: 'volleyball', coffee: 'coffee', hradhe_room: 'hradhe_room', hradhe_seminar: 'hradhe_seminar', hradhe_stage: 'hradhe_stage', live: 'desk'}[q], V[q].live ? 'LIVE' : ''), h_('div', {}, h_('h3', {}, V[q].t), h_('small', {}, `${V[q].by} · ${V[q].n}`))), shown = Object.keys(V).filter(q => q !== k && (q !== 'live' || Desk.watched.has('corridor'))), head = h_('header', {class: 'tube'}, this.on.only ? h_('button', {class: 'tube-back', 'aria-label': 'Back', on: () => this.back()}, icon('back', 18)) : null, icon('play', 18), 'Xoutube'); if (!V[k]) return [head, h_('div', {class: 'clips'}, shown.map(card))];
+    const V = Web.VIDEOS, card = q => h_('article', {class: 'clip', go: 'xoutube/' + q}, Desk.photo({corridor: 'corridor', road: 'road', app: 'gate', badminton: 'badminton', volleyball: 'volleyball', carrom: 'carrom', coffee: 'coffee', hradhe_room: 'hradhe_room', hradhe_seminar: 'hradhe_seminar', hradhe_stage: 'hradhe_stage', live: 'desk'}[q], V[q].live ? 'LIVE' : ''), h_('div', {}, h_('h3', {}, V[q].t), h_('small', {}, `${V[q].by} · ${V[q].n}`))), shown = Object.keys(V).filter(q => q !== k && (q !== 'live' || Desk.watched.has('corridor'))), head = h_('header', {class: 'tube'}, this.on.only ? h_('button', {class: 'tube-back', 'aria-label': 'Back', on: () => this.back()}, icon('back', 18)) : null, icon('play', 18), 'Xoutube'); if (!V[k]) return [head, h_('div', {class: 'clips'}, shown.map(card))];
     const v = V[k]; return [head, h_('div', {class: 'watch'}, h_('div', {}, Desk.video(k, this), h_('h1', {}, v.t), h_('small', {}, `${v.by} · ${v.n}`), v.d ? h_('p', {}, v.d) : null, h_('h2', {}, v.live ? 'Live chat' : `${v.c.length} comments`), this.talk(v.c)), h_('aside', {}, shown.map(card)))];
   }
   at_xocial(k) { return [h_('header', {class: 'xocial'}, icon('users', 18), 'Xocial'), h_('div', {class: 'feed'}, Web.POSTS.filter(p => !k || k !== 'believers' || /Believers/.test(p[0])).map(([who, when, t, shot, n, c]) => h_('article', {}, h_('div', {class: 'who'}, h_('i', {style: `background:hsl(${who.length * 47 % 360} 42% 46%)`}, who[0]), h_('div', {}, h_('b', {}, who), h_('small', {}, when))), h_('p', {}, t), shot ? Desk.photo(shot) : null, h_('div', {class: 'likes'}, icon('heart', 16), String(n)), this.talk(c))), k ? h_('p', {}, h_('a', {go: 'xocial'}, 'All posts')) : null)]; }
   at_gitea(rest) {
-    const G = Web.GITEA, base = `gitea/${G.owner}/${G.repo}`;
-    const clean = (rest || `${G.owner}/${G.repo}`).replace(/^\/+|\/+$/g, '');
-    const m = clean.match(/^([^/]+)\/([^/]+)(?:\/(.*))?$/);
-    const sub = m ? (m[3] || '') : '';
-    const tab = sub.startsWith('commits') ? 'commits' : sub.startsWith('issues') ? 'issues' : sub.startsWith('pulls') ? 'pulls' : 'code';
-    const srcPath = sub.startsWith('src/') ? sub.slice(4) : '';
-    const cup = h_('span', {class: 'gt-logo', 'aria-hidden': 'true'});
+    const G = Web.GITEA, R = Dev.repos, [who_ = 'pintu', name = who_.toLowerCase() === 'you' ? 'portfolio' : 'smartqrnav', ...more] = (rest || '').replace(/^\/+|\/+$/g, '').split('/').filter(Boolean), all = who_ === 'explore', key = `${who_}/${name}`.toLowerCase(), g = all ? null : {'pintu/smartqrnav': R.smartqrnav, 'you/portfolio': R.portfolio}[key];
+    const sub = all ? '' : more.join('/'), base = 'gitea/' + key, main = g?.server.main, tab = (sub.match(/^(commit|issues|pulls|actions|compare)/)?.[1] || 'code').replace('compare', 'pulls'), cup = h_('span', {class: 'gt-logo', 'aria-hidden': 'true'});
     cup.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="8" width="13" height="10" rx="2.5" fill="#609926"/><path d="M16 10h2.2a2.2 2.2 0 0 1 0 4.4H16" fill="none" stroke="#609926" stroke-width="2"/><path d="M7.5 11.5v3M10.5 11.5v3M7.5 13h3" stroke="#1d2026" stroke-width="1.3" stroke-linecap="round"/><path d="M8 5.2c0-1 .8-1.4.8-2.2M11.5 5.2c0-1 .8-1.4.8-2.2" fill="none" stroke="#85bf48" stroke-width="1.3" stroke-linecap="round"/></svg>';
-
-    const topbar = h_('header', {class: 'gt-top'},
-      h_('button', {class: 'gt-brand', go: base}, cup),
-      h_('nav', {class: 'gt-nav'},
-        h_('button', {go: `${base}/issues`}, 'Issues'),
-        h_('button', {go: `${base}/pulls`}, 'Pull Requests'),
-        h_('button', {go: `${base}/commits`}, 'Commits'),
-        h_('button', {go: base}, 'Explore'),
-      ),
-      h_('div', {class: 'gt-me'}, h_('span', {class: 'gt-av'}, 'Y')),
-    );
-
-    const starCount = this.gtStar ? 1 : 0;
+    const work = g ? base : 'gitea/pintu/smartqrnav', topbar = h_('header', {class: 'gt-top'}, h_('button', {class: 'gt-brand', go: 'gitea/explore', 'aria-label': 'Gitea'}, cup), h_('nav', {class: 'gt-nav'}, h_('button', {go: `${work}/issues`}, 'Issues'), h_('button', {go: `${work}/pulls`}, 'Pull Requests'), h_('button', {go: `${work}/commits`}, 'Commits'), h_('button', {go: 'gitea/explore'}, 'Explore')), h_('div', {class: 'gt-me'}, h_('span', {class: 'gt-av'}, 'Y')));
+    const box = (title, ...l) => h_('div', {class: 'gt-box'}, h_('div', {class: 'gt-box-h'}, title), l), avatar = who => who === '303' ? h_('i', {class: 'gt-who st-nobody'}) : h_('i', {class: 'gt-who', style: `background:${{you: '#2f5f9e', pintu: '#4b5f86', unknown: '#5c1919'}[who] || '#3d6e5e'}`}, who[0].toUpperCase());
+    if (all) return [topbar, h_('div', {class: 'gt-wrap'}, box(h_('b', {}, 'Repositories'), Object.values(R).map(q => { const at = q.url.split('/').slice(1).join('/'); return h_('button', {class: 'gt-row', go: 'gitea/' + at}, h_('span', {class: 'gt-ic dir'}, icon('code', 14)), h_('span', {class: 'gt-name'}, at), h_('span', {class: 'gt-msg'}, G.ABOUT[q.name]), h_('small', {class: 'gt-age'}, Dev.ago(q.all.get(q.server.main).time))); })))];
+    if (who_ === '303' && !Dev.off) return [topbar, h_('div', {class: 'gt-wrap'}, box([avatar('303'), h_('b', {}, '303')], h_('div', {class: 'gt-item'}, h_('p', {}, 'This user does not exist.'))))];
+    if (!g) return [topbar, h_('div', {class: 'gt-wrap'}, box(h_('b', {}, '404'), h_('div', {class: 'gt-item'}, h_('p', {}, 'The page you are trying to reach either does not exist or you are not authorized to view it.'))))];
+    const T = g.tree(main), C = id => g.all.get(id), mine = g === R.smartqrnav, issues = (mine ? G.ISSUES : []).map(q => q[0] === 11 && Dev.story.merged && g.pulls[15] && !Dev.off ? [11, 'closed', ...q.slice(2)] : q), pulls = mine ? [...Dev.pulls(), ...G.PULLS.map(p => Dev.pull(g, p)).filter(Boolean)] : [], open = pulls.filter(p => !p.merged && !p.closed), left = issues.filter(q => q[1] === 'open').length, star = this.gtStar?.has(key);
     const head = h_('div', {class: 'gt-head'},
-      h_('div', {class: 'gt-title'},
-        h_('span', {class: 'gt-repo-ic'}, icon('code', 15)),
-        h_('a', {go: base}, G.owner),
-        h_('span', {class: 'gt-slash'}, '/'),
-        h_('a', {class: 'gt-bold', go: base}, G.repo),
-      ),
-      h_('div', {class: 'gt-stats'},
-        h_('button', {class: 'gt-stat'}, h_('span', {}, 'Watch'), h_('b', {}, '1')),
-        h_('button', {class: 'gt-stat' + (this.gtStar ? ' on' : ''), on: () => { this.gtStar = !this.gtStar; this.show(this.at); }}, h_('span', {}, this.gtStar ? 'Starred' : 'Star'), h_('b', {}, String(starCount))),
-        h_('button', {class: 'gt-stat'}, h_('span', {}, 'Fork'), h_('b', {}, '0')),
-      ),
-    );
-
-    const tabs = h_('div', {class: 'gt-tabs'},
-      h_('button', {class: tab === 'code' ? 'on' : '', go: base}, icon('code', 14), 'Code'),
-      h_('button', {class: tab === 'issues' ? 'on' : '', go: `${base}/issues`}, 'Issues', h_('em', {}, String(G.ISSUES.length))),
-      h_('button', {class: tab === 'pulls' ? 'on' : '', go: `${base}/pulls`}, 'Pull Requests', h_('em', {}, String(G.PULLS.length))),
-      h_('button', {class: tab === 'commits' ? 'on' : '', go: `${base}/commits`}, 'Commits', h_('em', {}, String(G.totalCommits))),
-    );
-
-    const avatar = who => h_('i', {class: 'gt-who', style: `background:${who === 'you' ? '#2f5f9e' : who === 'pintu' ? '#4b5f86' : who === 'unknown' ? '#5c1919' : '#3d6e5e'}`}, who[0].toUpperCase());
-
-    let main;
-    if (tab === 'commits') {
-      main = h_('div', {class: 'gt-box'},
-        h_('div', {class: 'gt-box-h'}, h_('b', {}, `${G.totalCommits} Commits`), h_('span', {}, `branch: ${G.branch}`)),
-        ...G.COMMITS.map(([sha, who, msg, age]) => h_('div', {class: 'gt-row gt-cmt'},
-          avatar(who),
-          h_('div', {class: 'gt-cmt-m'}, h_('b', {}, msg), h_('small', {}, `${who} committed ${age}`)),
-          h_('code', {class: 'gt-sha'}, sha.slice(0, 10)),
-        )),
-      );
-    } else if (tab === 'issues') {
-      main = h_('div', {class: 'gt-box'},
-        h_('div', {class: 'gt-box-h'}, h_('b', {}, `${G.ISSUES.length} Open Issues`)),
-        ...G.ISSUES.map(([num, state, title, who, label, age, body]) => h_('div', {class: 'gt-item'},
-          h_('div', {class: 'gt-item-h'}, h_('span', {class: 'gt-badge open'}, state), h_('b', {}, `#${num} ${title}`), h_('span', {class: 'gt-lbl'}, label)),
-          h_('p', {}, body),
-          h_('small', {}, `opened ${age} by ${who}`),
-        )),
-      );
-    } else if (tab === 'pulls') {
-      main = h_('div', {class: 'gt-box'},
-        h_('div', {class: 'gt-box-h'}, h_('b', {}, `${G.PULLS.length} Open Pull Request`)),
-        ...G.PULLS.map(([num, state, title, who, from, to, age, conflict, body]) => h_('div', {class: 'gt-item'},
-          h_('div', {class: 'gt-item-h'},
-            h_('span', {class: 'gt-badge open'}, state),
-            h_('b', {}, `#${num} ${title}`),
-            conflict ? h_('span', {class: 'gt-lbl warn'}, 'Merge conflict') : null,
-          ),
-          h_('small', {}, `${from} → ${to} · opened ${age} by ${who}`),
-          h_('p', {}, body),
-        )),
-      );
-    } else if (srcPath) {
-      const codeText = (typeof Desk !== 'undefined' && Desk.CODE?.[srcPath]) || G.PREVIEWS[srcPath];
-      const dirList = G.DIRS[srcPath];
-      main = h_('div', {class: 'gt-box'},
-        h_('div', {class: 'gt-box-h'},
-          h_('button', {class: 'gt-back', go: base}, '← smartqrnav'),
-          h_('span', {class: 'gt-crumb'}, `/ ${srcPath}`),
-        ),
-        dirList
-          ? dirList.map(name => h_('div', {class: 'gt-row'}, h_('span', {class: 'gt-ic'}, icon('file', 14)), h_('span', {class: 'gt-name'}, name)))
-          : h_('pre', {class: 'gt-code'}, codeText || '// Preview unavailable in offline mirror.'),
-      );
-    } else {
-      const [headWho, headSha, headMsg, headAge] = G.head;
-      const side = h_('aside', {class: 'gt-side'},
-        h_('h4', {}, 'Description'),
-        h_('p', {}, G.desc),
-        h_('div', {class: 'gt-meta'}, h_('button', {class: 'gt-link', go: `${base}/src/README.md`}, icon('file', 13), 'Readme'), h_('span', {}, G.size)),
-        h_('h4', {}, 'Languages'),
-        h_('div', {class: 'gt-lbar'}, G.LANGS.map(([, pct, col]) => h_('i', {style: `width:${pct}%;background:${col}`}))),
-        h_('div', {class: 'gt-lgd'}, G.LANGS.map(([name, pct, col]) => h_('span', {}, h_('i', {style: `background:${col}`}), `${name} ${pct}%`))),
-      );
-      const tree = h_('div', {class: 'gt-main'},
-        h_('div', {class: 'gt-sum'},
-          h_('button', {go: `${base}/commits`}, h_('b', {}, String(G.totalCommits)), ' Commits'),
-          h_('span', {}, h_('b', {}, String(G.branches)), ' Branches'),
-          h_('span', {}, h_('b', {}, String(G.tags)), ' Tags'),
-        ),
-        h_('div', {class: 'gt-bar'},
-          h_('span', {class: 'gt-pill'}, G.branch),
-          h_('span', {class: 'gt-bar-r'}, h_('button', {class: 'gt-btn blue', go: `${base}/commits`}, 'Code')),
-        ),
-        h_('div', {class: 'gt-box'},
-          h_('div', {class: 'gt-headcmt'},
-            avatar(headWho),
-            h_('b', {}, headWho),
-            h_('code', {class: 'gt-sha'}, headSha),
-            h_('span', {class: 'gt-hmsg'}, headMsg),
-            h_('small', {}, headAge),
-          ),
-          ...G.FILES.map(([type, name, msg, age]) => h_('button', {class: 'gt-row', go: `${base}/src/${name}`},
-            h_('span', {class: 'gt-ic ' + type}, icon(type === 'dir' ? 'folder' : 'file', 14)),
-            h_('span', {class: 'gt-name'}, name),
-            h_('span', {class: 'gt-msg'}, msg),
-            h_('small', {class: 'gt-age'}, age),
-          )),
-        ),
-        h_('article', {class: 'gt-readme'},
-          h_('div', {class: 'gt-box-h'}, icon('file', 14), h_('b', {}, 'README.md')),
-          h_('div', {class: 'gt-rm-b'},
-            h_('h1', {}, 'SmartQrNav — QR-Based Campus Navigation Platform'),
-            h_('p', {}, 'A multi-institute indoor/outdoor campus navigation system designed primarily for visually impaired users. Navigation is driven by a graph of nodes and edges (the single source of truth) with QR checkpoints for reliable indoor positioning and voice guidance.'),
-            h_('h3', {}, 'Modules'),
-            h_('ul', {},
-              h_('li', {}, h_('code', {}, 'backend/'), ' — FastAPI + PostGIS graph routing API'),
-              h_('li', {}, h_('code', {}, 'admin-web/'), ' — Floor editor, QR generator and hazard reports'),
-              h_('li', {}, h_('code', {}, 'android-app/'), ' — Hands-free voice assistant with SOS detection'),
-              h_('li', {}, h_('code', {}, 'simulator/'), ' — Walkable 3D campus testbed'),
-            ),
-          ),
-        ),
-      );
-      return [topbar, head, tabs, h_('div', {class: 'gt-grid'}, tree, side)];
+      h_('div', {class: 'gt-title'}, h_('span', {class: 'gt-repo-ic'}, icon('code', 15)), h_('a', {go: base}, who_.toLowerCase()), h_('span', {class: 'gt-slash'}, '/'), h_('a', {class: 'gt-bold', go: base}, g.name)),
+      h_('div', {class: 'gt-stats'}, h_('button', {class: 'gt-stat'}, h_('span', {}, 'Watch'), h_('b', {}, '1')), h_('button', {class: 'gt-stat' + (star ? ' on' : ''), on: () => { this.gtStar ??= new Set(); if (!this.gtStar.delete(key)) this.gtStar.add(key); this.show(this.at, true); }}, h_('span', {}, star ? 'Starred' : 'Star'), h_('b', {}, star ? '1' : '0')), h_('button', {class: 'gt-stat'}, h_('span', {}, 'Fork'), h_('b', {}, '0'))));
+    const past = g.past(main), tabs = h_('div', {class: 'gt-tabs'}, h_('button', {class: tab === 'code' ? 'on' : '', go: base}, icon('code', 14), 'Code'), h_('button', {class: tab === 'issues' ? 'on' : '', go: `${base}/issues`}, 'Issues', h_('em', {}, String(left))), h_('button', {class: tab === 'pulls' ? 'on' : '', go: `${base}/pulls`}, 'Pull Requests', h_('em', {}, String(open.length))), h_('button', {class: tab === 'commit' ? 'on' : '', go: `${base}/commits`}, 'Commits', h_('em', {}, String(past.length))), mine ? h_('button', {class: tab === 'actions' ? 'on' : '', go: `${base}/actions`}, 'Actions') : null);
+    const page = (...l) => [topbar, head, tabs, h_('div', {class: 'gt-wrap'}, l)], row = id => h_('button', {class: 'gt-row gt-cmt st-go', go: `${base}/commit/${id.slice(0, 10)}`}, avatar(C(id).who), h_('div', {class: 'gt-cmt-m'}, h_('b', {}, g.title(id)), h_('small', {}, `${C(id).who} committed ${Dev.ago(C(id).time)}`)), h_('code', {class: 'gt-sha'}, id.slice(0, 10)));
+    /** What has changed between two trees, a box for every file. */
+    const change = (a, b, note) => { const l = g.changed(a, b); return [h_('p', {class: 'st-sum'}, g.sum(a, b).trim()), l.map(p => { const L = patch_(p, a[p], b[p]).split('\n'), at = L.findIndex(q => /^@@/.test(q)); return box(h_('span', {class: 'gt-crumb'}, p), h_('pre', {class: 'gt-code st-diff'}, at < 0 ? '' : L.slice(at).map(q => h_('span', {class: {'+': 'st-add', '-': 'st-del', '@': 'st-at'}[q[0]] || ''}, q || ' ')).flatMap((e, i, all) => [e, note?.(L[at + i]) || null]))); })]; };
+    /** What somebody has said, or done if [did]. */
+    const said = ([who, t, did]) => h_('div', {class: 'gt-item st-said' + (did ? ' st-did' : '')}, avatar(who), h_('div', {}, h_(who === '303' ? 'a' : 'b', {class: 'gt-bold', go: who === '303' ? 'gitea/303' : undefined}, who), did ? ' ' + t : h_('p', {}, t)));
+    if (/^commits/.test(sub)) { const b = sub.match(/^commits\/branch\/(.+)$/)?.[1], n = b && Object.keys(g.server).find(k => k.toLowerCase() === b.toLowerCase()) || 'main', l = g.past(g.server[n]); return page(box([h_('b', {}, `${l.length} Commit${l.length === 1 ? '' : 's'}`), h_('span', {}, 'branch: ' + n)], l.map(row))); }
+    if (/^commit\//.test(sub)) {
+      const id = g.full(sub.slice(7).toLowerCase()), known = id && [...Object.values(g.server), ...Object.values(g.pulls)].some(k => g.has(k, id)); if (!known) return page(box(h_('b', {}, '404'), h_('div', {class: 'gt-item'}, h_('p', {}, 'This commit does not exist in this repository.')))); const c = C(id), [t, , ...body] = c.msg.split('\n');
+      return page(box([avatar(c.who), h_('b', {}, t)], h_('div', {class: 'gt-item'}, body.length ? h_('p', {}, body.join('\n')) : null, h_('small', {}, `${c.who} committed ${g.date(c.time).replace(/ \+\d+$/, '')} · ${id.slice(0, 10)}`, c.from.map(f => [' · parent ', h_('a', {go: `${base}/commit/${f.slice(0, 10)}`}, f.slice(0, 7))])))), change(c.from[0] ? g.tree(c.from[0]) : {}, c.tree));
     }
-    return [topbar, head, tabs, h_('div', {class: 'gt-wrap'}, main)];
+    if (sub === 'branches') return page(box(h_('b', {}, `${Object.keys(g.server).length} Branch${Object.keys(g.server).length === 1 ? '' : 'es'}`), Object.entries(g.server).map(([b, id]) => h_('button', {class: 'gt-row', go: `${base}/commits/branch/${b}`}, h_('span', {class: 'gt-ic'}, icon('code', 14)), h_('span', {class: 'gt-name'}, b), h_('span', {class: 'gt-msg'}, g.title(id)), h_('small', {class: 'gt-age'}, Dev.ago(C(id).time))))));
+    if (tab === 'issues') return page(box(h_('b', {}, `${left} Open Issue${left === 1 ? '' : 's'}`), issues.map(([num, state, title, who, label, age, body]) => h_('div', {class: 'gt-item'}, h_('div', {class: 'gt-item-h'}, h_('span', {class: 'gt-badge ' + (state === 'open' ? 'open' : 'st-merged')}, state), h_('b', {}, `#${num} ${title}`), h_('span', {class: 'gt-lbl'}, label)), h_('p', {}, body), h_('small', {}, `opened ${age} by ${who}`), num === 11 && g.pulls[15] && !Dev.off ? said(['303', 'The graph is fine. It was only missing edges.']) : null))));
+    if (tab === 'actions' && mine) {
+      const all = Dev.off ? [] : Dev.builds.slice().reverse(), one = all.find(b => String(b.n) === sub.slice(8)), how = b => b.runs ? 'run' : Dev.result(b).bad.length ? 'bad' : 'ok', dot = b => h_('i', {class: 'st-dot ' + how(b)});
+      if (!one) return page(box(h_('b', {}, 'Builds'), all.length ? all.map(b => h_('button', {class: 'gt-row gt-cmt st-go', go: `${base}/actions/${b.n}`}, dot(b), h_('div', {class: 'gt-cmt-m'}, h_('b', {}, g.title(b.id)), h_('small', {}, `#${b.n} pushed by ${b.mine ? 'you' : C(b.id).who}`)), h_('code', {class: 'gt-sha'}, b.id.slice(0, 10)))) : h_('div', {class: 'gt-item'}, h_('p', {}, 'There are no workflow runs yet.'))));
+      const r = one.runs ? null : Dev.result(one), bad = r?.tests.filter(q => !q[1]).length, line = (t, c) => h_('span', {class: c}, t); return page(box([dot(one), h_('b', {}, `Build #${one.n} ${{run: 'is running', bad: 'failed', ok: 'passed'}[how(one)]}`), h_('a', {class: 'gt-sha', go: `${base}/commit/${one.id.slice(0, 10)}`}, one.id.slice(0, 10))], h_('pre', {class: 'gt-code st-diff'}, !r ? line('…', '') : r.bad.length ? r.bad.map(([p, n, t]) => line(`${p}${n ? `, line ${n}` : ''}: ${t}`, 'st-del')) : [r.tests.map(([n, ok, t]) => [line(`${ok ? 'ok    ' : 'FAILED'}  ${n}`, ok ? '' : 'st-del'), ok ? null : line('        ' + t, 'st-del')]), line(' ', ''), bad ? line(`${bad} test${bad > 1 ? 's' : ''} failed. Release kept.`, '') : null, line(`smartqrnav-1.9.${one.n}.apk`, 'st-add')])));
+    }
+    if (tab === 'pulls') {
+      const item = (p, link) => h_(link ? 'button' : 'div', {class: 'gt-item' + (link ? ' st-go' : ''), go: link ? `${base}/pulls/${p.num}` : undefined}, h_('div', {class: 'gt-item-h'}, h_('span', {class: 'gt-badge ' + (p.merged ? 'st-merged' : p.closed ? 'st-shut' : 'open')}, p.merged ? 'merged' : p.closed ? 'closed' : 'open'), h_('b', {}, `#${p.num} ${p.title}`), !p.merged && !p.closed && p.bad.length ? h_('span', {class: 'gt-lbl warn'}, 'Merge conflict') : null), h_('small', {}, `${p.from} → ${p.to} · opened ${p.num === 15 ? 'at 03:03' : Dev.ago(C(p.id).time)} by `, p.who === '303' && !link ? h_('a', {go: 'gitea/303'}, '303') : p.who), h_('p', {}, p.body));
+      const nb = sub.match(/^compare\/main\.\.\.(.+)$/i)?.[1].toLowerCase(), b = nb && mine && Dev.spare.find(q => q.toLowerCase() === nb);
+      if (b) {
+        const id = g.server[b], d = Dev.draft?.b === b ? Dev.draft : Dev.draft = {b, t: g.title(id), text: ''}, t = h_('input', {'aria-label': 'Title', autocomplete: 'off'}), s = h_('textarea', {'aria-label': 'Text', rows: '4'}), f = h_('form', {class: 'gt-item st-new'}, t, s, h_('button', {class: 'st-btn go'}, 'Create Pull Request')); t.value = d.t; s.value = d.text; t.oninput = () => { d.t = t.value; }; s.oninput = () => { d.text = s.value; }; f.onkeydown = e => e.stopPropagation(); f.onsubmit = e => { e.preventDefault(); Dev.ask(b, t.value, s.value); };
+        return page(box(h_('span', {class: 'gt-crumb'}, `${b} → main`), f), change(g.tree(g.fork(main, id)), g.tree(id)));
+      }
+      const p = pulls.find(q => String(q.num) === sub.slice(6)); if (!p) return page(box(h_('b', {}, `${open.length} Open Pull Request${open.length === 1 ? '' : 's'}`), pulls.map(q => item(q, true)), mine ? Dev.spare.map(b => h_('div', {class: 'gt-item st-new'}, h_('b', {}, b), h_('button', {class: 'st-btn go', go: `${base}/compare/main...${b}`}, 'New Pull Request'))) : null));
+      return page(box(h_('span', {class: 'gt-crumb'}, `${p.from} → ${p.to}`), item(p)), change(g.tree(p.base), g.tree(p.id), p.num === 15 ? l => /^\+.*cost=0\)/.test(l) ? h_('span', {class: 'st-note'}, said(['303', 'It costs something. I didn\'t know what to write.'])) : null : null), Dev.talk(p).length ? h_('div', {class: 'gt-box'}, Dev.talk(p).map(said)) : null,
+        p.merged || Dev.off ? null : h_('div', {class: 'gt-box'}, p.closed ? null : p.bad.length ? h_('div', {class: 'gt-item'}, h_('b', {}, 'This branch has conflicts that must be resolved.'), p.num === 15 ? h_('code', {}, 'git fetch origin pull/15/head:way-home') : p.bad.map(q => h_('span', {class: 'gt-crumb'}, q))) : h_('div', {class: 'gt-item'}, h_('button', {class: 'st-btn go', on: () => Dev.merge(p)}, p.mine ? 'Merge Pull Request' : 'Merge')), p.num === 15 ? h_('div', {class: 'gt-item'}, h_('button', {class: 'st-btn', on: () => Dev.shut(!p.closed)}, p.closed ? 'Reopen' : 'Close')) : null), p.mine && p.merged && g.server[p.from] && g.has(main, g.server[p.from]) ? h_('div', {class: 'gt-box'}, h_('div', {class: 'gt-item'}, h_('button', {class: 'st-btn', on: () => Dev.cut(p.from)}, 'Delete Branch'))) : null);
+    }
+    /** The files below a folder ('' for all), folders first. */
+    const files = dir => { const seen = new Map(); for (const p of Object.keys(T).filter(q => q.startsWith(dir)).sort()) { const n = p.slice(dir.length).split('/')[0]; seen.set(n, seen.get(n) || p !== dir + n); } return [...seen].sort((a, b) => b[1] - a[1]).map(([n, folder]) => { const id = Dev.last(g, main, dir + n); return h_('button', {class: 'gt-row', go: `${base}/src/${dir + n}`}, h_('span', {class: 'gt-ic ' + (folder ? 'dir' : 'file')}, icon(folder ? 'folder' : 'file', 14)), h_('span', {class: 'gt-name'}, n), h_('span', {class: 'gt-msg'}, g.title(id)), h_('small', {class: 'gt-age'}, Dev.ago(C(id).time))); }); };
+    if (/^src\//.test(sub)) { const s = sub.slice(4).toLowerCase(), p = Object.keys(T).find(q => q.toLowerCase() === s), dir = !p && Object.keys(T).find(q => q.toLowerCase().startsWith(s + '/')), at = p || dir?.slice(0, s.length) || sub.slice(4), up = at.includes('/') ? `${base}/src/${at.slice(0, at.lastIndexOf('/'))}` : base; return page(box([h_('button', {class: 'gt-back', go: up}, '← ' + (at.includes('/') ? at.slice(0, at.lastIndexOf('/')) : g.name)), h_('span', {class: 'gt-crumb'}, '/ ' + at)], p ? h_('pre', {class: 'gt-code'}, T[p].replace(/\n$/, '')) : dir ? files(at + '/') : h_('div', {class: 'gt-item'}, h_('p', {}, 'The requested file path does not exist.')))); }
+    const top = C(main), langs = Dev.langs(T), size = Object.values(T).reduce((n, t) => n + t.length, 0), side = h_('aside', {class: 'gt-side'}, h_('h4', {}, 'Description'), h_('p', {}, G.ABOUT[g.name]), h_('div', {class: 'gt-meta'}, T['README.md'] ? h_('button', {class: 'gt-link', go: `${base}/src/README.md`}, icon('file', 13), 'Readme') : h_('span'), h_('span', {}, `${Math.max(1, Math.round(size / 1024))} KiB`)), langs.length ? [h_('h4', {}, 'Languages'), h_('div', {class: 'gt-lbar'}, langs.map(([, pct, col]) => h_('i', {style: `width:${pct}%;background:${col}`}))), h_('div', {class: 'gt-lgd'}, langs.map(([n, pct, col]) => h_('span', {}, h_('i', {style: `background:${col}`}), `${n} ${pct}%`)))] : null);
+    return [topbar, head, tabs, h_('div', {class: 'gt-grid'}, h_('div', {class: 'gt-main'},
+      h_('div', {class: 'gt-sum'}, h_('button', {go: `${base}/commits`}, h_('b', {}, String(past.length)), past.length === 1 ? ' Commit' : ' Commits'), h_('button', {go: `${base}/branches`}, h_('b', {}, String(Object.keys(g.server).length)), Object.keys(g.server).length === 1 ? ' Branch' : ' Branches'), h_('span', {}, h_('b', {}, '0'), ' Tags')),
+      h_('div', {class: 'gt-bar'}, h_('button', {class: 'gt-pill', go: `${base}/branches`}, 'main'), h_('span', {class: 'gt-crumb'}, g.url)),
+      h_('div', {class: 'gt-box'}, h_('button', {class: 'gt-headcmt st-go', go: `${base}/commit/${main.slice(0, 10)}`}, avatar(top.who), h_('b', {}, top.who), h_('code', {class: 'gt-sha'}, main.slice(0, 10)), h_('span', {class: 'gt-hmsg'}, g.title(main)), h_('small', {}, Dev.ago(top.time))), files('')),
+      T['README.md'] ? h_('article', {class: 'gt-readme'}, h_('div', {class: 'gt-box-h'}, icon('file', 14), h_('b', {}, 'README.md')), h_('div', {class: 'gt-rm-b'}, this.readme(T['README.md']))) : null), side)];
   }
+  /** Headings, lists, `code` and ~~struck~~ lines of a README, as nodes. */
+  readme(t) { const line = s => s.split(/(`[^`]+`|~~[^~]+~~)/).map((q, i) => !(i % 2) ? q : q[0] === '`' ? h_('code', {}, q.slice(1, -1)) : h_('s', {}, q.slice(2, -2))); return t.trim().split(/\n{2,}/).map(b => { const l = b.split('\n'), m = b.match(/^(#{1,3}) (.*)$/m); if (m && l.length === 1) return h_(['h1', 'h3', 'h3'][m[1].length - 1], {}, line(m[2])); if (l.every(q => /^[-*] /.test(q))) return h_('ul', {}, l.map(q => h_('li', {}, line(q.slice(2))))); return h_('p', {}, l.flatMap((q, i) => [i ? h_('br') : null, ...line(q.replace(/^#+ /, ''))])); }); }
   /** Strictly hidden Easter egg: only opens if the player types "punit.click" directly into the address bar. */
   at_punit() {
 
@@ -470,5 +341,5 @@ class Browser {
       ),
     );
   }
-  at_page(k) { return {canteen: () => h_('article', {class: 'text'}, h_('h1', {}, 'XIELIT Canteen Unofficial Review'), h_('p', {}, 'Samosas: 9/10 when fresh, 4/10 after Dipu leaves one in his bag. Tea: surprisingly good after 4 PM.'), h_('p', {}, 'Biscuits: currently monopolised by Joy. Please guard your desk.'), h_('p', {}, 'First-floor pantry coffee: technically free, spiritually expensive.')), coffee: () => h_('article', {class: 'text'}, h_('h1', {}, 'Xlog · How to Actually Use the 3rd-Floor Espresso Machine'), h_('p', {class: 'dim'}, 'Posted by Tuli · Executive Pantry Notes · 3 min read'), Desk.photo('coffee'), h_('h2', {}, '1. Start with the beans'), h_('p', {}, 'Never touch a cup first. On the left marble counter sit three roast pouches: Xtarbuks (dark punch), Xestle (smooth steady blend), and Xontinental (bold all-rounder). Aim at a bag to scoop whole beans.'), h_('h2', {}, '2. Grind fresh'), h_('p', {}, 'Pour the scoop into the grinder hopper and start grinding. The housing vibrates and releases light roast smoke while the burrs crush the beans fine.'), h_('h2', {}, '3. Dose, tamp, and lock 45°'), h_('p', {}, 'Lift the chrome portafilter from the mat, hold it under the grinder chute to catch fresh grounds, set it back, and press down flat with the wooden tamper. Lift it again and twist-lock it 45° into the left group head.'), h_('h2', {}, '4. Optional flush, then choose a cup and pull'), h_('p', {}, 'Press the Shot Button once with no cup under the spout for a quick preheat flush. Then pick a physical cup on the right: Espresso Cup (porcelain), Coffee Mug (ceramic), or Takeaway Cup (paper with lid). Hit the Shot Button to watch the 9-bar dial climb and twin honey-brown streams pour with steam.'), h_('h2', {}, '5. Steam wand and spent puck'), h_('p', {}, 'Tap the steam wand on the right to purge condensation or froth milk in the steel pitcher with billowing steam. When you pick up your drink, knock the spent puck out of the group head for the next person.'), h_('h2', {}, 'Warning: gravity hates porcelain'), h_('p', {}, 'If you sprint and stumble while carrying the ceramic Mug or porcelain Espresso Cup, it shatters into floor shards. Carry the Takeaway Cup if you are running late.'), h_('p', {}, 'Prefer watching it done? ', h_('a', {go: 'xoutube/coffee', href: '#', onclick: 'return false'}, 'Watch the Xoutube demo from the 3rd-floor pantry.')), h_('p', {class: 'dim'}, 'P.S. Do not drink anything that is already steaming on that counter after 03:03.')), cricket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to survive Pintu’s 5 PM cricket'), h_('p', {}, '1. Do not make eye contact at 16:55.'), h_('p', {}, '2. Never agree to be the stump. You will be the stump twice.'), h_('p', {}, '3. If the ball hits the solar lamp, blame physics.'), h_('p', {}, '4. The black dog is already on the team. His name is Hey.')), smartqrnav: () => h_('article', {class: 'text'}, h_('h1', {}, 'SmartQrNav'), h_('p', {}, 'A guide that talks. You hold the phone, it tells you where to go. For everybody, and first of all for people who can’t see.'), h_('p', {}, 'A startup project from the NGIN group. Two people mainly developed it.'), h_('h2', {}, 'Questions'), h_('p', {}, h_('b', {}, 'Who are they? '), 'Sorry, we can’t disclose that.'), h_('p', {}, h_('b', {}, 'Why does the detector find people in empty rooms? '), 'It is a prototype.'), h_('p', {}, h_('b', {}, 'Is it a prototype? '), 'No.')), jacket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to get wax out of a blue jacket'), h_('p', {}, 'Step 1: ask yourself whose jacket it is.'), h_('p', {}, 'Step 2: brown paper and a warm iron.'), h_('p', {}, 'Step 3: if there is a name in the collar, and it is yours, stop here and leave the building.')), leave: () => h_('article', {class: 'text'}, h_('h1', {}, 'how to resign so that they really let you go'), this.talk([['asker', 'they say “of course” and then nothing happens. third time now'], ['best answer', 'Do it by phone. From far away. In daylight.'], ['asker', 'they asked me to stay for one photo'], ['best answer', 'are you still there?'], ['best answer', 'hello?']]))}[k]?.() || this.at_xoogle(k); }
+  at_page(k) { return {canteen: () => h_('article', {class: 'text'}, h_('h1', {}, 'XIELIT Canteen Unofficial Review'), h_('p', {}, 'Samosas: 9/10 when fresh, 4/10 after Dipu leaves one in his bag. Tea: surprisingly good after 4 PM.'), h_('p', {}, 'Fish: only till 1:15 pm. After that, dal.'), h_('p', {}, 'First-floor pantry coffee: technically free, spiritually expensive.')), coffee: () => h_('article', {class: 'text'}, h_('h1', {}, 'Xlog · How to Actually Use the 3rd-Floor Espresso Machine'), h_('p', {class: 'dim'}, 'Posted by Tuli · Executive Pantry Notes · 3 min read'), Desk.photo('coffee'), h_('h2', {}, '1. Start with the beans'), h_('p', {}, 'Never touch a cup first. On the left marble counter sit three roast pouches: Xtarbuks (dark punch), Xestle (smooth steady blend), and Xontinental (bold all-rounder). Aim at a bag to scoop whole beans.'), h_('h2', {}, '2. Grind fresh'), h_('p', {}, 'Pour the scoop into the grinder hopper and start grinding. The housing vibrates and releases light roast smoke while the burrs crush the beans fine.'), h_('h2', {}, '3. Dose, tamp, and lock 45°'), h_('p', {}, 'Lift the chrome portafilter from the mat, hold it under the grinder chute to catch fresh grounds, set it back, and press down flat with the wooden tamper. Lift it again and twist-lock it 45° into the left group head.'), h_('h2', {}, '4. Optional flush, then choose a cup and pull'), h_('p', {}, 'Press the Shot Button once with no cup under the spout for a quick preheat flush. Then pick a physical cup on the right: Espresso Cup (porcelain), Coffee Mug (ceramic), or Takeaway Cup (paper with lid). Hit the Shot Button to watch the 9-bar dial climb and twin honey-brown streams pour with steam.'), h_('h2', {}, '5. Steam wand and spent puck'), h_('p', {}, 'Tap the steam wand on the right to purge condensation or froth milk in the steel pitcher with billowing steam. When you pick up your drink, knock the spent puck out of the group head for the next person.'), h_('h2', {}, 'Warning: gravity hates porcelain'), h_('p', {}, 'If you sprint and stumble while carrying the ceramic Mug or porcelain Espresso Cup, it shatters into floor shards. Carry the Takeaway Cup if you are running late.'), h_('p', {}, 'Prefer watching it done? ', h_('a', {go: 'xoutube/coffee', href: '#', onclick: 'return false'}, 'Watch the Xoutube demo from the 3rd-floor pantry.')), h_('p', {class: 'dim'}, 'P.S. Do not drink anything that is already steaming on that counter after 03:03.')), cricket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to survive Pintu’s 5 PM cricket'), h_('p', {}, '1. Do not make eye contact at 16:55.'), h_('p', {}, '2. Never agree to be the stump. You will be the stump twice.'), h_('p', {}, '3. If the ball hits the solar lamp, blame physics.'), h_('p', {}, '4. The black dog is already on the team. His name is Hey.')), smartqrnav: () => h_('article', {class: 'text'}, h_('h1', {}, 'SmartQrNav'), h_('p', {}, 'A guide that talks. You hold the phone, it tells you where to go. For everybody, and first of all for people who can’t see.'), h_('p', {}, 'A startup project from the NGIN group. Two people mainly developed it.'), h_('h2', {}, 'Questions'), h_('p', {}, h_('b', {}, 'Who are they? '), 'Sorry, we can’t disclose that.'), h_('p', {}, h_('b', {}, 'Why does the detector find people in empty rooms? '), 'It is a prototype.'), h_('p', {}, h_('b', {}, 'Is it a prototype? '), 'No.')), jacket: () => h_('article', {class: 'text'}, h_('h1', {}, 'How to get wax out of a blue jacket'), h_('p', {}, 'Step 1: ask yourself whose jacket it is.'), h_('p', {}, 'Step 2: brown paper and a warm iron.'), h_('p', {}, 'Step 3: if there is a name in the collar, and it is yours, stop here and leave the building.')), leave: () => h_('article', {class: 'text'}, h_('h1', {}, 'how to resign so that they really let you go'), this.talk([['asker', 'they say “of course” and then nothing happens. third time now'], ['best answer', 'Do it by phone. From far away. In daylight.'], ['asker', 'they asked me to stay for one photo'], ['best answer', 'are you still there?'], ['best answer', 'hello?']]))}[k]?.() || this.at_xoogle(k); }
 }

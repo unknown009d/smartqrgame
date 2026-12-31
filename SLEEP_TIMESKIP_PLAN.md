@@ -12,7 +12,7 @@
    - Per canon lore, the sacrifice takes place at early morning **`04:00 AM`**, which is when everyone gathers at the Library blue platform.
    - Every sleep time-skip (hidden in toilet stall / cupboard / under desk **or** resting at the Startup desk) wakes at **`04:00 AM`** (`Trap.clock = 240`).
    - Also check `calm` ending in `simulator/endings.js`: keep its sleep wake at `04:00 AM` (no jump straight to `09:00 AM` during the sleep curtain).
-2. **Keep 1:1 Real-Time (`Time: Now`) Authentic for Active Players:**
+2. **Keep 1:1 Real-Time (`Time: Now`) Authentic for Active Players:** (no longer true for the night since 2026-12-31: the owner wants 2:50 to 4:00 in about 20 real minutes with “Now” too)
    - Do **NOT** cap or artificially shorten active/outdoor `Time: Now` gameplay. If a player walks, explores, or evades for 12 min, 30 min, or all the way to `04:00 AM`, real time runs faithfully 1:1.
    - Sleep time-skip triggers **only when the player stays continuously still** in a hiding spot or resting at the Startup desk:
      - **Hiding spot (stall / cupboard / under desk):** ~`90–120 s` continuous stillness (after `03:13 AM` / chase phase) → sleeps in-position → wakes at **`04:00 AM`** → **Ending 4 (*"In Your Place"*)**.

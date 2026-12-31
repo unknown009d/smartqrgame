@@ -87,7 +87,7 @@ const Dawn = {
   },
   /** The next morning. Everything is as it always was, only that they can't see it (blind.js). */
   over(w, back) {
-    Photos.keep(true); this.stop(); Den.end(); Trap.stop(); Trap.over = true; Object.assign(Haunt, {chase: false, her: null, safe: 1, grace: 99}); Night.drone(0); Sky.pick = '06:45'; Sky.pickAt = performance.now(); Sky.since = Sky.keptAt = -1e9; back(); Led.begin();
+    Photos.keep(true); this.stop(); Den.end(); Trap.stop(); Trap.over = true; Endings.settle(); Object.assign(Haunt, {chase: false, her: null, safe: 1, grace: 99}); Night.drone(0); Sky.pick = '06:45'; Sky.pickAt = performance.now(); Sky.since = Sky.keptAt = -1e9; back(); Led.begin();
   },
   stop() { if (!this.on) return; this.on = false; Loose.clear(); this.s = null; Haunt.her = null; Choir.hush(); Gouge.clear(); Blind.glare = 0; Blind.show(0); document.body.classList.remove('given'); },
 

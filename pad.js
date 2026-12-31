@@ -202,7 +202,7 @@ const Pad = {
       if (go) { w.phoneNav?.(go); return; }
       if (down('close')) { w.phoneBack?.(); return; }
       if (down('talk')) { w.talk(); return; }
-      if (down('torch')) { if (Haunt.on) Trap.light(); else if (typeof Bag !== 'undefined') Bag.toggle(); }
+      if (down('torch')) { if (Haunt.on || Sky.dark) Trap.light(); else if (typeof Bag !== 'undefined') Bag.toggle(); }
       if (down('map')) w.map();
       if (down('keep')) w.keep();
       return;
@@ -210,7 +210,7 @@ const Pad = {
     this.x = lx; this.y = -ly; if (down('sprint')) this.run = !this.run; if (lk < .1) this.run = false; this.fast = lk > .1 && (now[B.hurry] || !!this.run); this.back = !!now[B.behind];
     if (Wheel.on) { if (rk > .4) Wheel.aim(rx, ry); if (down('left') || down('up')) Wheel.step(-1); else if (down('right') || down('down')) Wheel.step(1); else if (down('use') && Wheel.sel >= 0) Wheel.pick(); else if (down('close')) Folk.close(); return; }
     { const k = rk ** .8 * (w.raised() ? .7 : 1), q = this.look; for (const [a, v] of [['x', rx * k * this.ROUND], ['y', ry * k * this.NOD]]) { q[a] += (v - q[a]) * near; if (!rk && abs(q[a]) < .01) q[a] = 0; } if (q.x || q.y) w.look(q.x * dt, q.y * dt); }
-    { const sport = (typeof Badminton !== 'undefined' && Badminton.play) ? Badminton : (typeof Volleyball !== 'undefined' && Volleyball.play) ? Volleyball : null;
+    { const sport = (typeof Badminton !== 'undefined' && Badminton.play) ? Badminton : (typeof Volleyball !== 'undefined' && Volleyball.play) ? Volleyball : (typeof Carrom !== 'undefined' && Carrom.play) ? Carrom : null;
     if (sport && !Wheel.on && !Folk.with && !Haunt.frozen && !w.raised()) {
       this.back = false;
       if (down('use')) sport.onSpaceDown(App.you, this.fast, lx, -ly);
@@ -225,15 +225,15 @@ const Pad = {
     const lift = !!now[B.lift]; if (lift !== !!this.lifted) { this.lifted = lift; w.lift(lift); }
     // A finger on the phone's screen, as with the left mouse button: a tap, or held for talking
     if (down('tap')) this.finger = 1e-3; if (this.finger) { this.finger += dt; if (up('tap')) { this.finger = 0; if (!Haunt.frozen) w.tap(); } else if (this.finger > .45) { this.finger = 0; if (!Haunt.frozen) w.talk(); return; } }
-    const bar = this.el('walkbar'), lifts = !bar.hidden && !!bar.firstChild; if (lifts && !this.told) { this.told = true; w.hint(`D-pad left and right to choose a floor, ${this.n('use')} to go there.`, 6); }
+    const bar = this.el('walkbar'), lifts = !bar.hidden && !!bar.firstChild;
     if (up('use')) { this.hand = false; Trap.let(); } if (down('use')) { if (Haunt.frozen) { if (Dawn.on) Dawn.pull(); } else if (typeof Sprint !== 'undefined' && Sprint.down > 0) Sprint.push(); else if (typeof Sprint !== 'undefined' && Sprint.offer?.(App.you)) Sprint.offer(App.you).do(); else if (phoneUI && w.phonePress?.()) {} else if (lifts && bar.contains(document.activeElement)) this.pick('#walkbar button', '', down); else if (Den.locked) Den.hit(); else if (!Haunt.on && Folk.offer()) Folk.offer().do(); else if (Trap.on) { this.hand = true; Trap.act(); } else if (lifts) this.pick('#walkbar button', '', down); }
     if (Haunt.frozen) return;
-    if (phoneUI) { if (this.dgo) { w.phoneNav?.(this.dgo); return; } if (down('close')) { w.phoneBack?.(); return; } if (down('talk')) { w.talk(); return; } if (down('torch')) { if (Haunt.on) Trap.light(); else if (typeof Bag !== 'undefined') Bag.toggle(); } if (down('map')) w.map(); if (down('keep')) w.keep(); return; }
+    if (phoneUI) { if (this.dgo) { w.phoneNav?.(this.dgo); return; } if (down('close')) { w.phoneBack?.(); return; } if (down('talk')) { w.talk(); return; } if (down('torch')) { if (Haunt.on || Sky.dark) Trap.light(); else if (typeof Bag !== 'undefined') Bag.toggle(); } if (down('map')) w.map(); if (down('keep')) w.keep(); return; }
     if (lifts && (down('left') || down('right'))) { this.pick('#walkbar button', down('left') ? 'left' : 'right', down); return; }
     // Tap D-pad down: phone away/open; hold D-pad down: phone home screen (H).
     if (down('down')) { this.downHeld = 1e-4; this.downHome = false; }
     if (this.downHeld > 0 && now[B.down]) { this.downHeld += dt; if (this.downHeld > .38 && !this.downHome) { this.downHome = true; w.home?.(); } }
     if (up('down') && this.downHeld > 0) { const was = this.downHome; this.downHeld = 0; this.downHome = false; if (!was) w.pocket(); }
-    if (down('talk')) { w.talk(); return; } if (down('close')) { if (!w.close()) w.sweep?.(); } if (down('torch')) { if (Haunt.on) Trap.light(); else if (typeof Bag !== 'undefined') Bag.toggle(); } if (down('map')) w.map(); if (down('keep')) w.keep(); if (down('up')) w.camera(); if (down('left')) w.hush(); if (down('right')) { this.to = 1; w.turn(); }
+    if (down('talk')) { w.talk(); return; } if (down('close')) { if (!w.close()) w.sweep?.(); } if (down('torch')) { if (Haunt.on || Sky.dark) Trap.light(); else if (typeof Bag !== 'undefined') Bag.toggle(); } if (down('map')) w.map(); if (down('keep')) w.keep(); if (down('up')) w.camera(); if (down('left')) w.hush(); if (down('right')) { this.to = 1; w.turn(); }
   },
 };

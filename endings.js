@@ -19,7 +19,7 @@ const Endings = {
   CROWD_LINES: [
     {name: 'Bystander', text: 'Be happy it’s not you.'},
     {name: 'Bystander', text: 'Stay back. Don’t make it worse.'},
-    {name: 'Watcher', text: 'Every year the chair has to be filled. You stayed inside… so he walked in.'},
+    {name: 'Watcher', text: 'You stayed inside… so he walked in.'},
     {name: 'Watcher', text: 'He came looking for you. Let it finish.'},
     {name: 'Figure', text: ''},
   ],
@@ -80,6 +80,9 @@ const Endings = {
     if (!this.isPintuTaken()) return;
     try { localStorage.setItem('pintu_regret_seen', '1'); } catch {}
   },
+
+  /** The second-chance night is over and he wasn't there: what happened to him never did. */
+  settle() { if (!this.retryRun) return; this.retryRun = false; this.setPintuTaken(false); },
 
   record(id) {
     try {
@@ -211,6 +214,7 @@ const Endings = {
     this.sleep = null;
     this.lids(1);
     Den.ride = null;
+    Object.assign(Trap, {stillHideTime: 0, deskStillTime: 0, blinkWarned: false, woke: true}); // awake now: not again at once
     this.line('', '');
   },
 
@@ -299,6 +303,7 @@ const Endings = {
   },
 
   prepScene(w, {hauntLit = false, freeWalk = false, keepHide = false} = {}) {
+    Pal.clear();
     if (typeof Wheel !== 'undefined') Wheel.close?.();
     if (typeof Bag !== 'undefined') Bag.close?.();
     if (typeof Inspect !== 'undefined') Inspect.end?.();
@@ -460,7 +465,7 @@ const Endings = {
       this.start('calm', w);
       return;
     }
-    if (Trap.hide || (Trap.lateHideTime >= 210 && Trap.lateHideTime / max(1, Trap.lateTotalTime) >= .70)) {
+    if (!Pal.safe() && (Trap.hide || (Trap.lateHideTime >= 210 && Trap.lateHideTime / max(1, Trap.lateTotalTime) >= .70))) {
       this.start('pintu', w);
       return;
     }
@@ -710,7 +715,7 @@ const Endings = {
       }
       const path = [[w.x, w.v], [6.2, -66.5], [9.8, -71.2], [17.5, -73.8], [29.5, -75.6], [44.5, -78.2], [62.5, -81.4], [82.0, -84.6]];
       w.h = atan2(path[1][0] - path[0][0], path[1][1] - path[0][1]);
-      const savedPintu = this.retryRun || this.isPintuTaken();
+      const savedPintu = Pal.safe() || this.isPintuTaken();
       this.s = {path, dist: 0, gait: 0, cues: new Set(), said: '', savedPintu, doneRedirect: false};
       return;
     }
@@ -806,32 +811,11 @@ const Endings = {
       this.s = {stage: 'leadin', startX: w.x, startV: w.v, walkT: 0, dir: 1, pathOut: null, pathBack: null, hiddenRoad, cues: new Set()};
       return;
     }
-    if (id === 'pintuSnatch') {
-      this.prepScene(w, {hauntLit: true, freeWalk: false});
-      Trap.clock = max(Trap.clock || 208, 208); Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
-      Haunt.on = true; Haunt.k = 1; Haunt.alive = 0; Haunt.torch = 1; Haunt.frozen = 1;
-      if (Own.place) Own.place.empty = true;
-      if (typeof Desk !== 'undefined') Desk.recordPintuNight?.(false);
-      const y0 = Own.place?.ground ? Own.place.ground(.4, 6.2, .6) : (Own.ys?.[0] || .45);
-      // Place player in a clear lobby spot ~2.2 m southwest of Pintu facing him
-      let px0 = -.3, pv0 = 4.1;
-      if (Own.place?.hit?.(px0, pv0, .28, y0)) { px0 = .4; pv0 = 4.1; }
-      w.x = px0; w.v = pv0; w.f = 0; w.y = Own.place?.ground ? Own.place.ground(px0, pv0, y0 + .2) : y0;
-      w.h = atan2(.4 - px0, 6.2 - pv0);
-      const dragPath = [[.4, 6.2], [2.4, 7.6], [4.6, 9.0], [6.4, 10.0], [7.8, 10.3]];
-      this.actors = [
-        {id: 'pintu', look: this.PINTU, x: .4, y: y0, v: 6.2, h: atan2(px0 - .4, pv0 - 6.2), go: 0, gait: 0, mouth: 0, show: true},
-      ];
-      this.s = {y0, px0, pv0, dragPath, dragDist: 0, braceK: 0, cues: new Set()};
-      this.lift = 0;
-      this.camFn = aspect => this.snatchCam(aspect);
-      return;
-    }
     if (id === 'pintu') {
       const fromSnatch = !!this.s?.fromSnatch, keepHide = !!this.s?.keepHide, wokeFromSleep = !!this.s?.wokeFromSleep;
       this.prepScene(w, {hauntLit: true, freeWalk: true, keepHide});
       if (typeof Choir !== 'undefined') Choir.near?.();
-      Trap.clock = fromSnatch ? 212 : 240; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
+      Trap.clock = fromSnatch ? max(212, Trap.clock) : 240; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9;
       Haunt.on = false; Haunt.k = .78; Haunt.alive = .18; Haunt.torch = .32;
       if (Own.place) Own.place.empty = true;
       if (typeof Desk !== 'undefined') Desk.recordPintuNight?.(false);
@@ -847,7 +831,7 @@ const Endings = {
         holderR,
         ...crowd,
       ];
-      this.s = {stage: fromSnatch ? 'rush' : 'call', fromSnatch, px, pv, py, baseY: plat.y, ritualSet: true, pole: true, candlesOn: true, ritualLamps: false, ritualShoes: true, fireBoost: 0, chantT: 0, chantK: 0, chantPhase: 0, pushCd: 0, pushIdx: 0, gatherT: 0, climaxT: 0, trayT: 0, placeT: 0, handT: 0, tray: null, trayHasGear: false, gearPlaced: false, asked: new Set(), cues: new Set(), lineClearAt: 0, sungClearAt: 0, wokeFromSleep, callWait: 0, shoutT: wokeFromSleep ? 3.2 : 1.0, shoutIdx: 0, stepsT: 2.2, cutT: 0, cutStart: null, cutEnd: null};
+      this.s = {stage: fromSnatch ? 'rush' : 'call', fromSnatch, px, pv, py, baseY: plat.y, ritualSet: true, pole: true, candlesOn: true, ritualLamps: false, ritualShoes: true, fireBoost: 0, chantT: 0, chantK: 0, chantPhase: 0, pushCd: 0, pushIdx: 0, gatherT: 0, climaxT: 0, trayT: 0, placeT: 0, handT: 0, tray: null, trayHasGear: false, gearPlaced: false, asked: new Set(), cues: new Set(), lineClearAt: 0, sungClearAt: 0, wokeFromSleep, callWait: 0, shoutT: wokeFromSleep ? 3.2 : 1.0, shoutIdx: fromSnatch ? 2 : 0 /* the one that says where */, stepsT: 2.2, cutT: 0, cutStart: null, cutEnd: null};
       return;
     }
     if (id === 'willing') {
@@ -921,39 +905,6 @@ const Endings = {
     const ty = mix(s.py + 1.50, s.py + 1.52, followK);
     const dx = tx - ex, dy = ty - ey, dv = tv - ev;
     return Renderer.camera(ex, ey, ev, atan2(dx, dv) + yawOff, -atan2(dy, hypot(dx, dv)) + pitchOff, fov * RAD, aspect, 0, 0, .06, 420);
-  },
-
-  snatchCam(aspect) {
-    const s = this.s, t = this.t, calm = Haunt.calm;
-    const pintu = this.actors.find(a => a.id === 'pintu');
-    const px = pintu?.show ? pintu.x : 6.4, pv = pintu?.show ? pintu.v : 10.0;
-    let ex = s.px0, ev = s.pv0, ey = s.y0 + 1.56, roll = 0, fov = 60;
-    let tx = px, tv = pv, ty = s.y0 + 1.48;
-    if (t < 2.55) {
-      ey = s.y0 + 1.56 + (calm ? 0 : .018 * sin(t * 2.1));
-    } else if (t < 3.05) {
-      const k = sm((t - 2.55) / .50);
-      ey = mix(s.y0 + 1.56, s.y0 + .42, k);
-      ty = mix(s.y0 + 1.48, s.y0 + 1.15, k);
-      roll = calm ? 0 : 14 * k * RAD;
-      fov = mix(60, 72, sin(k * PI * .75));
-    } else if (t < 4.75) {
-      ey = s.y0 + .42;
-      tx = mix(px, 6.4, sm((t - 4.2) / .55));
-      tv = mix(pv, 10.0, sm((t - 4.2) / .55));
-      ty = s.y0 + .96;
-      roll = calm ? 0 : 14 * RAD * (1 - .25 * sm((t - 3.05) / 1.7));
-      fov = mix(70, 62, sm((t - 3.05) / 1.7));
-    } else {
-      const u = cl((t - 4.75) / 2.45, 0, 1);
-      const rise = u < .45 ? sm(u / .45) * .62 : .62 + sm((u - .45) / .55) * .38;
-      ey = mix(s.y0 + .42, s.y0 + 1.60, rise);
-      tx = 6.4; tv = 10.0; ty = mix(s.y0 + .96, s.y0 + 1.38, rise);
-      roll = calm ? 0 : 10.5 * RAD * (1 - sm(u));
-      fov = mix(62, 64, u);
-    }
-    const dx = tx - ex, dv = tv - ev, dy = ty - ey;
-    return Renderer.camera(ex, ey, ev, atan2(dx, dv), -atan2(dy, hypot(dx, dv)), fov * RAD, aspect, 0, 0, .06, 420);
   },
 
   pintuCam(aspect) {
@@ -1044,11 +995,8 @@ const Endings = {
         s.doneRedirect = true;
         if (s.savedPintu) { this.retryRun = false; this.setPintuTaken(false); }
         this.record('lastday');
-        try {
-          sessionStorage.setItem('uninstalled_sim', '1');
-          sessionStorage.setItem('ending_banner', 'LAST DAY · SMARTQRNAV UNINSTALLED');
-        } catch {}
-        location.href = 'index.html?campus=simulator';
+        try { localStorage.setItem('lastday_pintu', s.savedPintu ? 'saved' : 'warned'); } catch {}
+        location.href = Visit.url;
       }
       return;
     }
@@ -1166,7 +1114,7 @@ const Endings = {
       if (dt_ >= 10.8) this.once('s5', () => this.line('Man in yellow', 'When he returns… the chair will still be warm.', 3.2, w));
       Den.dark(dt_ < .25 ? 1 : dt_ < 1.65 ? 1 - sm((dt_ - .25) / 1.4) : dt_ > 14.6 ? sm((dt_ - 14.6) / 2.0) : 0);
       if (dt_ >= 16.6) {
-        this.record('shift');
+        this.settle(); this.record('shift');
         this.toMorning('09:30', '09:30 · SHIFT CHANGE');
       }
       return;
@@ -1292,7 +1240,7 @@ const Endings = {
       if (t >= 9.0) this.once('c3', () => this.line(s.colleague.id, s.colleague.male ? 'Man, it’s almost ten. Go get some coffee or something.' : 'It’s almost ten already. Go get some coffee or something.', 2.6, w));
       if (t >= 11.6) this.once('c3c', () => this.line('', ''));
       if (t >= 14.2) {
-        this.record('calm');
+        this.settle(); this.record('calm');
         const out = s.deskOut || [-8.32, 3.72];
         const cx = col ? col.x : s.colX, cv = col ? col.v : s.colV, cy = col ? col.y : s.py, ch = col ? col.h : PI;
         w.x = out[0]; w.v = out[1]; w.y = Own.place.ground(out[0], out[1], w.y + .2);
@@ -1357,70 +1305,6 @@ const Endings = {
       if (wt >= 12.0) {
         this.record('loop');
         this.toMidnight('02:50 · THE GATE WAS OPEN', true);
-      }
-      return;
-    }
-
-    if (this.id === 'pintuSnatch') {
-      Waves.tick?.(dt);
-      const pintu = this.actors.find(a => a.id === 'pintu');
-      if (t >= .2) this.once('ps1', () => this.line('', 'Pintu! What are you doing here—get out, run!'));
-      if (pintu && t >= 1.35 && t < 2.55) pintu.mouth = .5 + .5 * sin(t * 13);
-      if (t >= 1.35) this.once('ps2', () => this.line('Pintu', 'Bro? Why are all the lights off—wait, what’s behind—', 1.2, w));
-      if (t >= 2.55) this.once('snatch', () => {
-        Haunt.her = {
-          state: 'watch', x: .4, v: 6.95, y: s.y0, h: PI, b: 0, hidden: false, fear: 1,
-          how: {b: 0, hair: 'open', bow: .04, reach: .92, raise: .65, wave: 0},
-        };
-        if (typeof Her !== 'undefined' && Her.ready) Haunt.show(0, true);
-        Night?.scream?.(); Waves?.scream?.(); Night?.knock?.(.95);
-        Haunt.torch = 1.65; Haunt.fear = 1;
-        this.line('Pintu', 'BRO—HELP—!', 1.8, w);
-        if (pintu) { pintu.sit = 'floor'; pintu.snatchArms = true; pintu.mouth = .9; }
-      });
-      if (t >= 2.80 && t < 4.55 && pintu) {
-        s.dragDist += dt * 4.4;
-        const pt = this.followPath(s.dragPath, s.dragDist);
-        pintu.x = pt.x; pintu.v = pt.v;
-        pintu.y = Own.place?.ground ? Own.place.ground(pt.x, pt.v, s.y0 + .2) : s.y0;
-        pintu.h = pt.h + PI; pintu.mouth = .8 + .2 * sin(t * 18);
-        const g = Haunt.her;
-        if (g) {
-          g.x = pt.x + sin(pt.h) * .78; g.v = pt.v + cos(pt.h) * .78; g.y = pintu.y; g.h = pt.h;
-          g.how = {b: .22, heavy: true, hair: 'open', reach: .90, bow: .18, gait: s.dragDist * .9, go: 1, back: 1};
-          if (typeof Her !== 'undefined' && Her.ready) Haunt.show(dt);
-        }
-      }
-      if (t >= 2.95) this.once('psDrag', () => Night?.drag?.());
-      if (t >= 3.20 && pintu) this.once('psFar', () => Night?.farScream?.(pintu.x, pintu.v, s.y0, 2200));
-      if (t >= 4.55) this.once('psGone', () => {
-        if (pintu) pintu.show = false;
-        Haunt.her = null; Waves.on = false;
-      });
-      if (t >= 4.35 && t < 4.75) {
-        Den.dark(sin(cl((t - 4.35) / .40, 0, 1) * PI) * .75);
-      } else {
-        Den.dark(0);
-      }
-      const st = Den.el?.('stage');
-      if (st) {
-        if (t >= 2.55 && t < 5.1) {
-          const bk = 8.5 * (1 - sm((t - 2.55) / 2.55));
-          st.style.filter = bk > .2 && !calm ? `blur(${bk.toFixed(1)}px)` : '';
-        } else st.style.filter = '';
-      }
-      s.braceK = t >= 4.80 && t < 6.20 ? sin(cl((t - 4.80) / 1.40, 0, 1) * PI) : 0;
-      if (t >= 5.30) this.once('psChant', () => {
-        Night?.chant?.(0, 7, 1);
-        this.line('', '…Pintu! Hold on—!');
-      });
-      if (t >= 7.20) {
-        if (st) st.style.filter = '';
-        Den.dark(0);
-        Haunt.her = null; Waves.on = false;
-        this.on = false;
-        this.s = {fromSnatch: true};
-        this.start('pintu', w);
       }
       return;
     }
@@ -1690,7 +1574,7 @@ const Endings = {
         if (lead) lead.mouth = tt >= 1.1 && tt < 4.0 ? .5 + .5 * sin(tt * 11) : 0;
         if (!s.trayPrompted) {
           Den.dark(tt < 1.2 ? 1 - sm(tt / 1.2) : 0);
-          if (tt >= 1.1) this.once('pt1', () => this.line('Man in yellow', 'Put the phone and the stick on the tray. He will need them now.', 3.2, w));
+          if (tt >= 1.1) this.once('pt1', () => this.line('Man in yellow', 'Your phone. And the cane. On the tray.', 3.2, w));
           if (tt >= 4.2) {
             s.trayPrompted = true;
             this.freeWalk = true; Haunt.frozen = 0; this.camFn = null;
@@ -1757,7 +1641,7 @@ const Endings = {
         Den.dark(sm(ft / 1.0));
         if (ft >= 1.35) {
           Den.dark(1);
-          Trap.clock = 225; Sky.choose('midnight', true, false);
+          Trap.clock = 225; Sky.pick = 'story'; Sky.since = Sky.keptAt = -1e9; // 03:45
           Haunt.k = 0; Haunt.on = false;
           if (Own.place) Own.place.empty = true;
           const plat = (typeof Offering !== 'undefined' && Offering.place()) || {x: 6.2, v: 14.1, y: .45, top: .67};
@@ -1855,8 +1739,6 @@ const Endings = {
         return;
       }
       if (s.stage === 'walk') {
-        if (t >= 11.0 && s.pintuLeaving) this.once('w2', () => this.line('', 'He made it out.'));
-        if (t >= 14.5 && s.pintuLeaving) this.once('w3', () => this.line('', ''));
         if (w.f === 0 && dPlat < 2.6 && Haunt.sees(w, {x: s.px, v: s.pv})) this.beginAccept(w);
         return;
       }
@@ -1899,15 +1781,15 @@ const Endings = {
         Den.dark(1);
         const bt = s.blackT += dt;
         if (bt >= .5) this.once('rt1', () => {
+          this.retryRun = true; Pal.reset();
           this.sound('tap');
           if (typeof Desk !== 'undefined') {
             const p = Desk.ensureChats?.().pintu;
-            if (p) p.log.push(['You', '02:50', 'Don’t come inside tonight, Pintu. I’m fine.']);
+            if (p) p.log.push(['You', '02:50', 'Don’t come inside tonight, Pintu. I’m fine.'], ['Pintu', '02:50', 'ok bro, not coming. you also leave soon']);
           }
           this.line('Me', 'Don’t come inside tonight, Pintu.');
         });
         if (bt >= 3.3) {
-          this.retryRun = true;
           this.line('', '');
           Trap.stop(); Trap.over = false;
           if (w && typeof Hostel !== 'undefined' && Hostel.go) Hostel.go(w, [2.2, -64.4, 4]);
@@ -1978,9 +1860,7 @@ const Endings = {
         ? q => q < 0
           ? [[-.20, mix(1.24, 1.30, hk), mix(.30, .34, hk)], [-.27, 1.12, .10]]
           : [[.18, mix(1.24, 1.32, hk), mix(.30, .36, hk)], [.26, 1.12, .10]]
-        : a.snatchArms
-          ? q => [[q * .26, 1.48 + .08 * sin(this.t * 16 + q), .38], [q * .32, 1.24, .18]]
-          : a.holdGrip
+        : a.holdGrip
             ? q => [[q * .12, 1.18, .36], [q * .24, 1.16, .14]]
           : a.lead && ck > .01
             ? q => [[q * mix(.34, .06, ck), mix(1.48, 1.62, ck), mix(.24, .56, ck)], [q * .32, mix(1.30, 1.44, ck), .18]]
@@ -2050,11 +1930,6 @@ const Endings = {
         r.bar(c1, c2, .010, [.94, .94, .92]);
         r.bar(c2, c3, .011, [.76, .12, .10]);
       }
-    }
-    if (this.id === 'pintuSnatch' && r.fpArm && !Haunt.calm && s?.braceK > .02) {
-      const bk = sm(s.braceK);
-      r.fpArm([-.36, mix(-.50, -.36, bk), -.04], [-.28, mix(-.40, -.24, bk), .14], [-.18, mix(-.34, -.14, bk), .30], 0, 1.05);
-      r.fpArm([.36, mix(-.50, -.36, bk), -.04], [.28, mix(-.40, -.24, bk), .14], [.18, mix(-.34, -.14, bk), .30], 0, 1.05);
     }
     if (this.id === 'calm' && r.fpArm && !Haunt.calm && s) {
       if (s.rubK > .02) {

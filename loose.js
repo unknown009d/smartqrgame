@@ -214,4 +214,4 @@ Object.assign(Night, {
   /** Something takes hold of them that isn't a hand. */
   grasp() { if (!this.c) return; const o = this.from(undefined, undefined, .8); this.tone(o, 38, 74, 1.5, .55, {soft: .5}); this.tone(o, 41, 79, 1.5, .40, {soft: .6, type: 'triangle'}); this.rush(o, 180, 1500, 1.1, .22, {q: 1.6, soft: .8}); this.tone(o, 96, 34, .5, .6, {soft: .004}); },
 });
-addEventListener('keydown', e => { if (Loose.on) Loose.key(e.key.toLowerCase(), true); }, true); addEventListener('keyup', e => Loose.key(e.key.toLowerCase(), false), true); addEventListener('blur', () => Loose.held.clear());
+addEventListener('keydown', e => { if (Loose.on && !Pause.on) Loose.key(e.key.toLowerCase(), true); }, true); addEventListener('keyup', e => Loose.key(e.key.toLowerCase(), false), true); addEventListener('blur', () => Loose.held.clear());

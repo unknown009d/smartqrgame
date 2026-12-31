@@ -161,3 +161,11 @@
 @media(max-width:760px){.wa-desk{grid-template-columns:1fr;grid-template-rows:minmax(150px,38%) minmax(0,1fr)}.wa-side{border-right:0;border-bottom:1px solid #d9e0e3}.desk .task{padding-right:86px;gap:0}.tasks{overflow-x:auto;scrollbar-width:none;gap:0}.tasks button{flex:none}.tray .bare{display:none!important}}
 @container(max-width:620px){.web header.xocial nav button span+span,.web header.xocial .mark{font-size:0;gap:0}.web header.xocial nav button{gap:0;padding:0 11px}.web header.xocial{gap:6px}.xo-big:not(.film){grid-template:auto 1fr/1fr}.xo-big:not(.film) .stage{padding:52px 0 0}.xo-big .side{padding-top:0}.album,.crowd{grid-template-columns:1fr 1fr}}
 .desk:has(.fly) .toast{bottom:auto;top:12px}
+/* Droid Studio: files, writing, both sides of a conflict (desktop.js) */
+.studio nav h4{margin:10px 8px 4px;font-size:12px;font-weight:600;color:#fff}.studio nav h4:first-child{margin-top:0}.studio nav small{display:block;padding:5px 10px 2px;font-size:12px;color:#8d999f}
+.studio nav button{justify-content:space-between;gap:6px;min-height:30px}.studio nav button.in{padding-left:18px}.studio nav em{font-style:normal;font-size:12px;color:#d9a066}
+.studio textarea{margin:0;padding:14px 16px;border:0;outline:0;resize:none;overflow:auto;background:#191c1f;color:#e6ebee;font:15px/1.5 var(--ui-mono,Consolas,monospace);white-space:pre-wrap;user-select:text}.studio pre{cursor:text}
+.studio .st-ours{background:#2c4a35}.studio .st-theirs{background:#2b4058}
+#pc.compact .studio nav :is(h4,small){flex:none;align-self:center;margin:0 4px;padding:0}#pc.compact .studio nav button.in{padding-left:8px}#pc.compact .studio textarea{padding:8px 10px;font-size:12px;line-height:1.4}
+.term,.studio :is(pre,textarea),.gt-code,.gt-sha{font-variant-ligatures:none}.term .blue_{color:#7cb7f7}.term .bold_{color:#fff}
+.term .tight_{margin:0}.studio pre canvas{max-width:min(100%,320px);height:auto;border-radius:8px}.studio pre .lu{color:#e6ebee}

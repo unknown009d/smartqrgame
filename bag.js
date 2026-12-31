@@ -229,10 +229,6 @@ const Bag = {
     if (this.on) this.render();
     if (opts.raise) this.w?.raise?.(true);
     else this.w?.raise?.(false);
-    if (!this.told && typeof Pad !== 'undefined' && Pad.on) {
-      this.told = true;
-      this.w?.hint('Press Y for item wheel · Right-click/E to inspect.', 5.5);
-    }
   },
   LATTE_ARTS: ['rosetta', 'tulip', 'heart', 'leaf'],
   takeCoffee(cupType = 'paper', opts = {}) {
@@ -323,10 +319,10 @@ const Bag = {
 
   /** B key: swap between held item and Phone. */
   stow() {
-    if (this.held) { this.last = this.held; this.equipPhone(); this.w?.hint('Switched to phone.', 2.2); return true; }
+    if (this.held) { this.last = this.held; this.equipPhone(); return true; }
     const all = this.list();
     const next = this.last && all.includes(this.last) ? this.last : all[0];
-    if (!next) { this.w?.hint('Nothing else carried.', 2.2); return false; }
+    if (!next) return false;
     this.take(next);
     return true;
   },
@@ -1120,7 +1116,7 @@ const Bag = {
     const out = phoneGiven ? [] : [{
       id: 'phone',
       name: 'Phone',
-      note: phoneDropped ? 'Dropped on the ground' : isAway ? 'In pocket' : 'SmartQrNav',
+      note: phoneDropped ? 'Dropped on the ground' : isAway ? 'In pocket' : typeof Visit !== 'undefined' && Visit.on ? 'In your hand' : 'SmartQrNav',
       disabled: phoneDropped,
       equipped: !this.held && !isAway && !phoneDropped,
     }];
@@ -1150,7 +1146,7 @@ const Bag = {
       notes.push({id: pid, ...this.meta(pid), equipped: this.held === pid});
     }
     const things = [];
-    for (const id of ['card', 'key', 'charger']) {
+    for (const id of ['pass', 'mug', 'card', 'key', 'charger']) {
       if (!this.has(id)) continue;
       things.push({id, ...this.meta(id), equipped: this.held === id});
     }

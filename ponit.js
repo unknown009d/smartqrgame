@@ -24,31 +24,31 @@ Talk.Pintu = {
   ],
   // Sitting on the red visitor chair beside the player in myCabin
   ownCabin: [
-    [['', 'Bro, how you sit in front of that black screen all day? My eyes start watering in five minutes. Bright white editor looks so much cleaner, like paper.']],
-    [['', 'Hey, I worked out the whole fee flow in my notebook yesterday afternoon. Four pages only, neat boxes. Want to see before typing?']],
-    [['', 'Wait — you changed my views file yesterday na? It was already saving fine before. Next time leave my part as it is, I know which column goes where.']],
-    [['', 'My mail wasn’t going out from the portal yesterday, so I made one fresh Gmail and switched it there. Old inbox must have been full maybe.']],
+    [['', 'Bro, how you sit in front of that black screen all day? My eyes start watering in five minutes. White is better na, like paper.']],
+    [['', 'Hey, for the fees page I wrote everything in my notebook yesterday. Four pages only. You want to see before I type?']],
+    [['', 'Bro, you changed something in my file yesterday na? It was working before also. Next time call me, I’ll do it.']],
+    [['', 'From our website mails were not going yesterday. So I made one new Gmail and put that. Maybe the old one got full.']],
     [['', 'Nothing much, just scrolling on phone here. Sitting alone on that side gets quiet.']],
     [['', 'Bro, everything fine na? You are very quiet since morning.']],
     [['', 'Are you going for tea in a bit? Tell me when you get up, I don’t feel like going alone.']],
-    [['', 'I put the mail password right inside settings only — relax, it’s an auto-generated one, nobody is guessing random letters like that.']],
-    [['', 'Still spending whole afternoon moving that button two pixels left? Just pick a bold colour like a college poster and finish na.']],
-    [['', 'Hey bro, this git and docker thing is not clicking properly. Can you help me out once?']],
-    [['', 'Someone called saying their login code wasn’t coming, so I checked the table and read it out to them. They were surprised how fast I found it.']],
+    [['', 'I wrote the mail password inside the code only. Relax, it’s a very long one, nobody can guess it.']],
+    [['', 'Full afternoon you’re moving that one button? Put one nice bright colour and finish na.']],
+    [['', 'Hey bro, this git thing I’m not understanding at all. You’ll show me once?']],
+    [['', 'One person called, the login code was not coming on phone. So I saw it in our table and told them. They were so happy.']],
     [['', 'Wait for me at lunch today okay? I have to take one quick call, five minutes only. Don’t go without me.']],
-    [['', 'I worked out the turn penalty formula on paper, looks clean. If we put that in the app, can you wire up the API side?']],
-    [['', 'Bro, I got cream biscuits from outside. Take two na, don’t say no.']],
+    [['', 'Bro, our app is giving too many turns na? I found one way to fix it, it’s in my notebook. You’ll put it in the app?']],
+    [['', 'Bro, I got samosa from outside, still hot. Take one na, don’t say no.']],
     [['', 'Did you see that cricket highlight yesterday evening? Tomorrow maybe we can play one over near the lawn?']],
-    [['', 'In PHP I just put the query right where I need it and page opens immediately. Why Django needs five separate folders for one form?']],
+    [['', 'Bro, why Django needs five files for one small form? In PHP one page, everything is there only.']],
   ],
   // Sitting at his own desk (ne)
   ownDesk: [
     [['', 'Wait, are you getting up? Let me know if you go for tea, I will also come.']],
-    [['', 'Just copying the logic from my notebook into the file. Once it runs cleanly I’m closing that laptop.']],
-    [['', 'Everything okay on your side? You have so many black terminal windows open at once.']],
-    [['', 'Bro, I saved the folder and zipped a backup on desktop with today’s date. Much safer than typing random commands.']],
-    [['', 'Hey, come this side once? This terminal is still not accepting my push.']],
-    [['', 'I wrote the table names on the margin here — don’t laugh, at least I don’t forget which column sits inside which table.']],
+    [['', 'I’m typing it from my notebook only. Once it runs, I’ll close this laptop.']],
+    [['', 'Everything okay on your side? So many black windows you have opened.']],
+    [['', 'Bro, I made a zip of the full folder and kept it on desktop, with today’s date. Much safer than git.']],
+    [['', 'Hey, come this side once? It’s not taking my code. Again red.']],
+    [['', 'I write all the table names on the side here. Don’t laugh, this way I don’t forget.']],
   ],
   // Roaming lobby / porch / tea area
   ownRoam: [
@@ -59,16 +59,16 @@ Talk.Pintu = {
   ],
   // What he says when the player presses "Ask something." — split by where he is
   askCabin: [
-    [['', 'I drew the whole shortest-path logic on paper first. Once my pen agrees, typing is the easy part.']],
+    [['', 'I drew the full map on paper first, all the short ways. After that, typing is easy.']],
     [['', 'I just like sitting this side while you work. Reading a printed book next to your screen feels calm.']],
-    [['', 'Honestly those command lines all look same to me. Why we can’t just right-click and copy the folder properly?']],
-    [['', 'Real software shouldn’t let outsiders open and read every line, right? We worked hard on it. Keep it private only.']],
+    [['', 'Honestly all those commands look same to me. Why we can’t just copy the folder and paste?']],
+    [['', 'Bro, don’t give our code to anybody outside, okay? We worked so hard on it.']],
     [['', 'Next time we take lunch together okay? Going down alone feels boring.']],
-    [['', 'People keep saying “UX engineering” like it’s rocket science. Half an hour in Canva makes a nice banner, same thing only na?']],
+    [['', 'Everybody is saying UX, UX. Half an hour I sit and one nice poster is ready. Same thing only na?']],
   ],
   askDesk: [
     [['', 'Just writing down the next step on paper before touching the file.']],
-    [['', 'I pulled the folder, then some CONFLICT text came in red. Not sure which line to keep.']],
+    [['', 'Bro, your code and my code both are showing in one file. Which one I should keep?']],
     [['', 'Almost done reading this chapter.']],
     [['', 'Everything okay over at your desk? Call me if you want to walk outside.']],
   ],
@@ -99,8 +99,8 @@ Talk.Pintu = {
     [['Me', 'Here’s the new start. Try it.'], 1.1, ['', 'Wait, which key I should press first? You show once na.']],
     [['Me', 'Which one is better? Left or right?'], 1.1, ['', 'Both are looking nice to me bro. Whichever feels smoother to you.']],
     [['Me', 'I changed something since yesterday. Do you see it?'], 1.2, ['', 'Looks cleaner. Wait, did you move that button or change the colour?']],
-    [['Me', 'Can you test this with eyes shut?'], .8, ['', 'Bro it said turn left, I got little confused. Everything okay with the sensor?']],
-    [['Me', 'Can you check the Docker logs?'], 1.0, ['', 'Oh that scrolling text? Better you look once bro, I can’t read half of those lines.']],
+    [['Me', 'Can you test this with eyes shut?'], .8, ['', 'Bro it told me turn left and I also turned left. But my left, not the app’s left.']],
+    [['Me', 'Can you check the Docker logs?'], 1.0, ['', 'That long text which keeps running? You see it once bro, half of it I can’t read.']],
   ],
   // Casual, grounded observations (no poetic lore-narrator voice)
   odd: [
@@ -109,7 +109,7 @@ Talk.Pintu = {
     [['', 'I walked past the main gate road yesterday, felt like it kept going same way.']],
     [['', 'Guard was asking who stays late here. I told him nobody stays after six, right?']],
     [['', 'Sometimes everyone here just stands quietly for few seconds. Maybe network is slow.']],
-    [['', 'Wait, do you know who started that container 303 on the server? Was it you?']],
+    [['', 'Bro, on the server something called 303 is running. You started it?']],
   ],
   // Lunch phone call with his girlfriend
   gf: [
@@ -119,11 +119,11 @@ Talk.Pintu = {
   ],
   on: {
     walk: [['', 'Steps on second floor at night? Maybe watchman or network guy only. Everything fine na?']],
-    303: [['', '303 is some old port maybe. I didn’t touch Docker, promise.']],
+    303: [['', 'Something on the server has that number. I didn’t touch it, promise.']],
     charger: [['', 'Keep your charger in bag bro, otherwise again you have to come back.']],
     chair: [['', 'One empty chair in the photo? Maybe someone was late, happens in office.']],
     phone: [['', 'Why it has problem with phones? Maybe signal is weak inside.']],
-    glasses: [['', 'Dark glasses inside? Maybe eye power issue or dust.']],
+    glasses: [['', 'Dark glasses inside the building? Maybe eye problem, bro.']],
     four: [['', 'Four in the morning? No bro, I am sleeping properly at four.']],
   },
   ritual: [
@@ -163,48 +163,104 @@ Talk.chats.push(
   {id: 32, who: ['Rupa', 'Pintu'], l: [['Rupa', 'Someone called — their login OTP isn’t arriving.'], ['Pintu', 'Send me their number, I’ll check inside and tell them.'], ['Rupa', '…okay.']]},
 );
 Object.assign(Answers, {
-  'Wait — you changed my views file yesterday na? It was already saving fine before. Next time leave my part as it is, I know which column goes where.': [
-    ['I just cleaned up the duplicate queries.', ['', 'No no, I understand bro… it’s just I wrote that whole block myself, felt nice seeing it work. Next time tell me first okay?']],
-    ['Hard to maintain like that.', ['', 'Arre once it works properly why keep opening it again? Let it sit cleanly.']],
+  'Hey bro, everything fine na? Did you eat?': [
+    ['Yes, I ate.', ['', 'Good, good. What was there?']],
+    ['Not yet.', ['', 'Arre, eat first! Work will not run away.']],
   ],
-  'My mail wasn’t going out from the portal yesterday, so I made one fresh Gmail and switched it there. Old inbox must have been full maybe.': [
-    ['You should have told me — it was a server bug.', ['', 'Oh… really? I thought maybe my account only got full, didn’t want to bother you over small mail thing.']],
-    ['Wait, you changed the production email ID?!', ['', 'Just temporary bro! At least the message went out once, right?']],
+  'Hi hi. You okay? Anything needed, just tell me.': [
+    ['I’m okay. You?', ['', 'First class, bro.']],
+    ['One tea.', ['', 'One tea, coming. No wait, you also come.']],
   ],
-  'I put the mail password right inside settings only — relax, it’s an auto-generated one, nobody is guessing random letters like that.': [
-    ['That’s going straight onto the git server.', ['', 'Arre, our server is private only na? Then nobody else can see the code anyway.']],
-    ['Still shouldn’t sit in the source file.', ['', 'Okay okay, show me where to keep it later. I only left it there so I don’t lose it.']],
+  'Hello bro. Good you came. Going anywhere now? Tell me, I will come too.': [
+    ['Only to my desk.', ['', 'Okay, I’ll come till there.']],
+    ['For a walk.', ['', 'Chalo, I’m ready. One minute, my shoe.']],
   ],
-  'Someone called saying their login code wasn’t coming, so I checked the table and read it out to them. They were surprised how fast I found it.': [
-    ['We shouldn’t be able to read OTPs like that.', ['', 'Arre, I only checked once so they didn’t get stuck outside. It sits right there neatly anyway.']],
-    ['They’re stored plain in the table?', ['', 'Yes bro, otherwise how to help when SMS is slow? Two seconds and sorted.']],
+  'Hey, all good? You look little quiet today.': [
+    ['Just sleepy.', ['', 'Then tea, bro. There’s no other medicine.']],
+    ['I’m thinking.', ['', 'Think, think. I won’t disturb.']],
   ],
-  'Still spending whole afternoon moving that button two pixels left? Just pick a bold colour like a college poster and finish na.': [
-    ['UX engineering isn’t just poster making, Pintu.', ['', 'Acha acha, maybe you see small details I miss. For me if button clicks properly, job done.']],
-    ['Try using the page with a keyboard sometime.', ['', 'Keyboard? People have mouse right in front of them, bro.']],
+  'Oh nice, you are here. I was just checking on you only.': [
+    ['I’m always here.', ['', 'That is the problem, bro. Go home on time sometimes.']],
+    ['Did something happen?', ['', 'No no, nothing. Something has to happen?']],
   ],
-  'In PHP I just put the query right where I need it and page opens immediately. Why Django needs five separate folders for one form?': [
-    ['Structure keeps it clean when the app grows.', ['', 'Maybe… still feels like opening five cupboards just to take one cup.']],
-    ['Just stick to one neat view per feature.', ['', 'Yes! That’s how I write it only. Keep it simple.']],
+  'Was checking if canteen samosas came out fresh. Should I pick two?': [
+    ['Yes, two.', ['', 'Two for you, or one one for both?']],
+    ['No, I’m full.', ['', 'Okay. Then both are mine.']],
   ],
-  'Bro, how you sit in front of that black screen all day? My eyes start watering in five minutes. Bright white editor looks so much cleaner, like paper.': [
+  'Next time we take lunch together okay? Going down alone feels boring.': [
+    ['Sure, tomorrow.', ['', 'Done! One o’clock. Don’t forget, bro.']],
+    ['You’re always on a call then.', ['', 'Two minutes only it takes, bro…']],
+  ],
+  'Just stretching my legs a little, staring at the screen too long gives headache. Want tea?': [
+    ['Yes.', ['', 'Come, I’ll pay. Last time also I paid, but it’s okay.']],
+    ['Later.', ['', 'Okay. I’ll ask again in ten minutes.']],
+  ],
+  'Bro, on the server something called 303 is running. You started it?': [
+    ['Not me.', ['', 'Then who? See the time, it started at 3:03.']],
+    ['Switch it off.', ['', 'I did, bro. Two times.']],
+  ],
+  'Everybody is saying UX, UX. Half an hour I sit and one nice poster is ready. Same thing only na?': [
+    ['Don’t let Mampi hear that.', ['', 'No no, I’m telling only you.']],
+    ['It’s not the same thing.', ['', 'Accha. Then explain me one day, with drawing.']],
+  ],
+  'Bro, don’t give our code to anybody outside, okay? We worked so hard on it.': [
+    ['Others can help us with it.', ['', 'Or they’ll put their own name on it, bro.']],
+    ['Okay, I won’t.', ['', 'Good. You I trust.']],
+  ],
+  'I drew the full map on paper first, all the short ways. After that, typing is easy.': [
+    ['Can I see it?', ['', 'Yes bro, see. This one is the gate, this one is our room.']],
+    ['Why not on the computer?', ['', 'Computer is for typing na. Thinking I do on paper.']],
+  ],
+  'Bro, I made a zip of the full folder and kept it on desktop, with today’s date. Much safer than git.': [
+    ['And if the laptop dies?', ['', 'I made two, bro. One is in my pen drive.']],
+    ['How many zips are there now?', ['', 'Don’t ask. I can’t see my desktop any more.']],
+  ],
+  'I’m typing it from my notebook only. Once it runs, I’ll close this laptop.': [
+    ['How much is left?', ['', 'Two pages. My handwriting is bad, so take it as three.']],
+    ['Want me to check it?', ['', 'First let it run once, bro. Then you see.']],
+  ],
+  'Bro, you changed something in my file yesterday na? It was working before also. Next time call me, I’ll do it.': [
+    ['I only cleaned it a little.', ['', 'No no, it’s okay bro. I wrote that full thing myself, so I felt little bad. Next time tell me first, okay?']],
+    ['It was very hard to read.', ['', 'Arre, if it’s working, why to open it again? Let it be.']],
+  ],
+  'From our website mails were not going yesterday. So I made one new Gmail and put that. Maybe the old one got full.': [
+    ['It was a bug. You should have told me.', ['', 'Oh… really? I thought only mine got full. I didn’t want to disturb you for one mail.']],
+    ['You changed the office email?!', ['', 'Only for now bro! But the mail went na?']],
+  ],
+  'I wrote the mail password inside the code only. Relax, it’s a very long one, nobody can guess it.': [
+    ['Everybody can see the code, Pintu.', ['', 'Arre, it’s on our own server na? Who will come there?']],
+    ['Don’t keep it there.', ['', 'Okay okay, then show me where to keep it. I put it there so I don’t lose it.']],
+  ],
+  'One person called, the login code was not coming on phone. So I saw it in our table and told them. They were so happy.': [
+    ['You can see their codes, Pintu?!', ['', 'Yes, it’s written there only. I saw just once, so they don’t stay stuck.']],
+    ['That’s not safe.', ['', 'But the SMS was not coming bro, what else to do? Two seconds, finished.']],
+  ],
+  'Full afternoon you’re moving that one button? Put one nice bright colour and finish na.': [
+    ['People have to find it easily.', ['', 'Accha accha. You see small small things I can’t see. For me, if it’s working, it’s done.']],
+    ['Try using it once without the mouse.', ['', 'Without mouse? Then how will I click, bro?']],
+  ],
+  'Bro, why Django needs five files for one small form? In PHP one page, everything is there only.': [
+    ['Later, when it’s big, you’ll find things easily.', ['', 'Maybe… now I’m searching only, bro.']],
+    ['You’ll get used to it.', ['', 'That’s what you said about git also.']],
+  ],
+  'Bro, how you sit in front of that black screen all day? My eyes start watering in five minutes. White is better na, like paper.': [
     ['Dark mode is easier on the eyes at night.', ['', 'At night maybe… daytime I need it white like my notebook, otherwise I lose track of lines.']],
     ['Fair enough, stick to light mode.', ['', 'Finally somebody doesn’t laugh at my white screen.']],
   ],
-  'Hey, I worked out the whole fee flow in my notebook yesterday afternoon. Four pages only, neat boxes. Want to see before typing?': [
-    ['Sure, let’s check it.', ['', 'Nice! Pen and paper never throws red errors at you.']],
-    ['Send me a summary instead.', ['', 'I’ll just click a photo of the pages and send.']],
+  'Hey, for the fees page I wrote everything in my notebook yesterday. Four pages only. You want to see before I type?': [
+    ['Sure, show me.', ['', 'Nice! In the notebook nothing comes in red.']],
+    ['Send me a photo.', ['', 'Okay. I’ll click all four pages and send.']],
   ],
-  'I pulled the folder, then some CONFLICT text came in red. Not sure which line to keep.': [
-    ['Did you try pulling first?', ['', 'Yes bro, pulling only brought those arrows! Let me leave it open, you look once.']],
-    ['Don’t delete the block without checking.', ['', 'Promise, last time I learned my lesson.']],
+  'Bro, your code and my code both are showing in one file. Which one I should keep?': [
+    ['Don’t delete anything, I’m coming.', ['', 'Okay, I’m not touching. Come fast.']],
+    ['Both. I’ll show you.', ['', 'Both?! Okay, you do it. I’ll sit beside and see.']],
   ],
-  'Hey bro, this git and docker thing is not clicking properly. Can you help me out once?': [
-    ['Try git pull first, then commit and push.', ['', 'Okay wait, let me try…'], .6, ['', 'Still showing red text, bro. All these black-window commands feel so unnecessary — zip folder was easier.'], {r: [
-      ['Let me check your terminal.', ['', 'Thank you bro! I don’t know why yours works every single time.']],
-      ['Did you run git add before commit?', ['', 'Oh… maybe I skipped that line. Let me check again.']],
+  'Hey bro, this git thing I’m not understanding at all. You’ll show me once?': [
+    ['First git pull, then commit and push.', ['', 'Okay wait, let me try…'], .6, ['', 'Still red, bro. Sending a zip was so easy.'], {r: [
+      ['Show me your screen.', ['', 'Thank you bro! When you do it, it works every time.']],
+      ['You did git add before that?', ['', 'Oh… that one I missed maybe. Wait, I’ll try again.']],
     ]}],
-    ['Just zip the folder and send it.', ['', 'Arre thank you yaar! Sending right now. One day I will learn properly.']],
+    ['Leave it, send me the zip.', ['', 'Arre thank you yaar! Sending now. One day I’ll learn it properly.']],
   ],
   'Bro, earlier when I opened that routing file, two blocks of code were showing with arrows. I cleaned out the extra lines I did not recognize and saved… wait, was that your code?': [
     ['Yes. That was my fix from yesterday.', ['', 'Arre sorry bro! I saw lines I didn’t remember writing, so I thought some duplicate came.']],
@@ -232,21 +288,21 @@ Object.assign(Answers, {
     ['Your “five minutes” becomes half an hour.', ['', 'No no, today quick call only. Please wait na, don’t go alone.']],
     ['I’ll eat first if it’s long.', ['', 'Arre no yaar, wait na. I will finish fast and come.']],
   ],
-  'I worked out the turn penalty formula on paper, looks clean. If we put that in the app, can you wire up the API side?': [
-    ['Sure, leave the notebook on my desk.', ['', 'Nice! I will explain it step by step whenever you are free.']],
-    ['Let’s test it together.', ['', 'Sounds good bro. I will write out the numbers cleanly for you.']],
+  'Bro, our app is giving too many turns na? I found one way to fix it, it’s in my notebook. You’ll put it in the app?': [
+    ['Sure, leave the notebook on my desk.', ['', 'Nice! When you’re free I’ll explain, step by step.']],
+    ['Let’s test it together.', ['', 'Done bro. You walk, I’ll count the turns.']],
   ],
-  'Bro, I got cream biscuits from outside. Take two na, don’t say no.': [
+  'Bro, I got samosa from outside, still hot. Take one na, don’t say no.': [
     ['Thanks, Pintu.', ['', 'Anytime bro!']],
-    ['Maybe after tea.', ['', 'I will keep two aside on your corner then.']],
+    ['Maybe after tea.', ['', 'I’ll keep one for you then. Don’t tell the others.']],
   ],
   'I typed git status like you showed, now twenty files are showing red. Did I break something?': [
     ['No, those are just untracked or modified.', ['', 'Oh thank god. Seeing all that red scared me for a second.']],
     ['Come, let’s check together.', ['', 'Yes please, pulling my chair over.']],
   ],
-  'Hey, come this side once? This terminal is still not accepting my push.': [
-    ['What error does it show?', ['', 'Something about “rejected, non-fast-forward”. Very confusing word.']],
-    ['Coming in a minute.', ['', 'Okay waiting here only.']],
+  'Hey, come this side once? It’s not taking my code. Again red.': [
+    ['What does it say?', ['', 'It says “rejected”. What did I do to it, bro?']],
+    ['Coming in a minute.', ['', 'Okay, I’m waiting here only.']],
   ],
   'Nothing much, just scrolling on phone here. Sitting alone on that side gets quiet.': [
     ['Fair enough, just keep volume low.', ['', 'Yes yes, silent only.']],

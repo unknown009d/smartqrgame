@@ -30,6 +30,18 @@ const Sky = {
       || (typeof Dawn !== 'undefined' && Dawn.on)
       || this.shown() < 300;
   },
+  /** What the power cut does to the light. [cut]: how far the lamps are gone, [hand]: the phone's light. The haunted hours have a darkness of their own (haunt.js) and take over from here. */
+  cut: 0, hand: 0, gone_: null,
+  power(dt, hand) {
+    const off = Own.on && !(typeof Endings !== 'undefined' && Endings.on && Endings.id !== 'willing') && this.powerOff(), calm = Haunt.calm;
+    if (this.gone_ === null) this.cut = +off; // whoever comes in later finds it dark already
+    else if (this.gone_ !== off && off && !Haunt.on && !App.quietly) Night.click?.();
+    if (this.gone_ !== off) { this.gone_ = off; this.fell = 0; } this.fell = (this.fell || 0) + dt;
+    const k = this.fell, to = !off ? 0 : calm ? sm(k / 1.2) : k < .07 || k > .16 && k < .24 ? .55 : k < .5 ? .85 : 1; // the lamps catch once more, then they're gone
+    this.cut = off ? max(to, this.cut > .99 ? 1 : 0) : max(0, this.cut - dt / (calm ? 1.2 : .4)); this.hand += ((off ? hand : 0) - this.hand) * min(1, dt * 8);
+  },
+  /** Dark because the power is gone, and nothing else. */
+  get dark() { return this.cut > .5 && !Haunt.on; },
   choose(p, quick, save = true) { const at = this.shown(), now = performance.now(); this.pick = p; this.from = at; this.since = quick || matchMedia('(prefers-reduced-motion:reduce)').matches ? -1e9 : now; this.keptAt = -1e9; this.began = this.pickAt = now; if (save && /^(now|morning|noon|evening|night|midnight)$/.test(p)) try { const v = p === 'midnight' ? 'now' : p; localStorage.setItem('time-of-day', v); if (v === 'now') localStorage.removeItem('time-of-day-at'); else localStorage.setItem('time-of-day-at', String(Date.now())); } catch {} },
   /** Height of the sun and where it stands (from north, clockwise), in degrees, at a minute of today by the campus's clock. */
   sun(m) {
@@ -69,3 +81,9 @@ const Sky = {
 };
 { let p = null, at = 0; try { p = localStorage.getItem('time-of-day'); at = +localStorage.getItem('time-of-day-at') || 0; if (p && !/^(now|morning|noon|evening|night)$/.test(p)) { localStorage.removeItem('time-of-day'); localStorage.removeItem('time-of-day-at'); p = null; at = 0; } } catch {} const q = new URLSearchParams(location.search).get('time'); if (q && /^(now|morning|noon|evening|night|midnight|\d{1,2}:\d\d)$/.test(q)) { Sky.pick = q; Sky.pickAt = Sky.began = performance.now(); } else if (p) { Sky.pick = p; Sky.began = performance.now(); Sky.pickAt = p !== 'now' && at > 0 ? Sky.began - max(0, Date.now() - at) : Sky.began; } }
 if (location.protocol !== 'file:') { Sky.set(); document.addEventListener('visibilitychange', () => { if (!document.hidden) Sky.set(); }); }
+/** The night the chair is filled: always the one after today. Whatever is written or said about it, and about the years before, takes its dates from here. */
+const Eve = (() => {
+  const a = Sky.today(), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1), two = n => String(n).padStart(2, '0'), M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), m = M[a.getMonth()], md = `${two(a.getMonth() + 1)}-${two(a.getDate())}`;
+  return {eve: nth(a.getDate()), day: nth(b.getDate()), eveLong: `${a.getDate()} ${m}`, eveShort: `${a.getDate()} ${m.slice(0, 3)}`, month: m, dayMonth: M[b.getMonth()], md, iso: `${a.getFullYear()}-${md}`, file: `${two(b.getDate())}/${two(b.getMonth() + 1)}/${b.getFullYear()}`, weekday: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][b.getDay()]};
+})();

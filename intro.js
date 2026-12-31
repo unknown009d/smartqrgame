@@ -191,7 +191,7 @@ const Intro = {
     const loadShot = shot => {
       if (!shot || this.dismissed) { img.remove(); finishImg(false); return; }
       this.setBar(0.36, 550);
-      let settled = false;
+      let settled = false, again = false;
       const onOk = () => {
         if (settled) return;
         settled = true;
@@ -205,7 +205,8 @@ const Intro = {
       img.onerror = () => {
         console.warn('[Intro] failed to load:', shot);
         // If loading-images/ failed for any reason, try the local fallback once
-        if (shot.startsWith('loading-images/') && this.SHOTS.length) {
+        if (!again && shot.startsWith('loading-images/') && this.SHOTS.length) {
+          again = true;
           const fb = this.pickNoRepeat(this.SHOTS, 'lastLoadShot');
           if (fb && fb !== shot) { img.src = fb; return; }
         }
@@ -299,6 +300,9 @@ const Intro = {
       }
     }, hold + 120);
   },
+
+  /** Away with it at once: there is nothing to go into. */
+  quit() { if (this.on || this.el) { this.onEnter = null; this.dismiss(false); if (this.el) this.el.style.display = 'none'; } },
 
   dismiss(enterDirect, fromClick = false) {
     if (this.dismissed || !this.el) return;

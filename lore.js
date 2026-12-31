@@ -6,7 +6,7 @@ const Lore = {
   MINE: 'arrow', SEATS: {arrow: [-8.08, 3.18], poster: [-8.08, 5.8]}, get SEAT() { return Object.values(this.SEATS); }, get mine() { return this.SEATS[this.MINE]; },
   papers: null, reading: null, read: new Set(), tex: new Map(), visits: 0, VISITS: 4, note: 0, noteWritten: true, noteSeen: false,
   NOTE_WHO: '',
-  NOTE_DAY: 'Office gave me this white cane today. Said if I’m building SmartQrNav, I should walk like a blind person does.\n\nMakes sense, I suppose. Except nobody else on the team got one. Pintu just laughed when I asked.\n\nAnd when I took it from the Boss’s assistant, she didn’t say it was for testing.\nShe said, “Keep it close. You’ll get used to it faster than you think.”',
+  NOTE_DAY: 'Office gave me this white cane today. They said, if I’m making SmartQrNav, I should walk like a blind person once.\n\nOkay, makes sense. But nobody else in the team got one. I asked Pintu, he just laughed.\n\nThe Boss’s assistant gave it to me. She didn’t say it’s for testing.\nShe said, “Keep it close. You’ll get used to it faster than you think.”',
   NOTE_NIGHT_ADD: '\n\n~~Keep it close.~~\nYou’ll need it in the morning.',
   /** The notepad on the side desk right next to the player's chair in Startup Incubation Centre. */
   deskSpot() {
@@ -52,12 +52,12 @@ const Lore = {
   tick(dt, w) {
     if (!this.papers) { if (this.t_ === undefined) this.t_ = 0; if ((this.t_ += dt) > 1.5 && Trap.house !== null && Trap.house && Trap.ready()) this.scatter(); return; } this.w = w;
     if (typeof Endings !== 'undefined' && Endings.isPintuTaken() && w.f === 2 && !this.pintuChair && !Folk.now) { const q = Photos.place().at(-1); if (q && w.v < q.v && hypot(q.x - w.x, q.v - w.v) < 2.7 && abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) < .5) { this.pintuChair = true; Endings.markRegretSeen(); Folk.say(['', 'That was supposed to be my chair.']); } }
-    if (Folk.awake && w.f === 2 && !this.chair && !Folk.now) { const q = Photos.place().at(-1); if (q && w.v < q.v && hypot(q.x - w.x, q.v - w.v) < 2.7 && abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) < .5) { this.chair = true; Folk.know.add('chair'); Folk.say(['', 'One chair is empty.'], 1.4, ['', 'They’re all looking at it.']); } }
+    if (Folk.awake && w.f === 2 && !this.chair && !Folk.now && !(typeof Endings !== 'undefined' && Endings.isPintuTaken())) { const q = Photos.place().at(-1); if (q && w.v < q.v && hypot(q.x - w.x, q.v - w.v) < 2.7 && abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) < .5) { this.chair = true; Folk.know.add('chair'); Folk.say(['', 'One chair is empty.'], 1.4, ['', 'They’re all looking at it.']); } }
     if (this.note > 0 && (this.note -= dt) <= 0) Desk.ping('XIELIT Official Group', 'when is the ritual?');
   },
   offers(w, try_) {
     if (Own.place?.ride || (typeof Endings !== 'undefined' && Endings.on)) return;
-    const [x, v] = this.mine, y = w.y; if (!w.f && !Sky.powerOff()) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
+    const [x, v] = this.mine, y = w.y; if (!w.f && Desk.runs(false)) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
     if (!w.f) { const d = this.deskSpot(); if (d) { if (!this.noteHeld()) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(false)}); else if (Bag.held === 'note') try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Put note back', do: () => this.putNote()}); } }
     if (w.f === 1 && !Bag.has('coffee')) try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { if (Bag.takeCoffee) Bag.takeCoffee('paper', {fromBoss: false}); else Bag.take('coffee'); if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot. Now down to Tuli, before it isn’t.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});
     if (!w.f) for (const o of Own.L.objects) if (o.m === 'shutter' && !o.o?.open && o.o?.locked && !o.f) {

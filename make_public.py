@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUT = {"editor.js", "import.js", "chant.js", "npc-styles.js"}
+OUT = {"editor.js", "import.js", "chant.js", "npc-styles.js", "dev-test.js"}
 MARK = ".made-by-make_public"
 
 # File, what stands there, what stands there online. Each must be found exactly once, or nothing is written.

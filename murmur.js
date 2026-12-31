@@ -1,7 +1,7 @@
 'use strict';
 // How people talk here: a soft mumble, as if somebody spoke quietly in the next room, for as long as their line stands there. It is real flowing
 // talk in no language at all (mumble.js), muffled until only its melody is left; everybody keeps their own voice. What they say is only ever in the
-// subtitle. The whispering stays with the blind walk at night. Thoughts and the player's own lines make no sound. (Q only silences the app on the phone.)
+// subtitle. The whispering stays with the blind walk at night. Thoughts and the player's own lines make no sound. (Q silences everything, see mute in phone.js.)
 const Murmur = {
   last: null, SOFT: 1500, GAIN: .36, bufs: [], used: [], asked: false,
   /** Fetched once somebody is about, and unpacked small: nothing above the muffling is needed. */
@@ -17,7 +17,8 @@ const Murmur = {
     const hit = T.with?.g.find(q => q.name === name || q.id === name)
       || (name === 'Teacher' || /voice$/.test(name) ? T.classes?.find(k => k.in)?.t : null)
       || (name === 'Hostel guard' && Hostel.scene ? {x: Hostel.scene.at[0], v: Hostel.scene.at[1]} : name === 'Man on the road' ? {x: Loop.near(w)[1], v: Loop.near(w)[2]} : name === 'Driver' && Bus.s ? Bus.where(Bus.s.at) : null);
-    if (hit) return hit;
+    if (hit) return hit; if (name === 'Pintu' && Pal.s) return Pal.s; // at night (pintu.js)
+    const cast = typeof Endings !== 'undefined' && Endings.on && Endings.actors?.find(q => q.show && (q.id === name || ({'Man in yellow': ['lead'], Guard: ['guard'], Pintu: ['pintu', 'safePintu']}[name] || []).includes(q.id))); if (cast) return cast;
     const pool = [...(T.all || []), ...(typeof Badminton !== 'undefined' ? [...(Badminton.cast || []), ...(Badminton.vcast || [])] : [])]
       .filter(q => (q.id === name || q.name === name) && !q.off && (q.f ?? 0) === w.f && hypot(q.x - w.x, q.v - w.v) < 30)
       .sort((a, b) => hypot(a.x - w.x, a.v - w.v) - hypot(b.x - w.x, b.v - w.v));

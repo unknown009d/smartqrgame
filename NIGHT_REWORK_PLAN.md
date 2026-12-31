@@ -49,7 +49,7 @@
 - [x] ~~Keep **only the player's own desk monitor ON** at night (`level.js?v=1877` — `devOff = -1` for the closest ground-floor `computer` to `Lore.mine`; every other device stays off) so players naturally spot they can sit down there.~~
 - [ ] Replace the rushed `220 s` / `0.19` rate with a steady slow-dread rate so `02:50 AM (170) → 04:00 AM (240)` takes **~18–20 real minutes max**:
   - Target: `70 game min ÷ 1200 real sec` ≈ **`0.0583` game min/sec** (about 1 game min every ~17 s).
-  - Keep `Time: Now` (`realClock`) running 1:1 untouched.
+  - ~~Keep `Time: Now` (`realClock`) running 1:1 untouched.~~ Changed by the owner on 2026-12-31: the night always runs at this pace, `realClock` is gone.
   - Keep desk-work slight acceleration only when actively on the PC (`Desk.on`).
 - [ ] Test mentally / via Node math:
   - `02:50 → 03:03 (bell)`: ~`3 min 43 s` of quiet buildup before the bell.
@@ -70,26 +70,28 @@
 - [ ] Short-circuit `Desk.ping(...)` (or suppress toast/prompt text) whenever `typeof Endings !== 'undefined' && Endings.isPintuTaken()` and no phone is equipped (`document.body.classList.contains('pintu-taken')`), so the player never gets told to open a phone they don't have.
 
 ### Step 5 — Stop Accidental Pintu Ambushes + Ghost-Stays-Away Rule (`simulator/trap.js`, `simulator/haunt.js`)
-- [ ] **Do NOT spawn `pintuIn`** while `Den.locked` (trapped inside store room), `Trap.hide`, or `Haunt.frozen` — pause/defer the check cleanly instead of punishing a locked-in player.
-- [ ] **Do NOT auto-trigger `pintuSnatch` at `3.8 m`** or auto-trigger **`pintu` at `75 s`** unconditionally!
-- [ ] **Two people keep her away:** While `Trap.pintuIn` is active and the player is near/finding Pintu (say same floor & `< 14 m`, or actively talking/walking with him), suppress random `Haunt.her` appearances/chases (`Haunt.next = max(Haunt.next, 8); Haunt.chase = false;`) so she never stands right beside him ignoring him.
+- [x] **Do NOT spawn `pintuIn`** while `Den.locked` (trapped inside store room), `Trap.hide`, or `Haunt.frozen` — pause/defer the check cleanly instead of punishing a locked-in player.
+- [x] **Do NOT auto-trigger `pintuSnatch` at `3.8 m`** or auto-trigger **`pintu` at `75 s`** unconditionally!
+- [x] **Two people keep her away:** While `Trap.pintuIn` is active and the player is near/finding Pintu (say same floor & `< 14 m`, or actively talking/walking with him), suppress random `Haunt.her` appearances/chases (`Haunt.next = max(Haunt.next, 8); Haunt.chase = false;`) so she never stands right beside him ignoring him.
 
 ### Step 6 — Interactive Pintu Warning & Store-Room Rescue Beat (`simulator/trap.js`, `simulator/endings.js`, `simulator/pc.js`)
-- [ ] **Phone reply (when phone is alive at `03:24 AM` text):** Add a real Xhatsapp reply choice on Pintu's `"guard said light is on. coming inside to check"` text:
+- [x] **Phone reply (when phone is alive at `03:24 AM` text):** Add a real Xhatsapp reply choice on Pintu's `"guard said light is on. coming inside to check"` text:
   - ***"Don't come in! Go back home!"*** → Pintu stays outside safe; player keeps going for **`Last Day`** or **`4:00 AM Shift Change`**.
   - ***"I'm inside, help" / No reply** → Pintu enters later.
-- [ ] **In-person interaction when Pintu enters the lobby (`Space` prompt on `pintuIn`):**
+- [x] **In-person interaction when Pintu enters the lobby (`Space` prompt on `pintuIn`):**
   - Give a real prompt to **Warn Pintu** (no instant `pintuSnatch` jump!).
   - When warned about the spirit/danger: **Pintu believes you and starts walking toward the entrance/exit.**
   - **Store-Room Rescue sequence (planned beat):**
     1. A loud scream/bang echoes as Pintu nears the lobby doors — lights snap out.
     2. She pulls/drags Pintu toward the store room (scripted horror moment — clear sightline, never silent/awkward side-by-side).
     3. Player gets a tense rescue objective (break/open the store room door or flash phone to drive her off) and **frees Pintu** so he escapes safely (or fails/leaves him → `pintu` sacrifice ending).
-- [ ] **If player IS locked in the store room (`Den.locked`) when Pintu is searching:** Either defer spawning until free, or let Pintu hear banging and give you a shout prompt (*"Run! Don't stay in here!"*) so you still have agency.
+- [x] **If player IS locked in the store room (`Den.locked`) when Pintu is searching:** Either defer spawning until free, or let Pintu hear banging and give you a shout prompt (*"Run! Don't stay in here!"*) so you still have agency.
+
+> Built 2026-12-31 in `simulator/pintu.js` (`Pal`). The old `pintuSnatch` cutscene is gone; the drag happens in the running game.
 
 ### Step 7 — Dynamic `today + 1` Date Everywhere (`answers.js`, `talk.js`, `more.js`, `backend.js`, `desktop.js`, `xocial.js`, `HANDOVER.md`)
-- [ ] Add one tiny shared helper (e.g. `Sky.eveLabel()` / `Sky.lastDayLabel()` returning today's day+month and tomorrow's day+month dynamically, e.g. `"31st"` / `"31 Dec"`).
-- [ ] Replace hardcoded `27 December`, `28 December`, `27th`, `28th` references across dialogue, papers, desktop files, `backend.js` container status, and `xocial.js` (keeping "last year" posts dynamically anchored to `today` of last year).
+- [x] Add one tiny shared helper (e.g. `Sky.eveLabel()` / `Sky.lastDayLabel()` returning today's day+month and tomorrow's day+month dynamically, e.g. `"31st"` / `"31 Dec"`).
+- [x] Replace hardcoded `27 December`, `28 December`, `27th`, `28th` references across dialogue, papers, desktop files, `backend.js` container status, and `xocial.js` (keeping "last year" posts dynamically anchored to `today` of last year).
 
 ---
 

@@ -367,8 +367,8 @@ const Coffee = {
   placeCup(id) {
     if (!this.CUPS[id] || this.brewT > 0 || this.steamT > 0) return;
     if (this.trayCup === id && !this.brewed) { this.trayCup = ''; return; }
+    if (this.brewed && this.trayCup && this.trayCup !== id) { this.say('Already poured.'); return; } // the full one has to go first
     this.trayCup = id;
-    if (this.brewed && !this.frothed) { /* keep brewed state only when grabbing */ }
     this.tone(540, 680, .07, .045, 'sine');
   },
   pullShot() {
@@ -1025,7 +1025,7 @@ const Coffee = {
               ? pick([`who left their empty ${cup.drink} cup on my table??`, 'my desk is not a dustbin. whose empty cup is this'])
               : pick(['who drank half of this and kept their cup on my table??', `seriously who drank half a ${cup.drink} and dumped the cup on my desk`]);
             Desk.pushGroup?.(cup.name, msg);
-            const others = ['Joy', 'Mampi', 'Pintu', 'Dipu'].filter(n => n !== cup.npcId);
+            const others = ['Joy', 'Mampi', 'Pintu', 'Dipu'].filter(n => n !== cup.npcId && !(n === 'Pintu' && typeof Endings !== 'undefined' && Endings.isPintuTaken()));
             const who = pick(others);
             this.pendingMsgs.push({t: 4.5, kind: 'group', from: who, text: pick(['wasn’t me', 'classic', 'check who just came from the pantry'])});
           } else {

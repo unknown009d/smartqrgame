@@ -15,7 +15,7 @@ const Backend = {
     {name: 'smartqrnav-db', id: '8b2c7d41e903', image: 'postgres:16-alpine', cmd: 'docker-entrypoint.sh postgres', up: true, status: 'Up 14 days (healthy)', ports: '5432/tcp', cpu: '1.1%', mem: '92MiB / 2GiB'},
     {name: 'gitea', id: '5a71e03c9f12', image: 'gitea/gitea:1.22', cmd: '/usr/bin/entrypoint', up: true, status: 'Up 14 days (healthy)', ports: '0.0.0.0:3000->3000/tcp, 2222->22/tcp', cpu: '0.8%', mem: '114MiB / 2GiB'},
     {name: 'nginx-proxy', id: '2d90b6a14c55', image: 'nginx:1.27-alpine', cmd: 'nginx -g daemon off;', up: true, status: 'Up 14 days', ports: '80/tcp, 443/tcp', cpu: '0.2%', mem: '18MiB / 2GiB'},
-    {name: '303', id: '030303030303', image: '<none>', cmd: '/bin/wait --seat=10', up: true, status: 'Up since 27 Dec 2016', ports: '0.0.0.0:303->303/tcp', cpu: '0.0%', mem: '3.03MiB / 2GiB', eerie: true},
+    {name: '303', id: '030303030303', image: '<none>', cmd: '/bin/wait --seat=10', up: true, status: `Up since ${Eve.eveShort} 2016`, ports: '0.0.0.0:303->303/tcp', cpu: '0.0%', mem: '3.03MiB / 2GiB', eerie: true},
   ],
   // Natural, humble Pintu thread delivered purely inside Xhatsapp
   STEPS: [
@@ -71,7 +71,7 @@ const Backend = {
     const r = String(ref).toLowerCase();
     return this.containers.find(c => c.name.toLowerCase() === r || c.id.startsWith(r)) || null;
   },
-  prompt() { return this.shell ? `root@${this.shell}:/app#` : 'C:\\Users\\you>'; },
+  prompt() { return this.shell ? `root@${this.shell}:/app#` : typeof Shell !== 'undefined' ? Shell.prompt() : 'C:\\Users\\you>'; },
   attachTerm(put, setPrompt) {
     this.termPut = put;
     this.termPrompt = setPrompt;
@@ -81,6 +81,10 @@ const Backend = {
   emit(t, c = '') { if (this.termPut) this.termPut(t, c); },
   setShell(name) { this.shell = name; this.termPrompt?.(this.prompt()); },
   after(s, f) { this.due.push([this.t + s, f]); },
+  /** What lies at the top of a container of one's own. */
+  rows(b) { return b.hello ? '50x.html  index.html' : [...new Set(Object.keys(b.tree).map(p => p.replace(/\/.*/, '/')))].sort().join('  '); },
+  /** One block of text that is written over as it goes on: [[seconds, text]]. */
+  live(frames, then) { this.busy = true; const e = h_('span'); let s = 0, shown = false; for (const [d, t] of frames) { s += d; this.after(s, () => { e.textContent = t; if (!shown) { shown = true; this.emit(e); } else e.scrollIntoView({block: 'nearest'}); }); } this.after(s + .2, () => { this.busy = false; then?.(); }); },
   slow(lines, then) {
     this.busy = true;
     let s = 0;
@@ -92,6 +96,7 @@ const Backend = {
   startStory() {
     if (this.started || this.finished || (typeof Endings !== 'undefined' && Endings.isPintuTaken())) return;
     this.started = true;
+    if (typeof Dev !== 'undefined') Dev.bug();
     this.begin();
   },
   sendPintu(lines, then) {
@@ -184,15 +189,13 @@ const Backend = {
       ]);
       Xocial.note('Pintu', 'mentioned you', 'xocial/u/Pintu');
     }
-    if (Desk.CODE && typeof Desk.CODE['commits.log'] === 'string') {
-      Desk.CODE['commits.log'] = 'b7e4  fix(route): clamp edge cost >= 1\n' + Desk.CODE['commits.log'];
-    }
+    if (typeof Dev !== 'undefined') Dev.fixed();
     if (typeof Talk !== 'undefined' && Talk.Pintu?.hi) {
       Talk.Pintu.hi.unshift([['', 'Hey bro, containers running smoothly na? Everything fine?']]);
     }
   },
 
-  // ---- Real Terminal Docker & Git CLI ----
+  // ---- Docker in the Terminal (Git is in shell.js) ----
   exec(raw, put, clear, setPrompt) {
     this.termPut = put;
     this.termPrompt = setPrompt;
@@ -211,7 +214,7 @@ const Backend = {
       if (cmd === 'pwd') { put('/app'); return true; }
       if (cmd === 'whoami') { put('root'); return true; }
       if (cmd === 'ls') {
-        put(this.shell === 'smartqrnav-api' ? 'Dockerfile  main.py  route.py  requirements.txt  tests/' : this.shell === 'gitea' ? 'conf/  data/  log/' : 'bin/  etc/  var/');
+        put(c?.box ? this.rows(c.box) : this.shell === 'smartqrnav-api' ? 'Dockerfile  main.py  route.py  requirements.txt  tests/' : this.shell === 'gitea' ? 'conf/  data/  log/' : 'bin/  etc/  var/');
         return true;
       }
       if (cmd === 'ps') {
@@ -241,9 +244,8 @@ const Backend = {
     // Host commands
     if (cmd === 'docker' || cmd === 'docker-compose') {
       const args = cmd === 'docker-compose' ? ['compose', ...tokens.slice(1)] : tokens.slice(1);
-      return this.docker(args, put);
+      const said = this.docker(args, put); if (typeof Dev !== 'undefined') { Dev.dock(); Dev.save(); } return said;
     }
-    if (cmd === 'git') return this.git(tokens.slice(1), put);
     if (cmd === 'logs') { this.logs('smartqrnav-api', put); return true; }
     if (cmd === 'test' || cmd === 'pytest') { this.runTests(put); return true; }
     if (cmd === 'deploy') { this.deploy(put); return true; }
@@ -262,6 +264,7 @@ const Backend = {
   },
   docker(args, put) {
     const sub = (args[0] || '').toLowerCase();
+    if (typeof Dev !== 'undefined' && Dev.docker([sub, ...args.slice(1)], put)) return true;
     if (!sub || sub === 'help' || sub === '--help' || sub === '-h') {
       put([
         'Usage: docker [COMMAND]',
@@ -269,6 +272,9 @@ const Backend = {
         '  logs [-f] <container>      Fetch container logs',
         '  exec -it <container> sh    Open shell inside a container',
         '  exec <container> <cmd>     Run command (e.g. pytest)',
+        '  build -t <name> .          Build an image from a Dockerfile',
+        '  run -d --name <n> <image>  Run it as a container',
+        '  rm [-f] <container>        Remove a container',
         '  compose up -d --build      Rebuild and start stack',
         '  compose ps | logs          Stack status / logs',
         '  stop | start | restart     Control container state',
@@ -286,18 +292,20 @@ const Backend = {
     }
     if (sub === 'images') {
       put([
-        'REPOSITORY       TAG          IMAGE ID       SIZE',
-        `smartqrnav/api   ${this.ver}         c4f91a2e8b10   214MB`,
-        'postgres         16-alpine    8b2c7d41e903   248MB',
-        'gitea/gitea      1.22         5a71e03c9f12   163MB',
-        'nginx            1.27-alpine  2d90b6a14c55   47MB',
-        '<none>           <none>       030303030303   3.03MB',
+        'REPOSITORY          TAG          IMAGE ID       SIZE',
+        `smartqrnav/api      ${this.ver}         c4f91a2e8b10   214MB`,
+        'smartqrnav/mailer   1.4          91c3e07ab5d4   188MB',
+        'postgres            16-alpine    8b2c7d41e903   248MB',
+        'gitea/gitea         1.22         5a71e03c9f12   163MB',
+        'nginx               1.27-alpine  2d90b6a14c55   47MB',
+        '<none>              <none>       030303030303   3.03MB',
+        ...Object.keys(typeof Dev !== 'undefined' ? Dev.images : {}).map(n => { const [a, b = 'latest'] = n.split(':'); return `${a.padEnd(19)} ${b.padEnd(12)} ${sha_(n).slice(0, 12)}   48MB`; }),
       ].join('\n'));
       return true;
     }
     if (sub === 'stats') {
-      const rows = ['CONTAINER ID   NAME             CPU %   MEM USAGE / LIMIT'];
-      for (const c of this.containers) if (c.up) rows.push(`${c.id.padEnd(14)} ${c.name.padEnd(16)} ${c.cpu.padEnd(7)} ${c.mem}`);
+      const rows = ['CONTAINER ID   NAME               CPU %   MEM USAGE / LIMIT'];
+      for (const c of this.containers) if (c.up) rows.push(`${c.id.padEnd(14)} ${c.name.padEnd(18)} ${c.cpu.padEnd(7)} ${c.mem}`);
       put(rows.join('\n'));
       return true;
     }
@@ -309,7 +317,7 @@ const Backend = {
         Name: '/' + c.name,
         Image: c.image,
         State: {Running: c.up, Status: c.status},
-        Created: c.eerie ? '2016-12-27T03:03:00Z' : '2026-12-14T09:10:00Z',
+        Created: c.eerie ? `2016-${Eve.md}T03:03:00Z` : '2026-12-14T09:10:00Z',
         Owner: c.eerie ? null : 'xielit-ngin',
         Ports: c.ports,
       }, null, 2), c.eerie ? 'odd_' : '');
@@ -338,7 +346,7 @@ const Backend = {
       }
       if (/pytest|test/.test(joined)) { this.runTests(put); return true; }
       if (/cat\s+.*route\.py/.test(joined)) { put(this.routeCode()); return true; }
-      if (joined === 'ls') { put(c.name === 'smartqrnav-api' ? 'Dockerfile  main.py  route.py  requirements.txt  tests/' : 'conf/  data/  log/'); return true; }
+      if (joined === 'ls') { put(c.box ? this.rows(c.box) : c.name === 'smartqrnav-api' ? 'Dockerfile  main.py  route.py  requirements.txt  tests/' : 'conf/  data/  log/'); return true; }
       if (joined === 'whoami') { put('root'); return true; }
       if (joined === 'env') { put(c.name === 'smartqrnav-api' ? `ROUTES_VERSION=${this.ver}\nDB_HOST=smartqrnav-db\nPORT=8000` : 'PATH=/usr/local/bin:/usr/bin:/bin'); return true; }
       put(`exec ${c.name}: ${rest.join(' ')} (exit 0)`);
@@ -351,14 +359,14 @@ const Backend = {
     if (sub === 'start') {
       const c = this.find(args[1]);
       if (!c) { put(`Error response from daemon: No such container: ${args[1] || ''}`, 'bad_'); return true; }
-      c.up = true; c.status = c.eerie ? 'Up since 27 Dec 2016' : 'Up less than a second (healthy)';
+      c.up = true; c.status = c.eerie ? `Up since ${Eve.eveShort} 2016` : 'Up less than a second (healthy)';
       put(c.eerie ? '303 started. You probably shouldn’t have done that.' : c.name, c.eerie ? 'odd_' : 'good_');
       return true;
     }
     if (sub === 'restart') {
       const c = this.find(args[1]);
       if (!c) { put(`Error response from daemon: No such container: ${args[1] || ''}`, 'bad_'); return true; }
-      c.up = true; c.status = c.eerie ? 'Up since 27 Dec 2016' : 'Up 1 second (healthy)';
+      c.up = true; c.status = c.eerie ? `Up since ${Eve.eveShort} 2016` : 'Up 1 second (healthy)';
       put(c.eerie ? '303 restarted. Still no owner.' : `Restarted ${c.name}`, c.eerie ? 'odd_' : 'good_');
       return true;
     }
@@ -385,10 +393,10 @@ const Backend = {
     return true;
   },
   printPs(put, all) {
-    const rows = ['CONTAINER ID   IMAGE                STATUS                    PORTS                               NAMES'];
+    const rows = ['CONTAINER ID   IMAGE                  STATUS                    PORTS                               NAMES'];
     for (const c of this.containers) {
       if (!all && !c.up) continue;
-      rows.push(`${c.id.padEnd(14)} ${c.image.padEnd(20)} ${c.status.padEnd(25)} ${(c.up ? c.ports : '').padEnd(35)} ${c.name}`);
+      rows.push(`${c.id.padEnd(14)} ${c.image.padEnd(22)} ${c.status.padEnd(25)} ${(c.up ? c.ports : '').padEnd(35)} ${c.name}`);
     }
     put(rows.join('\n'));
   },
@@ -421,7 +429,7 @@ const Backend = {
     if (c.name === 'gitea') {
       put([
         '2026/12/28 09:48:11 HTTP POST /user/login 401 (pintu) — invalid credentials',
-        '2026/12/28 10:12:04 GIT  push pintu/smartqrnav main (p001 update)',
+        '2026/12/28 10:12:04 GIT  push pintu/smartqrnav main (90013d7 update)',
         '2026/12/28 03:03:00 GIT  push pintu/smartqrnav main (303c) from 127.0.0.1',
       ].join('\n'));
       return;
@@ -431,7 +439,7 @@ const Backend = {
       return;
     }
     if (c.name === 'smartqrnav-db') {
-      put('2026-12-28 09:00:00 UTC [1] LOG:  database system is ready to accept connections\n2026-12-28 10:40:12 UTC [42] LOG:  graph nodes=184 edges=312 loaded');
+      put(`${Eve.iso} 09:00:00 UTC [1] LOG:  database system is ready to accept connections\n${Eve.iso} 10:40:12 UTC [42] LOG:  graph nodes=184 edges=312 loaded`);
       return;
     }
     put('nginx: 10.0.0.1 - GET /api/health 200\nnginx: git.xielitagt.in -> gitea:3000 (ok)');
@@ -467,7 +475,7 @@ const Backend = {
       this.slow([
         [.3, '[+] Building smartqrnav/api:1.28 …'],
         [.8, '[+] Running 3/4  smartqrnav-db, gitea, nginx-proxy healthy'],
-        [.8, 'Error response from daemon: Bind for 0.0.0.0:303 failed: port is already allocated by container 303 (running since 27 Dec 2016)', 'bad_'],
+        [.8, `Error response from daemon: Bind for 0.0.0.0:303 failed: port is already allocated by container 303 (running since ${Eve.eveShort} 2016)`, 'bad_'],
       ], () => this.did('deploy'));
       return;
     }
@@ -519,29 +527,6 @@ const Backend = {
     if (this.shell === c.name) this.setShell(null);
     put(c.name, 'dim_');
   },
-  git(args, put) {
-    const sub = (args[0] || '').toLowerCase();
-    if (sub === 'status') {
-      put('On branch main\nYour branch is up to date with origin/main (git.xielitagt.in/pintu/smartqrnav).\nnothing to commit, working tree clean');
-    } else if (sub === 'log') {
-      put([
-        '0beafb3aa3  feat(sim): walkable campus prototype and evening routines  (you)',
-        '9d124e8c01  fix(route): restore obstacle checks after merge             (you)',
-        'p0029a1f10  fix merge                                                   (pintu)',
-        '303c000303  check the last picture                                      (03:03)',
-      ].join('\n'));
-    } else if (sub === 'branch') {
-      put('* main\n  math-draft\n  archive/2025');
-    } else if (sub === 'pull') {
-      put('Already up to date.');
-    } else if (sub === 'push') {
-      put('Everything up-to-date');
-    } else {
-      put('git: try status, log, branch, pull, push (remote: git.xielitagt.in/pintu/smartqrnav)');
-    }
-    return true;
-  },
-
   /** Called every frame (Desk.frame). */
   tick(dt) {
     this.t += dt;

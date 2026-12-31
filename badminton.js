@@ -1084,6 +1084,7 @@ const Badminton = {
   speakScore(pl, reason, loserSide, w) {
     const [us, them] = pl.score;
     const call = us === them ? `${us} all.` : us > them ? `${us}–${them}, ours.` : `${them}–${us}, theirs.`;
+    const matchPt = (us === pl.pointTo - 1 || them === pl.pointTo - 1) && us !== them ? ' Match point!' : '';
     const talkers = pl.npcs.filter(p => p.id !== 'Pintu');
     const watcher = pl.watchers.find(p => !p.off && !p.leaving && p.id !== 'Pintu');
 
@@ -1118,7 +1119,6 @@ const Badminton = {
     else if (reason === 'out') prefix = this.pickFresh('out', Talk.badmintonPlay.outBanter) + ' ';
     else if (reason === 'miss' && loserSide === -1 && random() < .65) prefix = this.pickFresh('miss', Talk.badmintonPlay.missBanter) + ' ';
 
-    const matchPt = (us === pl.pointTo - 1 || them === pl.pointTo - 1) && us !== them ? ' Match point!' : '';
     const sayByMe = random() < .35 && !(reason === 'net' && loserSide === 1);
     const speaker = sayByMe ? 'Me' : (this.pick(talkers.length ? talkers : pl.npcs)?.name || 'Student');
     Folk.say([speaker, `${prefix}${call}${matchPt}`]);

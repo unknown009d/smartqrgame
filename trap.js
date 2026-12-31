@@ -42,7 +42,7 @@ const Trap = {
   *search_() {
     const L = Own.L, ys = Own.place.ys, spots = [], hides = []; const signs = L.objects.filter(o => o.t && /plate|wallsign|door/.test(o.m) && !/Agartala$/.test(o.t) && !/^(lift|exit|toilet, stairs)$/i.test(o.t));
     for (const h of this.houses) for (let f = 0; f < h.top; f++) {
-      const R = this.map(f, h); yield; const here = L.objects.filter(o => o.f === f && this.within(h.plan, o.x, o.v)), boxes_ = here.map(o => { const d = recipe(L, o.m), e = d && d.on !== 'ceiling' && !d.walks && made(L, o); return e && {o, d, e, s: scaleOf(o), y: footOf(L, o, ys)}; }).filter(Boolean), boxes = boxes_;
+      const R = this.map(f, h); yield; const here = L.objects.filter(o => o.f === f && this.within(h.plan, ...(o.m === 'stall' ? local(o, 0, 1.1 * scaleOf(o)[2]) /* cubicles may be built out at the back: the side of their door counts */ : [o.x, o.v]))), boxes_ = here.map(o => { const d = recipe(L, o.m), e = d && d.on !== 'ceiling' && !d.walks && made(L, o); return e && {o, d, e, s: scaleOf(o), y: footOf(L, o, ys)}; }).filter(Boolean), boxes = boxes_;
       const place = (x, v) => { const s = signs.filter(q => q.f === f && this.within(h.plan, q.x, q.v)).sort((a, b) => hypot(a.x - x, a.v - v) - hypot(b.x - x, b.v - v))[0]; return s ? s.t.split('\n').at(-1) : ''; };
       let n_ = 0; for (const {o, d, e, s, y} of boxes) { if (!(++n_ % 6)) yield;
         const top = y + e.box[4] * s[1], flat = d.seen === 'Table' && e.box[4] * s[1] < 1 && !/boarddesk|schooldesk/.test(o.m) || /^(lowcupboard|coffeetable|drawers|station|counter)$/.test(o.m);
@@ -52,7 +52,7 @@ const Trap = {
         }
         if (/^(noticeboard|noticecase|extinguisher|goldframe|plaque|certificates|whiteboard)$/.test(o.m) && d.on === 'wall') { const yy = min(1.5, max(1.15, y - R.y + e.box[1])); for (const lx of [e.box[3] * s[0] + .13, e.box[0] * s[0] - .13]) { const p = local(o, lx, .035), at = R.near(...p, .8); if (at && [-.09, 0, .09].every(dx => !Own.place.hit(...local(o, lx + dx, .035), .01, R.y + yy, .1))) { spots.push({h_: h, id: o.id, x: p[0], v: p[1], y: R.y + yy, f, h: o.r * RAD, hang: true, room: place(o.x, o.v), what: o.m}); break; } } }
         if (/^(cupboard|steelcupboard|lockers)$/.test(o.m) && s[1] > .85 && s[0] > .7) { const z = e.box[5] * s[2], at = local(o, 0, z + .62), p = local(o, 0, z + .03), g = R.near(...at, .55) || R.near(...local(o, 0, z + .45), .45), clear = [.5, .7, .88].every(m => !Own.place.hit(...local(o, 0, z + m), .16, R.y)); if (g && clear) hides.push({kind: 'in', o, f, x: p[0], v: p[1], y: /steel|lock/.test(o.m) ? 1.61 : 1.52, h: o.r * RAD, turn: .95, out: g, c: local(o, 0, z)}); }
-        else if (o.m === 'stall') { const at = local(o, 0, 1.25 * s[2]), p = local(o, 0, .34 * s[2]), g = R.near(...at, .65), clear = !Own.place.hit(...local(o, 0, 1.05 * s[2]), .16, R.y); if (g && clear) hides.push({kind: 'stall', o, f, x: p[0], v: p[1], y: 1.46, h: o.r * RAD, turn: .85, out: g, c: local(o, 0, .73 * s[2])}); }
+        else if (o.m === 'stall') { const at = local(o, 0, 1.25 * s[2]), p = local(o, 0, .34 * s[2]), g = R.near(...at, .65), dx = [0, .22, -.22, .34, -.34].find(m => !Own.place.hit(...local(o, m, 1.05 * s[2]), .16, R.y)); if (g && dx !== undefined) hides.push({kind: 'stall', o, f, x: p[0], v: p[1], y: 1.46, h: o.r * RAD, turn: .85, out: g, c: local(o, 0, .73 * s[2]), at: local(o, dx, 1.22 * s[2])}); /* at: where she stops */ }
         else if (/^(table3|readingdesk|table|desk|frontdesk|execdesk)$/.test(o.m) && e.box[4] * s[1] > .68 && s[0] > .8) { const g = R.near(o.x, o.v, 1.35); if (!g) continue; const back = this.own(o, ...g)[1] > 0 ? 1 : -1; if (/desk/.test(o.m) && !/reading/.test(o.m) && (back > 0) === (o.m === 'frontdesk')) continue; const p = local(o, o.m === 'desk' ? -.18 : 0, back * .16 * s[2]); hides.push({kind: 'under', o, f, x: p[0], v: p[1], y: .50, h: atan2(g[0] - p[0], g[1] - p[1]), turn: 1.25, out: g, c: [o.x, o.v]}); }
       }
     }
@@ -266,10 +266,9 @@ const Trap = {
   // ---- The night ----
   begin(w) {
     const cur = Sky.shown();
-    const realClock = Sky.pick === 'now' || /^\d{1,2}:\d\d$/.test(Sky.pick);
     const startClock = cur >= Haunt.START && cur < Haunt.END ? cur : Haunt.START;
     Stray.stop(); Wash.clear(); Wreck.heal(); // a new game: everything is whole
-    this.look(); const g = this.gate, near = this.past(w) < 14 && w.f === 0; Offering.seen = Photos.told = 0; Offering.pairs = null; this.gone_ = false; Object.assign(this, {on: true, t: 0, has: false, up: 0, dropped: false, held: [], heard: null, quiet: 0, ran: 0, jingle_: 0, slamming: null, had_: null, flips: [], used: [], rows: [], lines: [], line: 0, search: 30, seeks: 0, cracks: 0, had: false, opening: false, free: false, start: null, shook: 0, jolt: 0, lamp: true, grip: null, lean: null, pant: 0, plugged: false, there: false, plug: null, lastPlug: null, chained: 0, taught: {}, went: false, knows: false, turnedBack: false, dare: false, remAt: 2.8, remN: 0, clock: startClock, realClock, mateAt: 36 + random() * 14, mateSent: false, mateReplied: false, mateKey: ['pintu', 'mampi', 'joy', 'dipu'][floor(random() * 4)], helpSent: 0, unknownSent: false, caughtT: 0, hideTime: 0, lateHideTime: 0, lateTotalTime: 0, deskSit: false, deskTime: 0, stillHideTime: 0, deskStillTime: 0, roomStayTime: 0, roomAnchor: null, pintuTexted: false, pintuWarned: false, pintuSpawned: false, pintuIn: null, blinkWarned: false, lastHideH: null, lastLamp: null}); /* keeps real-world or ?time=HH:MM arrival time */ Gust.begin(); this.fakes = []; this.tags_ = floor(random() * 10); this.wrongs_ = 0; this.leave_(); this.drop(0); Own.place.reach = 1.15; if (typeof Desk !== 'undefined') Desk.resetNightChats?.();
+    this.look(); const g = this.gate, near = this.past(w) < 14 && w.f === 0; Offering.seen = Photos.told = 0; Offering.pairs = null; this.gone_ = false; Pal.reset(); Object.assign(this, {on: true, t: 0, has: false, up: 0, dropped: false, held: [], heard: null, quiet: 0, ran: 0, jingle_: 0, slamming: null, had_: null, flips: [], used: [], rows: [], lines: [], line: 0, search: 30, seeks: 0, cracks: 0, had: false, opening: false, free: false, start: null, shook: 0, jolt: 0, lamp: true, grip: null, lean: null, pant: 0, plugged: false, there: false, plug: null, lastPlug: null, chained: 0, taught: {}, went: false, knows: false, turnedBack: false, dare: false, remAt: 2.8, remN: 0, clock: startClock, mateAt: 36 + random() * 14, mateSent: false, mateReplied: false, mateKey: ['pintu', 'mampi', 'joy', 'dipu'][floor(random() * 4)], helpSent: 0, unknownSent: false, caughtT: 0, hideTime: 0, lateHideTime: 0, lateTotalTime: 0, deskSit: false, deskTime: 0, stillHideTime: 0, deskStillTime: 0, roomStayTime: 0, roomAnchor: null, blinkWarned: false, lastHideH: null, lastLamp: null}); /* keeps real-world or ?time=HH:MM arrival time */ Gust.begin(); this.fakes = []; this.tags_ = floor(random() * 10); this.wrongs_ = 0; this.leave_(); this.drop(0); Own.place.reach = 1.15; if (typeof Desk !== 'undefined') Desk.resetNightChats?.();
     Sky.pick = 'story'; Sky.since = -1e9; Sky.keptAt = -1e9; Haunt.alive = 1; Haunt.rang = startClock >= Haunt.CHASE; Haunt.bells = 0; Haunt.next = 60; Haunt.small = 24; Haunt.hold = 12;
     this.say(near ? .9 : 1.5, ...this.why()); if (App.phase === 'go') { App.stop(); Voice.stop(); App.caption = ''; } document.body.classList.add('trapped', 'low');
   },
@@ -320,10 +319,19 @@ const Trap = {
   toward(w, x, v, far = 16) { const d = hypot(x - w.x, v - w.v), k = min(1, far / (d || 1)); return [w.x + (x - w.x) * k, w.v + (v - w.v) * k]; },
   /** One link of the chain over the bars. */
   link(k, w = Haunt.w) { if (!Night.c) return; const o = Night.from(...this.toward(w, this.gate.x, this.gate.v), .6); for (let i = 0; i < 4; i++) { const f = 1500 + 1500 * random(); Night.rush(o, f, f * .7, .045, .34 * k, {q: 6, at: i * .035 + .02 * random(), soft: .001}); Night.tone(o, f * .8, f * .78, .10, .05 * k, {type: 'triangle', at: i * .035, soft: .001}); } },
-  /** Real in-world photo of the charger inside the same room with a true 3D sightline check (never inside a wall/desk). */
+  /** How much of the charger there is in the picture taken from there: the same look with it and without it. */
+  shows(q) {
+    const c = document.createElement('canvas'); c.width = 240; c.height = 135; const g = c.getContext('2d', {willReadFrequently: true}), look = who => Desk.shoot({...q, night: false, lamp: undefined, who}, c) ? g.getImageData(0, 0, 240, 135).data : null;
+    const a = look(q.who), b = a && look(null); if (!b) return -1; let n = 0; for (let i = 0; i < a.length; i += 4) if (abs(a[i] - b[i]) + abs(a[i + 1] - b[i + 1]) + abs(a[i + 2] - b[i + 2]) > 30) n++; return n;
+  },
+  /** A photo of the charger where it lies. Of all places to take it from, the first where one really sees it: no wall, screen or printer in between. */
   plugShot(night = false) {
     const p = this.plug || this.lastPlug; if (!p) return null;
-    const f = p.f || 0, y0 = Own.ys[f] || 0, ly = p.y - y0;
+    if (this.shotOf?.p !== p) { let best = null, most = -1, n = 0; for (const q of this.shotsOf(p)) { const k = this.shows(q); if (k < 0) return null; if (k > most) { best = q; most = k; } if (k >= 45 || ++n > 40) break; } this.shotOf = {p, q: best}; }
+    return {...this.shotOf.q, night, lamp: night ? .82 : undefined};
+  },
+  *shotsOf(p) {
+    const f = p.f || 0, y0 = Own.ys[f] || 0, ly = p.y - y0, who = r => this.white(r, p);
     const rm = Own.roomAt?.({x: p.x, v: p.v, f, y: y0}), inP = Own.place.indoors(p.x, p.v, y0);
     // Walk the actual 3D ray from camera (cx, cy, cv) toward the charger (p.x, p.y, p.v), stopping before its own desk
     const rayClear = (cx, cv, cy, targetY) => {
@@ -335,7 +343,7 @@ const Trap = {
       }
       return true;
     };
-    const tryFind = (strictRoom, dists, lifts) => {
+    const tryFind = function* (strictRoom, dists, lifts) {
       for (const d of dists) {
         for (const extraY of lifts) {
           const camY = max(ly + extraY, 1.32);
@@ -347,27 +355,21 @@ const Trap = {
             if (Own.place.indoors(cx, cv, y0) !== inP) continue;
             if (strictRoom && rm?.set && !rm.set.has(floor(cx / .25) + ',' + floor(cv / .25))) continue;
             if (!rayClear(cx, cv, worldCamY, p.y + .06)) continue;
-            return {
-              x: cx, v: cv, y: camY, f, h: atan2(p.x - cx, p.v - cv), p: atan2(camY - ly, d) - .04,
-              fov: .86, night, lamp: night ? .82 : undefined,
-              who: r => this.white(r, p),
-            };
+            yield {x: cx, v: cv, y: camY, f, h: atan2(p.x - cx, p.v - cv), p: atan2(camY - ly, d) - .04, fov: .86, who};
           }
         }
       }
-      return null;
     };
-    return tryFind(true, [1.45, 1.85, 2.25, 1.1], [.58, .82, .38])
-      || tryFind(false, [1.45, 1.85, 2.25, 1.1, 2.75], [.58, .82, .38])
-      || {
+    yield* tryFind(true, [1.45, 1.85, 1.1, 2.25], [.58, .82, .38]);
+    yield* tryFind(false, [1.45, 1.1, 1.85, .8, 2.25, 2.75], [.58, .82, 1.1, .38]);
+    yield {
         x: p.x, v: p.v + 1.4, y: max(ly + .65, 1.45), f, h: PI, p: atan2(max(ly + .65, 1.45) - ly, 1.4) - .04,
-        fov: .88, night, lamp: night ? .82 : undefined,
-        who: r => this.white(r, p),
+        fov: .88, who,
       };
   },
-  stop() { if (!this.on) return; if (this.deskSit) this.standDesk(Haunt.w); this.on = false; this.deskSit = false; this.deskOut = null; this.deskTime = 0; this.stillHideTime = 0; this.deskStillTime = 0; this.roomStayTime = 0; this.roomAnchor = null; this.pintuTexted = false; this.pintuWarned = false; this.pintuSpawned = false; this.pintuIn = null; this.blinkWarned = false; this.lastHideH = null; this.lastLamp = null; if (typeof Desk !== 'undefined') Desk.clearPing(); if (typeof Bag !== 'undefined') Bag.clear(); Wash.clear(); Gust.begin(); Stray.stop(); this.leaving = null; document.body.classList.remove('leaving'); if (Haunt.w) Haunt.w.palm = null; Own.place.reach = 1.7; this.release(); for (const d of this.all || []) if (d.broken || d.mine) { d.broken = d.mine = false; d.open = !!d.o.o?.open; } this.heard = null; this.quiet = 0; if (this.hide) this.come(true); const g = this.gate; Own.place.swing.set(g.o.id, 1); g.wing.off = false; g.bar.off = true; this.chained = 0; this.shutAt = undefined; this.shut(); this.guide = null; this.prints = []; this.lines = []; this.line = 0; this.key = null; this.plug = null; this.fakes = []; this.has = this.plugged = false; this.lamp = true; this.dark = 0; document.body.classList.remove('hiding', 'trapped', 'low'); },
+  stop() { if (!this.on) return; if (this.deskSit) this.standDesk(Haunt.w); this.on = false; this.deskSit = false; this.deskOut = null; this.deskTime = 0; this.stillHideTime = 0; this.deskStillTime = 0; this.roomStayTime = 0; this.roomAnchor = null; Pal.clear(); this.blinkWarned = false; this.lastHideH = null; this.lastLamp = null; if (typeof Desk !== 'undefined') Desk.clearPing(); if (typeof Bag !== 'undefined') Bag.clear(); Wash.clear(); Gust.begin(); Stray.stop(); this.leaving = null; document.body.classList.remove('leaving'); if (Haunt.w) Haunt.w.palm = null; Own.place.reach = 1.7; this.release(); for (const d of this.all || []) if (d.broken || d.mine) { d.broken = d.mine = false; d.open = !!d.o.o?.open; } this.heard = null; this.quiet = 0; if (this.hide) this.come(true); const g = this.gate; Own.place.swing.set(g.o.id, 1); g.wing.off = false; g.bar.off = true; this.chained = 0; this.shutAt = undefined; this.shut(); this.guide = null; this.prints = []; this.lines = []; this.line = 0; this.key = null; this.plug = null; this.fakes = []; this.has = this.plugged = false; this.lamp = true; this.dark = 0; document.body.classList.remove('hiding', 'trapped', 'low'); },
   tick(dt, w, want) {
-    this.talk(dt); if (Own.scene && !Own.scene.twist) Own.scene.twist = t => this.twist(t); if (!want) this.lamp = true; else if (this.on && Glass.dead && this.lamp && !Haunt.frozen) { this.lamp = false; if (!this.gone_) { this.gone_ = true; this.say(...(Glass.spentAll ? [1.3, 'No. No, no. Stay with me.', 1.1, 'It used the last of it on her.', .8, 'If she finds me again, nothing will stop her.'] : Glass.empty ? ['The phone. It’s dead.', .8, 'I should have gone back for it.'] : [1.5, 'No. No, no. The light.', 1.2, 'It was keeping her away.'])); } } this.dark += ((this.lamp ? 0 : 1) - this.dark) * min(1, dt * (this.lamp ? 6 : .5)); if (!this.find()) return; if (Dawn.on || this.leaving) return; if (!want || !Haunt.on) { if (this.on && !want) this.stop(); if (!want) this.over = false; Stare.clear(); return; } Stare.tick(dt, w); if (!this.on) { if (!this.over && !Haunt.frozen && !Den.locked && this.ready() && !Haunt.her && this.inside(w)) { this.shutAt = undefined; this.begin(w); } return; }
+    this.talk(dt); this.bend(dt); if (Own.scene && !Own.scene.twist) Own.scene.twist = t => this.twist(t); if (!want) this.lamp = true; else if (this.on && Glass.dead && this.lamp && !Haunt.frozen) { this.lamp = false; if (!this.gone_) { this.gone_ = true; this.say(...(Glass.spentAll ? [1.3, 'No. No, no. Stay with me.', 1.1, 'It used the last of it on her.', .8, 'If she finds me again, nothing will stop her.'] : Glass.empty ? ['The phone. It’s dead.', .8, 'I should have gone back for it.'] : [1.5, 'No. No, no. The light.', 1.2, 'It was keeping her away.'])); } } this.dark += ((this.lamp ? 0 : 1) - this.dark) * min(1, dt * (this.lamp ? 6 : .5)); if (!this.find()) return; if (Dawn.on || this.leaving) return; if (!want || !Haunt.on) { if (this.on && !want) this.stop(); if (!want) this.over = false; Stare.clear(); return; } Stare.tick(dt, w); if (!this.on) { if (!this.over && !Haunt.frozen && !Den.locked && this.ready() && !Haunt.her && this.inside(w)) { this.shutAt = undefined; this.begin(w); } return; }
     this.t += dt; if (!Stray.on) this.shutting(dt, w);
     if (this.on && !Haunt.frozen && !Stray.on) {
       if (this.hide) this.hideTime = (this.hideTime || 0) + dt;
@@ -378,7 +380,7 @@ const Trap = {
       if (!Dawn.on && !(typeof Endings !== 'undefined' && (Endings.on || Endings.sleep))) {
         // Non-AFK hiding drowsiness: moving mouse/looking around does NOT reset — staying hidden transitions smoothly!
         // Pause drowsiness while actively using the phone under the table.
-        if (this.hide && (!this.lamp || this.clock >= 193)) {
+        if (this.hide && !Pal.safe() && (!this.lamp || this.clock >= 193)) {
           const phoneUp = document.body.classList.contains('raised');
           if (!phoneUp) {
             this.stillHideTime = (this.stillHideTime || 0) + dt;
@@ -397,7 +399,7 @@ const Trap = {
         }
         if (this.deskSit && !this.lamp) {
           this.deskStillTime = (this.deskStillTime || 0) + dt;
-          if ((this.deskStillTime >= 180 || this.clock >= 239) && typeof Endings !== 'undefined') {
+          if ((this.deskStillTime >= 180 || this.clock >= 239 && !this.woke) && typeof Endings !== 'undefined') {
             this.deskStillTime = 0; this.blinkWarned = false;
             Endings.sleepTo?.('calm', w, {from: 'desk'});
             return;
@@ -416,49 +418,11 @@ const Trap = {
         } else {
           this.roomAnchor = null; this.roomStayTime = 0;
         }
-        // Charger/battery-gated 03:24 AM live message from Pintu (always persisted for morning inspection)
-        if (this.clock >= 204 && !this.pintuTexted) {
-          this.pintuTexted = true;
-          if (typeof Desk !== 'undefined') {
-            Desk.recordPintuNight?.(!Glass.dead);
-            if (!Glass.dead) Desk.ping?.('Pintu', 'guard said light is on. coming inside to check', 'pintu', true);
-          }
-        }
-        // No-battery / missed-text lobby arrival at 03:28 AM
-        if (this.clock >= 208 && !this.pintuSpawned) {
-          this.pintuSpawned = true;
-          if (!this.pintuIn && !this.hide && !this.deskSit && !Dawn.on && !(typeof Endings !== 'undefined' && Endings.on) && Own.place) {
-            this.pintuIn = {x: .4, v: 6.0, y: Own.place.ground(.4, 6.0, .6), f: 0, h: PI, t: 0, callT: 1.4};
-            if (typeof Desk !== 'undefined') Desk.recordPintuNight?.(false);
-          }
-        }
-        // Live lobby encounter after warning Pintu or when he walks in looking for you
-        if (this.pintuIn) {
-          const pi = this.pintuIn;
-          pi.t += dt;
-          if ((pi.callT -= dt) <= 0 && !this.lines.length && this.line <= 0) {
-            pi.callT = 9 + random() * 4;
-            if (w.f === 0) this.say(random() < .5 ? 'Bro? You in here? Why are all the lights off?' : 'Hello? Anyone inside?');
-            else this.say('…Bro? You upstairs?');
-          }
-          if (w.f === 0 && hypot(w.x - pi.x, w.v - pi.v) < 3.8 && typeof Endings !== 'undefined' && !Endings.on) {
-            this.pintuIn = null;
-            Endings.start('pintuSnatch', w);
-            return;
-          }
-          if (pi.t > 75) {
-            this.pintuIn = null;
-            if (typeof Endings !== 'undefined' && !Endings.on) Endings.start('pintu', w);
-            return;
-          }
-        }
+        if (Pal.tick(dt, w)) return; // Pintu: his message at 3:24 and all that comes of it (pintu.js)
       }
     }
-    this.clock = this.realClock
-      ? min(240, this.clock + dt / 60)
-      : this.deskSit && typeof Desk !== 'undefined' && Desk.on
-        ? min(240, this.clock + dt * 2.2)
-        : min(240, this.clock + dt * (70 / 1200));
+    // 2:50 to 4:00 in twenty minutes, faster at the computer. With the time on "Now" too: the night starts at the real hour, then runs at this pace
+    this.clock = min(240, this.clock + dt * (this.deskSit && typeof Desk !== 'undefined' && Desk.on ? 2.2 : 70 / 1200));
     if (this.deskSit) {
       if (!(typeof Desk !== 'undefined' && Desk.on) && (w.go > .15 || abs(ang(w.h - (-PI / 2))) > 1.05 || Haunt.frozen)) { this.standDesk(w); }
       else {
@@ -467,26 +431,18 @@ const Trap = {
         Haunt.chase = false;
       }
     }
-    if (this.clock >= 240 && !Haunt.frozen && !Stray.on && !Dawn.on && typeof Endings !== 'undefined' && !Endings.on) { Endings.atFour(w); return; }
+    if (this.clock >= 240 && !Pal.busy() && !Haunt.frozen && !Stray.on && !Dawn.on && typeof Endings !== 'undefined' && !Endings.on) { Endings.atFour(w); return; }
     if (Sky.pick !== 'story' && performance.now() - Sky.since > Sky.SWEEP) {
-      this.realClock = Sky.pick === 'now' || /^\d{1,2}:\d\d$/.test(Sky.pick);
       this.clock = Sky.shown(); this.start = null; Sky.pick = 'story'; Sky.keptAt = -1e9;
     } // another hour, from the developer's panel
     if (Stray.on) { if (!Haunt.frozen) Stray.tick(dt, w); return; } if (!this.went && !Haunt.frozen && Stray.gone(w)) { Stray.begin(w); return; }
     if (this.opening) { const g = this.gate; if (this.up < 1 && this.near(w, g.x, g.v, 2.3) && !(typeof Sprint !== 'undefined' && Sprint.down > 0)) { this.up = min(1, this.up + dt / 6.5); if ((this.beat = (this.beat || 0) - dt) <= 0) { this.beat = .20 + .16 * random(); this.jolt = .6; this.link(.9, w); } if (this.up === 1) { this.chained = 0; this.free = true; g.bar.off = true; g.wing.off = false; for (let i = 0; i < 3; i++) setTimeout(() => this.on && this.link(1.3, w), i * 90); Night.thud(g.x, g.v); Night.creak(g.x, g.v, 1.2); this.lines = []; this.line = 0; this.say(.2, 'Go. Go!'); } } }
-    if (this.free && this.past(w) < -.25 && w.f === 0) { if (typeof Endings !== 'undefined' && this.plugged && !Glass.dead) Endings.start('lastday', w); else if (typeof Endings !== 'undefined' && !this.plugged) Endings.start('loop', w); else if (Offering.place()) Stray.begin(w); else this.win(w); return; }
+    if (this.free && this.past(w) < -.25 && w.f === 0) { if (typeof Endings !== 'undefined' && this.plugged && !Glass.dead) { if (Pal.left()) Pal.taken(w); else Endings.start('lastday', w); } else if (typeof Endings !== 'undefined' && !this.plugged) Endings.start('loop', w); else if (Offering.place()) Stray.begin(w); else this.win(w); return; }
     { const g = Haunt.her, d = this.desk(); if (this.book) { this.open_ += dt; if (Haunt.frozen || !this.lamp && !Glass.dead || w.go > .3 && this.open_ > .7 /* they may still be coming to a stop */ || !d || !this.near(w, d.x, d.v, 1.9) || this.nears(w)) this.shut(); else this.write(dt); } else if (d && !this.nudged && !this.has && w.f === 0 && this.shutAt !== undefined && this.lamp && !g && this.line <= 0 && this.near(w, d.x, d.v, 3)) { this.nudged = true; this.say('Someone left the register open.'); } }
     { const q = this.plug; if (q && !this.plugged && !this.there && q.f === w.f && this.near(w, q.x, q.v, 4) && Haunt.sees(w, q) && !Haunt.her && this.line <= 0) { this.there = true; this.say(this.lamp ? 'There. Right where I left it.' : 'It should be right here.'); } }
     if (!this.plugged && !Glass.dead && !Haunt.frozen && !this.hide && !Haunt.chase && !Stray.on && !this.opening && !this.free && this.remAt !== undefined) {
       if ((this.remAt -= dt) <= 0) {
-        if (this.cracks >= 1) {
-          const where = this.plugWhere();
-          Desk.remind('Reminders', where ? `Charger left ${where}.` : 'Find your charger before the phone dies.', 'Battery low', 10000);
-          this.remAt = 50;
-        } else {
-          Desk.remind('Reminders', this.remN ? 'Battery low — check the rooms inside for your charger.' : 'Find your charger before the phone dies.', 'Battery low', 9500);
-          this.remAt = 55;
-        }
+        const left = [12, 9, 7, 5, 4, 3, 2][this.remN || 0]; if (left) Desk.remind('Battery', `${left}% left`, 'now', 6500); this.remAt = 100;
         this.remN++;
       }
     }
@@ -510,7 +466,7 @@ const Trap = {
   /** In there nobody can turn all the way round. */
   turn(w) { const q = this.hide; if (q) w.h = ang(q.h + cl(ang(w.h - q.h), -q.turn, q.turn)); },
   /** The torch, on or off. */
-  light() { if (!Haunt.on || Haunt.frozen || this.hide && Haunt.her?.pry > .5) return; if (this.on && Glass.dead) { Night.click(); return; } this.lamp = !this.lamp; Night.click(); },
+  light() { if (!Haunt.on && !Sky.dark || Haunt.frozen || this.hide && Haunt.her?.pry > .5) return; if (this.on && Glass.dead) { Night.click(); return; } this.lamp = !this.lamp; if (!this.lamp) this.dimmed = true; Night.click(); },
   lobby(w) { const h = this.house; Object.assign(w, {x: h.lobby[0], v: h.lobby[1], f: 0, y: Own.place.ground(...h.lobby, Own.place.ys[0] + .5), h: atan2(...h.in), path: null, turnTo: undefined, go: 0}); },
   from_() { return this.start ??= this.clock; },
   near(w, x, v, r) { return hypot(x - w.x, v - w.v) < r; },
@@ -549,6 +505,7 @@ const Trap = {
     const at = (x, v, r, a) => { const d = hypot(x - w.x, v - w.v); return d < r && (d < .35 || abs(ang(atan2(x - w.x, v - w.v) - w.h)) < a); }, k = this.key, y = q => q.f === w.f, G = this.gate, c = this.plug; if (this.grip) return this.grip.key && this.grip.past ? {fixed: true, text: 'Let go to shut it', do: () => {}} : null;
     const near = this.leaves().filter(d => !d.broken && !Wreck.doors.get(d.o.id)?.n && abs(d.y - w.y) < 1 && at(d.o.x, d.o.v, w.go > .35 ? 2.1 : 1.9, .6)).map(d => [abs(ang(atan2(d.o.x - w.x, d.o.v - w.v) - w.h)), d]).sort((a, b) => a[0] - b[0])[0]?.[1]; const run = hypot(...(Haunt.run || [0, 0])) > 1.9 && this.hunted(w) && !this.lean && near && !near.held && abs(this.at_(near, w.x, w.v)[1]) > .2, past = q => this.leaves().some(d => abs(d.y - w.y) < 1 && (Own.place.swing.get(d.o.id) || 0) < .5 && hypot(d.o.x - w.x, d.o.v - w.v) < 2 && this.at_(d, w.x, w.v)[1] * this.at_(d, q.x, q.v)[1] < 0); // whatever lies behind a shut door can wait
     if (run) return {p: [near.o.x, near.y + 1.1, near.o.v], text: 'Shut it behind you', grip: true, do: () => this.hold(near, w)};
+    { const q = Pal.offer(w, at); if (q) return q; }
     if (c && !this.plugged && !(typeof Sprint !== 'undefined' && Sprint.dropped.item?.id === 'charger') && y(c) && at(c.x, c.v, 1.3, .55) && !past(c)) return {p: [c.x, c.y + .06, c.v], text: 'Take the charger', do: () => this.take_()};
     if (k && !this.has && !(typeof Sprint !== 'undefined' && Sprint.dropped.item?.id === 'key') && y(k) && at(k.x, k.v, 1.25, .55) && !past(k)) return {p: [k.x, k.y + .05, k.v], text: 'Take the key', do: () => this.take()};
     { const q = this.fakes.find(q => y(q) && at(q.x, q.v, 1.25, .55) && !past(q)); if (q) return {p: [q.x, q.y + .05, q.v], text: 'Take the key', do: () => this.wrong(q)}; }
@@ -559,7 +516,7 @@ const Trap = {
     if (w.f === 0 && !this.opening && this.chained === 1 && at(...G.along, 2.1, .8)) return {p: [G.along[0], 1.12, G.along[1]], text: !this.has ? 'Try the gate' : this.dare && !this.plugged ? 'Just leave' : 'Unlock', do: () => this.has && (this.plugged || this.dare || Glass.dead) ? Wash.slips() ? Wash.slip() : this.unlock() : this.shake()};
     { const g = typeof Badminton !== 'undefined' && Badminton.grillOfferTrap?.(w, at); if (g) return g; }
     let best = null, far = 9;
-    for (const q of this.hides) if (!q.gone && y(q) && at(...q.c, q.kind === 'in' || q.kind === 'stall' ? 2.1 : 2.2, .95)) { const d = hypot(q.c[0] - w.x, q.c[1] - w.v); if (d < far) { far = d; best = q; } }
+    for (const q of this.hides) if (!q.gone && y(q) && at(...q.c, q.kind === 'in' || q.kind === 'stall' ? 2.1 : 2.2, .95) && (q.kind !== 'stall' || this.before_(q, w))) { const d = hypot(q.c[0] - w.x, q.c[1] - w.v); if (d < far) { far = d; best = q; } }
     const hideOffer = best && {p: [best.c[0], Own.place.ys[w.f] + (w.y - Own.place.ys[w.f]) + (best.kind === 'in' || best.kind === 'stall' ? 1.2 : .8), best.c[1]], text: best.kind === 'stall' ? 'Hide in stall' : best.kind === 'in' ? 'Hide' : 'Get under', do: () => this.enter(best)};
     // Prioritize stall hiding cleanly above Flush / Open stall / Close stall so hiding in toilets works in 1 tap!
     if (hideOffer && (best.kind === 'stall' || this.hunted(w))) return hideOffer;
@@ -569,6 +526,10 @@ const Trap = {
     { const so = typeof Wash !== 'undefined' && Wash.nightStallOffer?.(w, at); if (so) return so; }
     return hideOffer;
   },
+  /** On the side of the stall's door, and no wall in between. */
+  before_(q, w) { const [a, b] = this.own(q.o, w.x, w.v), s = scaleOf(q.o); return b > .78 * s[2] && abs(a) < b * 1.1 && room(w.x, w.v, atan2(q.c[0] - w.x, q.c[1] - w.v), 3) > hypot(q.c[0] - w.x, q.c[1] - w.v) - .35; },
+  /** Right before the gap of a door somebody hides behind. */
+  door_(q) { return q.at || [q.x + sin(q.h) * .88, q.v + cos(q.h) * .88]; },
   standDesk(w) {
     if (!this.deskSit) return;
     this.deskSit = false; this.deskStillTime = 0;
@@ -589,7 +550,7 @@ const Trap = {
     }
     this.deskOut = q || [w.x, w.v];
     Object.assign(w, {x: mx, v: mv, h: -PI / 2, path: null, turnTo: undefined, go: 0});
-    this.deskSit = true; this.deskStillTime = 0; this.blinkWarned = false;
+    this.deskSit = true; this.deskStillTime = 0; this.blinkWarned = false; this.woke = false;
     if (this.lamp) this.light();
     this.lines = []; this.line = 0;
     if (typeof Desk !== 'undefined') Desk.open(true);
@@ -610,7 +571,7 @@ const Trap = {
   /** Whether she sees them just now: nothing in between, and she is after them, or looks their way while she searches. In the dark she has to be closer. */
   spies(w) { const g = Haunt.her; if (!g || !/^(follow|crawl|climb|behind|seek|snap|dash)$/.test(g.state) || abs((g.y ?? w.y) - w.y) > 1.2) return false; const d = hypot(g.x - w.x, g.v - w.v), seek = g.state === 'seek'; if (d > (this.lamp ? 14 : seek ? 3.5 : 6) || seek && d > 2.5 && abs(ang(atan2(w.x - g.x, w.v - g.v) - g.h - PI)) > 1.3) return false; return Haunt.sees(w, g); },
   enter(q) {
-    const w = Haunt.w, g = Haunt.her, saw = !!g && (this.spies(w) || this.eyed > 0); /* or a moment ago: she knows where they went */ this.eyed = 0; this.hide = q; q.tilt = undefined; this.back = [...q.out]; Object.assign(w, {x: q.x, v: q.v, h: q.h, path: null, turnTo: undefined, go: 0}); if (typeof Bag !== 'undefined' && Bag.held) Bag.equipPhone?.(); document.body.classList.remove('holstered'); document.body.classList.add('hiding'); document.body.dataset.hide = q.kind === 'stall' ? 'stall' : q.kind === 'in' ? (/steel|lock/.test(q.o.m) ? 'steel' : 'wood') : 'under'; this.rustle(); if (q.kind === 'stall') { Night.lock(q.x, q.v); const st = Own.place?.stalls?.find(s => s.o === q.o); if (st) { st.forcedClosed = true; Own.place.swing.set(st.o.id, 0); st.bar.off = false; } } if (this.lamp && !this.warned) { this.warned = true; this.lines = []; this.line = 0; this.say(.7, 'The light. Turn off the light.'); } this.search = this.seeks ? 9 + 16 * random() : 6;
+    const w = Haunt.w, g = Haunt.her, saw = !!g && (this.spies(w) || this.eyed > 0); /* or a moment ago: she knows where they went */ this.eyed = 0; this.hide = q; q.tilt = undefined; if (q.kind === 'stall') { Sprint.look(0); q.tilt = 0; } this.back = [...q.out]; Object.assign(w, {x: q.x, v: q.v, h: q.h, path: null, turnTo: undefined, go: 0}); if (typeof Bag !== 'undefined' && Bag.held) Bag.equipPhone?.(); document.body.classList.remove('holstered'); document.body.classList.add('hiding'); document.body.dataset.hide = q.kind === 'stall' ? 'stall' : q.kind === 'in' ? (/steel|lock/.test(q.o.m) ? 'steel' : 'wood') : 'under'; this.rustle(); if (q.kind === 'stall') { Night.lock(q.x, q.v); const st = Own.place?.stalls?.find(s => s.o === q.o); if (st) { st.forcedClosed = true; Own.place.swing.set(st.o.id, 0); st.bar.off = false; } } if (this.lamp && !this.warned) { this.warned = true; this.lines = []; this.line = 0; this.say(.7, 'The light. Turn off the light.'); } this.search = this.seeks ? 9 + 16 * random() : 6;
     Haunt.chase = false; Shades.clear(); Kid.clear(); Still.clear(); if (g) { g.up = g.fw = undefined; g.ly = 0; g.over = 0; g.y = Own.place.ground(g.x, g.v, w.y + .1); if (!this.trek(g, saw) && !(saw && this.trek(g, saw, [this.back]))) Haunt.her = null; }
   },
   come(quiet) {
@@ -645,11 +606,11 @@ const Trap = {
   },
   rustle() { if (!Night.c) return; const o = Night.from(undefined, undefined, .2); Night.rush(o, 700, 300, .30, .22, {q: .8, soft: .05}); Night.tone(o, 110, 60, .14, .22, {at: .2}); },
   /** Her way to where they hide. [knows]: she saw them get in, and comes to break it open (see pry); [p]: that way, if it is known. */
-  trek(g, knows, p) { const q = this.hide, enclosed = q.kind === 'in' || q.kind === 'stall', w = Haunt.w, u = {f: w.f, y: w.y}, a = atan2(this.back[0] - q.x, this.back[1] - q.v), side = random() < .5 ? -1 : 1, by = knows || enclosed ? this.back : [this.back[0] + sin(a) * .75 + cos(a) * .12 * side, this.back[1] + cos(a) * .75 - sin(a) * .12 * side]; p ??= this.through(() => Own.walk(g.x, g.v, ...(roomAt(by) ? by : this.back), u)); if (!p?.length) return false; if (enclosed) p.push([q.x + sin(q.h) * .88, q.v + cos(q.h) * .88]); /* right before the gap */ Object.assign(g, {state: 'seek', way: p, knows, age: 0, wait: 0, b: 0, b0: g.b || 0, gait: g.gait || 0, how: {b: 0, hair: 'back', bow: .35, go: 0, gait: 0}}); this.seeks++; return true; },
+  trek(g, knows, p) { const q = this.hide, enclosed = q.kind === 'in' || q.kind === 'stall', w = Haunt.w, u = {f: w.f, y: w.y}, a = atan2(this.back[0] - q.x, this.back[1] - q.v), side = random() < .5 ? -1 : 1, by = knows || enclosed ? this.back : [this.back[0] + sin(a) * .42 + cos(a) * .12 * side, this.back[1] + cos(a) * .42 - sin(a) * .12 * side]; p ??= this.through(() => Own.walk(g.x, g.v, ...(roomAt(by) ? by : this.back), u)); if (!p?.length) return false; if (enclosed) p.push(this.door_(q)); Object.assign(g, {state: 'seek', stoop: undefined, trick: undefined, way: p, knows, age: 0, wait: 0, b: 0, b0: g.b || 0, gait: g.gait || 0, how: {b: 0, hair: 'back', bow: .35, go: 0, gait: 0}}); this.seeks++; return true; },
   /** Nobody was after them: she comes through anyway. */
   come_(w) { const h_ = this.of(...this.back); if (!Her.ready || !h_) return; const R = this.map(w.f, h_); for (let i = 0; i < 40; i++) { const h = random() * 6.28, d = 7 + 8 * random(), p = R.near(this.back[0] + sin(h) * d, this.back[1] + cos(h) * d, .5); if (!p || room(...this.back, atan2(p[0] - this.back[0], p[1] - this.back[1]), 20) > hypot(p[0] - this.back[0], p[1] - this.back[1]) - .5) continue; const g = {x: p[0], v: p[1], y: Own.place.ground(...p, w.y + .1), h: 0, b: 0, seen: 0, age: 0, fear: .3, how: {}}; if (!this.trek(g, false)) continue; const m = [p, ...g.way].reduce((t, z, i, k) => i ? t + hypot(z[0] - k[i - 1][0], z[1] - k[i - 1][1]) : 0, 0); if (m > 26) continue; g.h = atan2(g.way[0][0] - g.x, g.way[0][1] - g.v); g.h += PI; Haunt.her = g; Haunt.show(0, true); return; } },
   /** The light went on in there, or she saw it move: she comes back, also when she was on her way out already. */
-  found(g, w) { const q = this.hide, enclosed = q.kind === 'in' || q.kind === 'stall', p = this.through(() => Own.walk(g.x, g.v, ...this.back, {f: w.f, y: w.y})) || []; if (enclosed) p.push([q.x + sin(q.h) * .88, q.v + cos(q.h) * .88]); Object.assign(g, {knows: true, gone: false, low: false, wait: 0, way: p, b0: g.b || 0, pry: 0}); g.how.hair = 'back'; },
+  found(g, w) { if (g.stoop && (g.b || 0) > .6) { g.stoop.got ??= 0; return; } /* her head is down there already */ const q = this.hide, enclosed = q.kind === 'in' || q.kind === 'stall', p = this.through(() => Own.walk(g.x, g.v, ...this.back, {f: w.f, y: w.y})) || []; if (enclosed) p.push(this.door_(q)); Object.assign(g, {knows: true, gone: false, low: false, wait: 0, way: p, b0: g.b || 0, pry: 0}); g.how.hair = 'back'; },
   /** She knows they're in there. A cupboard: the handle, and a silence; then she breaks the door (splinter.js), and its two halves are torn away. A table: she bends over backwards until her head hangs under it. Only then she has them. True when that's done. */
   pry(dt, w, g, q) {
     const t = g.pry = (g.pry || 0) + dt, at = T => t >= T && t - dt < T, in_ = q.kind === 'in' || q.kind === 'stall', to = atan2(w.x - g.x, w.v - g.v), look = k => { w.h += ang(to + PI - w.h) * min(1, dt * k); }; g.how.go = max(0, (g.how.go || 0) - dt * 3); g.fear = 1; w.path = null; g.h += cl(ang(to + (in_ || t < .25 ? PI : 0) - g.h), -3.4 * dt, 3.4 * dt);
@@ -657,30 +618,62 @@ const Trap = {
       const steel = q.kind === 'stall' || /steel|lock/.test(q.o.m), BLOWS = [1.95, 2.55], TEAR = [3.55, 3.90]; let raise = 0, reach = .4 * sm((t - .3) / .3) * (1 - sm((t - 1.15) / .3)); BLOWS.forEach((T, i) => { raise = max(raise, .8 * sm((t - T + .32) / .26) * (1 - sm((t - T) / .07))); reach = max(reach, [.35, .6][i] * sm((t - T) / .06) * (1 - sm((t - T - .12) / .3))); }); reach = max(reach, .86 * sm((t - 2.95) / .25) * (1 - sm((t - 3.55) / .16))); raise = max(raise, .75 * sm((t - 3.6) / .26)); this.jar = max(0, (this.jar || 0) - dt * 3.2);
       Object.assign(g.how, {hair: 'open', bow: mix(.35, -.02, sm(t / 1.2)), reach, raise, tip: .34 * sm((t - 2.6) / .7)}); if (at(.02)) { Night.heart(1); Splinter.begin(q, w, steel); } if (t > .6) look(3); Splinter.pull = sm((t - 3.1) / .45) + (t > 3.1 && t < 3.55 ? .05 * sin(t * 47) : 0);
       if (at(.62)) { this.jar = .3; Splinter.jolt = .35; Night.lock(q.x, q.v); } // the handle; and nothing, for a while
-      BLOWS.forEach((T, i) => { if (!at(T)) return; this.jar = 1; Splinter.hit(i + 1); Night.bash(q.x, q.v, .5 + .4 * i); if (i) Night[steel ? 'crash' : 'slam'](q.x, q.v); }); if (at(3.12)) { this.jar = .4; Night[steel ? 'scrape' : 'creak'](q.x, q.v); } // hands in the gap
+      BLOWS.forEach((T, i) => { if (!at(T)) return; this.jar = 1; if (q.kind === 'stall') { const st = Own.place.stalls.find(s => s.o === q.o); if (st) st.torn = true; } Splinter.hit(i + 1); Night.bash(q.x, q.v, .5 + .4 * i); if (i) Night[steel ? 'crash' : 'slam'](q.x, q.v); }); if (at(3.12)) { this.jar = .4; Night[steel ? 'scrape' : 'creak'](q.x, q.v); } // hands in the gap
       TEAR.forEach((T, i) => { if (!at(T)) return; this.jar = .8; Splinter.tear(i); Night[i || !steel ? 'slam' : 'crash'](q.x, q.v); if (!i) Night.drone(0); else if (steel) Night.crash(q.x, q.v); }); if (t < 4.75) return false;
     } else {
       const was = g.b || 0; g.b = g.how.b = sm((t - .35) / 1.35); if (floor(was * 8) !== floor(g.b * 8)) Night.crack(g.x, g.v, .8); g.how.hair = 'back'; g.how.bow = .35; g.how.tip = .3 * sm((t - 1.5) / .8); g.how.lift = .25 * sm((t - 1.6) / .7); if (at(1.9)) Night.heart(1); if (t > .5) look(3); if (t < 2.9) return false;
     }
     this.seize(w, g, q); return true;
   },
+  /**
+   * Under a table: she bends over backwards until her head hangs below the edge, and searches in there. In the dark she can't see them, she only feels that somebody
+   * is near: her face goes past them, stops for a moment, and goes on. Whoever turns quickly or takes up the phone is heard: her head snaps round, and she listens.
+   * Still at once: she goes on searching. Once more, and she has them. True when that's done.
+   */
+  stoop(dt, w, g, q) {
+    const s = g.stoop, how = g.how, go = (k, to, v) => s[k] += (to - s[k]) * min(1, dt * v), at = Her.f && Her.W ? Her.W(Her.f.mid) : [g.x, 0, g.v], aim = -ang(atan2(w.x - at[0], w.v - at[2]) - g.h), was = s.b; s.t += dt; how.go = max(0, (how.go || 0) - dt * 3); how.hair = 'back';
+    if (!q && s.got === undefined) s.up ??= 0; // they've come out
+    const down = s.up === undefined && s.b > .55, to = atan2(w.x - g.x, w.v - g.v) + (s.got === undefined ? .28 * s.side : 0); if (s.up === undefined) g.h += cl(ang(to - g.h), -2.1 * dt, 2.1 * dt);
+    // What they do in there: how fast they look round, and the phone in front of them
+    { const h = w.h, p = this.tilt_ || 0, v = s.h === undefined || !dt ? 0 : hypot(ang(h - s.h), p - s.p) / dt; s.h = h; s.p = p; s.fuss = max(0, s.fuss + dt * (max(0, min(v, 9) - .9) + (document.body.classList.contains('raised') ? .6 : 0) - .25)); if (q?.kind === 'stall') s.fuss = max(0, (s.f0 ?? 0) + dt * (this.duck > .45 ? .5 : -.4)), s.f0 = s.fuss; /* behind a door only a face at the gap counts */ if (!down) s.fuss = s.f0 = 0; }
+    if (s.got === undefined && s.fuss > .2) { s.fuss = 0; if (s.ear === undefined) { if (!s.seen++) { s.ear = 0; Night.crack(g.x, g.v, 1); Night.heart(1.1); } else s.got = 0; } else if (s.ear > (q?.kind === 'stall' ? 1.3 : .8)) s.got = 0; s.f0 = 0; }
+    if (s.got !== undefined) { const t = s.got += dt; if (t - dt <= 0) { Night.sting(); Night.crack(g.x, g.v, 1); g.fear = 1; } s.b = min(1, s.b + dt * 2); go('turn', aim, 16); go('tip', q?.kind === 'stall' ? .36 * s.side : .3, 6); go('feel', 0, 6); s.lift = (q?.kind === 'stall' ? -.12 /* her eyes below the door */ : .25) * sm(t / .6); w.h += ang(atan2(g.x - w.x, g.v - w.v) - w.h) * min(1, dt * 5); }
+    else if (s.up !== undefined) { const t = s.up += dt; s.b = min(s.b, 1 - sm((t - .7) / 1.5)); if (t > .7) go('turn', 0, 3); else if (s.from !== undefined) go('turn', s.from, 9); go('tip', 0, 3); go('feel', 0, 6); }
+    else {
+      s.b = sm((s.t - 1.2) / 3);
+      if (s.ear !== undefined) { s.ear += dt; go('turn', aim, Haunt.calm ? 2 : 22); go('tip', .34 * s.side, Haunt.calm ? 2 : 3); go('feel', 0, 8); if (s.ear > 3.4) { s.ear = undefined; s.u = max(s.u, 3.6); } }
+      else {
+        if (s.b > .9) s.u += dt; const u = s.u, turn = u < 3 ? mix(.95 * s.side, aim + .38 * s.side, sm((u - .5) / 2.2)) : mix(aim + .38 * s.side, -.95 * s.side, sm((u - 3.9) / 1.9)); go('turn', turn, 5); go('tip', .22 * s.side * (sm((u - 2.4) / .8) - 1.7 * sm((u - 4) / 1.6)), 4);
+        if (s.hand) { const f = sm((u - 4.2) / 1.5) * (1 - sm((u - 7.2) / .7)); if (f > .05 && floor(u * 1.6) !== floor((u - dt) * 1.6) && Night.c) Night.rush(Night.from(g.x, g.v, .3), 900, 400, .10, .10, {q: .8, soft: .03}); s.feel = f; }
+        if (u > (s.hand ? 8 : 6.2)) { s.up = 0; s.way = Haunt.away(w); const e = s.way.at(-1), k = random(); if (e && k < .5) { s.from = cl(-ang(atan2(e[0] - at[0], e[1] - at[2]) - g.h), -1.3, 1.3); Night[random() < .5 ? 'creak' : 'thud'](e[0], e[1]); } else if (k < .85) s.trick = true; }
+      }
+    }
+    if (floor(was * 8) !== floor(s.b * 8)) Night.crack(g.x, g.v, .7); g.b = how.b = s.b; how.bow = mix(s.bow, .35, min(1, s.t)); how.turn = s.turn * sm((s.b - .3) / .6); how.tip = s.tip; how.lift = s.lift || 0; how.feel = -s.feel * s.side; Haunt.show(0);
+    if (s.got > .75) { Object.assign(how, {turn: 0, feel: 0}); g.stoop = undefined; if (q?.kind === 'stall') { this.found(g, w); return false; } if (q) this.seize(w, g, q); else Haunt.grab(w); return true; }
+    if (s.up > 2.3) { how.turn = how.feel = 0; g.b = 0; g.stoop = undefined; const way = s.way || Haunt.away(w); if (s.trick && q) { let l = 0, a = [g.x, g.v], n = 0; for (; n < way.length && l < 2.4; n++) { l += hypot(way[n][0] - a[0], way[n][1] - a[1]); a = way[n]; } if (l > 5) { const z = way[n - 1], y = way[n - 2] || [g.x, g.v], m = (l - 3) / hypot(z[0] - y[0], z[1] - y[1]); way[n - 1] = [mix(z[0], y[0], m), mix(z[1], y[1], m)]; } if (n) { g.trick = 4 + 4 * random(); g.wait = 0; g.age = .2; g.way = way.slice(0, n); return false; } } return this.off(g, way); }
+    return false;
+  },
+  /** Away again. True when she's gone at once. */
+  off(g, way) { g.trick = undefined; g.gone = true; g.how.hair = 'back'; g.wait = 0; g.age = .2; g.way = way; if (way.length) return false; Haunt.leave(1.1); return true; },
   /** From where they sit: the eyes stay in there until it's dark. */
   seize(w, g, q) {
-    const out = [...this.back], d = hypot(g.x - w.x, g.v - w.v), under = q.kind !== 'in' && q.kind !== 'stall', h = w.h, pitch = this.eyes(q.tilt).pitch; this.back = [w.x, w.v]; this.come(true); w.h = h; document.body.classList.add('pried'); if (!under) { q.gone = true; if (q.kind === 'in') Wreck.cupboard(q.o); } const pose = {...g.how}, y = g.y, H = g.h; Haunt.grab(w); Den.ride = {y: q.y, pitch, roll: 0, fov: 62}; Den.s.seat = out; const a = atan2(g.x - w.x, g.v - w.v);
+    const out = [...this.back], d = hypot(g.x - w.x, g.v - w.v), under = q.kind !== 'in' && q.kind !== 'stall', h = w.h, pitch = this.eyes(q.tilt).pitch; this.back = [w.x, w.v]; this.come(true); w.h = h; document.body.classList.add('pried'); if (!under) { q.gone = true; /* a cubicle's door is off its hinges, see st.torn */ if (q.kind === 'in') Wreck.cupboard(q.o); } const pose = {...g.how}, y = g.y, H = g.h; Haunt.grab(w); Den.ride = {y: q.y, pitch, roll: 0, fov: 62}; Den.s.seat = out; const a = atan2(g.x - w.x, g.v - w.v);
     if (under) { Object.assign(g, {under: {d, lift: pose.lift || 0}, b: 1, y, h: H, x: w.x - sin(H) * d, v: w.v - cos(H) * d}); g.how = {...pose, b: 1}; Haunt.show(0); } else { g.off = d; g.h = H; g.from = {raise: 0, tip: 0, bow: 0, reach: 0, ...pose}; g.how = pose; Haunt.show(0); }
   },
   /** Upright, slowly, from door to door. (Her heading is that of her back: upright she's turned round, see behind in haunt.js.) She stops before them, and listens. */
   seek(dt, w) {
     const g = Haunt.her, q = this.hide, enclosed = !!q && (q.kind === 'in' || q.kind === 'stall'), d = hypot(g.x - w.x, g.v - w.v); g.age += dt; g.b0 = max(0, g.b0 - dt / 1.2); g.how.b = g.b0; g.fear = cl(1.3 - d / 9, .25, 1); if ((Haunt.beat -= dt) <= 0) { Haunt.beat = cl(d / 6, .5, 1.3); if (d < 8) Night.heart(cl(1.1 - d / 9, .2, .9)); }
-    if (q && d < 5.5 && this.lamp && Haunt.torch > .4) { g.lit = (g.lit || 0) + dt; if (g.lit > .9 && !g.knows) { Night.sting(); this.found(g, w); } }
+    if (q && this.lamp && Haunt.torch > .4 && (q.kind === 'stall' ? d < 7.5 && (l => room(...this.door_(q), atan2(g.x - this.door_(q)[0], g.v - this.door_(q)[1]), l) > l - .4)(hypot(g.x - this.door_(q)[0], g.v - this.door_(q)[1])) : d < 5.5)) { g.lit = (g.lit || 0) + dt * (1 + this.duck); /* it shines out under a cubicle's door */ if (g.lit > .9 && !g.knows) { Night.sting(); this.found(g, w); } }
     if (g.knows && !q && Haunt.phaseStep(dt, w, g, d)) return;
     if (this.barred(dt, w)) return; const dark = this.unseen(w);
     if (!q && !g.gone && !dark && d < (this.lamp ? 10 : 4.5) && abs(ang(atan2(w.x - g.x, w.v - g.v) - g.h - PI)) < 1.25 && Haunt.sees(w, g)) { g.saw = (g.saw || 0) + dt * (d < 4 ? 2 : 1); if (g.saw > .9) { Night.sting(); Snap.begin(g, w); return; } } else g.saw = max(0, (g.saw || 0) - dt);
     const t = g.way[0], quick = g.knows ? 2.3 : 1.05;
     if (t && !g.wait) { const a = atan2(t[0] - g.x, t[1] - g.v), l = hypot(t[0] - g.x, t[1] - g.v); const to = a + (g.b0 > .35 ? 0 : PI); g.h += cl(ang(to - g.h), -3.4 * dt, 3.4 * dt); const v = quick * max(.1, cos(ang(to - g.h))) * dt * min(1, g.age); g.x += sin(a) * min(v, l); g.v += cos(a) * min(v, l); if (l < .06 || v >= l) g.way.shift(); const was = g.gait; g.gait += v / 1.15; if (floor(was * 2) !== floor(g.gait * 2)) Night.patter(g.x, g.v, 0, 1.3); g.how.go = min(1, (g.how.go || 0) + dt * 2); g.y += (Haunt.floorY(g.x, g.v, {y: g.y}) - g.y) * min(1, dt * 12); }
     else if (!g.gone && g.knows && q) { if (this.pry(dt, w, g, q)) return; }
+    else if (g.trick && q) { g.how.go = max(0, g.how.go - dt * 3); if ((g.trick -= dt) <= 0 && this.off(g, Haunt.away(w))) return; } // she hasn't really gone
+    else if (g.stoop) { if (this.stoop(dt, w, g, q)) return; }
     else if (!g.gone) { // before them
-      g.how.go = max(0, g.how.go - dt * 3); const to = q ? atan2(w.x - g.x, w.v - g.v) + (g.low && g.wait > 1.6 ? 0 : PI) : g.h; g.h += q ? cl(ang(to - g.h), -2.1 * dt, 2.1 * dt) : .75 * sin(g.wait * 1.5) * dt; if (!g.wait) { Night.heart(.8); if (enclosed) g.how.hair = 'open'; g.stay = g.knows ? .7 : 3.2 + 2.6 * random(); g.low = !g.knows && !Haunt.calm && q?.kind === 'under' && random() < .65; if (g.low) g.stay = 10.2; } g.wait += dt; const k = sm(g.wait / 1.8); g.how.bow = mix(.35, q?.kind === 'under' ? .95 : -.02, k); g.how.tip = (enclosed ? .30 : .42) * sm((g.wait - 1) / 1.6); if (g.low) { const b = sm((g.wait - 3.2) / 3) * (1 - sm((g.wait - 8.7) / 1.4)); if (floor(b * 8) !== floor(g.b * 8)) Night.crack(g.x, g.v, .7); g.b = g.how.b = b; g.how.bow = .35; g.how.tip = .3 * sm((g.wait - 6.4) / 1.2) * b; } // backwards, until her head hangs under the edge
+      g.how.go = max(0, g.how.go - dt * 3); const to = q ? atan2(w.x - g.x, w.v - g.v) + PI : g.h; g.h += q ? cl(ang(to - g.h), -2.1 * dt, 2.1 * dt) : .75 * sin(g.wait * 1.5) * dt; if (!g.wait) { Night.heart(.8); if (enclosed) g.how.hair = 'open'; g.stay = g.knows ? .7 : 3.2 + 2.6 * random(); g.low = !g.knows && !Haunt.calm && (q?.kind === 'under' || q?.kind === 'stall') && random() < .35; } g.wait += dt; const k = sm(g.wait / 1.8); g.how.bow = mix(.35, q?.kind === 'under' ? .95 : -.02, k); g.how.tip = (enclosed ? .30 : .42) * sm((g.wait - 1) / 1.6); if (g.low && g.wait > 1.6) g.stoop = {t: 0, u: 0, b: 0, side: random() < .5 ? -1 : 1, turn: 0, tip: g.how.tip, feel: 0, hand: random() < .5, fuss: 0, seen: 0, bow: g.how.bow};
       if (g.knows && g.wait > g.stay) { Haunt.grab(w); return; }
       if (!g.knows && g.wait > g.stay) { g.gone = true; g.how.hair = 'back'; g.wait = 0; g.age = .2; g.way = Haunt.away(w); if (!g.way.length) { Haunt.leave(1.1); return; } }
     } else { Haunt.leave(d < 7 ? 1 : .4); this.search = 40 + 45 * random(); return; }
@@ -689,10 +682,13 @@ const Trap = {
   },
 
   // ---- To be seen ----
-  /** Their eyes in there: from the door's slits, or from under the top. */
-  eyes(tilt) { const q = this.hide; if (!q) return null; q.tilt ??= tilt; return {x: q.x, y: q.y, v: q.v, pitch: cl(.02 + tilt - q.tilt, -.42, .42) + (Haunt.calm ? 0 : .022 * (this.jar || 0) * sin(this.t * 58))}; },
+  /** How far they have bent down in a cubicle, 0 … 1. Looking down does it, looking up again lets them stand. */
+  duck: 0,
+  bend(dt) { const q = this.hide, in_ = q?.kind === 'stall'; this.duck = in_ ? this.duck + cl((Haunt.her?.pry > 0 ? 0 : sm(((this.tilt_ ?? 0) - (q.tilt ?? 0) - .16) / .42)) - this.duck, -2.2 * dt, 1.5 * dt) : 0; if (in_ && Haunt.her?.pry > 0) Sprint.look(q.tilt ?? 0, min(1, dt * 5)); document.body.classList.toggle('ducked', this.duck > .3); },
+  /** Their eyes in there: from the door's slits, or from under the top. In a cubicle: before the door, or, bent down, at the gap below it. */
+  eyes(tilt) { const q = this.hide; if (!q) return null; q.tilt ??= tilt; this.tilt_ = tilt; if (q.kind === 'stall') { const k = sm(this.duck), r = tilt - q.tilt, z = mix(-.24 * (1 - sm((Haunt.her?.pry || 0) / 1.2)), .10, k); return {x: q.x + sin(q.h) * z, y: mix(q.y, .135, k), v: q.v + cos(q.h) * z, pitch: cl(mix(.02, .14, z / -.24 * (1 - k)) + r, -.42, .42) * (1 - k) + .62 * sin(PI * k) + k * (cl((r - .8) * .35, -.12, .12) + (innerHeight > innerWidth ? .14 : 0) /* upright phones: above the buttons */) + (Haunt.calm ? 0 : .022 * (this.jar || 0) * sin(this.t * 58))}; } return {x: q.x, y: q.y, v: q.v, pitch: cl(.02 + tilt - q.tilt, -.42, .42) + (Haunt.calm ? 0 : .022 * (this.jar || 0) * sin(this.t * 58))}; },
   draw(r) {
-    if (Haunt.view === 'eyes') Stare.draw(r); if (!this.on) return; const w = Haunt.w; if (Haunt.view === 'eyes') { Offering.draw(r); Dawn.draw(r); Photos.draw(r); Wash.draw(r); if (this.pintuIn && w.f === 0 && typeof Photos !== 'undefined') Photos.figure(r, this.pintuIn.x, this.pintuIn.y, this.pintuIn.v, Photos.PINTU_LOOK, {h: atan2(w.x - this.pintuIn.x, w.v - this.pintuIn.v), face: .35 * sin(this.t * 1.4), mouth: .2}); if (w.f === 0) Lore.drawNote?.(r, w, true); r.rise = 0; if (w.f === 0 && this.near(w, this.gate.x, this.gate.v, 40)) this.chain(r); const c = this.plug; if (c && !this.plugged && !(typeof Sprint !== 'undefined' && Sprint.dropped.item?.id === 'charger') && c.f === w.f && this.near(w, c.x, c.v, 14)) this.white(r, c); }
+    if (Haunt.view === 'eyes') Stare.draw(r); if (!this.on) return; const w = Haunt.w; if (Haunt.view === 'eyes') { Offering.draw(r); Dawn.draw(r); Photos.draw(r); Wash.draw(r); Pal.draw(r); if (w.f === 0) Lore.drawNote?.(r, w, true); r.rise = 0; if (w.f === 0 && this.near(w, this.gate.x, this.gate.v, 40)) this.chain(r); const c = this.plug; if (c && !this.plugged && !(typeof Sprint !== 'undefined' && Sprint.dropped.item?.id === 'charger') && c.f === w.f && this.near(w, c.x, c.v, 14)) this.white(r, c); }
     this.jolt = max(0, (this.jolt || 0) - 1 / 40); const k = this.key; if (k && !this.has && !(typeof Sprint !== 'undefined' && Sprint.dropped.item?.id === 'key') && Haunt.view === 'eyes' && k.f === w.f) this.gold(r, k); if (Haunt.view === 'eyes') for (const q of this.fakes) if (q.f === w.f && this.near(w, q.x, q.v, 14)) this.gold(r, q); if (Haunt.view === 'eyes') Blood.prints(r, this.prints.filter(q => q.f === w.f && hypot(q.x - w.x, q.v - w.v) < 22)); r.rise = w.y;
   },
   /** Around the last bar of the small gate and the pillar beside it, with a lock on it. While it's being pulled off it slides down. */

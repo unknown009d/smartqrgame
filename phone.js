@@ -6,9 +6,11 @@
 const Voice = {
   /** Silent: not a word and not a beep, whatever it is about. What it would have said can still be read. */
   get silent() { return App.quietly; },
-  ctx: null, on: true, vol: 1, queue: [], now: null, missing: new Set(), clips: {}, level: 0,
+  ctx: null, on: true, vol: 1, queue: [], now: null, missing: new Set(), still: new Set() /* only to be read (dev-story.js) */, clips: {}, level: 0,
   key(s) { const n = s.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return n; },
-  unlock() { if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) { const c = this.ctx = new A(), g = this.all = c.createGain(); g.connect(c.destination); /* the app's voice, its beeps and the phone's ringing go through this one and follow the phone's volume keys (inspect.js); the world around plays past it */ let v = NaN; try { v = parseFloat(localStorage.getItem('volume')); } catch {} this.loud(isNaN(v) ? this.vol : v); } } this.ctx?.resume?.(); },
+  unlock() { if (!this.ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) { const c = this.ctx = new A(), g = this.all = c.createGain(), end = this.end = c.createGain(); end.connect(c.destination); Object.defineProperty(c, 'destination', {value: end}); /* every sound of the game ends here, so that nothing gets past the sound button and Q */ this.mute(); g.connect(end); /* the app's voice, its beeps and the phone's ringing go through this one and follow the phone's volume keys (inspect.js); the world around plays past it */ let v = NaN; try { v = parseFloat(localStorage.getItem('volume')); } catch {} this.loud(isNaN(v) ? this.vol : v); } } this.ctx?.resume?.(); },
+  /** The sound button and Q: no sound at all, whoever makes it. */
+  mute() { if (this.end) this.end.gain.setTargetAtTime(this.on && !this.silent ? 1 : 0, this.ctx.currentTime, .015); },
   /** How loud the phone is, 0 to 1. Steps, wind, people and everything else in the world stay as they are. */
   loud(v) { this.vol = round(cl(v) * 10) / 10; if (this.all) this.all.gain.setTargetAtTime(this.vol ** 2, this.ctx.currentTime, .02); try { localStorage.setItem('volume', this.vol); } catch {} },
   async clip(s) {
@@ -33,7 +35,7 @@ const Voice = {
     this.level += ((this.now ? .55 + .45 * sin(performance.now() / 90) : 0) - this.level) * min(1, dt * 8);
   },
   async start(q) {
-    if (window.VOICE_CLIPS && !VOICE_CLIPS[this.key(q.s)]) this.missing.add(q.s);
+    if (window.VOICE_CLIPS && !VOICE_CLIPS[this.key(q.s)]) this.missing.add(q.s); if (this.still.has(q.s) && !window.VOICE_CLIPS?.[this.key(q.s)]) return;
     if (!this.on || !this.ctx || this.silent) return;
     const buf = await this.clip(q.s); if (this.now !== q || !this.on || this.silent) return;
     if (buf) { this.hush(); const n = this.src = this.ctx.createBufferSource(); n.buffer = buf; n.playbackRate.value = this.rate || 1; n.connect(this.all); n.start(); q.left = max(q.left, .1); }
@@ -80,7 +82,7 @@ const App = {
   /** Asked to talk only when it's needed: the camera, the way and the light stay on, but no more warnings, places or greetings. It still answers, says the turns of a trip, and helps in an emergency. */
   quietly: (() => { try { return localStorage.getItem('quietapp') === '1'; } catch { return false; } })(), mustTalk: null,
   get quiet() { return this.quietly && !this.mustTalk?.(); },
-  setQuiet(on) { this.quietly = on; try { localStorage.setItem('quietapp', on ? '1' : '0'); } catch {} if (on) { Voice.stop(); this.caption = ''; if (this.phase !== 'go') this.visit = null; } },
+  setQuiet(on) { this.quietly = on; Voice.mute(); try { localStorage.setItem('quietapp', on ? '1' : '0'); } catch {} if (on) { Voice.stop(); this.caption = ''; if (this.phase !== 'go') this.visit = null; } },
   reset() { Voice.stop(); Object.assign(this, {phase: 'home', camera: false, detect: false, caption: '', dest: null, way: null, at: 0, walked: 0, told: 0, doubt: 9e9, node: null, source: '', buzz: 0, knock: 0, listening: false, last: '', visit: null, due: null, arrived: -1, sos: '', block: null, met: {}, wrongFor: 0, corrected: -99, inRow: 0, seen: {}, near: false}); Aura.set('off'); },
   open() { if (this.phase !== 'home' || Voice.dead) return; this.phase = 'idle'; this.opened = this.t; Aura.assemble(); if (this.quiet) { this.caption = ''; this.locate(); return; } this.caption = 'Locating…'; Voice.say(`${greeting()} ${L.guide}`); Voice.add('', () => this.locate()); },
   /** Where it thinks it is: a code in sight, or else roughly. */
@@ -131,7 +133,7 @@ const App = {
   climbed() { const l = this.leg(), known = this.told > this.at; if (l.b === this.dest) { this.arrive(); return; } this.at++; this.walked = 0; this.near = false; this.node = l.b; this.err = ang(this.leg().dir - this.you.h); if (!known) { this.told = this.at; this.guide(this.words(this.at)); } },
   /** The camera has read a code: now it knows exactly. */
   code(c, away) {
-    const n = c.node, still = this.quiet; if (!still) Voice.beep([[880, .09], [1320, .14]]); this.flash = {c, t: this.t}; if (still && this.phase !== 'go') this.visit = null; else if (this.camera) this.due = {x: c.x, v: c.v, t: this.t}; // (the picture on the screen shows less than the camera sees) else if (this.phase === 'go') this.visit = {t: this.t, for: 1.2};
+    const n = c.node, still = this.quiet; if (!still) Voice.beep([[880, .09], [1320, .14]]); this.flash = {c, t: this.t}; if (still && this.phase !== 'go') this.visit = null; else if (this.camera) this.due = {x: c.x, v: c.v, t: this.t}; /* (the picture on the screen shows less than the camera sees) */ else if (this.phase === 'go') this.visit = {t: this.t, for: 1.2};
     const before = this.node; this.setAt(n, 'QR');
     if (this.phase !== 'go') { if (before !== n && this.phase === 'idle' && !Voice.busy && !still) Voice.say(`You're ${spot(n)}.`); return; }
     const i = this.way.indexOf(n);
@@ -205,7 +207,7 @@ const App = {
     if (has(/ (stop|pause|close|disable) (everything|it all|all of (it|that))| (turn|switch|shut) ((everything|it all|yourself|(the |your )?(phone|app)) (off|down) |(off|down) (everything|it all|(the |your )?(phone|app)) |(off|down) (please |now )?$)| close (the |your )?(phone|app)| put (the |your )?(phone|it) (away|down)/)) { this.allOff(); return; }
     if (has(/detection|obstacle|warning/)) { this.detect = !has(/ off|disable|stop/); Voice.say(this.detect ? L.detOn : L.detOff); return; }
     if (has(/camera/)) { this.camera = !has(/hide|off|close/); Voice.say(this.camera ? 'Camera on.' : 'Camera off.'); return; }
-    if (Own.on && this.asked(s, has)) return;
+    if (Own.on && this.asked(s, has)) return; if (typeof Dev !== 'undefined' && Dev.home(s)) return;
     const to = Own.on ? Own.called(s) : has(/toilet|washroom|bathroom|restroom/) ? 65 : has(/library|book/) ? 59 : has(/startup|incubation/) ? 63 : has(/reception|front desk/) ? 61 : has(/academic|class/) ? 53 : has(/admin/) ? 54 : has(/gate|way out|exit|outside|home/) ? 32 : null;
     if (to) { this.goTo(to); return; }
     if (has(/front of me|what's ahead|in my way/)) { const b = this.nearby(); Voice.say(b ?? L.clear); return; }

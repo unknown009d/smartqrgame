@@ -776,7 +776,7 @@ void main(){ vec2 e = min(U, 1. - U) * vec2(.72, 1.); float edge = smoothstep(.0
   },
   /** Interactive stall door open/close offer for all floors (f = 0, 1, 2). */
   toggleStall(st) {
-    if (!st || st.forcedClosed) return;
+    if (!st || st.forcedClosed || st.torn) return;
     st.open = !st.open;
     const c = (typeof Haunt !== 'undefined' && Haunt.on && Night.c) ? Night.c : (typeof Voice !== 'undefined' && Voice.on && !App.quietly && Voice.ctx?.state === 'running' ? Voice.ctx : null);
     if (c) {
@@ -789,7 +789,7 @@ void main(){ vec2 e = min(U, 1. - U) * vec2(.72, 1.); float edge = smoothstep(.0
   offerStall(w, try_) {
     if (!Own.place?.stalls || this.on || Trap.hide) return;
     for (const st of Own.place.stalls) {
-      if (st.f !== w.f || st.forcedClosed) continue;
+      if (st.f !== w.f || st.forcedClosed || st.torn) continue;
       const [dx, dv] = local(st.o, 0, .73 * st.s[2]);
       try_(dx, dv, st.y, 1.85, {p: [dx, st.y + 1.12, dv], text: st.open ? 'Close stall' : 'Open stall', do: () => this.toggleStall(st)});
     }
@@ -808,7 +808,7 @@ void main(){ vec2 e = min(U, 1. - U) * vec2(.72, 1.); float edge = smoothstep(.0
       if (st.cool <= 0 && at(o.x, o.v, 1.9, .95)) return {p: [o.x, w.y + 1.15, o.v], text: 'Flush', do: () => this.triggerFlush(o, false, true)};
     }
     for (const st of Own.place.stalls) {
-      if (st.f !== w.f || st.forcedClosed) continue;
+      if (st.f !== w.f || st.forcedClosed || st.torn) continue;
       const [dx, dv] = local(st.o, 0, .73 * st.s[2]);
       if (at(dx, dv, 1.85, .95)) return {p: [dx, st.y + 1.12, dv], text: st.open ? 'Close stall' : 'Open stall', do: () => this.toggleStall(st)};
     }

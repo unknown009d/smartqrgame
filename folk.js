@@ -679,6 +679,7 @@ const Folk = {
           }
           return q;
         });
+        const outside = p.legs.length; // before that they're still inside, perhaps upstairs
         pts.forEach((q, i) => {
           p.legs.push([q[0], q[1], 0]);
           if (i === 0 && cfg.pauses > 0) p.legs.push([q[0], q[1], 0, false, 'wait', cfg.pauses]);
@@ -699,14 +700,14 @@ const Folk = {
                 if (Own.onRoad(dx, dv)) { best = [dx, dv]; break; }
               }
               const spot = best || fallback;
-              if (spot) p.legs.unshift([spot[0], spot[1], 0], [spot[0], spot[1], 0, false, 'act', 'dog', 4.5 + random() * 2, d]);
+              if (spot) p.legs.splice(outside, 0, [spot[0], spot[1], 0], [spot[0], spot[1], 0, false, 'act', 'dog', 4.5 + random() * 2, d]);
             }
           } else if (act === 'lamp') {
             const lm = this.LAMPS[floor(random() * this.LAMPS.length)];
-            p.legs.splice(min(1, p.legs.length), 0, [lm.stand[0], lm.stand[1], 0], [lm.stand[0], lm.stand[1], 0, false, 'act', 'lamp', 7 + random() * 4, lm.look]);
+            p.legs.splice(min(outside + 1, p.legs.length), 0, [lm.stand[0], lm.stand[1], 0], [lm.stand[0], lm.stand[1], 0, false, 'act', 'lamp', 7 + random() * 4, lm.look]);
           } else {
             const mn = this.MOON_SPOTS[floor(random() * this.MOON_SPOTS.length)];
-            p.legs.splice(min(1, p.legs.length), 0, [mn[0], mn[1], 0], [mn[0], mn[1], 0, false, 'act', 'moon', 7 + random() * 4, null]);
+            p.legs.splice(min(outside + 1, p.legs.length), 0, [mn[0], mn[1], 0], [mn[0], mn[1], 0, false, 'act', 'moon', 7 + random() * 4, null]);
           }
         }
       }
@@ -1105,7 +1106,7 @@ const Folk = {
     for (const p of this.all) if (!p.off && p.sit) { const to = this.with?.g.includes(p) ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye = (p.eye || 0) + cl(cl(to, -.7, .7) - (p.eye || 0), -2.6 * dt, 2.6 * dt); if (p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
     for (const p of this.extras) if (p.on) { const to = this.with?.p === p ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye = (p.eye || 0) + cl(cl(to, -.8, .8) - (p.eye || 0), -2.6 * dt, 2.6 * dt); if (p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
     for (const p of this.olds) { const to = this.with?.p === p ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye += cl((p.sit ? cl(to, -.8, .8) : to) - p.eye, -2.6 * dt, 2.6 * dt); if (!this.empty && p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
-    this.seats(w, m); this.tickRain(dt, w, m, due); this.tickBio(dt, w); if (typeof Bio !== 'undefined') Bio.tick(dt, w); this.tickDogs(dt, w, m); this.tickSuspicious(dt, w, m); this.tickNosebleed(dt, w); for (const p of this.all) if (p.gestureT > 0 && (p.gestureT -= dt) <= 0) { p.gestureT = 0; p.gesture = ''; } this.speak(dt); this.tickDrag(dt, w); if (this.bossThrowRecent > 0) this.bossThrowRecent = max(0, this.bossThrowRecent - dt); this.follow(dt, w); this.listen(dt, w); this.boss(dt, w); this.school(dt, w, m); this.gate(dt, w, m); this.dirEve(dt, w, m); this.passBye(dt, w, m); this.tickUnseenPass(dt, w); Lore.tick(dt, w); Ponit.tick(dt, w); if (typeof Badminton !== 'undefined') Badminton.tick(dt, w, m); if (typeof Volleyball !== 'undefined') Volleyball.tick(dt, w, m); Bus.tick(dt, w); Rides.tick(dt, w); Loop.tick(dt, w); Hostel.tick(dt, w); if (Haunt.frozen) return; if (w.f === 2) { Haunt.w = w; Photos.prepare(w); }
+    this.seats(w, m); this.tickRain(dt, w, m, due); this.tickBio(dt, w); if (typeof Bio !== 'undefined') Bio.tick(dt, w); this.tickDogs(dt, w, m); this.tickSuspicious(dt, w, m); this.tickNosebleed(dt, w); for (const p of this.all) if (p.gestureT > 0 && (p.gestureT -= dt) <= 0) { p.gestureT = 0; p.gesture = ''; } this.speak(dt); this.tickDrag(dt, w); if (this.bossThrowRecent > 0) this.bossThrowRecent = max(0, this.bossThrowRecent - dt); this.follow(dt, w); this.listen(dt, w); this.boss(dt, w); this.school(dt, w, m); this.gate(dt, w, m); this.dirEve(dt, w, m); this.passBye(dt, w, m); this.tickUnseenPass(dt, w); Lore.tick(dt, w); Ponit.tick(dt, w); if (typeof Badminton !== 'undefined') Badminton.tick(dt, w, m); if (typeof Volleyball !== 'undefined') Volleyball.tick(dt, w, m); if (typeof Carrom !== 'undefined') Carrom.tick(dt, w); Bus.tick(dt, w); Rides.tick(dt, w); Loop.tick(dt, w); Hostel.tick(dt, w); if (Haunt.frozen) return; if (w.f === 2) { Haunt.w = w; Photos.prepare(w); }
     const g = this.with; if (g) { const p = g.p, d = hypot(p.x - w.x, p.v - w.v); g.away = !this.now && !this.lines.length && d > .5 && abs(ang(atan2(p.x - w.x, p.v - w.v) - w.h)) > 1.05 && w.turnTo === undefined ? (g.away || 0) + dt : 0; if (Wheel.on) { g.wait = (g.wait || 0) + dt; g.walk = w.go > .3 && !(w.turnTo !== undefined) ? (g.walk || 0) + dt : 0; } if (d > (g.far || 3.4) || g.walk > (g.asked ? 1.2 : .45) || g.asked && g.wait > 18 || abs(p.y - w.y) > 1.2 || p.off || g.away > .9) /* walked off, or turned away */ this.close(); }
   },
   near_(w) { return Own.L.objects.some(o => Haunt.person(o) && o.f === w.f && hypot(o.x - w.x, o.v - w.v) < .8); },
@@ -1117,7 +1118,7 @@ const Folk = {
   canRead(who, w) {
     if (!who || who === 'Me' || !w) return true;
     if (this.drag || this.bossThrowRecent > 0) return true;
-    if ((typeof Badminton !== 'undefined' && Badminton.play) || (typeof Volleyball !== 'undefined' && Volleyball.play)) return true;
+    if ((typeof Badminton !== 'undefined' && Badminton.play) || (typeof Volleyball !== 'undefined' && Volleyball.play) || (typeof Carrom !== 'undefined' && Carrom.play)) return true;
     if (Hostel.scene || Hostel.fade) return true;
     if (this.with && (this.with.asked || this.with.g.some(q => q.id === who || q.name === who))) return true;
     const p = typeof Murmur !== 'undefined' ? Murmur.who(who, w) : null;
@@ -1309,6 +1310,7 @@ const Folk = {
         l.unshift({s: 'Can I join the next rotation?', do: () => { Volleyball.joinQueue(g.p); this.words(['Me', 'Can I join the next rotation?'], .25, [g.p.name, 'Sure — wait by the side, you’re in after this point.']); this.say(() => this.close()); }});
       }
     }
+    if (typeof Dev !== 'undefined') l.unshift(...Dev.wheel(g, l.length));
     Wheel.open(l);
   },
   /** True only when asking "What are you doing here?" genuinely fits the situation. */
@@ -1324,7 +1326,7 @@ const Folk = {
   },
   /** Subtle office-hour moments where a roaming NPC pauses outside your desk or briefly follows you. */
   tickSuspicious(dt, w, m) {
-    if (Haunt.on || m < this.OPEN + 15 || m >= this.CLOSE - 10 || Desk.on || (typeof Badminton !== 'undefined' && Badminton.play) || document.body.classList.contains('title') || document.body.classList.contains('touring')) return;
+    if (Haunt.on || m < this.OPEN + 15 || m >= this.CLOSE - 10 || Desk.on || (typeof Carrom !== 'undefined' && Carrom.play) || (typeof Badminton !== 'undefined' && Badminton.play) || document.body.classList.contains('title') || document.body.classList.contains('touring')) return;
     if (this.deskWatchNext === undefined) this.deskWatchNext = 30 + random() * 25;
     if (this.tailMeNext === undefined) this.tailMeNext = 45 + random() * 30;
     const staring = this.all.find(p => p.staringDesk || p.sent === 'deskWatch');
@@ -1401,7 +1403,7 @@ const Folk = {
   words(...l) { this.lines = []; this.line = 0; this.say(...l); },
   /** One of the answers (answers.js), and what comes back. */
   answer(q, key) {
-    const g = this.with, o = typeof q.at(-1) === 'object' && !Array.isArray(q.at(-1)) ? q.at(-1) : {}, l = q.slice(1).filter(t => t !== o), me = this.sayer || g.p.name, mine = o.me ?? q[0]; if (key) this.told.add(key); g.n++; if (g.p?.id === 'Guard' && this.gateAsked === 1) this.gateAsked = 2; if (o.k) this.know.add(o.k); if (o.r) g.next = o.r; if (o.deed === 'sorry') for (const p of g.g) { this.cross.delete(p.id); p.cross = 0; } if (o.deed === 'badmQueue' && typeof Badminton !== 'undefined') Badminton.joinQueue(g.p); if (o.x && g.p.id && (g.p.cross = (g.p.cross || 0) + 1) > 2) this.cross.add(g.p.id);
+    const g = this.with, o = typeof q.at(-1) === 'object' && !Array.isArray(q.at(-1)) ? q.at(-1) : {}, l = q.slice(1).filter(t => t !== o), me = this.sayer || g.p.name, mine = o.me ?? q[0]; if (key) this.told.add(key); g.n++; if (g.p?.id === 'Guard' && this.gateAsked === 1) this.gateAsked = 2; if (o.k) this.know.add(o.k); if (o.r) g.next = o.r; if (o.deed === 'coffee' && !this.errand) this.errand = 'coffee'; if (o.deed === 'sorry') for (const p of g.g) { this.cross.delete(p.id); p.cross = 0; } if (o.deed === 'badmQueue' && typeof Badminton !== 'undefined') Badminton.joinQueue(g.p); if (o.x && g.p.id && (g.p.cross = (g.p.cross || 0) + 1) > 2) this.cross.add(g.p.id);
     this.words(...(mine ? [['Me', mine], .25] : []), ...l.map(t => Array.isArray(t) && !t[0] ? [me, t[1]] : t)); if (o.deed === 'badmPlay' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, false); }); return; } if (o.deed === 'badmPlayPintu' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, true); }); return; } if (o.deed === 'badmHandover' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.handOver(this.w, p_, true); }); return; } if (o.deed === 'bossKickFinal') { this.bossFinalKickT = 0; this.say(() => { this.close(); this.kickFromBoss(this.w, true); }); return; } if (o.deed === 'pintuCricketRun' && typeof Ponit !== 'undefined') { this.say(() => { this.close(); Ponit.rushCricket(this.w); }); return; } if (o.end) this.say(() => this.close());
   },
   ritual() { const g = this.with; g.n++; g.kind = 'dark'; this.words(...this.one('mineritual', Talk.mine.ritual), .25, ...this.one('Pinturitual', Talk.Pintu.ritual).map(t => Array.isArray(t) ? [g.p.name, t[1]] : t)); },
@@ -1437,7 +1439,6 @@ const Folk = {
     else if (kind === 'hi' && typeof Badminton !== 'undefined' && !Badminton.play && !Haunt.on && this.w?.f === 0 && Badminton.windowOf(Sky.shown()) && (typeof Weather === 'undefined' || (Weather.rain || 0) < .3) && (g.key === 'badminton' || g.key === 'student' || g.p?.id === 'Dipu' || (g.p?.role === 'colleague' && Sky.shown() < 1105) || (g.p?.pass && Sky.shown() < 1105)) && random() < (hypot(this.w.x - Badminton.CX, this.w.v - Badminton.CV) < 16 ? .50 : .25)) { this.say([me, Badminton.pick(Talk.badmintonPlay.invite)]); }
     else if (g.key === 'Director' && g.p.at === 'dirPorch' && kind !== 'taunt' && kind !== 'me' && T.porch) say('porch', T.porch); else if (g.key === 'Pintu' && g.p.at === 'gfCall' && kind !== 'taunt' && kind !== 'me' && T.gf) say('gf', T.gf); else if (g.p?.id === 'Dipu' && g.p.at === 'badmDipu' && kind !== 'taunt' && kind !== 'me') { const bt = Talk.badminton; say('badm' + kind, kind === 'ask' && this.awake ? [...bt.dark, ...bt.ask] : (bt[kind] || bt.ask)); } else if (kind === 'hi' && Sky.shown() >= 1110 && Talk.after630 && (g.key === 'badminton' || g.key === 'volleyball' || g.key === 'student' || g.p?.id === 'Dipu')) say('after630', this.awake ? [...Talk.after630, ...Talk.after630Dark] : Talk.after630); else if (kind === 'hi' && Sky.shown() >= 1065 && Talk.eveHi) say('eveHi', Talk.eveHi); else if (kind === 'hi') say('hi', T.hi); else if (kind === 'ask' && g.key === 'Tuli' && this.errand === 'done') say('after', T.after); else if (kind === 'ask' && g.key === 'Pintu') { const pool = Ponit.askPool(g.p); say('ask' + (g.p.at || ''), this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .35 ? pool : [])] : pool); } else if (kind === 'ask') say('ask', this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .25 ? T.ask : [])] : T.ask); else if (kind === 'me') { say('me', T.me || Talk.me); this.say(() => { if (!this.answers(this.said).length) this.close(); }); }
     else { say('taunt' + (g.key === 'Pintu' ? g.p.at || '' : ''), g.key === 'Pintu' ? Ponit.tauntPool(g.p) : (T.taunt || Talk.plain.taunt)); if (g.key === 'Pintu' && g.p.at === 'myCabin') { this.say(() => { g.p.sent = 'ne'; this.close(); }); return; } const c = g.g.filter(p => p.home || p.g === 2); if (g.g.length > 1 && c.length) { this.say(() => { for (const p of g.g) { this.cross.add(p.id); if (p.home && p.at !== p.home) p.sent = p.home; else if (p.g === 2 && p.id === 'Rana') p.sent = 'hostel'; } this.close(); }); } else if (g.p.id) { g.p.cross = (g.p.cross || 0) + 1; if (g.p.cross > 1) this.cross.add(g.p.id); } }
-    if (g.key === 'Tuli' && kind === 'ask' && this.awake && !this.errand) { this.errand = 'coffee'; }
   },
   // ---- What happens without being asked ----
   /** They talk among themselves, and whoever is near enough hears it. */
@@ -2185,7 +2186,7 @@ const Folk = {
     if (!this.unseen.talked || this.unseen.passedAsked) return;
     const elapsed = this.t - this.unseen.at;
     if (elapsed <= 4 || elapsed >= 240) return;
-    if (this.with || this.now || this.lines.length || Desk.on || (typeof Badminton !== 'undefined' && Badminton.play) || (typeof Volleyball !== 'undefined' && Volleyball.play) || document.body.classList.contains('title') || document.body.classList.contains('touring')) return;
+    if (this.with || this.now || this.lines.length || Desk.on || (typeof Carrom !== 'undefined' && Carrom.play) || (typeof Badminton !== 'undefined' && Badminton.play) || (typeof Volleyball !== 'undefined' && Volleyball.play) || document.body.classList.contains('title') || document.body.classList.contains('touring')) return;
     const pool = [...this.all, ...(typeof Badminton !== 'undefined' ? Badminton.shownCast(Badminton.cast, false) : [])];
     for (const p of pool) {
       if (p.off || ['Director', 'Sage', 'Woman', 'Sweeper'].includes(p.id) || abs((p.y || 0) - w.y) > 1.2) continue;
@@ -2211,7 +2212,7 @@ const Folk = {
       ]),
       ...this.extras.filter((p, i) => p.on && p.f === w.f && this.isCrowdDrawn('extra', i, p)),
       ...this.classes.filter(k => k.f === w.f && k.t && k.on && this.isCrowdDrawn('teacher', 0, k.t)).map(k => k.t),
-    ]; if (!busy) for (const p of folk) if (p.id === 'Woman') { const q = !p.off && Fortune.offer(p); if (q && this.free(w, p)) try_(p.x, p.v, p.y, 2.6, q); } else if (!p.off && !(p.path && p.runs) && this.free(w, p)) try_(p.x, p.v, p.y, 2.5, {p: [p.x, p.y + (p.sit ? 1.05 : 1.35), p.v], text: 'Talk', do: () => this.open(p, w)}); if (!busy && this.unseenOn(w)) { const [ux, uv] = this.unseen.spot, uy = Own.place.ground(ux, uv, .2); try_(ux, uv, uy, 2.2, {p: [ux, uy + 1.25, uv], text: 'Talk', do: () => this.openUnseen(w)}); } if (!busy && !w.f && !Sky.powerOff()) for (const b of this.bio) if (!b.q.length) try_(b.x, b.v, w.y, 1.6, {p: [b.x, w.y + 1.25, b.v], text: Bio.label(b), do: () => Bio.press(b, w)}); if (!busy && !w.f && this.dogsOn()) for (const d of this.dogs) try_(d.x, d.v, d.y, 2.0, {p: [d.x, d.y + .65, d.v], text: 'Pet dog', do: () => this.petDog(d)}); this.offerBossDoor(w, try_); Lore.offers(w, try_); if (typeof Coffee !== 'undefined') Coffee.offers(w, try_); if (typeof Wash !== 'undefined') { Wash.offerStall?.(w, try_); Wash.offerPee?.(w, try_); } Ponit.offers(w, try_); if (typeof Badminton !== 'undefined') Badminton.offers(w, try_); if (typeof Volleyball !== 'undefined') Volleyball.offers(w, try_); Hostel.offers(w, try_); Home.offers(w, try_); if (best && busy) { const f = best.do; best = {...best, do: () => { this.close(); f(); }}; } return best;
+    ]; if (!busy) for (const p of folk) if (p.id === 'Woman') { const q = !p.off && Fortune.offer(p); if (q && this.free(w, p)) try_(p.x, p.v, p.y, 2.6, q); } else if (!p.off && !(p.path && p.runs) && this.free(w, p)) try_(p.x, p.v, p.y, 2.5, {p: [p.x, p.y + (p.sit ? 1.05 : 1.35), p.v], text: 'Talk', do: () => this.open(p, w)}); if (!busy && this.unseenOn(w)) { const [ux, uv] = this.unseen.spot, uy = Own.place.ground(ux, uv, .2); try_(ux, uv, uy, 2.2, {p: [ux, uy + 1.25, uv], text: 'Talk', do: () => this.openUnseen(w)}); } if (!busy && !w.f && !Sky.powerOff()) for (const b of this.bio) if (!b.q.length) try_(b.x, b.v, w.y, 1.6, {p: [b.x, w.y + 1.25, b.v], text: Bio.label(b), do: () => Bio.press(b, w)}); if (!busy && !w.f && this.dogsOn()) for (const d of this.dogs) try_(d.x, d.v, d.y, 2.0, {p: [d.x, d.y + .65, d.v], text: 'Pet dog', do: () => this.petDog(d)}); this.offerBossDoor(w, try_); Lore.offers(w, try_); if (typeof Coffee !== 'undefined') Coffee.offers(w, try_); if (typeof Wash !== 'undefined') { Wash.offerStall?.(w, try_); Wash.offerPee?.(w, try_); } Ponit.offers(w, try_); if (typeof Badminton !== 'undefined') Badminton.offers(w, try_); if (typeof Volleyball !== 'undefined') Volleyball.offers(w, try_); if (typeof Carrom !== 'undefined') Carrom.offers(w, try_); Hostel.offers(w, try_); Home.offers(w, try_); if (best && busy) { const f = best.do; best = {...best, do: () => { this.close(); f(); }}; } return best;
   },
   /** True if a wall, pillar, closed door, or cubicle divider (height > 1.17 m) lies between the player and (x, v). Desks (0.76 m) and counters (1.07 m) do not block. */
   blocked(w, x, v, y) {
@@ -2275,7 +2276,7 @@ const Folk = {
         : phoneW ? q => q > 0 ? [[.056, 1.155 + scroll, .295], [.21, 1.14, .08]] : [[-.056, 1.148, .295], [-.21, 1.14, .08]]
         : p.act === 'dog' ? q => q > 0 ? [[.08, .76 + .04 * sin(t * 7), .36], [.18, 1.02, .16]] : [[-.24, .88, .08], [-.26, 1.12, -.02]] : null;
       const actLean = dragPose === 'pull' ? -.08 * dp : dragPose === 'shove' ? .14 : isSweeping ? (.17 + (Haunt.calm ? 0 : .02 * abs(sw))) : phoneW ? (p.sit ? .14 : .11) : p.act === 'dog' ? .24 : (p.act === 'lamp' || p.act === 'moon') ? -.09 : 0;
-      const isBP = p.id === 'Pintu' && this.pintuBlind();
+      const isBP = p.id === 'Pintu' && this.pintuBlind() || !!p.cane; // [cane]: the blind visitor (visit-more.js)
       const isBPWalk = isBP && !p.sit;
       const isSage = p.id === 'Sage';
       const bpTap = isBPWalk && p.go > .08 && !Haunt.calm ? .10 * sin(p.gait * PI / .72) : 0;
@@ -2364,7 +2365,7 @@ const Folk = {
       if (!this.empty) for (let i = 0; i < this.olds.length; i++) { const p = this.olds[i]; if (!p._courtWalk && !p.rainOff && this.isCrowdDrawn('extra', i, p) && p.f === w.f && see(p, min(p.out ? npcFar : (LIGHT ? 11 : 20), npcFar))) { const talking = this.with?.p === p, to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; fig(p, {h: p.h + p.eye, face: talking ? cl(to - p.eye, -1.1, 1.1) : 0, sit: p.sit, pass: p.pass, mouth: talking ? talks(p) : 0}); } }
       if (w.f && w.x > 30) for (const k of this.classes) if (k.f === w.f) { for (let i = 0; i < k.pupils.length; i++) { const p = k.pupils[i]; if (this.isCrowdDrawn('extra', i, p) && p.on && see(p, min(LIGHT ? 7 : 14, npcFar))) fig(p, {h: p.h + (k.look || 0) * cl(ang(atan2(w.x - p.x, w.v - p.v) - p.h), -.75, .75), sit: true}); } if (k.on && k.t && this.isCrowdDrawn('teacher', 0, k.t) && see(k.t, min(18, npcFar))) fig(k.t, {h: mix(0, 1, 1) && k.look > .3 ? atan2(w.x - k.t.x, w.v - k.t.v) : k.t.h, pass: true, mouth: talks(k.t)}); }
     }
-    this.burn(r, w, t, m > 1110 && m < 1392 ? 'lit' : m >= 1392 && m < 1440 ? 'ember' : 'off', 1 - cl((m - 1392) / 48, 0, 1)); if (w.f === 2) Photos.draw(r); Lore.draw(r, w); if (typeof Badminton !== 'undefined') Badminton.draw(r, w); if (typeof Volleyball !== 'undefined') Volleyball.draw(r, w); Hostel.draw(r, w); Bus.draw(r); Rides.draw(r, w); this.drawDogs(r, w); Loop.draw(r, w);
+    this.burn(r, w, t, m > 1110 && m < 1392 ? 'lit' : m >= 1392 && m < 1440 ? 'ember' : 'off', 1 - cl((m - 1392) / 48, 0, 1)); if (w.f === 2) Photos.draw(r); Lore.draw(r, w); if (typeof Badminton !== 'undefined') Badminton.draw(r, w); if (typeof Volleyball !== 'undefined') Volleyball.draw(r, w); if (typeof Carrom !== 'undefined') Carrom.draw(r, w); Hostel.draw(r, w); Bus.draw(r); Rides.draw(r, w); this.drawDogs(r, w); Loop.draw(r, w);
   },
   /** The bonfire beside the west badminton court, with stones, crossed logs and log seats. */
   burn(r, w, t, state = 'lit', ember = 1) {
@@ -2422,5 +2423,5 @@ const Folk = {
     }
   },
   /** For the light on everything round it (Rite.fire asks). */
-  light() { if (!this.here || !this.ready || !this.w) return null; const own = Hostel.light(); if (own) return own; const m = Sky.shown(); if (m < 1110 || m >= 1440 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; if (m >= 1392) { const k = 1 - cl((m - 1392) / 48, 0, 1); const glow = mix(.28, 1.65, k); return [this.FIRE[0], .55, -this.FIRE[1], Haunt.calm ? glow : glow * (.92 + .08 * sin(t * 3.1))]; } return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
+  light() { if (!this.here || !this.ready || !this.w) return null; const own = Hostel.light() || typeof Carrom !== 'undefined' && Carrom.light(this.w); if (own) return own; const m = Sky.shown(); if (m < 1110 || m >= 1440 || hypot(this.FIRE[0] - this.w.x, this.FIRE[1] - this.w.v) > 90) return null; const t = this.t; if (m >= 1392) { const k = 1 - cl((m - 1392) / 48, 0, 1); const glow = mix(.28, 1.65, k); return [this.FIRE[0], .55, -this.FIRE[1], Haunt.calm ? glow : glow * (.92 + .08 * sin(t * 3.1))]; } return [this.FIRE[0], .9, -this.FIRE[1], Haunt.calm ? 5 : 5 + .7 * sin(t * 9) + .5 * sin(t * 23)]; },
 };

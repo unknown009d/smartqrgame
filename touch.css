@@ -14,6 +14,7 @@
 .touch #phone{width:340px;height:729px}
 .touch #right,.touch:not([data-view=eyes]) #right{left:calc(100vw - var(--sw)*.5 - 14px);bottom:14px;transform:translateX(-50%) perspective(1500px) rotateX(8deg) rotate(3deg) scale(var(--side))}
 .touch.raised #right,.touch.raised:not([data-view=eyes]) #right{left:50vw;bottom:132px;transform:translateX(-50%) scale(var(--up));z-index:6}.touch.wide.raised #right{bottom:10px}
+.touch.hiding:not(.raised):not(.away) #right{z-index:5}.touch.hiding:not(.wide):not(.raised):not(.away) #right{bottom:min(14px,calc(28vh - var(--sh)))}
 .touch.away #right,.touch.away:not([data-view=eyes]) #right{left:calc(100vw - var(--sw)*.4);bottom:calc(0px - var(--sh)*1.2 - 60px)}
 .touch.touring:not(.raised) #right{transform:translateX(-50%) scale(calc(var(--side)*1.25));left:calc(100vw - var(--sw)*.66 - 12px)}
 .touch:not(.raised) :is(#caption){font-size:36px;line-height:1.2}.touch:not(.raised) #left-to{font-size:28px}.touch:not(.raised) #toggles{display:none}.touch:not(.raised) #status{font-size:22px}.touch:not(.raised) #words{left:14px;right:14px;bottom:40px}
@@ -31,6 +32,12 @@
 body:not(.holding-item) #inspect-item,body.holding-item.raised #inspect-item,body:is(.hiding,.inspecting,.given) #inspect-item{display:none!important}
 body.holding-item :is(#mic,#turn){display:none!important}
 #deck #torch[aria-pressed=true]{background:#ffd976;color:#14323a}#torch[aria-pressed=true] .out,#torch[aria-pressed=false] .lit,#deck #torch[hidden]{display:none}.touch :is(#smash,#lamp){display:none!important}
+body.playing-carrom #hint-move,body.touch #hint-carrom,body:is(.paused,.atpc) #hint-carrom{display:none!important}
+#carrom-exit{position:fixed;right:28px;bottom:26px;z-index:10;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 8px;background:none;border:0;box-shadow:none;color:#fff;font:700 18px/1 inherit;font-family:inherit;text-transform:uppercase;text-shadow:0 1px 3px #000,0 0 8px #000a;cursor:pointer}
+#carrom-exit kbd{font:inherit;padding:5px 10px 4px;border:2px solid #f6efe2;border-radius:7px;background:#0009;color:#f6efe2}
+#carrom-exit[hidden],body:is(.paused,.atpc) #carrom-exit{display:none}
+body.touch #carrom-exit{right:84px;bottom:auto;top:20px;background:#1b1a18cc;border-radius:12px;padding:0 14px}
+body.touch #carrom-exit kbd{display:none}
 body:not(.playing-badminton) :is(#sport-hit,#sport-smash,#sport-dive,#sport-trick){display:none!important}
 /* With the phone up: one compact row below it, or a wrapped column beside it — only usable controls */
 .touch.raised #deck :is(#sweep,#behind,#inspect-item,#sport-hit,#sport-smash,#sport-dive,#sport-trick){display:none!important}
