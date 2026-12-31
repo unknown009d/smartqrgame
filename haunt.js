@@ -10,7 +10,7 @@ const Haunt = {
   /** For the drawing: how dark it is, how many of the lamps still live, the phone's torch, and where she is: lamps near her go out. */
   give(gl, u) { if (!u.dread) return; const over = 1 - sm(cl((this.k - .7) / .3)); if (u.cut) gl.uniform4f(u.cut, Sky.cut * over, Sky.cut * (1 - cl(this.k * 2)), 0, 0); const g = this.her, phoneGlow = Trap.hide && typeof Glass !== 'undefined' && !Glass.dead && document.body.classList.contains('raised') ? .09 : 0; gl.uniform4f(u.dread, this.k * (Dawn.on ? Dawn.deep() : Den.ride?.lies ? .70 : 1 - (Trap.hide ? .42 : Trap.on && Glass.dead ? .36 : .16) * Trap.dark), Dawn.on || Den.ride?.lies ? 0 : this.alive, (Trap.hide ? max(this.torch, phoneGlow, (Trap.hide.kind === 'in' || Trap.hide.kind === 'stall' ? .34 : .15) * Trap.dark) : this.torch) * this.k + Sky.hand * (1 - this.k), this.t); if (u.fire) { const [b_, r] = Offering.lamps(), b = !b_[3] && Sky.cut && this.k < 1 && typeof Desk !== 'undefined' && Lore.mine && Own.L?.base === 'nielit' ? Desk.shine(.24 * Sky.cut * (1 - this.k)) : b_; gl.uniform4f(u.fire, ...Rite.fire()); if (u.blue) gl.uniform4f(u.blue, ...b); if (u.red) gl.uniform4f(u.red, ...r); } if (u.beam) { gl.uniform3fv(u.beam, this.beam); gl.uniform3fv(u.beamAt, this.beamAt); } if (u.guide) { const q = Trap.on && !Trap.has && Trap.guide; gl.uniform4f(u.guide, ...(q || [0, 0, 0]), q ? (.85 + .22 * Gust.level) * (Gust.level > 1 && !this.calm ? .78 + .22 * sin(this.t * 1.7) : 1) * sm((Trap.t - 12) / 8) : 0); } if (u.her) gl.uniform4f(u.her, g?.x ?? 0, g?.y ?? 0, -(g?.v ?? 0), g && this.on ? 1 : 0); },
   /** For the finished picture: which way it smears, how much towards its middle, and how far gone it all is. */
-  daze() { if (typeof Endings !== 'undefined' && Endings.on && ((Endings.id === 'shift' && Endings.s?.stage === 'director') || (Endings.id === 'pintu' && (Endings.s?.stage === 'tray' || Endings.s?.stage === 'aftermath')))) return null; return this.k < .01 ? null : [...this.smear, this.k * (.55 + .45 * (this.fear || 0))]; },
+  daze() { if (typeof Endings !== 'undefined' && Endings.on && ((Endings.id === 'shift' && Endings.s?.stage === 'boss') || (Endings.id === 'pintu' && (Endings.s?.stage === 'tray' || Endings.s?.stage === 'aftermath')))) return null; return this.k < .01 ? null : [...this.smear, this.k * (.55 + .45 * (this.fear || 0))]; },
   reset() { Object.assign(this, {her: null, trail: [], small: 7 + 5 * random(), next: 24 + 8 * random(), out: 0, dim: 0, rang: false, bells: 0, chase: false, safe: 0, grace: 0, frozen: 0, told: false, beat: 0, tick_: 0, fear: 0, alive: 1, last: '', walked: 0, phantom: null, ambush: null, ambushCd: 0, lookBack: false, wasFlee: false, ambushUsed: false, knockCd: 18 + 14 * random(), knockSaid: false, howlsLeft: 1 + floor(random() * 2), howlAt: 36 + 42 * random(), howlSaid: false, rattles: []}); Shades.clear(); Kid.clear(); Still.clear(); Far.clear(); },
   /** Loads what is only needed at night. */
   stir() { Her.wake('her.js?v=1757'); Blood.wake('blood.js?v=1757'); Den.ready(); Choir.near(); },
@@ -332,7 +332,7 @@ const Haunt = {
     const a = random() * PI * 2, dist = 38 + 20 * random();
     Night.howl(w.x + sin(a) * dist, w.v + cos(a) * dist, indoors(w.x, w.v));
     this.fear = max(this.fear, .35);
-    if (!this.howlSaid && Trap.on && !Trap.lines.length && Trap.line <= 0) { this.howlSaid = true; Trap.say(1.8, 'There aren’t any dogs out there.'); }
+    if (!this.howlSaid && Trap.on && !Trap.lines.length && Trap.line <= 0) { this.howlSaid = true; Trap.say(1.8, 'There are no dogs here at night.'); }
   },
   /** Everybody else (and all dogs) have gone home. */
   person: o => !!o.m && (recipe(Own.L, o.m)?.seen === 'Person' || o.m === 'dog'),
@@ -473,6 +473,7 @@ const Night = {
   whisper(x, v) { if (!this.c) return; const o = this.from(x, v, .8); [[2600, 1500, .28], [1500, 2900, .22], [3200, 1200, .55]].reduce((at, [a, b, l]) => { this.rush(o, a, b, l, .10, {q: 3, at, soft: l * .4}); return at + l * .8; }, 0); },
   /** Something heavy pulled over the tiles. */
   /** The back of the head against the floor, heard from inside. */
+  drop(k) { if (!this.c) return; const o = this.from(undefined, undefined, .12); this.tone(o, 620, 1500, .045, .10 * k, {soft: .002}); this.tone(o, 1900, 1200, .03, .04 * k, {soft: .001}); },
   knock(k) { if (!this.c) return; const o = this.from(undefined, undefined, .12); this.tone(o, 150, 46, .16, .62 * k, {soft: .002}); this.tone(o, 420, 180, .05, .20 * k, {type: 'triangle', soft: .001}); this.rush(o, 900, 220, .10, .30 * k, {q: .8, soft: .002}); if (k > .7) this.tone(o, 3950, 3900, 1.6, .016, {soft: .05}); },
   drag() { if (!this.c) return; const o = this.from(undefined, undefined, .35); this.rush(o, 420, 240, 1.25, .26, {q: .9, soft: .35}); this.rush(o, 1900, 1300, 1.1, .05, {q: 5, soft: .4}); this.tone(o, 62, 40, .3, .22, {at: .9}); },
   slam(x, v) { if (!this.c) return; const o = this.from(x, v, 1); this.tone(o, 95, 30, .8, .9); this.rush(o, 700, 120, .5, .6, {q: .7, soft: .002}); this.rush(o, 2600, 1800, .07, .3, {q: 5, at: .34, soft: .002}); },

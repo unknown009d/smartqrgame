@@ -12,8 +12,8 @@ const Intro = {
     'load-3.webp',
   ],
   TIPS_SHARED: [
-    ['The library gets quiet after three.'],
-    ['Badminton court opens up when the sun dips.'],
+    ['After three the library is very quiet.'],
+    ['In the evening the badminton court is free.'],
   ],
   TIPS_BY_MODE: {
     keys: [
@@ -35,10 +35,10 @@ const Intro = {
       ['Press ', ['Square'], ' to talk to the app.'],
     ],
     touch: [
-      ['Tap the phone on the side to bring it up.'],
-      ['Push the thumb stick past the ring to hurry.'],
-      ['Tap the flip icon while holding the phone to check the back.'],
-      ['Tap the inspect icon to look closer at what you hold.'],
+      ['Tap the phone on the side to take it out.'],
+      ['Push the stick out of the ring to run.'],
+      ['Tap the flip icon to see the back of the phone.'],
+      ['Tap the inspect icon to see it from near.'],
     ],
   },
   mode: 'keys',

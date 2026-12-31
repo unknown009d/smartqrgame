@@ -24,7 +24,7 @@ import os
 DEBUG = True
 MAIL_HOST = "smtp.xmail.com"
 MAIL_PORT = 587
-MAIL_USER = "contact@punit.click"
+MAIL_USER = "contact@pintu.click"
 MAIL_PASS = "chai bhat momo roti"  # auto generated only
 `,
   TEST_ROUTE: `from backend.route import edge_cost
@@ -82,12 +82,12 @@ def every_way_costs_something():
 `, png = '\u0089PNG\n', jpg = '\u00ff\u00d8 JFIF\n', chai = soon('two', 'ChaiMate', 'Find. Sip. Split the bill.', 'chaimate'), c = (id, ago, msg, set, from) => ({id, who: 'you', mail: 'you@xielitagt.in', time: t0 - ago * 6e4, msg, set, from}), pics = l => Object.fromEntries(l.map(k => [`photos/${k}.jpg`, jpg]));
     return {name: 'portfolio', url: 'git.xielitagt.in/you/portfolio', me: ['you', 'you@xielitagt.in'], commits: [
       c('51ab20c7e4', 130000, 'first page', {'index.html': S.index, 'style.css': S.css, Dockerfile: S.docker, 'TODO.md': this.TODO, ...Object.fromEntries(['code', 'play', 'users', 'chat'].map(k => [`icons/${k}.svg`, '<svg></svg>\n']))}),
-      c('6cd1f08a92', 90000, 'MeetKarlo, finally', {'meetkarlo.html': S.meetkarlo, 'photos/desk.jpg': jpg}),
+      c('6cd1f08a92', 90000, 'MeetKarlo, finally', {'meetkarlo.html': S.meetkarlo, 'mockups/meetkarlo-1.png': png, 'mockups/meetkarlo-2.png': png}),
       c('8e07b3d415', 60000, 'ChaiMate: two mockups', {'chaimate.html': chai, 'mockups/chaimate-1.png': png, 'mockups/chaimate-2.png': png, 'mockups/chaimate-3.png': ''}),
       c('a2f96c10de', 59000, 'ChaiMate: move button', {}), c('b7710e5c3a', 58900, 'ChaiMate: move button back', {}),
       c('c35d8a94f1', 30000, 'BachaKucha: two mockups', {'bachakucha.html': soon('three', 'BachaKucha', 'Yesterday\'s dinner, today\'s idea.', 'bachakucha'), 'mockups/bachakucha-1.png': png, 'mockups/bachakucha-2.png': png, 'mockups/bachakucha-3.png': ''}),
       c('d90e2b6718', 9000, 'coming soon. it is coming', {'about.html': soon('one', 'About me', 'I know what I want to say. It just doesn\'t move yet.')}),
-      c('e61c4f8b07', 4000, 'about page, does not move', {'about.html': S.about, 'style.css': S.css + S.slides, ...pics(['me', 'gate', 'corridor', 'road', 'floor', 'badminton', 'coffee', 'x_sky', 'x_lunch'])}, ['d90e2b6718']),
+      c('e61c4f8b07', 4000, 'about page, does not move', {'about.html': S.about, 'style.css': S.css + S.slides, ...pics(['me', 'gate', 'corridor', 'desk', 'road', 'floor', 'badminton', 'coffee', 'x_sky', 'x_lunch'])}, ['d90e2b6718']),
     ], branches: {main: 'd90e2b6718', about: 'e61c4f8b07'}};
   },
   SITE: {
@@ -137,13 +137,14 @@ def every_way_costs_something():
   </ul>
 
   <h2>Sketches</h2>
-  <img src="photos/desk.jpg" alt="Somebody at a desk, seen from behind">
+  <img src="mockups/meetkarlo-1.png" alt="MeetKarlo on a laptop, twelve meets and nobody free">
 
   <h2>First try</h2>
   <p>Create event, invite, remind. People pressed "Maybe". All of them.</p>
 
   <h2>Fix</h2>
   <p>I removed "Maybe". Attendance went up. So did complaints.</p>
+  <img src="mockups/meetkarlo-2.png" alt="MeetKarlo on two phones, one shows a ticket">
 
   <h2>What I learnt</h2>
   <p>People don't need a better calendar. They need a polite way to say no.</p>

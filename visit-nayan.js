@@ -7,16 +7,16 @@ const Nayan = {
   LOOK: {hair: 'short', skin: '#a9744a', c: '#5d8296', wear: 'shirt', legs: '#39404c', tall: .34}, NIGHT: 1104, // [NIGHT]: when the last of the others has gone
   P: {
     hi: [],
-    again: [['Hi, Nayan.', ['', 'Hello, sir! I didn’t touch anything.']], ['Me again.', ['', 'Any time, sir. It’s your chair. My chair.'], .3, ['', 'Our chair?']]],
+    again: [['Hi, Nayan.', ['', 'Hello, sir! I didn’t change anything.']], ['Me again.', ['', 'Come, sir. It’s your chair. I mean, my chair.'], .3, ['', 'Our chair.']]],
     ask: [
-      ['Any doubts?', ['', 'One doubt. There is a file called final_final_2. Which one is final?'], {r: [['Neither.', ['', 'Okay. Writing it down.']], ['The one without a name.', ['', 'I deleted that one, sir.']]]}],
-      ['Did you find my things?', ['', 'There were four chargers in the drawer. All yours?'], {r: [['Give me one.', () => Nayan.give(), ['', 'Take two, sir.']], ['Keep them.', ['', 'I have a charger. I bring it every day.']]]}],
-      ['What are you writing?', ['', 'Here it says “fix later”. Later is when?'], {r: [['Now, I think.', ['', 'Oh.']], ['Later is you.', ['', 'Oh.'], .4, ['', 'Since when?']]]}],
-      ['Is Mampi nice to you?', ['', 'Mampi ma’am asked if the button can be rounder. How round is normal?'], {r: [['Rounder than you think.', ['', 'Rounder than I… okay.']], ['Let her draw it.', ['', 'She did, sir. It’s a circle.']]]}],
-      ['And Bikram?', ['', 'Bikram sir spoke to me on Tuesday. He said “hm”.'], {r: [['For him that’s a lot.', ['', 'I have it in the notebook. With the time.']]]}],
-      ['What do they say about me?', ['', 'Everybody tells me how you did it. Even the tea.'], {r: [['How did I do the tea?', ['', 'Two sugars, and no talking.']]]}],
+      ['Any doubts?', ['', 'One doubt. There is a file called final_final_2. Which one is final?'], {r: [['None of them.', ['', 'Okay, sir. I’m writing it.']], ['The one without a name.', ['', 'I deleted that one, sir.']]]}],
+      ['Did you find my things?', ['', 'There were four chargers in the drawer. All are yours, sir?'], {r: [['Give me one.', () => Nayan.give(), ['', 'Take two, sir.']], ['Keep them.', ['', 'I have one, sir. I take it home every day.']]]}],
+      ['What are you writing?', ['', 'In your code it’s written “fix later”. Later means when, sir?'], {r: [['Now, I think.', ['', 'Oh.']], ['Later means you.', ['', 'Oh.'], .4, ['', 'From when, sir?']]]}],
+      ['Is Mampi nice to you?', ['', 'Mampi ma’am is asking, can the button be more round? How round is normal, sir?'], {r: [['More than you think.', ['', 'More than I… okay, sir.']], ['Let her draw it.', ['', 'She did, sir. Now it is a circle.']]]}],
+      ['And Bikram?', ['', 'On Tuesday Bikram sir talked to me. He said “hm”.'], {r: [['For him that’s a lot.', ['', 'Yes sir, I wrote the date also.']]]}],
+      ['What do they say about me?', ['', 'For everything they tell me how you did it. For tea also.'], {r: [['How did I do the tea?', ['', 'Two sugar, sir. And no talking.']]]}],
     ],
-    so: [['So…', ['', 'Should I write this down?']], ['Well…', ['', 'Yes, sir. Or no, sir. Which one?']]],
+    so: [['So…', ['', 'Sir, should I write this also?']], ['Well…', ['', 'Yes, sir. Or no, sir?']]],
     bye: 'Bye, sir. Thank you, sir.',
   },
   CHAIR: 'Sir, sorry, is this your chair? I can stand.', WROTE: 'You are the… you wrote all this?', WORK: 'I have some work left only.',
@@ -24,7 +24,7 @@ const Nayan = {
   over(wrap) {
     const [x, v] = Lore.mine, wrote = {r: [['Most of it.', ['', 'Even the part that says “don’t ask”?']], ['It was like this when I came.', ['', 'Pintu sir said the same.']]]};
     Folk.CAST.push({id: 'Nayan', look: this.LOOK, day: [[0, ''], [580, 'nay'], [1080, '']]}); Folk.AT.nay = [x, v, -90, 0, 1]; Folk.AT.nayStand = [x - 2.87, v + (Lore.MINE === 'arrow' ? .74 : -.75), 95, 0];
-    Reunion.P.Nayan = this.P; Answers[this.CHAIR] = [['Sit. It’s yours now.', ['', 'Thank you, sir. It leans to the left.'], .4, ['', this.WROTE], wrote], ['It leans to the left.', ['', 'Yes! I thought it was me.'], .4, ['', this.WROTE], wrote]];
+    Reunion.P.Nayan = this.P; Answers[this.CHAIR] = [['Sit. It’s yours now.', ['', 'Thank you, sir. It is bending to the left.'], .4, ['', this.WROTE], wrote], ['It bends to the left.', ['', 'Yes sir! I thought I’m sitting wrong.'], .4, ['', this.WROTE], wrote]];
     wrap(Folk, 'wants', (was, p, m) => p.id === 'Nayan' ? this.wants(m) : was(p, m)); wrap(Folk, 'busy', (was, p) => p.id === 'Nayan' && this.hold || was(p));
     wrap(Folk, 'canRead', (was, who, w) => who === 'Nayan' && this.far(w) < 16 || was(who, w));
     // One of their own chargers, carried like the pass
@@ -40,8 +40,8 @@ const Nayan = {
   /** What stands on the wheel before everything else. */
   offers() {
     const l = [], late = Sky.shown() >= Folk.CLOSE, F = Folk;
-    if (!this.stand && !this.going) l.push({s: 'Can I sit for two minutes?', do: () => { F.with.over = true; F.words(['Me', 'Can I sit for two minutes?'], .25, ['Nayan', 'Of course, sir. I’ll just stand here.']); F.say(() => { F.close(); this.stand = true; this.at = this.up = 0; }); }});
-    if (!this.told) l.push({s: late ? 'Go home, Nayan.' : 'Go home at six.', do: () => { F.sayer = 'Nayan'; F.answer([late ? 'Go home, Nayan.' : 'Go home at six.', ['', this.WORK], {r: [['Leave it. It’ll be there tomorrow.', ['', 'Okay. Writing it down.'], () => { this.told = true; if (Sky.shown() >= 1092) { F.close(); this.pack = 3.2; this.stand = false; } }]]}], ''); }});
+    if (!this.stand && !this.going) l.push({s: 'Can I sit for two minutes?', do: () => { F.with.over = true; F.words(['Me', 'Can I sit for two minutes?'], .25, ['Nayan', 'Yes sir, please. I’ll stand here only.']); F.say(() => { F.close(); this.stand = true; this.at = this.up = 0; }); }});
+    if (!this.told) l.push({s: late ? 'Go home, Nayan.' : 'Go home at six.', do: () => { F.sayer = 'Nayan'; F.answer([late ? 'Go home, Nayan.' : 'Go home at six.', ['', this.WORK], {r: [['Leave it. It’ll be here tomorrow also.', ['', 'Okay, sir. I’m writing it.'], () => { this.told = true; if (Sky.shown() >= 1092) { F.close(); this.pack = 3.2; this.stand = false; } }]]}], ''); }});
     return l;
   },
   tick(dt, w) {
@@ -52,13 +52,13 @@ const Nayan = {
     this.lamps(m >= this.NIGHT || m < 550 ? !p.off && !this.going || Desk.on ? 1 : 2 : 0);
     // On the way out: with them, not before them
     { const g = Trap.gate, to = q => hypot(q.x - g.x, q.v - g.v); this.hold = this.going === 'walk' && !!p.path && d > 5 && d < 32 && to(w) > to(p) && this.waited < 40; if (this.hold) this.waited += dt; }
-    if (this.going === 'bus' && d < 14 && idle) once('six', ['Nayan', 'Sir, I’m going! See, six o’clock!']);
-    if (this.going === 'walk' && idle && d < 8) { if (p.v < -3) once('dark', ['Nayan', 'I didn’t see it got dark.']) || Trap.past(p) > -7 && once('night', ['Nayan', 'Good night, sir.']); }
-    if (Desk.on) { this.at += dt; this.up = 0; const see = this.stand && idle; if (Desk.vid?.c?.isConnected) this.video = true; if (see && this.at > 4) once('wall', ['Nayan', 'That’s my wallpaper, sir. Sorry.']) || this.video && once('video', ['Nayan', 'I haven’t seen this one.']) || this.at > 45 && once('work', ['Nayan', 'Sir, is this for work?']); return; }
-    if (this.stand) { const [x, v] = Lore.mine, away = hypot(w.x - x, w.v - v); if (this.at) { this.up += dt; if (idle && this.up > .5) once('up', ['Nayan', this.video ? 'I’ll not tell anybody about the videos.' : 'Finished, sir? That was two minutes exactly.']); if (this.up > 3.5 && idle && away > .6 || away > 5) { this.stand = false; this.at = 0; } } else if (away > 6) this.stand = false; }
+    if (this.going === 'bus' && d < 14 && idle) once('six', ['Nayan', 'Sir, I’m going! See, exactly six!']);
+    if (this.going === 'walk' && idle && d < 8) { if (p.v < -3) once('dark', ['Nayan', 'It got dark, sir. I didn’t notice only.']) || Trap.past(p) > -7 && once('night', ['Nayan', 'Good night, sir.']); }
+    if (Desk.on) { this.at += dt; this.up = 0; const see = this.stand && idle; if (Desk.vid?.c?.isConnected) this.video = true; if (see && this.at > 4) once('wall', ['Nayan', 'That is my wallpaper, sir. Sorry.']) || this.video && once('video', ['Nayan', 'Sir, I didn’t see this video before.']) || this.at > 45 && once('work', ['Nayan', 'Sir, is this for work?']); return; }
+    if (this.stand) { const [x, v] = Lore.mine, away = hypot(w.x - x, w.v - v); if (this.at) { this.up += dt; if (idle && this.up > .5) once('up', ['Nayan', this.video ? 'I’ll not tell anybody about the videos, sir.' : 'Finished, sir? It was exactly two minutes.']); if (this.up > 3.5 && idle && away > .6 || away > 5) { this.stand = false; this.at = 0; } } else if (away > 6) this.stand = false; }
     if (p.at !== 'nay' || p.path || !idle || this.told) return; const same = d < 5 && !F.blocked(w, p.x, p.v, p.y);
     if (!same) { this.near = 0; return; } this.near = (this.near || 0) + dt;
-    if (!this.said.has('chair')) { if (d < 3 && this.near > .5) { this.said.add('chair'); p.seen_ = true; F.faces(p, w, 5, ['Nayan', this.CHAIR]); } } else if (m >= 1092 && this.near > 1.2) once('late', ['Nayan', 'Five minutes only.']);
+    if (!this.said.has('chair')) { if (d < 3 && this.near > .5) { this.said.add('chair'); p.seen_ = true; F.faces(p, w, 5, ['Nayan', this.CHAIR]); } } else if (m >= 1092 && this.near > 1.2) once('late', ['Nayan', 'Only five minutes more, sir.']);
   },
 
   // ---- The light ----
@@ -76,7 +76,7 @@ const Nayan = {
   },
 
   // ---- The computer, as a guest ----
-  SHUT: new Set(['studio', 'chats', 'term', 'files', 'pc', 'bin', 'note']),
+  SHUT: new Set(['studio', 'emu', 'chats', 'term', 'files', 'pc', 'bin', 'note']),
   PLAN: {'-20': 'First day!! Bus at 9:45', '-19': 'Learn the names', '-12': 'Joy sir’s birthday? He says every month.', '-8': 'Ask somebody: “fix later”', '-3': 'Bikram sir said “hm”', 0: '17:30 Finish\n18:00 Bus', 1: 'Mampi ma’am: how round?', 2: 'Washing'},
   PICS: [['gate', 'First day'], ['x_lunch', 'Lunch with everybody'], ['x_cricket', 'I was the stump'], ['x_joy', 'Joy sir. He said delete it.'], ['x_sky', 'Sky']],
   guest(wrap) {
@@ -90,13 +90,13 @@ const Nayan = {
   /** The web and Xocial, on the computer and on the phone: only what an ordinary day would show. */
   web(wrap) {
     const dark = /^(news\/(ghost|thief|drunk|road|old)|xikipedia\/|xoutube\/(corridor|road)|xocial\/believers|page\/(jacket|leave))/; Web.INDEX = Web.INDEX.filter(q => !dark.test(q[0])).map(q => q[0] === 'xocial' ? [q[0], q[1], 'Posts from people near you.', q[3]] : q);
-    for (const k of ['corridor', 'road', 'live']) delete Web.VIDEOS[k]; for (const k of ['ghost', 'thief', 'drunk', 'road', 'old']) delete Web.NEWS[k]; Web.NEWS.bus = ['Bus to the campus late again', 'gate', 'The bus reaches the campus between 9:45 and 10:00, says the company. It leaves at 18:00 sharp.', 'Readers ask why it can be sharp in the evening and not in the morning. The company is looking into it.', [['daily_rider', 'they’ve been looking into it since June'], ['Rupa', 'I bring a book.']]];
-    Web.WIKI = {}; Web.MORE = ['Did you mean: ', 'bus timing agartala', 'how round is a normal button', 'git push what does it do', 'samosa near me', 'chair leans to the left', 'coffee machine won’t stop'];
+    for (const k of ['corridor', 'road', 'live']) delete Web.VIDEOS[k]; for (const k of ['ghost', 'thief', 'drunk', 'road', 'old']) delete Web.NEWS[k]; Web.NEWS.bus = ['Bus to the campus late again', 'gate', 'The bus reaches the campus between 9:45 and 10:00, says the company. It goes back at 18:00 sharp.', 'Readers are asking how it is sharp in the evening and never in the morning. The company says they are checking.', [['daily_rider', 'they are checking since June'], ['Rupa', 'Good morning. I finished two books in that bus.']]];
+    Web.WIKI = {}; Web.MORE = ['Did you mean: ', 'bus timing agartala', 'how round is a normal button', 'git push what does it do', 'samosa near me', 'office chair bending to left side', 'coffee machine is not stopping'];
     { const was = Browser.prototype.at_xoogle; Browser.prototype.at_xoogle = function (q) { const l = was.call(this, q).flat(9).filter(Boolean).filter(e => !/hit/.test(e.className) || e.dataset.go), n = q ? Web.find(q).length : 0, all = l.flatMap(e => [e, ...e.querySelectorAll('*')]); for (const e of all) if (e.className === 'faint') e.textContent = !q ? 'Searched here most this week: “how round is normal”' : n ? `About ${n * 214} results` : 'No results. Try fewer words.'; return l; };
       const news = Browser.prototype.at_news; Browser.prototype.at_news = function (k) { return news.call(this, Web.NEWS[k] ? k : 'bus'); }; }
     const X = Xocial, no = new Set(['p5', 'p8', 'p10', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 's1', 'n1', 'm2']); X.POSTS = X.POSTS.filter(p => !no.has(p[0])); X.STORIES = X.STORIES.filter(q => !/^(—|Dipu)$/.test(q[0])).map(([who, l]) => [who, l.filter(q => q[0] !== 'corridor')]); delete X.WHO['—']; delete X.WHO.Sujit; X.WHO.Nayan = ['Nayan', 'Learning.', 5]; X.asked = true;
     wrap(X, 'feed', (was, b, k) => { const gone = ['Sujit', '—']; for (const q of gone) X.friends.add(q); const l = was(b, k); for (const q of gone) X.friends.delete(q); for (const e of l) e.querySelector('.row[data-go="xocial/u/Sujit"]')?.remove(); return l; });
-    wrap(X, 'comment', (was, id, who, t) => was(id, who, /it’s late|so fond|ask about that/.test(t) ? 'You still write here? Nice.' : t));
+    wrap(X, 'comment', (was, id, who, t) => was(id, who, /it’s late|like you so much|ask that here/.test(t) ? 'You still post here? Nice.' : t));
     wrap(X, 'note', (was, who, t, go) => { if (who !== '—' && who !== 'Sujit') was(who, /hear it/.test(t) ? 'accepted your friend request' : t, go); }); Web.POSTS = Web.POSTS.filter(p => !/Believers|Old Colleague/.test(p[0]));
   },
 };

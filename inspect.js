@@ -95,7 +95,7 @@ const Inspect = {
     if (this.zoomTo <= 1.02) { this.panXTo = 0; this.panYTo = 0; }
     else {
       const mx = 160 * (this.zoomTo - 1) + 40, my = 340 * (this.zoomTo - 1) + 60;
-      this.panXTo = cl(this.panXTo, -mx, mx); this.panYTo = cl(this.panYTo, -my, my);
+      this.panXTo = cl(this.panXTo, -mx, mx); this.panYTo = cl(this.panYTo, -my * 1.25, my);
     }
     this.at = 0;
   },
@@ -130,16 +130,16 @@ const Inspect = {
   get lit() { return !this.w.away() && !Glass.dead; },
   power() {
     if (!Glass.dead) { this.shown = 0; this.w.pocket(); return; } const n = ++this.tries, say = (...l) => { Trap.lines = []; Trap.line = 0; Trap.say(...l); };
-    if (Glass.empty) { this.empty_ = 2.1; if (n === 1) say(.7, 'It’s empty.'); if (n === 4) say(this.w.charger() ? 'I have the charger. There’s nowhere to plug it in.' : 'Of course it’s empty. My charger.'); if (n === 10) say('Please. Just a minute. Just the light.'); return; }
+    if (Glass.empty) { this.empty_ = 2.1; if (n === 1) say(.7, 'Battery is dead.'); if (n === 4) say(this.w.charger() ? 'I have the charger. But where to plug it?' : 'Of course it’s dead. That’s why I need the charger.'); if (n === 10) say('Please. Only one minute. Only the light.'); return; }
     this.sick = (Haunt.calm ? .8 : [.5, .34, 1.15, .6][n % 4]) + .001; this.sick0 = this.sick; this.seed = random() * 99; if (Night.c) { const o = Night.from(undefined, undefined, .15); for (let i = 0; i < 5; i++) Night.rush(o, rnd(900, 5200), rnd(500, 3000), rnd(.02, .07), .13, {q: 3, at: i * .07 + rnd(0, .04), soft: .001}); Night.tone(o, 118, 96, .3, .06, {type: 'sawtooth', cut: 900}); }
-    if (n === 3) say('Oh shit. I guess the phone is broken.'); if (n === 8) say('Come on. Come on. Come on.'); if (n === 15) say('It’s dead. It’s not coming back.');
+    if (n === 3) say('Oh no. I think the phone is broken.'); if (n === 8) say('Start na. Please. Start.'); if (n === 15) say('It’s gone. It will not start now.');
   },
   /** The volume, as the phone shows it. */
   level() { const v = Voice.vol, p = this.panel; p.style.setProperty('--v', v.toFixed(2)); p.dataset.v = v < .05 ? 0 : v < .55 ? 1 : 2; },
   // ---- What one sees ----
   tick(dt, mouse) {
     const p = this.el('phone').style; if (this.on && !this.w.can(true)) this.end(); if (this.shown > 0) this.shown -= dt; if (this.empty_ > 0) this.empty_ -= dt; this.panel.classList.toggle('on', this.shown > 0 && this.lit); this.low.classList.toggle('on', this.empty_ > 0 && this.empty_ < 1.9 && Glass.dead); if (this.sick > 0) { this.sick -= dt; this.flicker(); } if (!this.on) return;
-    if (mouse.x || mouse.y) { this.a += mouse.x * 105; if (abs(mouse.x) > .002) this.at = 0; this.tilt = cl(this.tilt + mouse.y * 26, -34, 34); if (this.side === 'volume') { this.move = cl((this.move || 0) + mouse.y, -.05, .05); if (this.move > .04) this.sel = 'down'; else if (this.move < -.04) this.sel = 'up'; } mouse.x = mouse.y = 0; } // in the hand it follows the mouse; then it comes to rest on the side it nearly shows
+    if (mouse.x || mouse.y) { this.a += mouse.x * 105; if (abs(mouse.x) > .002) this.at = 0; if (this.zoomTo > 1.15) { this.panYTo -= mouse.y * 700; this.wheel(0); } /* near: down the page */ else this.tilt = cl(this.tilt + mouse.y * 26, -34, 34); if (this.side === 'volume') { this.move = cl((this.move || 0) + mouse.y, -.05, .05); if (this.move > .04) this.sel = 'down'; else if (this.move < -.04) this.sel = 'up'; } mouse.x = mouse.y = 0; } // in the hand it follows the mouse; then it comes to rest on the side it nearly shows
     if (!this.held && this.zoomTo <= 1.15 && (this.at += dt) > .22) { let best = null; for (let k = -1; k < 2; k++) for (const [s] of this.STOPS) { const q = (floor(this.a / 360) + k) * 360 + s; if (best === null || abs(q - this.a) < abs(best - this.a)) best = q; } this.a += (best - this.a) * min(1, dt * 5); this.tilt *= 1 - min(1, dt * 1.2); }
     const ease = min(1, dt * (Haunt.calm ? 30 : 12));
     this.zoom += (this.zoomTo - this.zoom) * ease;

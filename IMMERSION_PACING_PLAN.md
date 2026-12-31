@@ -43,9 +43,9 @@
 
 ## Phase 3 — Lunch Routine, Pintu Tiffin & Funny Xoutube
 
-- [ ] **3A. Pintu lunch wander (`simulator/folk.js`, `simulator/ponit.js`)** — Pintu asks you for lunch, then randomly wanders off with his phone (*"hey coming"* / leaves without saying what he's going for).
+- [ ] **3A. Pintu lunch wander (`simulator/folk.js`, `simulator/pintu-talk.js`)** — Pintu asks you for lunch, then randomly wanders off with his phone (*"hey coming"* / leaves without saying what he's going for).
 - [ ] **3B. Daily-changing lunch tiffin at your desk (`simulator/lore.js`, `simulator/folk.js`)** — Open your lunch tiffin at your desk during lunchtime with varied meals keyed by calendar day.
-- [ ] **3C. Wait for Pintu vs eat early (`simulator/folk.js`, `simulator/ponit.js`, `simulator/pc.js`, `simulator/web.js`)** — Either wait for Pintu to bring his tiffin to your desk to eat together while watching a **funny Xoutube video** on your PC (casually mentioning that meditation boosts focus), or eat early — in which case Pintu sometimes (not always) comes back with a smile (*"Oh, you ate without me."*) and gets back to his work, building quiet sympathy.
+- [ ] **3C. Wait for Pintu vs eat early (`simulator/folk.js`, `simulator/pintu-talk.js`, `simulator/pc.js`, `simulator/web.js`)** — Either wait for Pintu to bring his tiffin to your desk to eat together while watching a **funny Xoutube video** on your PC (casually mentioning that meditation boosts focus), or eat early — in which case Pintu sometimes (not always) comes back with a smile (*"Oh, you ate without me."*) and gets back to his work, building quiet sympathy.
 
 ## Phase 4 — Desk Coffee & Water, Focus Progression, Sports Boost & Washroom Immersion
 
@@ -65,7 +65,7 @@
 - [ ] **6B. Timer picker** — Dynamic forward-only card (`5 min`, `30 min`, `1 hour`, `Until lunch (13:00)`, `Until office ends (18:00)`).
 - [ ] **6C. Breathing click-focus rhythm** — Hand-inked breath ring starting rushed (`3.2s` cycle) and calming to steady deep focus (`6.8s`) via `Click`/`Space` rhythm; boosts **Focus** (feeding Phase 4 sports & hydration state).
 - [ ] **6D. Procedural nature audio** — Breeze + bird chirps that warm and slow down as focus deepens (obeys `Q` silent mode).
-- [ ] **6E. Grey pencil-outline closed-eye visions** — Wireframe rackets, monitor, `git`/`docker` clutter always; **`Folk.awake`-gated** empty chair (*"…What is that empty chair?"*), Director's room wall frames, and excluded group-photo viewfinder at deep focus.
+- [ ] **6E. Grey pencil-outline closed-eye visions** — Wireframe rackets, monitor, `git`/`docker` clutter always; **`Folk.awake`-gated** empty chair (*"…What is that empty chair?"*), Boss's room wall frames, and excluded group-photo viewfinder at deep focus.
 
 ## Phase 7 — Night Horror Fairness & Option A Capture Overlay
 
@@ -94,7 +94,7 @@
 | `simulator/own.js` / `make_public.py` | Default root URL to `original` campus |
 | `simulator/intro.js` / `intro.css` | GTA V–style live 3D landscape loading screen (no player, no logo) |
 | `simulator/sky.js` / `timepass.js` | Forward-only clock & subtle cinematic time-passage vignettes |
-| `simulator/folk.js` / `ponit.js` / `lore.js` | Pintu work/lunch flow, daily tiffin, coffee/water hydration & Focus, Sweeper patrol & sweeping animation |
+| `simulator/folk.js` / `pintu-talk.js` / `lore.js` | Pintu work/lunch flow, daily tiffin, coffee/water hydration & Focus, Sweeper patrol & sweeping animation |
 | `simulator/badminton.js` / `volleyball.js` | Focus boost for cleaner timing, aim & QTEs |
 | `simulator/wash.js` | Toilet/urinal pee (hydration-colored stream) & hand-wash |
 | `simulator/xocial.js` / `desktop.css` | Reels tab, doomscroll skip, post-ending rumors |

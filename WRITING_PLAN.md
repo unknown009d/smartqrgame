@@ -2,7 +2,7 @@
 
 Goal: the campus sounds like a real institute in Agartala. Nobody should have to work out what a sentence says. They may still wonder what it means.
 
-**Status, 2026-12-31: batches 1 and 2 (all 62 papers, the desk note), 4 (Joy) and 5 (Pintu; `pintu.js` is still open) are in the game. Papers are in handwriting as before. The tables in section 4 say "now" for what was there before. Everything else is unchanged. Start a new batch only on the owner's word.**
+**Status, 2026-12-31: all 14 batches are in the game. Papers are in handwriting as before; the typed look for office papers was never decided. The tables in section 4 say "now" for what was there before. Not touched on purpose: what the app says (`phone.js`) and the texts of the presentation tours in `main.js`. This file stays as the guide for new lines.**
 
 | Decided by the owner | Still open (what this plan assumes) |
 |---|---|
@@ -53,11 +53,11 @@ Before and after, the same thought:
 | chalo / cholo | "come, let's go" (Hindi / Bengali) |
 | bas | "enough", "that's all" |
 | pakka | "sure", "promise" |
-| dada, didi | to somebody older, to staff and guards |
+| dada, didi | to somebody older, to staff and guards; "Bikram da", "Rupa di" after a name |
 | bhai | among the students |
 | bro | Pintu, and students to the player |
 
-- None at all: the Director, the Assistant in front of him, office papers, news, the app's voice.
+- None at all: the Boss, the Assistant in front of him, office papers, news, the app's voice.
 - The five Hindi error texts in `bio.js` stay as they are.
 
 ## 3. Who talks how
@@ -80,7 +80,7 @@ Names in brackets are how the code calls them. Sample lines are the standard for
 | **Hostel guard** | Rules, afraid of the warden | "Hostel ID card?" / "Without card not allowed. Warden will ask me only." / "Visitors Sunday only." |
 | **Sweeper** | Like an aunt | "Careful, it's wet there." / "You ate something?" / "Daily I clean, daily it's the same." |
 | **Woman** (on the road) | Calm, simple, says "dear". The fortune scene keeps its nonsense words | |
-| **Director** (`Boss`) | Formal, busy, polite at first. Full sentences | "Yes, what is it?" / "Give it to my assistant, please." / "This is not your concern." |
+| **Boss** (`Boss`) | Formal, busy, polite at first. Full sentences | "Yes, what is it?" / "Give it to my assistant, please." / "This is not your concern." |
 | **Assistant** (she) | "Sir" in nearly every sentence, repeats what he said more politely | "Sir, the car has come." / "Sir is busy now. Please come later." / "I'll note it down, sir." |
 | **Officer** | Files, signatures, lunch | "Keep it there." / "One more signature is needed." / "Come after lunch." |
 | **Teacher** | Class voice | "Yes? Class is going on." / "Page forty, everybody." / "Attendance is short, please note." |
@@ -117,7 +117,7 @@ A paper is something that really lies about in an Indian government institute. N
 | `REQUISITION SLIP` | 1. Blazer, blue: 1 no. / 2. Dark glasses: 1 no. / 3. Rope, long: 1 no. / Purpose: annual programme / Size: as per ID card photo / To be returned: not required |
 | `NIGHT DUTY REGISTER` | 2:10 Light on in 2nd floor. Went up and switched off. / 2:25 Light again on. Switched off. / 2:40 One lady at the window. Told her to come down. / 2:41 She is coming down. / From tomorrow I will do gate duty only. |
 | `GATE REGISTER` | 11 persons went up. / 10 persons came down. / Counted two times. |
-| `LEAVE APPLICATION` | To the Director. / Sir, I beg to state that I cannot attend office on `${Eve.day}` due to urgent work at home. Every year I have urgent work on this day. / Kindly grant. |
+| `LEAVE APPLICATION` | To the Boss. / Sir, I beg to state that I cannot attend office on `${Eve.day}` due to urgent work at home. Every year I have urgent work on this day. / Kindly grant. |
 | `ATTENDANCE` | Present: 30 / Counted: 31 / Counted again: 31 / Written: 30 |
 | `COMPLAINT REGISTER` | Complaint: Lift is going to 2nd floor at night by itself. / Action taken: Mechanic came. Mechanic is not picking up phone now. |
 | `LOST AND FOUND` | Charger, white / Charger, black / Charger, black / Umbrella / Charger / Nobody came to collect. |
@@ -175,7 +175,7 @@ The riddles that lead to the key at night (`WHERE`, `WHAT`, `DOES`, `OUT` in `tr
 
 ## 6. What never to touch
 
-**A line and its answers belong together.** `Answers` (`answers.js`, `more.js`, `ponit.js`) finds an answer by the last thing said, letter for letter. Change a line, and its key must change with it in the same edit. In a talk of several people the key is the last person's line. Search the old line in all files first: some are said in `folk.js`, `coffee.js`, `loop.js` or `badminton.js` and have their key in `answers.js`.
+**A line and its answers belong together.** `Answers` (`answers.js`, `more.js`, `pintu-talk.js`) finds an answer by the last thing said, letter for letter. Change a line, and its key must change with it in the same edit. In a talk of several people the key is the last person's line. Search the old line in all files first: some are said in `folk.js`, `coffee.js`, `loop.js` or `badminton.js` and have their key in `answers.js`.
 
 **The form**
 - Everything that isn't the sentence itself: `k`, `r`, `x`, `end`, `deed`, `dark`, `at`, `id`, `who` in `chats`, numbers (pauses), object keys.
@@ -192,6 +192,7 @@ The riddles that lead to the key at night (`WHERE`, `WHAT`, `DOES`, `OUT` in `tr
 | Where | What |
 |---|---|
 | `folk.js` 1241 | `Hostel ID card?` offers to show the card |
+| `dev-mail.js` `calm()` | Pintu's line that begins `I wrote the mail password inside` |
 | `folk.js`, `hostel.js`, `loop.js`, `pc.js`, `xocial.js`, `web.js` | speakers and names: `Hostel guard`, `Man on the road`, `You`, `—`, `303`, `Sujit`, `Pintu`, `Boss` |
 | `pc.js` 1293 | status `last seen 03:24` |
 | `pc.js` 1777 | group message `when is the ritual?` counts as a clue |
@@ -200,10 +201,10 @@ The riddles that lead to the key at night (`WHERE`, `WHAT`, `DOES`, `OUT` in `tr
 | `xocial.js` 256 to 264 | the same for comments |
 | `web.js` 105, 141, 145 | the search and its words; the page titles `XIELIT Agartala`, `Group photograph` and the other keys of `WIKI` |
 | `desktop.js` 187 | file names with `budget` or `minutes` count as a clue; `nice_try.txt`, `.env` |
-| `visit-talk.js` 234, 245, 266 | on the visit, answers are kept by `badminton`, `volleyball`, `next turn`, `Step in`, `3v3`, `rotation`, `one round`, `Let's play`, `okay?`, `Friendly dog`; talk at the fire is dropped if it holds `3:03`, `ghost` or `with you`; `What are you doing here` is hidden |
+| `visit-talk.js` 234, 245, 266 | on the visit, answers are kept by the pattern `SAME`: `badminton`, `volleyball`, `Can I play`, `Play now`, `three-three`, `one game`, `Let’s play`, `okay?`, `Friendly dog`; talk at the fire is dropped if it holds `3:03`, `ghost` or `with you`; `What are you doing here` is hidden |
 | `visit-talk.js` 229 | chats 1, 2, 4, 7, 63, 65, 70 are also used on the visit: nothing dark in them |
 | `visit-more.js` 18, 19, `visit.js` 122 | `Pick up note`, `Is my letter ready?`, `Sit down` |
-| `visit-nayan.js` 99, 100 | comments holding `it's late`, `so fond`, `ask about that`, `hear it` |
+| `visit-nayan.js` 99, 100 | comments holding `it’s late`, `like you so much`, `ask that here` |
 | `trap.js` 43, 86, 280 | room names on signs |
 
 **Not part of this rewrite:** what the app on the phone says (`phone.js`: it must match the real Android app), `voice.js`, `mumble.js`, `chant.js`, the verses and the fortune teller's nonsense words, `editor.js`, code comments, `Hradhe`'s talk except for small slips. Never write into `levels/`, never show `levels/.edit-key`.
@@ -218,18 +219,18 @@ One batch, then the check, then show the owner two or three of the new lines. Go
 |---|---|---|
 | 1, done | Papers with a `k` (30), the desk note | `talk.js` `PAPERS`, `more.js` `PAPERS.push`, `lore.js` |
 | 2, done | The other 32 papers | the same |
-| 3 | General answers, what the player says first, `eveBye` and the like | `answers.js` `AnswersAny`, `talk.js` `mine`, `more.js` `mine` |
+| 3, done | General answers, what the player says first, `eveBye` and the like | `answers.js` `AnswersAny`, `talk.js` `mine`, `more.js` `mine` |
 | 4, done | Joy, with answers and chat | `talk.js`, `more.js`, `answers.js`, `pc.js` (`joy`, about 1171 and 1527) |
-| 5, done | Pintu, with answers and chat | `ponit.js`, `pc.js` (`pintu`), later `pintu.js` |
-| 6 | Mampi, Bikram, the three together | `talk.js`, `more.js`, `answers.js`, `pc.js` |
-| 7 | Dipu, Rana, students, hostel | the same, `hostel.js` |
-| 8 | Rupa, Tuli, guards, Mr. Saha, Sweeper, teacher, Officer, plain | the same |
-| 9 | Director, Assistant | the same, `folk.js` |
-| 10 | What people say to each other (`Talk.chats`), fire, sports, rain, coffee | `talk.js`, `more.js`, `folk.js`, `coffee.js` |
-| 11 | Computer: groups, files, Ma; Xocial; news, Xikipedia, Xoogle | `pc.js`, `xocial.js`, `web.js` |
-| 12 | The visit after Last Day | `visit-talk.js`, `visit-more.js`, `visit-nayan.js`, `visit.js` |
-| 13 | Night and endings | `trap.js`, `pintu.js`, `endings.js`, `wash.js`, `dawn.js`, `blind.js`, `loop.js`, `bus.js` |
-| 14 | Developer simulator, Git texts | `dev-seed.js`, `desktop.js`, `backend.js`, `shell.js`. Read `DEV_PLAN.md` first; code and settings in it are read by scripts |
+| 5, done | Pintu, with answers and chat | `pintu-talk.js`, `pc.js` (`pintu`), later `pintu.js` |
+| 6, done | Mampi, Bikram, the three together (their answers are now in `more.js`, with `reply(…)`) | `talk.js`, `more.js`, `answers.js`, `pc.js` |
+| 7, done | Dipu, Rana, students, reader, hostel guard | the same, `hostel.js` |
+| 8, done | Rupa, Tuli, guards, Mr. Saha, Sweeper, teacher, Officer, plain | the same |
+| 9, done | Boss, Assistant | the same, `folk.js` |
+| 10, done | What people say to each other (`Talk.chats`), fire, sports, rain, coffee | `talk.js`, `more.js`, `folk.js`, `coffee.js` |
+| 11, done | Computer: groups, files, Ma; Xocial; news, Xikipedia, Xoogle | `pc.js`, `xocial.js`, `web.js` |
+| 12, done | The visit after Last Day | `visit-talk.js`, `visit-more.js`, `visit-nayan.js`, `visit.js` |
+| 13, done | Night and endings | `trap.js`, `pintu.js`, `endings.js`, `wash.js`, `dawn.js`, `blind.js`, `loop.js`, `bus.js` |
+| 14, done | Developer simulator, Git texts | `dev-seed.js`, `desktop.js`, `backend.js`, `shell.js`. Read `DEV_PLAN.md` first; code and settings in it are read by scripts |
 
 ## 8. Check after every batch
 
@@ -246,7 +247,7 @@ Save as `text-check.js` outside the project and run it from `simulator/` with `n
 const fs = require('fs'), vm = require('vm');
 const c = vm.createContext({console, URLSearchParams, performance, location: {search: '', protocol: 'file:'}, matchMedia: () => ({matches: false}), document: {}, localStorage: {getItem() {}}});
 let s = 'var Folk={by:{},told:new Set(),AT:{}},random=Math.random,floor=Math.floor,rnd=a=>a,PI=Math.PI;';
-for (const f of ['sky.js', 'talk.js', 'answers.js', 'more.js', 'ponit.js']) s += '\n;' + fs.readFileSync(f, 'utf8').replace(/^'use strict';/, '');
+for (const f of ['sky.js', 'talk.js', 'answers.js', 'more.js', 'pintu-talk.js']) s += '\n;' + fs.readFileSync(f, 'utf8').replace(/^'use strict';/, '');
 c.others = fs.readdirSync('.').filter(f => /\.js$/.test(f) && !/^(answers|voice|mumble|chant|models)\.js$/.test(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
 s += `;{
 const said = new Set(), walk = o => { if (typeof o === 'string') said.add(o); else if (o && typeof o === 'object') for (const v of Object.values(o)) walk(v); };
@@ -254,7 +255,7 @@ walk(Talk); walk(Object.values(Answers));
 // Answers whose line nobody says any more
 const lost = Object.keys(Answers).filter(k => !said.has(k) && others.split(k).length < 2); console.log('answers without a line:', lost.length); for (const k of lost) console.log('   ' + k);
 // Lines one meets in a talk, and what they are about
-for (const [who, T] of Object.entries(Talk)) { if (!T || Array.isArray(T) || !(T.hi || T.ask) || who === 'mine' || who === 'Ponit') continue; let n = 0, none = 0; const ks = {};
+for (const [who, T] of Object.entries(Talk)) { if (!T || Array.isArray(T) || !(T.hi || T.ask) || who === 'mine' || who === 'Pintu') continue; let n = 0, none = 0; const ks = {};
   for (const g of ['hi', 'ask', 'dark', 'own', 'show', 'odd']) for (const p of T[g] || []) { const l = p.l || p, last = Array.isArray(l) && l.filter(q => Array.isArray(q)).at(-1); if (p.k) ks[p.k] = (ks[p.k] || 0) + 1; if (last) { n++; if (!Answers[last[1]]) none++; } }
   console.log(who.padEnd(14), 'lines', n, ' without own answer', none, ' about', JSON.stringify(ks)); }
 const n = {}; for (const p of PAPERS) n[p.k || '-'] = (n[p.k || '-'] || 0) + 1; console.log('papers', PAPERS.length, JSON.stringify(n));

@@ -17,10 +17,10 @@ Drafted 2026-12-30. **Status:** Mobile Home, SmartQrNav (Camera OFF/ON + Orb), a
    - Do NOT draw sharp 90° rectangular borders over rounded phone corners (use rounded-rect ink paths matching the screen radius).
    - Do NOT put triangular corner cross-hatching over status bars or stray viewfinder brackets over the SmartQrNav feed.
    - Do NOT hardcode divider line coordinates on chats — use direct CSS `border-bottom` / `border-top` on `.head` / footer bars.
-6. **Keep `punit.click` excluded:** The hidden `punit.click` Easter egg (`simulator/web.js`) must remain a stark bright-white, broken rainbow parody — scope all ink-and-paint overrides to exclude `[data-site=punit]` (or `.punit-raw`).
+6. **Keep `pintu.click` excluded:** The hidden `pintu.click` Easter egg (`simulator/web.js`) must remain a stark bright-white, broken rainbow parody — scope all ink-and-paint overrides to exclude `[data-site=pintu]` (or `.pintu-raw`).
 8. **Dark mode by default + Light mode toggle (wallpaper included):** Both **Phone** and **PC Desktop** must support `Dark` (default!) and `Light` themes via a single attribute/class (e.g. `data-ui-theme="dark"` default, toggleable to `"light"`). **Switching theme must repaint both the Phone Home wallpaper and the PC Desktop wallpaper** (matte painted dark night/dusk vs warm matte morning parchment/sky). Respect Pintu's character quirk — Pintu stays a light-mode user in his Xocial/code notes.
 9. **NO emojis anywhere in UI — Lucide SVG icons only:** Replace any emoji or raw Unicode glyph (`🔍`, `‹`, `⏻`, `♡`, `☎`, `➤`, etc.) with crisp inline Lucide `<svg>` icons. Every back button on every app/page uses the uniform matte ink-rimmed rounded button (`.back-btn` with `chevronLeft` SVG), never a bare `‹` character. Phone notifications (`#ping`) display the real originating app's ink-rimmed icon tile (never a stray purple SmartQrNav dot for a Xhatsapp message).
-10. **Other web pages (`Gitea`, `Xikipedia`, `Evening Lamp`):** Yes, they all receive the matte ink-and-paint surface tokens too (`Gitea` keeps its dark charcoal `#181a1f` repo aesthetic with ink-rimmed cards & Lucide icons; `Xikipedia` keeps Georgia serif headings with matte paper/ink dividers & infobox; `punit.click` stays strictly excluded as the bright-white broken rainbow parody).
+10. **Other web pages (`Gitea`, `Xikipedia`, `Evening Lamp`):** Yes, they all receive the matte ink-and-paint surface tokens too (`Gitea` keeps its dark charcoal `#181a1f` repo aesthetic with ink-rimmed cards & Lucide icons; `Xikipedia` keeps Georgia serif headings with matte paper/ink dividers & infobox; `pintu.click` stays strictly excluded as the bright-white broken rainbow parody).
 
 ---
 
@@ -31,7 +31,7 @@ Drafted 2026-12-30. **Status:** Mobile Home, SmartQrNav (Camera OFF/ON + Orb), a
 | UI / Phone / Desktop font | `"Rubik", "Segoe UI", system-ui, sans-serif` | Warm slightly rounded humanist sans (replaced `Hind` / `Trebuchet MS` fallback) |
 | Display / brand font | `"Bricolage Grotesque", "Rubik", "Segoe UI", sans-serif` | Clock (`14:22`), `Xoogle`, `Weather` temp, `Lyme` wordmark |
 | Editorial font | `Georgia, serif` | `Xikipedia` & *The Evening Lamp* (keep unchanged) |
-| Monospace font | `"JetBrains Mono", Consolas, "Courier New", monospace` | `Droid Studio`, `Terminal`, `Gitea` file paths & commits |
+| Monospace font | `"JetBrains Mono", Consolas, "Courier New", monospace` | `Xes Code`, `Terminal`, `Gitea` file paths & commits |
 | Ink contour | `#1f1915` (or `#191410` for bezel rims) | Warm espresso-brown ink, never harsh `#000` |
 | Warm cream text | `#f6efe2` | On dark bars, sky wallpaper, and overlays |
 | Paper text | `#211b16` | Inside light apps, chat bubbles, notes, pages |
@@ -149,7 +149,7 @@ All 6 real phone apps (`Xoogle`, `Xoutube`, `Xocial`, `Xhatsapp`, `Phone`, `Weat
   - Input pill, send button (`#295c46`), avatar ring: `::before` inked contours, crisp icons/text.
 - [ ] **Phone (Calls / Dialer):** Matte charcoal `#181b1e` (light: `#f5efe2`) keypad & call log, matte `#2d464f` header, ink-rimmed call button (`#47824e` / `#a93c33`).
 - [ ] **Weather:** Matte gouache sky gradient synced to current `Weather` condition (darker matte wash in Dark mode, lighter warm haze in Light mode), ink-rimmed condition cards.
-- [ ] **Strictly exclude** `punit.click` (`.web[data-site=punit]`) so it stays a broken rainbow parody.
+- [ ] **Strictly exclude** `pintu.click` (`.web[data-site=pintu]`) so it stays a broken rainbow parody.
 - [ ] **Notification ping (`#ping`):** Matte dark `#1d1915e6` (light: `#fbf6ecee`) with `#1f1915` rim.
 
 ### Phase 5 — Real Lyme Phone Back (`simulator/inspect.js`, `simulator/inspect.css`)
@@ -184,9 +184,9 @@ Preserve **100%** of the real `Lyme` phone back geometry and Easter eggs (vertic
 - [ ] Check every selector for existing `::before` / `::after` before adding `#bio-ink` layers (`#sos::after`, `#apps::before`, `#screen::before`, `#screen::after`, `#phone::after`).
 - [ ] Limit SVG `#bio-ink` filter usage on large scrolling areas (apply to window chrome, bubbles, tiles, cards — NOT huge scrolling containers).
 - [ ] Test **touch/mobile performance** (`LIGHT` mode fallback: keep flat `#1f1915` borders + matte colors even if SVG `feDisplacementMap` is skipped on slow devices).
-- [ ] Verify **`punit.click`**, **Gitea**, **Terminal**, **Code Studio**, **SOS hold ring**, **blood stains**, **cracked glass / cracked camera lenses**, **phone torch glow**, and **Xoutube landscape fullscreen** are unaffected.
+- [ ] Verify **`pintu.click`**, **Gitea**, **Terminal**, **Code Studio**, **SOS hold ring**, **blood stains**, **cracked glass / cracked camera lenses**, **phone torch glow**, and **Xoutube landscape fullscreen** are unaffected.
 - [ ] Bump `?v=` cache-bust tags in `simulator/index.html` (and `simulator/editor.html` if any shared file changes).
-- [ ] Visual check in browser across: Phone Home, SmartQrNav (Camera OFF + ON + all 5 orb states), Xhatsapp, Phone Back (normal + hurt + torch), Desktop + Browser + `punit.click`.
+- [ ] Visual check in browser across: Phone Home, SmartQrNav (Camera OFF + ON + all 5 orb states), Xhatsapp, Phone Back (normal + hurt + torch), Desktop + Browser + `pintu.click`.
 
 ---
 

@@ -3,7 +3,7 @@
 // their fingers. They have to wash, and the only water at this hour is in the toilets, where she is most of the time. While the
 // tap runs they look down at the basin, up into the mirror, down, and up again. The mirror is a real one, it shows the room
 // behind them, at night only, and once it shows somebody more. Whoever turns round finds nobody. Then they themselves wear
-// dark glasses for a moment, and that they have seen before: on the photos in the Director's room (photos.js). The key they had
+// dark glasses for a moment, and that they have seen before: on the photos in the Boss's room (photos.js). The key they had
 // laid beside the tap is gone, and lies up there below them. Once a night is enough.
 const SKIN_ = [.722, .478, .298];
 const Wash = {
@@ -15,30 +15,30 @@ const Wash = {
     shake: 0, shakeDropT: 0, fullFails: 0, peeStreak: 0, dryFails: 0,
   },
   EMPTY_BLADDER_LINES: [
-    'Nothing left in the tank, bro.',
-    'You literally just emptied me, please not now.',
-    'Hey man, are you trying to test how I faint?',
-    'Completely dry. Give it a rest.',
+    'Tank is empty, bro.',
+    'I just went, yaar. Leave me now.',
+    'You want to see how I faint or what?',
+    'Nothing is there. Leave it.',
   ],
   FULL_4TH_WALL: [
-    'Are you dumb? My bladder is fucking full.',
-    'Hello? Anyone playing this? Take me to the toilet.',
-    'Bro, are you actually trying to make me pee my pants?',
-    'Stop clicking water, man. Toilet. Right there.',
-    'Seriously? Look at the door right behind you.',
+    'Are you mad? It’s full till here!',
+    'Hello? Somebody is playing this? Take me to the toilet!',
+    'Bro, you want me to do it in my pants?',
+    'No more water, yaar. Toilet! There!',
+    'Seriously? See that door behind you.',
   ],
   fullBladderLine() {
     const n = ++this.pee.fullFails;
-    if (n === 1) return 'I need to pee.';
-    if (n === 2) return 'I really need to pee.';
-    if (n === 3) return 'Stop. Washroom first.';
+    if (n === 1) return 'I need the washroom.';
+    if (n === 2) return 'I really need the washroom.';
+    if (n === 3) return 'Stop, stop. First washroom.';
     return this.FULL_4TH_WALL[(n - 4) % this.FULL_4TH_WALL.length];
   },
   fx: new Map(), ghostFlushDone: false,
   NO_FLUSH_LINES: [
-    'Didn’t flush. Nice.',
-    'Next guy’s problem, I guess.',
-    'Forgot to flush. Whatever.',
+    'Flush? What is flush?',
+    'The next person will do it.',
+    'I forgot to flush. Leave it.',
   ],
   fxOf(o) {
     const k = o?.id ?? `${o?.f},${o?.x?.toFixed?.(2)},${o?.v?.toFixed?.(2)}`;
@@ -63,10 +63,10 @@ const Wash = {
     this.lidSound(st.lidTarget > .5);
   },
   DIRTY_HANDS_LINES: [
-    'What a weirdo… who doesn’t wash hands after doing their stuff.',
-    'Okay, definitely didn’t just walk out without washing hands.',
-    'Yaar, I should’ve washed my hands. Whatever.',
-    'Nobody saw, right? Still pretty gross though.',
+    'Chhi… who comes out without washing hands?',
+    'I washed, I washed. In my mind.',
+    'Yaar, I should have washed my hands. Leave it.',
+    'Nobody saw, na? Chhi, still.',
     'Wash hands next time, bhai. Seriously.',
   ],
   peeColor() {
@@ -96,12 +96,12 @@ const Wash = {
       p.desperateSaid = true;
       p.urgencySaid = true;
       if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) {
-        Folk.say(['Me', 'Please… to the washroom!!']);
+        Folk.say(['Me', 'Please… washroom, washroom!!']);
       }
     } else if (p.bladder >= 75 && !p.urgencySaid) {
       p.urgencySaid = true;
       if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) {
-        Folk.say(['Me', random() < .5 ? 'I need to go pee.' : 'Ugh, need the washroom badly.']);
+        Folk.say(['Me', random() < .5 ? 'I have to go. Now.' : 'I need the washroom so badly.']);
       }
     }
   },
@@ -413,7 +413,7 @@ const Wash = {
     }
   },
   xavlon: {rolled: false, present: false, firstDone: false, awayT: 0, stallIdx: 0, x: -14.2, v: 19.85, y: 1.24, pumped: 0, lineIdx: 0, anomalyDone: false, nightSeenAbsent: false, turnedAway: false},
-  XAVLON_LINES: ['Handwash. On top of the commode. Sure.', 'Still half full. Nobody asks why it’s here.', 'Fresh citrus. Definitely not supposed to live here.'],
+  XAVLON_LINES: ['Handwash. On top of the commode? Who keeps it here?', 'Half is still there. At least something.', 'Lemon smell. Somebody brought it from home, for sure.'],
   gentsToilets0() {
     if (!Own.L) return [];
     return Own.L.objects.filter(o => o.m === 'toilet' && o.f === 0 && o.v > 18.8 && o.x > -16.5 && o.x < -12.0).sort((a, b) => a.x - b.x);
@@ -479,7 +479,7 @@ const Wash = {
   stain() { if (this.done || this.dirty || Glass.dead || !this.basins().length) return false; this.dirty = true; this.wait = this.told = 0; this.body(); return true; },
   /** The key won't turn in fingers like these: not until they've washed, unless there is no time left for that at all. */
   slips() { return this.dirty && !Glass.dead && !Haunt.chase && Trap.clock < Haunt.CHASE; },
-  slip() { const g = Trap.gate, w = Haunt.w; Night.lock(g.x, g.v); setTimeout(() => Trap.on && Trap.jingle(w.x, w.v, .8), 420); Trap.jolt = .5; if (this.t - (this.said ?? -9) < 6) return; this.said = this.t; Trap.lines = []; Trap.line = 0; Trap.say(.7, 'It slips. My fingers are all sticky.', .4, 'I have to wash this off first.'); this.wait = 0; },
+  slip() { const g = Trap.gate, w = Haunt.w; Night.lock(g.x, g.v); setTimeout(() => Trap.on && Trap.jingle(w.x, w.v, .8), 420); Trap.jolt = .5; if (this.t - (this.said ?? -9) < 6) return; this.said = this.t; Trap.lines = []; Trap.line = 0; Trap.say(.7, 'It’s slipping. My fingers are all sticky.', .4, 'First I have to wash this.'); this.wait = 0; },
   /** What there is to do at any basin or tap. */
   offer(w, at) {
     if (this.on || this.blocked(Haunt.her, w)) return null;
@@ -510,7 +510,7 @@ const Wash = {
     }
     if (best) { const {q, t} = best; return {p: [t.tap[0], q.y + 1.0, t.tap[1]], text: 'Wash your hands', do: () => this.begin(q, t)}; }
     const s = Own.L.objects.find(o => o.m === 'kitchensink' && o.f === w.f && at(o.x, o.v, 1.7, 1.0));
-    return s && this.t - (this.dryAt ?? -9) > 2.5 ? {p: [s.x, w.y + .95, s.v], text: 'Turn the tap', do: () => { const again = this.dry; this.dry = true; this.dryAt = this.t; Night.lock(s.x, s.v); Trap.lines = []; Trap.line = 0; Trap.say(.5, again ? 'Still nothing. Not a drop.' : 'Nothing. Not a drop.', .4, 'The toilets, then.'); }} : null;
+    return s && this.t - (this.dryAt ?? -9) > 2.5 ? {p: [s.x, w.y + .95, s.v], text: 'Turn the tap', do: () => { const again = this.dry; this.dry = true; this.dryAt = this.t; Night.lock(s.x, s.v); Trap.lines = []; Trap.line = 0; Trap.say(.5, again ? 'Again nothing. Not one drop.' : 'Nothing. Not one drop.', .4, 'Then the washroom.'); }} : null;
   },
   beginFaceNight(q, t = q.taps[0], bleeding = true, stained = false) {
     if (this.on) return;
@@ -552,7 +552,7 @@ const Wash = {
       this.pee.tapFailed = true;
       if (typeof Voice === 'undefined' || (Voice.on && !App.quietly)) this.squeak(q, t.tap);
       if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) {
-        Folk.say(['Me', 'Ugh, the tap stopped again. Anyways, let’s just go.']);
+        Folk.say(['Me', 'Again no water. Leave it, let’s go.']);
       }
       if (stained && typeof Sprint !== 'undefined' && Sprint.shirtStainDrink === 'pee') this.pee.stainFadeT = 90;
       return;
@@ -663,7 +663,7 @@ const Wash = {
     Haunt.next = max(Haunt.next, 7); Haunt.small = max(Haunt.small, 7); Haunt.grace = max(Haunt.grace, 3); Trap.heard = null; const looks = this.looks(w, s); if (s.t < .9 || abs(ang(w.h - s.h)) < 1.5) s.t += dt; // with their back to it nothing gets clean
     // Down at the water, up, down again; and then up
     const down = calm ? 0 : .60 * (sm((s.t - .5) / 1.0) * (1 - sm((s.t - 3.7) / 1.1)) + sm((s.t - 5.5) / .9) * (1 - sm((s.t - 7.7) / 1.2))); s.nod += (down * (looks ? 1 : 0) - s.nod) * min(1, dt * 7);
-    if (at(1.7)) Trap.say('It won’t come off.'); if (at(7.0) && q.hasMirror) { s.who = this.place(q, true); Night.drone(0); }
+    if (at(1.7)) Trap.say('It’s not going.'); if (at(7.0) && q.hasMirror) { s.who = this.place(q, true); Night.drone(0); }
     if (s.who && !s.ghost && s.t > 7.2 && !s.over) { s.ghost = {...s.who, seen: 0, off: 0}; this.met = true; }
     const g = s.ghost; if (g) {
       const up = s.nod < .22 && looks; if (up) { g.seen += dt; g.off = 0; } else if (g.seen) g.off += dt; if (g.seen && !g.near && g.off > .25 || g.seen > (calm ? 1.6 : 2.3) && !g.near) { // they looked away, or long enough
@@ -676,17 +676,17 @@ const Wash = {
   finish(w, q, tap = q.tap) {
     this.stop(); this.squeak(q, tap); this.dirty = false; this.done = true; this.body(); Trap.lines = []; Trap.line = 0; Trap.say(.9, 'Clean.'); if (this.below()) { this.lost = Trap.has; this.owed = this.tell = true; Photos.told = 0; Trap.drop(w.f); } if (Night.c) for (const [i, t] of [1.3, 2.6, 4.4].entries()) Night.tone(Night.from(...tap, .8), 950 + 200 * random(), 1900, .06, .13 - .03 * i, {at: t});
     // Somebody else has been at the glass, from the other side; and the water could be heard all along the corridor
-    if (q.hasMirror) { this.mark = {x: q.m[0] - q.n[0] * .012 + q.n[1] * q.w * .27, v: q.m[1] - q.n[1] * .012 - q.n[0] * q.w * .27, y: mix(q.lo, q.hi, .30), r: q.a, d: 0, f: q.f, k: .84, old: .05, mirror: true}; Trap.prints.push(this.mark); } const d = this.door(q); if (d && random() < .62) Trap.hear(...d, q.f); if (Trap.heard) { Trap.heard.t = 6.5 + 3 * random(); Trap.say(.8, 'Steps. Somebody heard the water.', ...(Trap.lamp ? ['The light. Turn off the light.'] : ['Don’t move.'])); } else { Trap.say(.5, 'Now out of here.'); Trap.hush(14 + 8 * random()); }
+    if (q.hasMirror) { this.mark = {x: q.m[0] - q.n[0] * .012 + q.n[1] * q.w * .27, v: q.m[1] - q.n[1] * .012 - q.n[0] * q.w * .27, y: mix(q.lo, q.hi, .30), r: q.a, d: 0, f: q.f, k: .84, old: .05, mirror: true}; Trap.prints.push(this.mark); } const d = this.door(q); if (d && random() < .62) Trap.hear(...d, q.f); if (Trap.heard) { Trap.heard.t = 6.5 + 3 * random(); Trap.say(.8, 'Footsteps. Somebody heard the water.', ...(Trap.lamp ? ['The light! Turn off the light.'] : ['Don’t move.'])); } else { Trap.say(.5, 'Now go, fast.'); Trap.hush(14 + 8 * random()); }
   },
-  /** Where the key waits for them: in the Director's room, as close below this year's photo as anything stands. */
-  below() { const p = Photos.place().at(-1); return p && Trap.spots.filter(s => !s.hang && Trap.roomOf(s) === 'director').sort((a, b) => hypot(a.x - p.x, a.v - p.v) - hypot(b.x - p.x, b.v - p.v))[0] || null; },
+  /** Where the key waits for them: in the Boss's room, as close below this year's photo as anything stands. */
+  below() { const p = Photos.place().at(-1); return p && Trap.spots.filter(s => !s.hang && Trap.roomOf(s) === 'boss').sort((a, b) => hypot(a.x - p.x, a.v - p.v) - hypot(b.x - p.x, b.v - p.v))[0] || null; },
   /** Before the door of that room, on the other side: as far as she comes to listen, so that whoever stands still in the dark can stay unseen. */
   door(q) { const d = Trap.leaves().filter(d => d.f === q.f && hypot(d.o.x - q.x, d.o.v - q.v) < 5).sort((a, b) => hypot(a.o.x - q.x, a.o.v - q.v) - hypot(b.o.x - q.x, b.o.v - q.v))[0]; if (!d) return null; const s = Trap.at_(d, q.x, q.v)[1] > 0 ? -1 : 1; return local(d.o, 0, s * .75); },
   /** Words for it, only if they need them: first what to do, then where that is. */
   think(dt, w) {
-    if (this.tell && !this.on && !Haunt.frozen && !Haunt.her && !Haunt.chase && !Trap.heard && !Trap.hide && !Trap.book && Trap.line <= 0 && !Trap.lines.length) { this.tell = false; Trap.say(...(this.lost ? ['The key. I put it right here.', 1.2] : [.4]), 'Those glasses. I’ve seen them before.', .4, 'On the photos. In the Boss’s room.'); return; }
+    if (this.tell && !this.on && !Haunt.frozen && !Haunt.her && !Haunt.chase && !Trap.heard && !Trap.hide && !Trap.book && Trap.line <= 0 && !Trap.lines.length) { this.tell = false; Trap.say(...(this.lost ? ['The key! I kept it here only.', 1.2] : [.4]), 'Those glasses. I saw them somewhere.', .4, 'In the photos. In the Boss’s room.'); return; }
     if (!this.dirty || this.on || Haunt.frozen || Haunt.her || Haunt.chase || Trap.hide || Trap.book || Trap.line > 0 || Trap.lines.length) return; this.wait += dt; if (this.told > 2 || this.wait < [16, 40, 60][this.told]) return; this.wait = 0; const h = Trap.of(w.x, w.v), here = h === Trap.house;
-    Trap.say([here ? 'There are toilets on every floor. Behind the stairs.' : 'The toilets in the Admin Block. Behind the stairs.', 'The phone could take me to the toilet.', 'I need water. I can’t hold anything like this.'][this.told++]);
+    Trap.say([here ? 'There is a washroom on every floor. Behind the stairs.' : 'The washroom in the Admin Block. Behind the stairs.', 'The app can take me to the washroom.', 'I need water. With these hands I can’t hold anything.'][this.told++]);
   },
   /** They can't walk while they step up to it. */
   still() { return !!this.on && this.on.t < .9; },

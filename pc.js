@@ -139,10 +139,10 @@ Made by two people of the NGIN group.
 Before you go home: charger!`,
   },
   FILES: [
-    ['todo.txt', 'Today\n\n- lift: say the floor before the door opens\n- portfolio (since March)\n- ask Rupa for a new badge (the old photo isn’t me)\n- charger!!\n- find out who sits here at night. The chair is always warm.'], ['minutes_27_12.txt', 'Present: all\nAbsent: the one it’s about\n\n1. The app is good. It would be a pity.\n2. It’s always a pity.\n3. Agreed.\n\nHow this file came onto my computer: ?'],
-    ['recording_0303.txt', '[automatic transcript, phone in drawer]\n\n03:03:01  (steps)\n03:03:07  (chair)\n03:03:09  VOICE: is this one asleep\n03:03:12  VOICE: this one is never asleep\n03:03:15  (typing)\n03:03:41  (the typing is my password)'], ['budget.xls', 'candles ............ 120\nrope ................ 80\nblue lamp ........... 45\nred lamp ............ 45\ngarland ............. 60\nframe, gold ........ 300\ntea, 30 cups ........ 95\n\nbooked under: staff welfare'],
-    ['do_not_open.txt', 'You opened it last year, too.\n\nYou don’t remember that, do you.'], ['letter_to_ma.txt', `Ma, all is well. The work is good and everybody is so kind to me lately. They even took my measurements for a new jacket.\n\nI’ll come home on the ${Eve.day}.`], ['names.txt', '2016  Partha\n2017  Suman\n2018  Rekha\n2019  Bijoy\n2020  (none, closed)\n2021  two, to make up for it\n2022  Kakoli\n2023  Tapan\n2024  Mitali\n2025  Sujit\n2026  '],
-    ['wifi.txt', 'network: XIELIT_guest\npassword: ask again tomorrow\n\nnetwork: XIELIT_guest_2\nfirst seen: 03:03. No router with that name in the house. Full signal at the stairs.'], ['photo_of_the_year.webp', null],
+    ['todo.txt', 'Today\n\n- lift: app should say the floor before the door opens\n- portfolio (pending since March)\n- ask Rupa for a new ID card (the photo in the old one is not me)\n- charger!!\n- who is sitting here at night? every morning the chair is warm'], ['minutes_27_12.txt', 'Present: all\nNot informed: the person we discussed\n\n1. The app is good. It will be a loss.\n2. Every year it is a loss.\n3. All agreed. Tea was served.\n\nI didn’t save this file. How is it in my computer?'],
+    ['recording_0303.txt', '[automatic transcript, phone in drawer]\n\n03:03:01  (steps)\n03:03:07  (chair)\n03:03:09  VOICE: is this one sleeping?\n03:03:12  VOICE: this one never sleeps\n03:03:15  (typing)\n03:03:41  (the typing is my password)'], ['budget.xls', 'candles ............ 120\nrope ................ 80\nblue lamp ........... 45\nred lamp ............ 45\ngarland ............. 60\nframe, gold ........ 300\ntea, 30 cups ........ 95\n\nbooked under: staff welfare'],
+    ['do_not_open.txt', 'You opened this last year also.\n\nYou don’t remember, na?'], ['letter_to_ma.txt', `Ma, everything is fine here. Work is good, and these days everybody is so nice to me. They even took my size for a new jacket.\n\nI’ll come home on the ${Eve.day}.`], ['names.txt', '2016  Partha\n2017  Suman\n2018  Rekha\n2019  Bijoy\n2020  (none, closed)\n2021  two, to make up for it\n2022  Kakoli\n2023  Tapan\n2024  Mitali\n2025  Sujit\n2026  '],
+    ['wifi.txt', 'network: XIELIT_guest\npassword: ask Rupa. (she says tomorrow)\n\nnetwork: XIELIT_guest_2\nfirst seen: 03:03. No router here has this name. Full signal near the stairs.'], ['photo_of_the_year.webp', null],
   ],
   // ---- Pictures of the campus itself ----
   /** A place for a photo; the campus draws it as soon as there's a moment. */
@@ -1140,7 +1140,7 @@ Before you go home: charger!`,
   clearPing() { clearTimeout(this.pinged); const e = document.getElementById('ping'); if (e) { e.classList.remove('on', 'rem'); e.hidden = true; } },
   remind(title, body, meta = 'now', ms = 9500) { if ((typeof Glass !== 'undefined' && Glass.dead) || (typeof Haunt !== 'undefined' && Haunt.frozen)) return; const e = document.getElementById('ping'); if (!e) return; const head = h_('div', {class: 'rem-h'}, h_('i', {class: 'rem-ic', 'aria-hidden': 'true'}, icon('bell', 12)), h_('b', {}, title), meta ? h_('small', {}, meta) : null); e.replaceChildren(head, h_('span', {}, body)); e.hidden = false; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on', 'rem'); this.msgSound(true); e.onclick = () => this.clearPing(); clearTimeout(this.pinged); this.pinged = setTimeout(() => this.clearPing(), ms); },
   // Calls: fun daytime answers plus the eerie ones
-  PEOPLE: [['Unknown', '3 missed calls, 03:03', ['Calling…', 'Ringing…', 'You can hear it ring. It’s in this building.', 'No answer.']], ['Second floor', 'You called today, 03:58', ['Calling…', 'Engaged.', 'The number you’ve dialled is your own.']], ['Ma', 'Mobile', ['Calling…', 'Ringing…', 'Ma: Did you eat? Call me after reaching home.', 'Call ended.']], ['Bikram', 'Office', ['Calling…', 'Ringing…', 'Declined. (Text: in a meeting. maybe.)']], ['Pintu', 'Startup Centre', ['Calling…', 'Ringing…', 'Pintu: Hello? Two steps away and calling?']], ['Joy', 'Mobile', ['Calling…', 'Ringing…', 'Joy: Hello? Hello? Your voice is cutting.', 'Call ended.']], ['Mampi', 'Mobile', ['Calling…', 'Mampi: Please say you like violet #41.', 'Call ended.']], ['Dipu', 'Mobile', ['Calling…', 'Ringing…', 'Dipu: Bro I am NOT going up there with Rana.', 'Call ended.']], ['Canteen', 'Snacks & tea', ['Calling…', 'Ringing…', 'Fresh samosas in 5 minutes! (Probably 20.)']], ['Reception', 'Office', ['Calling…', 'Ringing…', 'Ringing…', 'Zero seconds. Call ended.']], ['Boss', 'Office', ['Calling…', 'This number can’t be reached from your line.']], ['Security, gate', 'Main gate', ['Calling…', 'Ringing…', 'Guard: Park properly or walk home. Oh, it’s you.']], ['Hostel', 'Office', ['Calling…', 'Busy.']], ['Sujit (old developer)', 'Last seen a year ago', ['Calling…', 'Ringing…', 'Somewhere near you a drawer hums.', 'No answer.']], ['Me', 'This phone', ['Calling…', 'Busy. You’re already on a call.']]],
+  PEOPLE: [['Unknown', '3 missed calls, 03:03', ['Calling…', 'Ringing…', 'You can hear it ring. It’s in this building.', 'No answer.']], ['Second floor', 'You called today, 03:58', ['Calling…', 'Engaged.', 'The number you have dialled is your own.']], ['Ma', 'Mobile', ['Calling…', 'Ringing…', 'Ma: Did you eat? Call me after reaching home.', 'Call ended.']], ['Bikram', 'Office', ['Calling…', 'Ringing…', 'Cut the call. (Text: in a meeting.)']], ['Pintu', 'Startup Centre', ['Calling…', 'Ringing…', 'Pintu: Hello? Bro I’m two steps away only, why calling?']], ['Joy', 'Mobile', ['Calling…', 'Ringing…', 'Joy: Hello? Hello? Your voice is cutting.', 'Call ended.']], ['Mampi', 'Mobile', ['Calling…', 'Mampi: Tell me you like violet no. 41. Say yes and cut.', 'Call ended.']], ['Dipu', 'Mobile', ['Calling…', 'Ringing…', 'Dipu: Bro tell Rana I’m not going upstairs. I have fever.', 'Call ended.']], ['Canteen', 'Snacks & tea', ['Calling…', 'Ringing…', 'Canteen: Samosa in five minutes. (That means twenty.)']], ['Reception', 'Office', ['Calling…', 'Ringing…', 'Ringing…', 'Somebody picked up and kept it back.']], ['Boss', 'Office', ['Calling…', 'The person you are calling is not taking your call.']], ['Security, gate', 'Main gate', ['Calling…', 'Ringing…', 'Guard: Whose scooter is this? Oh, it’s you. Sorry sir.']], ['Hostel', 'Office', ['Calling…', 'Busy.']], ['Sujit (old developer)', 'Last seen a year ago', ['Calling…', 'Ringing…', 'Somewhere near you a drawer hums.', 'No answer.']], ['Me', 'This phone', ['Calling…', 'Busy. You are already on another call.']]],
   callList(box) {
     const taken = typeof Endings !== 'undefined' && Endings.isPintuTaken();
     const list = h_('div', {class: 'list'}, this.PEOPLE.map(raw => {
@@ -1183,23 +1183,23 @@ Before you go home: charger!`,
           ['Mampi is asking which violet is better. To me both are same. What to say?', ['Say the left one', 'They are same only']],
         ]},
       mampi: {name: 'Mampi', role: 'UI / Design', about: 'No, the logo is big enough.', status: 'online', online: true, canSend: true, unread: 1, typing: false, pending: null, replyIdx: 0,
-        log: [['Mampi', '09:58', 'I showed the client the new button'], ['Mampi', '09:59', 'they asked if it can turn round and play music also'], ['Mampi', '10:12', 'and the biometric didn’t take my thumb again']],
+        log: [['Mampi', '09:58', 'I showed the client the new button'], ['Mampi', '09:59', 'they are asking can it rotate and play music also'], ['Mampi', '10:12', 'and the thumb machine rejected me again']],
         chips: ['Show me violet #41', 'Biometric rejected you too?', 'Did Joy finish your tiffin?'],
         replies: [
           ['It’s #5a46b8. Completely different from #5945b7. Obviously.', ['Both are same', 'Very nice']],
-          ['SIX TIMES. Guard gave me a wet tissue, like that will help.', ['Try the other hand', 'It only likes the Boss']],
+          ['SIX TIMES. Guard gave me a wet tissue. Now the machine is wet also.', ['Try the other hand', 'It only likes the Boss']],
           ['Yes, again. Then he asked who cooked it.', ['Classic Joy', 'Lock your drawer']],
         ]},
       dipu: {name: 'Dipu', role: 'Student · Scooter Owner', about: 'I did NOT scream on the second floor.', status: 'online', online: true, canSend: true, unread: 1, typing: false, pending: null, replyIdx: 0,
-        log: [['Dipu', '10:18', 'Rana wants to film the 2nd floor at 3 am again'], ['Dipu', '10:19', 'last time he dropped the mic and blamed wind'], ['Dipu', '10:20', 'also parked my scooter near the Boss’s blue car. fine?']],
+        log: [['Dipu', '10:18', 'Rana wants to film the 2nd floor at 3 am again'], ['Dipu', '10:19', 'last time he threw the mic and ran. then told everyone it was wind'], ['Dipu', '10:20', 'also I kept my scooter near the Boss’s blue car. it’s okay na?']],
         chips: ['Move your scooter, Guard is mad', 'Don’t go with Rana at 3am', 'Nice bike'],
         replies: [
-          ['WAIT RUNNING. IF HE LOCKS IT I WALK HOME.', ['Run faster', 'Tell him I warned you']],
-          ['I am staying home under three blankets.', ['Smart move', 'Rana will cry']],
-          ['Thanks! Zero scratches except the one from the hedge.', ['How did you hit a hedge', 'Still shiny']],
+          ['WAIT I’M RUNNING. LAST TIME HE LOCKED IT FOR TWO DAYS.', ['Run faster', 'I told you']],
+          ['I’m staying in my room only. Under three blankets.', ['Good', 'Rana will cry']],
+          ['Thanks! Only one scratch. The hedge came in front.', ['How did you hit a hedge', 'Still shiny']],
         ]},
       ma: {name: 'Ma', role: 'Home', about: 'Call after reaching home.', status: 'online', online: true, canSend: true, unread: 0, typing: false, pending: null, replyIdx: 0,
-        log: [['Ma', '08:10', 'Did you eat?'], ['You', '08:12', 'yes Ma'], ['Ma', '08:12', 'Eat something warm.'], ['Ma', '08:15', 'Somebody from your office was here for your measurements. Very polite people.'], ['Ma', '08:16', `Come home for the ${Eve.day}.`]],
+        log: [['Ma', '08:10', 'Did you eat?'], ['You', '08:12', 'yes Ma'], ['Ma', '08:12', 'Not only biscuit. Eat rice.'], ['Ma', '08:15', 'Two people came from your office for your jacket size. Very polite.'], ['Ma', '08:16', `Come home for the ${Eve.day}.`]],
         chips: ['Yes Ma, had samosa', `I’m fine, coming on the ${Eve.day}`, 'Who came for measurements?'],
         replies: [
           ['Samosa is not lunch. Eat proper rice.', ['Okay Ma', 'I’ll eat properly']],
@@ -1207,7 +1207,7 @@ Before you go home: charger!`,
           ['Two people in clean shirts. They said it was a surprise jacket.', ['A surprise jacket?', 'Weird']],
         ]},
       ngin: {name: 'NGIN SmartQrNav', role: 'Project Group', about: `You, Sujit (last active ${Eve.eveShort} last year)`, status: 'You, Sujit', online: false, isGroup: true, canSend: false, unread: 0, typing: false, pending: null,
-        log: [['You', 'Mon', 'orb looks great now'], ['You', 'Mon', 'are you in today?'], ['You', 'Tue', 'they say you left. you didn’t say anything'], ['You', 'Wed', 'did you push 303a?'], ['Sujit', '03:03', 'check the last picture'], ['You', '03:04', 'where are you??'], ['', '', 'Sujit’s phone is off since last year']], foot: 'Not delivered'},
+        log: [['You', 'Mon', 'orb looks great now'], ['You', 'Mon', 'are you in today?'], ['You', 'Tue', 'they say you left. you didn’t say anything'], ['You', 'Wed', 'did you push 303a? what is it'], ['Sujit', '03:03', 'check the last picture'], ['You', '03:04', 'where are you??'], ['', '', 'Sujit’s phone is off since last year']], foot: 'Not delivered'},
       self: {name: '+91 ••••• ••303', role: 'Unknown', about: 'This is your own number.', status: 'last seen 03:03', online: false, canSend: true, unread: 0, typing: false, pending: null,
         log: [['You', '03:03', 'come up'], ['You', '03:03', 'you forgot your charger'], ['You', '03:03', 'You: come up'], ['', '', 'This is your own number']], chips: ['hello?', 'stop messaging me']},
     };
@@ -1269,7 +1269,7 @@ Before you go home: charger!`,
     if (!c) return;
     const msgs = [
       ['Pintu', '03:24', 'bro? you still in the startup room?'],
-      ['Pintu', '03:24', 'guard said light is on. coming inside to check'],
+      ['Pintu', '03:24', 'guard is saying light is on. coming inside to see'],
     ];
     let added = 0;
     for (const m of msgs) {
@@ -1363,7 +1363,7 @@ Before you go home: charger!`,
       const r = random();
       if (r < .35) return {block: true};
       if (r < .80) {
-        const cold = ['Whatever is happening to you is good.', 'Maybe you deserve it.', 'Good. Stay inside.', 'Don’t text me again.', 'Should’ve been nicer.'];
+        const cold = ['Whatever is happening there, let it happen.', 'You said yes to the photo, na?', 'Stay inside only.', 'Don’t message me now.', 'I didn’t see this message, okay?'];
         return {text: cold[floor(random() * cold.length)]};
       }
       return {silent: true};
@@ -1374,7 +1374,7 @@ Before you go home: charger!`,
         Trap.mateReplied = true;
         const fl = Trap.plug?.f || 0;
         const where = fl === 0 ? 'the ground floor' : fl === 1 ? 'the first floor' : 'the second floor';
-        return {text: `Sorry, phone almost died. It was on ${where}, not near the gate.`};
+        return {text: `Sorry, my phone was about to die. It was on ${where}, not near the gate.`};
       }
       return {ghostType: true};
     }
@@ -1386,7 +1386,7 @@ Before you go home: charger!`,
     const r = random();
     if (r < .48) return {silent: true};
     if (r < .68) return {ghostType: true};
-    const weird = ['I’m not on campus.', 'Stop typing. She hears the buzz.', 'Wrong number.', 'Why is your dot green at this hour?', 'Don’t pick up if it rings.', 'Check behind you.', 'The gate doesn’t open from inside.'];
+    const weird = ['I’m at home. I didn’t come today only.', 'Stop typing. She can hear the vibration.', 'Wrong number.', 'Why are you online at this time?', 'If it rings, don’t pick up.', 'See behind you once.', 'That gate doesn’t open from inside.'];
     return {text: weird[floor(random() * weird.length)]};
   },
   chatMeta(k) {
@@ -1452,8 +1452,8 @@ Before you go home: charger!`,
         name: name || npcId, role, about: role, status: 'online', online: true,
         canSend: true, unread: 0, typing: false, pending: null, replyIdx: 0,
         storyChips: null, cards: null, log: [],
-        chips: ['Sorry!', 'Coming right now', 'My bad'],
-        replies: [['Just throw it in the bin next time.', ['Will do']], ['Okay.', null]],
+        chips: ['Sorry!', 'Coming now', 'By mistake it happened'],
+        replies: [['Next time put it in the dustbin, na.', ['Okay, sure']], ['Okay.', null]],
       };
     }
     return key;
@@ -1539,18 +1539,18 @@ Before you go home: charger!`,
     if (k === 'mampi') {
       if (/tiffin|snack|joy/.test(s)) return ['Yes, again. Then he asked who cooked it.', ['Classic Joy', 'Lock your drawer']];
       if (/violet|colou?r|button|spin|gold/.test(s)) return ['If one more person says “make it bigger”, I’ll make every button brown.', ['Please do', 'Don’t listen to them']];
-      if (/bio|thumb|scanner/.test(s)) return ['I pressed so hard I think I broke it. Still red.', ['Poor machine', 'Same here']];
+      if (/bio|thumb|scanner/.test(s)) return ['I pressed so hard, now my thumb is red and the machine is also red.', ['Poor machine', 'Same here']];
     }
     if (k === 'dipu') {
-      if (/scooter|bike|guard|hatchback|car/.test(s)) return ['Parked it behind the trees! Nobody saw a thing! Definitely!', ['Guard knows', 'Sure bro']];
-      if (/rana|3\s*am|corridor|ghost/.test(s)) return ['Last time he filmed a shadow and argued with the comments for two hours.', ['Peak cinema', 'Stay in bed']];
+      if (/scooter|bike|guard|hatchback|car/.test(s)) return ['I kept it behind the trees! Nobody saw. Pakka.', ['Guard knows', 'Sure bro']];
+      if (/rana|3\s*am|corridor|ghost/.test(s)) return ['Last time he filmed one coat hanging there. Then he was fighting in the comments for two hours.', ['Best film', 'Stay in bed']];
     }
     if (k === 'ma') {
-      if (/eat|food|samosa|tea/.test(s)) return ['Eat properly. Don’t survive only on canteen tea.', ['Promise Ma', 'Love you Ma']];
-      if (/jacket|measure|coming on/.test(s)) return ['Don’t forget your charger too! Always leaving it behind.', ['How do you know', 'Okay Ma']];
+      if (/eat|food|samosa|tea/.test(s)) return ['Eat properly. Tea is not food.', ['Promise Ma', 'Love you Ma']];
+      if (/jacket|measure|coming on/.test(s)) return ['And don’t forget your charger there. Every time you leave it somewhere.', ['How do you know', 'Okay Ma']];
     }
     const r = c.replies?.[c.replyIdx++ % (c.replies.length || 1)];
-    return r ? r : ['haha yeah', null];
+    return r ? r : ['haha okay okay', null];
   },
   sendChat(k, text) {
     text = text.trim(); if (!text) return;
@@ -1736,8 +1736,8 @@ Before you go home: charger!`,
   },
   /** Other gossip on every visit, always the same end. */
   group() {
-    if (this.chat) return this.chat; const pick = (a, n) => a.map(q => [random(), q]).sort((x, y) => x[0] - y[0]).slice(0, n).map(q => q[1]), day = [['Rupa', '09:41', 'Good morning all. Bus is late.'], ['Officer', '09:58', 'Whoever took my stapler.'], ['Mr. Saha', '10:12', 'Yearbook 2019 is overdue. Since 2019.'], ['Joy', '10:20', 'anybody going to canteen?'], ['Mampi', '10:21', 'you just came from there'], ['Dipu', '10:44', 'biometric machine rejected me 4 times. I am officially a ghost now'], ['Guard', '10:46', 'Who parked sideways behind the blue hatchback? Move it.'], ['Pintu', '10:52', 'Morning all, everything fine na? Anyone going for tea in ten mins?'], ['Rupa', '11:05', 'Please don’t write in the register after six.'], ['Assistant', '11:30', 'Meeting. Please be quiet on the second floor.'], ['Tuli', '12:10', 'coffee. anyone. please'], ['Joy', '12:18', 'samosa or kachori today? tell fast'], ['Officer', '12:31', 'The blue lamp is broken again. We need it.'], ['Bikram', '12:32', 'wrong group'], ['Officer', '12:32', null]], odd = [['Assistant', 'Yesterday', 'Measurements received. Jacket fits.'], ['Assistant', 'Yesterday', null], ['Officer', 'Yesterday', 'does he know?'], ['Joy', 'Yesterday', null], ['Mr. Saha', 'Yesterday', 'It was a good year. It’s always a good year.'], ['~ unknown', 'Yesterday', '03:03'], ['Guard', 'Yesterday', 'one came in, nobody went out'], ['Rupa', 'Yesterday', null]];
-    return this.chat = {out: false, unread: 1, i: 0, t: 0, log: [['', 'Yesterday', 'Assistant changed the group’s picture'], ...pick(odd, 4), ['Assistant', 'Yesterday', '#frame'], ['Assistant', 'Yesterday', 'This year’s. One seat to go.'], ['Joy', 'Yesterday', null], ...pick(day, 6).sort((a, b) => a[1] < b[1] ? -1 : 1)], next: [[3.5, 'Officer 2', 'when is the ritual?'], [4.2, 'Officer 2', null, true], [2.4, 'Rupa', 'This is the big group!!'], [3, 'Rupa', null, true], [2.6, 'Bikram', 'they’re online'], [2.4, 'Bikram', null, true], [2.2, '', pick(['Assistant removed you', 'Officer removed you', 'Joy removed you', 'Rupa removed you'], 1)[0]]]};
+    if (this.chat) return this.chat; const pick = (a, n) => a.map(q => [random(), q]).sort((x, y) => x[0] - y[0]).slice(0, n).map(q => q[1]), day = [['Rupa', '09:41', 'Good morning all. Bus is late.'], ['Officer', '09:58', 'Whoever took my stapler.'], ['Mr. Saha', '10:12', 'Yearbook 2019 is not returned. It is pending since 2019.'], ['Joy', '10:20', 'anybody going to canteen?'], ['Mampi', '10:21', 'you just came from there'], ['Dipu', '10:44', 'thumb machine rejected me 4 times. for the office I am absent, for the machine I am dead'], ['Guard', '10:46', 'Whose scooter is behind the Boss’s blue car? Move it now.'], ['Pintu', '10:52', 'hello all, everything fine na? who is coming for tea, ten minutes'], ['Rupa', '11:05', 'Please do not sign the register after six. I am telling again.'], ['Assistant', '11:30', 'Meeting. Please be quiet on the second floor.'], ['Tuli', '12:10', 'coffee. anyone. please'], ['Joy', '12:18', 'samosa or kachori today? tell fast'], ['Officer', '12:31', 'Blue lamp is not working again. We need it for that day.'], ['Bikram', '12:32', 'wrong group'], ['Officer', '12:32', null]], odd = [['Assistant', 'Yesterday', 'Got the jacket size. It will fit.'], ['Assistant', 'Yesterday', null], ['Officer', 'Yesterday', 'did anybody tell him?'], ['Joy', 'Yesterday', null], ['Mr. Saha', 'Yesterday', 'Last year also went smoothly. Every year it goes smoothly.'], ['~ unknown', 'Yesterday', '03:03'], ['Guard', 'Yesterday', 'one went in yesterday. did not come out till now'], ['Rupa', 'Yesterday', null]];
+    return this.chat = {out: false, unread: 1, i: 0, t: 0, log: [['', 'Yesterday', 'Assistant changed the group’s picture'], ...pick(odd, 4), ['Assistant', 'Yesterday', '#frame'], ['Assistant', 'Yesterday', 'This year’s. Only one seat is left.'], ['Joy', 'Yesterday', null], ...pick(day, 6).sort((a, b) => a[1] < b[1] ? -1 : 1)], next: [[3.5, 'Officer 2', 'what time is the ritual?'], [4.2, 'Officer 2', null, true], [2.4, 'Rupa', 'This is the BIG group!! Delete it!!'], [3, 'Rupa', null, true], [2.6, 'Bikram', 'they are online'], [2.4, 'Bikram', null, true], [2.2, '', pick(['Assistant removed you', 'Officer removed you', 'Joy removed you', 'Rupa removed you'], 1)[0]]]};
   },
   chatting(dt) {
     // 1. Live 1-on-1 typing & replies
@@ -1763,10 +1763,10 @@ Before you go home: charger!`,
       if ((this.ambientChatT -= dt) <= 0) {
         this.ambientChatT = 190 + random() * 110;
         const pool = [
-          ['Joy', 'Joy', 'samosas are out in canteen, run'],
-          ['Mampi', 'Mampi', 'biometric rejected my thumb 5 times again'],
+          ['Joy', 'Joy', 'samosa came in canteen. run'],
+          ['Mampi', 'Mampi', 'thumb machine again. five times today'],
           ...(!(typeof Endings !== 'undefined' && Endings.isPintuTaken()) ? [['Pintu', 'Pintu', 'bro coming for tea or still debugging?']] : []),
-          ['Dipu', 'Dipu', 'wind died down, west court is free'],
+          ['Dipu', 'Dipu', 'no wind now, west court is free. come fast'],
         ];
         const idx = this.ambientCount || 0;
         this.ambientCount = idx + 1;
@@ -1782,7 +1782,7 @@ Before you go home: charger!`,
     g.t = 0; g.i++; const at = this.nowTime();
     if (n[3]) g.log.at(-1)[2] = null; else g.log.push([n[1], at, n[2]]);
     if (g.i === g.next.length) g.out = true;
-    if (n[2] === 'when is the ritual?') Folk.know.add('four');
+    if (n[2] === 'what time is the ritual?') Folk.know.add('four');
     this.syncChats();
   },
   drawCardsInto(el, c) {

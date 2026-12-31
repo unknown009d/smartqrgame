@@ -1,5 +1,5 @@
 'use strict';
-// The Director's room at night: three large group photos in one row between its two doors, of three years in a row, this
+// The Boss's room at night: three large group photos in one row between its two doors, of three years in a row, this
 // year's last, with everybody who works there. Drawn, nobody real. In each of them one person wears dark round glasses, and the same man in yellow has a hand on their shoulder. Nobody says why.
 // This year's hangs last, and its chair is still empty (trap.js).
 const Photos = {
@@ -8,7 +8,7 @@ const Photos = {
   YOU_LOOK: {hair: 'yours', skin: '#b87a4c', c: '#2c3824', jacket: '#2c3824', wear: 'coat', legs: '#17191e', shoes: 'formal'},
   PINTU_LOOK: {hair: 'short', skin: '#b87a4c', c: '#dedbd0', wear: 'pintuTee', beard: true, legs: '#36537a', shoes: 'sport', tall: .6},
   GUARD_LOOK: {hair: 'short', cap: '#152038', skin: '#94603a', c: '#24385c', wear: 'guardShirt', moustache: true, legs: '#162038', shoes: 'formal', wide: 1.18, tall: .62},
-  /** Where they hang: in one row over the sofa on the long wall between the Director's two doors, with room between them, so that this year's is the last one. */
+  /** Where they hang: in one row over the sofa on the long wall between the Boss's two doors, with room between them, so that this year's is the last one. */
   place() {
     if (this.hung !== undefined) return this.hung; const h = Trap.house; if (!h) return []; Trap.roomOf({x: 0, v: 0, f: 0}); this.hung = []; if (!Trap.known) return this.hung; const P = Own.place, y = P.ys[2], near = Own.L.objects.filter(o => o.f === 2 && !/^(door|laptop|panel)/.test(o.m) && hypot(o.x - 11.7, o.v - 4.6) < 4).map(o => ({o, e: made(Own.L, o), s: scaleOf(o), y: footOf(Own.L, o, P.ys)})).filter(q => q.e);
     for (const [n, i] of this.SHOW.entries()) {
@@ -412,7 +412,7 @@ const Photos = {
     g.fillStyle = '#3a2a22'; g.font = `600 ${round((H - h - M) * .52)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${Trap.twist('XIELIT Agartala')}, ${year}`, W / 2, (H + h + M) / 2 + 3); return c;
   },
   /** They stand in front of this year's and look at it. */
-  tick(w) { this.prepare(w); if (w.f !== 2 || Haunt.frozen || Haunt.her || Trap.hide || Trap.line > 0) return; const q = this.place().at(-1); if (!q || q.i !== this.N - 1 || w.v > q.v || hypot(q.x - w.x, q.v - w.v) > 2.7 || this.told > this.now || abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) > .45 /* the sofa before it hides nothing */) return; Trap.say(...[['There’s one chair left.'], ['Wasn’t that chair empty?'], ['That’s my jacket.'], ['That’s me.', .8, '…When was this taken?'], ['I don’t own glasses like that.']][this.now]); this.told = this.now + 1; },
+  tick(w) { this.prepare(w); if (w.f !== 2 || Haunt.frozen || Haunt.her || Trap.hide || Trap.line > 0) return; const q = this.place().at(-1); if (!q || q.i !== this.N - 1 || w.v > q.v || hypot(q.x - w.x, q.v - w.v) > 2.7 || this.told > this.now || abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) > .45 /* the sofa before it hides nothing */) return; Trap.say(...[['One chair is empty.'], ['That chair was empty, no?'], ['That’s my jacket.'], ['That’s me.', .8, '…When did they take this?'], ['I don’t have glasses like that.']][this.now]); this.told = this.now + 1; },
   draw(r) {
     const w = Haunt.w; if (w.f !== 2) return; const gl = r.gl, {u} = r.lit, wide = this.WIDE, high = wide * this.H / this.W; r.rise = 0; for (const q of this.place()) {
       if (hypot(q.x - w.x, q.v - w.v) > 14) continue; const n = [sin(q.r), cos(q.r)], x = q.x + n[0] * .012, v = q.v + n[1] * .012, wood = [.20, .11, .06]; for (const s of [-1, 1]) { const d = s * (wide / 2 + .026); r.cube(x, q.y + s * (high / 2 + .012) - .014, v, wide + .08, .028, .030, q.r, wood); r.cube(x + d * n[1], q.y - high / 2 - .026, v - d * n[0], .028, high + .052, .030, q.r, wood); }

@@ -2,7 +2,7 @@
 // What lies about to be found by day: papers in other places on every visit, a coffee to be fetched, the empty chair in the
 // photograph, and their own desk. Sitting down there wakes the darker talk (Folk.awake). It is all forgotten on the next visit.
 const Lore = {
-  /** Their own desk in the Startup Incubation Centre. 'arrow': beside the door of the Technical Officer; 'poster': under the SmartQrNav poster. Whoever sits in the other one is Ponit (ponit.js). */
+  /** Their own desk in the Startup Incubation Centre. 'arrow': beside the door of the Technical Officer; 'poster': under the SmartQrNav poster. Whoever sits in the other one is Pintu (pintu-talk.js). */
   MINE: 'arrow', SEATS: {arrow: [-8.08, 3.18], poster: [-8.08, 5.8]}, get SEAT() { return Object.values(this.SEATS); }, get mine() { return this.SEATS[this.MINE]; },
   papers: null, reading: null, read: new Set(), tex: new Map(), visits: 0, VISITS: 4, note: 0, noteWritten: true, noteSeen: false,
   NOTE_WHO: '',
@@ -52,17 +52,17 @@ const Lore = {
   tick(dt, w) {
     if (!this.papers) { if (this.t_ === undefined) this.t_ = 0; if ((this.t_ += dt) > 1.5 && Trap.house !== null && Trap.house && Trap.ready()) this.scatter(); return; } this.w = w;
     if (typeof Endings !== 'undefined' && Endings.isPintuTaken() && w.f === 2 && !this.pintuChair && !Folk.now) { const q = Photos.place().at(-1); if (q && w.v < q.v && hypot(q.x - w.x, q.v - w.v) < 2.7 && abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) < .5) { this.pintuChair = true; Endings.markRegretSeen(); Folk.say(['', 'That was supposed to be my chair.']); } }
-    if (Folk.awake && w.f === 2 && !this.chair && !Folk.now && !(typeof Endings !== 'undefined' && Endings.isPintuTaken())) { const q = Photos.place().at(-1); if (q && w.v < q.v && hypot(q.x - w.x, q.v - w.v) < 2.7 && abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) < .5) { this.chair = true; Folk.know.add('chair'); Folk.say(['', 'One chair is empty.'], 1.4, ['', 'They’re all looking at it.']); } }
-    if (this.note > 0 && (this.note -= dt) <= 0) Desk.ping('XIELIT Official Group', 'when is the ritual?');
+    if (Folk.awake && w.f === 2 && !this.chair && !Folk.now && !(typeof Endings !== 'undefined' && Endings.isPintuTaken())) { const q = Photos.place().at(-1); if (q && w.v < q.v && hypot(q.x - w.x, q.v - w.v) < 2.7 && abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) < .5) { this.chair = true; Folk.know.add('chair'); Folk.say(['', 'One chair is empty.'], 1.4, ['', 'Everybody is looking at it.']); } }
+    if (this.note > 0 && (this.note -= dt) <= 0) Desk.ping('XIELIT Official Group', 'what time is the ritual?');
   },
   offers(w, try_) {
     if (Own.place?.ride || (typeof Endings !== 'undefined' && Endings.on)) return;
     const [x, v] = this.mine, y = w.y; if (!w.f && Desk.runs(false)) try_(x, v, y, 1.7, {p: [x, y + .75, v], text: 'Sit down', do: () => { this.sit(w, (a, b, h) => Folk.put(a, b, h)); }});
     if (!w.f) { const d = this.deskSpot(); if (d) { if (!this.noteHeld()) try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Read your note', do: () => this.readNote(false)}); else if (Bag.held === 'note') try_(d.x, d.v, y, 1.45, {p: [d.x, d.y + .06, d.v], text: 'Put note back', do: () => this.putNote()}); } }
-    if (w.f === 1 && !Bag.has('coffee')) try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { if (Bag.takeCoffee) Bag.takeCoffee('paper', {fromBoss: false}); else Bag.take('coffee'); if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot. Now down to Tuli, before it isn’t.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});
+    if (w.f === 1 && !Bag.has('coffee')) try_(-18.6, 12.6, y, 1.9, {p: [-18.6, y + 1.05, 12.6], text: 'Take a coffee', do: () => { if (Bag.takeCoffee) Bag.takeCoffee('paper', {fromBoss: false}); else Bag.take('coffee'); if (Folk.errand === 'coffee') { Folk.errand = 'carry'; Folk.say(['', 'Hot hot. I have to give it to Tuli before it gets cold.']); } else Folk.say(...Folk.one('coffee', Folk.awake ? [...Talk.coffee, ...Talk.coffeeDark] : Talk.coffee)); }});
     if (!w.f) for (const o of Own.L.objects) if (o.m === 'shutter' && !o.o?.open && o.o?.locked && !o.f) {
       const a = o.r * RAD, sx = o.x + sin(a) * .55, sv = o.v + cos(a) * .55;
-      try_(sx, sv, y, 2.3, {p: [o.x + sin(a) * .16, y + 1.15, o.v + cos(a) * .16], text: 'Open', do: () => Folk.say(['', 'Okay, that’s locked.'])});
+      try_(sx, sv, y, 2.3, {p: [o.x + sin(a) * .16, y + 1.15, o.v + cos(a) * .16], text: 'Open', do: () => Folk.say(['', 'Okay, locked.'])});
     }
     for (const p of this.papers || []) if (p.f === w.f && !(typeof Bag !== 'undefined' && Bag.hasPaper?.(p.n))) {
       const ox = p.hang ? p.x + sin(p.h) * .08 : p.x, ov = p.hang ? p.v + cos(p.h) * .08 : p.v;

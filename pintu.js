@@ -8,10 +8,10 @@
 const Pal = {
   s: null, saved: '', texted: false, hurry: false, met: false, wrote: 0,
   TEXT: 204, COME: 208, LOOKS: 110, HOLDS: 105,
-  CALLS: ['Bro? You in here? Why are all the lights off?', 'Hello? Anyone inside?', 'Bro, stop joking. Where are you?', 'Bro? It’s me only. Pintu.'],
-  FAR: ['…Bro? You upstairs?', '…Bro, I’m down in the lobby.', '…Hello?', '…Bro, this is not funny.'],
-  CRIES: ['BRO! Open it! OPEN IT!', 'She’s in here! Bro, please!', 'I can’t see anything! BRO!', 'Somebody! Upstairs! The store room!', 'Bro… are you there?', '…please…', '…it’s so cold…', '…bro…'],
-  GO: 'Don’t come! Go back!', HELP: 'I’m inside. Help.',
+  CALLS: ['Bro? You are here? Why are all the lights off?', 'Hello? Anybody is there?', 'Bro, don’t joke like this. Where are you?', 'Bro? It’s me only. Pintu.'],
+  FAR: ['…Bro? You are upstairs?', '…Bro, I’m standing in the lobby.', '…Hello?', '…Bro, I’m getting scared now.'],
+  CRIES: ['BRO! Open it! OPEN IT!', 'She is inside! Bro, please!', 'I can’t see anything! BRO!', 'Anybody! Upstairs! Store room!', 'Bro… you are there, no?', '…please…', '…it’s so cold here…', '…bro…'],
+  GO: 'Pintu, don’t come in! Go back!', HELP: 'I’m inside. Help.',
 
   /** A new night: what they wrote each other in the last one was never written. */
   reset() {
@@ -57,9 +57,9 @@ const Pal = {
   /** True when an ending has begun. */
   tick(dt, w) {
     if (typeof Endings === 'undefined') return false; if (Endings.retryRun) { this.saved = 'home'; return false; } const c = Trap.clock;
-    if (c >= this.TEXT && !this.texted) { this.texted = true; if (typeof Desk !== 'undefined') { Desk.recordPintuNight?.(!Glass.dead); if (!Glass.dead) Desk.ping?.('Pintu', 'guard said light is on. coming inside to check', 'pintu', true); } }
+    if (c >= this.TEXT && !this.texted) { this.texted = true; if (typeof Desk !== 'undefined') { Desk.recordPintuNight?.(!Glass.dead); if (!Glass.dead) Desk.ping?.('Pintu', 'guard is saying light is on. coming inside to see', 'pintu', true); } }
     const held = Haunt.frozen || Den.locked || Den.s || Stray.on; if (!this.s) { if (Den.rooms && !this.saved && c >= (this.hurry ? this.COME - 2 : this.COME) && c < 237 && !held && !Trap.hide && !Trap.deskSit && !Haunt.chase && !Haunt.her && !Trap.free) this.come(); return false; }
-    const s = this.s; if (s.gone) { if (this.wrote === 1 && (s.t += dt) > 22) { this.wrote = 2; this.write('bro i’m outside. guard is calling people. COME OUT'); } return false; }
+    const s = this.s; if (s.gone) { if (this.wrote === 1 && (s.t += dt) > 22) { this.wrote = 2; this.write('bro i’m outside. guard is calling everybody. COME OUT'); } return false; }
     if (held) return false; s.t += dt; if (s.wake && !s.up) this.up_(dt, w); this[s.act](dt, w); if (!this.s) return true;
     // Beside him, or while she has him, she isn't after them
     if (!/^(gone|walk)$/.test(s.act) && (this.near(w, 14) || !/^(enter|seek)$/.test(s.act))) { Haunt.next = max(Haunt.next, 8); Haunt.grace = max(Haunt.grace, 1); if (Haunt.her && Haunt.her.state !== 'pal' && !Trap.hide) { Haunt.chase = false; Haunt.her = null; Haunt.ambush = null; Haunt.gone(.8); } }
@@ -76,7 +76,7 @@ const Pal = {
   /** He sees them. */
   meet(w) {
     const s = this.s; if (this.met || !this.near(w, 4.2) || Trap.hide || !Haunt.sees(w, s)) return; this.met = true; s.call = 14; s.mouth = 2.6; s.wait = min(s.wait ?? 1e9, s.t + 32);
-    this.line('Pintu', 'Bro! There you are. Why are you sitting in the dark? Come, let’s go.', 3.6, w);
+    this.line('Pintu', 'Arre bro, you are here! Why are you in the dark? Come, let’s go.', 3.6, w);
   },
   enter(dt, w) { this.meet(w); this.calls(dt, w); if (this.step(dt, this.s.inn, 1.35)) { this.s.main.by = false; this.go_('seek'); if (this.met) this.s.wait = 28; } },
   seek(dt, w) {
@@ -90,8 +90,8 @@ const Pal = {
     if (s.act === 'held' && w.f === s.f) { const {o} = s.den.d; if (at(o.x, o.v, 2, .7)) return {p: [o.x, s.den.d.y + 1.12, o.v], text: 'Break open', down: s.jolt > .55, do: () => this.push(w)}; }
     return null;
   },
-  warn(w) { this.met = true; this.go_('told'); this.line('Me', 'Pintu, go. Get out of here. Now.', 2.4, w); },
-  told(dt, w) { const s = this.s; s.go = 0; s.h += ang(atan2(w.x - s.x, w.v - s.v) - s.h) * min(1, dt * 5); s.mouth = s.t > 2.4 ? 1 : 0; if (this.once(2.4)) this.line('Pintu', 'What happened? …Okay, okay. I’ll get the guard. You also come.', 3.4, w); if (s.t > 5.6) this.go_('hear'); },
+  warn(w) { this.met = true; this.go_('told'); this.line('Me', 'Pintu, go. Go out from here. Now.', 2.4, w); },
+  told(dt, w) { const s = this.s; s.go = 0; s.h += ang(atan2(w.x - s.x, w.v - s.v) - s.h) * min(1, dt * 5); s.mouth = s.t > 2.4 ? 1 : 0; if (this.once(2.4)) this.line('Pintu', 'What happened? …Okay, okay. I’m calling the guard. You also come fast.', 3.4, w); if (s.t > 5.6) this.go_('hear'); },
   /** Something behind them, that only he can see. */
   hear(dt, w) {
     const s = this.s, [x, v] = s.inn.at(-1); s.go = 0; s.h += ang(atan2(w.x - s.x, w.v - s.v) - s.h) * min(1, dt * 6); s.mouth = s.t > 1 && s.t < 2.6 || s.t > 3.3 ? 1 : 0;
@@ -101,7 +101,7 @@ const Pal = {
   /** To the door, both of them; he holds it open for them. */
   bolt(dt, w) {
     const s = this.s, o = s.main.o; s.back ??= this.way_(); if (!s.wait_) { if (!this.step(dt, s.back, 3.7) && hypot(s.x - o.x, s.v - o.v) > 1.5) return; s.wait_ = .001; }
-    s.go = 0; s.main.by = true; s.h += ang(atan2(w.x - s.x, w.v - s.v) - s.h) * min(1, dt * 9); s.mouth = 1; if ((s.wait_ += dt) > .5 && !s.said_ && !this.near(w, 3.4)) { s.said_ = true; this.line('Pintu', 'COME! COME ON!', 1.8, w); } if (s.wait_ > .25 && this.near(w, 3.4) || s.wait_ > 7) this.snatch(w);
+    s.go = 0; s.main.by = true; s.h += ang(atan2(w.x - s.x, w.v - s.v) - s.h) * min(1, dt * 9); s.mouth = 1; if ((s.wait_ += dt) > .5 && !s.said_ && !this.near(w, 3.4)) { s.said_ = true; this.line('Pintu', 'COME! COME FAST!', 1.8, w); } if (s.wait_ > .25 && this.near(w, 3.4) || s.wait_ > 7) this.snatch(w);
   },
   /** On his way out. */
   turn(dt, w) { const s = this.s; s.mouth = 0; s.back ??= this.way_(); const end = this.step(dt, s.back, 1.5); if (end || hypot(s.x - s.main.o.x, s.v - s.main.o.v) < 1.15) this.snatch(w); },
@@ -170,7 +170,7 @@ const Pal = {
   // ---- Out again ----
   free(dt, w) {
     const s = this.s; if (this.once(.45)) { if (Haunt.her?.state === 'pal') Haunt.her = null; Haunt.gone(1.1); } s.h += ang(atan2(w.x - s.x, w.v - s.v) - s.h) * min(1, dt * 4); if (s.t > 2.2) s.down = false; s.mouth = s.t > 2.2 && s.t < 4.6 ? 1 : 0;
-    if (this.once(2.2)) this.line('Pintu', 'Bro… bro, what WAS that…', 2.4, w); if (this.once(4.7)) this.line('Me', 'Run. Don’t stop for anything.', 2.2, w);
+    if (this.once(2.2)) this.line('Pintu', 'Bro… bro, what was THAT…', 2.4, w); if (this.once(4.7)) this.line('Me', 'Run. Don’t stop anywhere.', 2.2, w);
     if (s.t > 5.6) { this.saved = 'out'; s.home = s.two.slice().reverse(); this.go_('run'); }
   },
   run(dt, w) {
@@ -186,9 +186,9 @@ const Pal = {
   /** What he answers tonight, or null when he doesn't. */
   reply(text) {
     const t = text.toLowerCase(), no = /\b(don.?t|no|stop|go|back|home|leave|run|out|away|danger|outside)\b/.test(t), yes = /\b(help|come|inside|please|save|stuck|locked)\b/.test(t), s = this.s;
-    if (this.saved === 'home') return this.wrote++ ? null : {text: Endings.retryRun ? 'i’m in bed only bro. you also go home' : 'reached hostel. you also come fast', chips: null}; if (this.saved || !this.texted) return null;
-    if (!s) { if (no) { this.saved = 'home'; return {text: 'ok ok going back. your message is scaring me bro. come out soon', chips: null}; } if (yes) this.hurry = true; return {text: yes ? 'wait there. coming, 2 mins' : 'what? network is bad here. coming inside only', chips: [this.GO]}; }
-    if (/^(enter|seek)$/.test(s.act)) { if (no) s.leave = 5; return {text: no ? 'already inside the admin door bro, why? lights are off here' : 'i’m in the lobby. where are you', chips: no ? null : [this.GO]}; } return null;
+    if (this.saved === 'home') return this.wrote++ ? null : {text: Endings.retryRun ? 'i’m sleeping only bro. you also go home' : 'reached hostel. you also come fast na', chips: null}; if (this.saved || !this.texted) return null;
+    if (!s) { if (no) { this.saved = 'home'; return {text: 'ok ok going back. now i’m scared bro. come out fast', chips: null}; } if (yes) this.hurry = true; return {text: yes ? 'stay there. coming in 2 mins' : 'what?? network is not there. i’m coming inside only', chips: [this.GO]}; }
+    if (/^(enter|seek)$/.test(s.act)) { if (no) s.leave = 5; return {text: no ? 'i’m inside admin already bro, why? all lights are off' : 'i’m in the lobby. where are you', chips: no ? null : [this.GO]}; } return null;
   },
 
   draw(r) {

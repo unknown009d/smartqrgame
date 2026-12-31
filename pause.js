@@ -82,8 +82,8 @@ const Pause = {
     if (page === 'gyro') { s.className = 'controls gyro'; for (const t of Gyro.HOW()) s.append(el('p', t)); s.focus({preventScroll: true}); return; }
     if (page === 'controls') { Controls.mount(s); s.focus({preventScroll: true}); return; }
     const c = this.canvas = el('canvas', ''), late = this.late = this.w.late(); s.classList.toggle('late', late); s.append(el('nav', ''), el('div', '', null, {className: 'rooms'}), c); this.spots ??= this.find();
-    c.onpointermove = e => { const p = this.under(e, false); if (!p) return; c.style.cursor = !this.late && p.spot ? 'pointer' : 'default'; this.light(p.spot); }; c.onpointerleave = () => this.light(null); c.onclick = e => { const p = this.under(e, true); if (!p) return; if (p.spot) this.jump(p.spot); else if (p.ok) this.jump(p); };
-    c.onwheel = e => { e.preventDefault(); const p = this.under(e, false); if (!p) return; const k = cl(exp(e.deltaY * .0015), .6, 1.6), b = this.to || this.box, w = (b[2] - b[0]) * k; if (w < 12 || w > 260) return; this.box = [p.x + (b[0] - p.x) * k, p.v + (b[1] - p.v) * k, p.x + (b[2] - p.x) * k, p.v + (b[3] - p.v) * k]; this.to = null; this.paint(); };
+    this.hold(c); c.onpointerleave = () => this.light(null); c.onclick = e => { if (this.slid || this.late) return; const p = this.under(e, true); if (!p) return; if (p.spot) this.jump(p.spot); else if (p.ok) this.jump(p); };
+    c.onwheel = e => { e.preventDefault(); const p = this.under(e, false); if (p) this.zoom(p, cl(exp(e.deltaY * .0015), .6, 1.6)); };
     this.box = null; this.floor(this.floors().includes(you_().f) ? you_().f : 0); s.focus({preventScroll: true});
   },
 
@@ -104,9 +104,9 @@ const Pause = {
     }
     return out.sort((a, b) => (b.first || 0) - (a.first || 0) || a.name.localeCompare(b.name, 'en', {numeric: true}));
   },
-  /** Somewhere to stand, as near as can be: [x, v, height], or nothing. */
-  stand(x, v, f, far = 2.4) {
-    for (let r = 0; r <= far; r += .3) for (let i = 0, n = r ? 12 : 1; i < n; i++) { const a = i / n * 2 * PI, p = x + r * sin(a), q = v + r * cos(a); if (!Own.on) { if (roomFor(p, q, .3)) return [p, q, 0]; continue; } const base = Own.ys[f] + upAt(Own.L, f, p, q), y = Own.place.ground(p, q, base + .1); if (abs(y - base) < .35 && !Own.place.hit(p, q, .3, y)) return [p, q, y]; }
+  /** Somewhere to stand, as near as can be: [x, v, height], or nothing. [land]: the open ground will do as well, however low it lies (the khai). */
+  stand(x, v, f, far = 2.4, land = false) {
+    for (let r = 0; r <= far; r += .3) for (let i = 0, n = r ? 12 : 1; i < n; i++) { const a = i / n * 2 * PI, p = x + r * sin(a), q = v + r * cos(a); if (!Own.on) { if (roomFor(p, q, .3)) return [p, q, 0]; continue; } const base = Own.ys[f] + upAt(Own.L, f, p, q), y = Own.place.ground(p, q, base + .1); if ((abs(y - base) < .35 || land && !f && y === landAt(Own.L, p, q)) && !Own.place.hit(p, q, .3, y)) return [p, q, y]; }
     return null;
   },
   /** Inside the room, if its door can be walked through; otherwise before it. */
@@ -122,7 +122,7 @@ const Pause = {
   isBossRoom(f, x, v) { return f === 2 && ((x > 6.8 && x < 15.8 && v >= 0 && v < 5.3) || (x > 9.4 && x < 15.8 && v >= 5.3 && v < 11.2)); },
   blockedJump(f, x, v, name = '') {
     if (this.isBossToilet(f, x, v)) return 'Locked.';
-    if (typeof Folk !== 'undefined' && Folk.bossBanLeft > 0 && (this.isBossRoom(f, x, v) || (f === 2 && /director|conference/i.test(name)))) return 'You can’t go back in there yet.';
+    if (typeof Folk !== 'undefined' && Folk.bossBanLeft > 0 && (this.isBossRoom(f, x, v) || (f === 2 && /director|boss|conference/i.test(name)))) return 'You can’t go back in there yet.';
     return '';
   },
   jump(q) {
@@ -150,12 +150,26 @@ const Pause = {
   whole() { if (!Own.on) return [-42, -65, 82, 24]; if (!this.f) return Own.bounds(); const w = Own.L.walls.filter(w => w.f === this.f).flatMap(w => [w.a, w.b]).map(([x, v]) => ({x, v})); return w.length ? this.round(w) : Own.bounds(); },
   /** The map glides to that part of the floor. */
   look(b) { this.to = b; if (!this.box || matchMedia('(prefers-reduced-motion:reduce)').matches) { this.box = b; this.to = null; this.fit(); return; } const from = this.box, t0 = performance.now(), go = () => { if (this.to !== b || this.page !== 'map') return; const k = min(1, (performance.now() - t0) / 380); this.box = from.map((q, i) => mix(q, b[i], sm(k))); if (k === 1) this.to = null; this.paint(); if (k < 1) requestAnimationFrame(go); }; go(); },
+  zoom(p, k) { const b = this.to || this.box, w = (b[2] - b[0]) * k; if (k < 1 ? w < 12 : w > 260) return; this.box = [p.x + (b[0] - p.x) * k, p.v + (b[1] - p.v) * k, p.x + (b[2] - p.x) * k, p.v + (b[3] - p.v) * k]; this.to = null; this.paint(); },
+  /** Pulled along by the mouse or a finger, two fingers for nearer and farther. Whatever was pulled is no click: nobody jumps at the end of it. */
+  hold(c) {
+    const on = new Map(), mid = () => { const a = [...on.values()]; return [a.reduce((s, p) => s + p[0], 0) / a.length, a.reduce((s, p) => s + p[1], 0) / a.length, a.length > 1 ? hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) : 0]; }; let W = null; this.slid = false;
+    c.onpointerdown = e => { if (e.button || on.size > 1) return; if (!on.size) { this.slid = false; W = this.whole(); } on.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId); };
+    c.onpointerup = c.onpointercancel = c.onlostpointercapture = e => { if (on.delete(e.pointerId) && !on.size && this.slid) c.style.cursor = 'grab'; };
+    c.onpointermove = e => {
+      const at = on.get(e.pointerId); if (!at) { const p = this.under(e, false); if (!p) return; c.style.cursor = !this.late && p.spot ? 'pointer' : 'grab'; this.light(p.spot); return; }
+      if (!this.m || !this.slid && on.size < 2 && hypot(e.clientX - at[0], e.clientY - at[1]) < (e.pointerType === 'mouse' ? 5 : 10)) return;
+      if (!this.slid) { this.slid = true; this.to = null; this.light(null); c.style.cursor = 'grabbing'; }
+      const a = mid(); on.set(e.pointerId, [e.clientX, e.clientY]); const z = mid(), m = this.m, b = this.box, x = (b[0] + b[2]) / 2, v = (b[1] + b[3]) / 2, dx = cl(x + m.x(a[0]) - m.x(z[0]), W[0], W[2]) - x, dv = cl(v + m.v(a[1]) - m.v(z[1]), W[1], W[3]) - v;
+      this.box = [b[0] + dx, b[1] + dv, b[2] + dx, b[3] + dv]; this.paint(); if (a[2] > 20 && z[2] > 20) this.zoom(this.under({clientX: z[0], clientY: z[1]}, false), a[2] / z[2]);
+    };
+  },
   light(q) { if (this.over === q) return; this.over?.row?.classList.remove('lit'); this.over = q; q?.row?.classList.add('lit'); this.paint(); },
   fit() { const c = this.canvas, r = min(2, devicePixelRatio || 1); c.width = c.clientWidth * r; c.height = c.clientHeight * r; this.paint(); },
   under(e, checkWalk = true) {
     const m = this.m; if (!m) return null;
     const r = this.canvas.getBoundingClientRect(), a = e.clientX - r.left, b = e.clientY - r.top, x = m.x(a), v = m.v(b); let spot = null, d = 20; for (const q of m.pins) { const l = hypot(q.px - a, q.py - b); if (l < d) { d = l; spot = q.q; } else if (q.box && a > q.box[0] && a < q.box[2] && b > q.box[1] && b < q.box[3]) { spot = q.q; d = 0; } }
-    return {x, v, f: this.f, spot, ok: spot || !checkWalk ? null : this.stand(x, v, this.f, .9)};
+    return {x, v, f: this.f, spot, ok: spot || !checkWalk ? null : this.stand(x, v, this.f, .9, true)};
   },
   paint() {
     const c = this.canvas, g = c.getContext('2d'), w = c.width, h = c.height, u = w / c.clientWidth || 1, B = this.box; if (!w || !B) return; const s = min(w / (B[2] - B[0]), h / (B[3] - B[1])), ox = w / 2 - s * (B[0] + B[2]) / 2, oy = h / 2 + s * (B[1] + B[3]) / 2, X = x => ox + s * x, Y = v => oy - s * v, dark = this.root.classList.contains('dusk'), me = you_();

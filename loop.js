@@ -18,9 +18,9 @@ const Loop = {
     const [d, x, v] = this.near(w); if (d > 30 && !this.stops) { this.round = this.n; this.gone = false; if (this.home === 1 && abs(w.x) < 26 && w.v > -78) { this.home = 0; const l = [['', ''], ['', 'That’s our gate.'], ['', 'The same gate. Again.'], ['', 'I never turned round. Not once.']][this.n]; if (l) Folk.say(l, .6, ...(this.n === 1 ? [['', 'I walked away from it.']] : [])); } }
     if (this.stops) { if (this.said && !Folk.now && !Folk.lines.length && !Folk.with) this.stops = false; return; } if (this.talked === this.round || !this.kind || jumped) return; const k = this.kind, say = (...l) => { this.talked = this.round; Folk.hush(); Folk.say(...l); };
     const hold = (...l) => { this.stops = true; this.said = true; w.path = null; w.turnTo = atan2(x - w.x, v - w.v); this.talked = this.round; Folk.hush(); Folk.faces({id: '', name: M, x, v, y: w.y, f: 0}, w, 6, ...l); }, M = 'Man on the road';
-    if (k === 'stop' && d < 3.4) hold([M, 'Stop.'], .5, [M, 'There’s nothing that way.']);
-    if (k === 'again' && d < 3.4) hold([M, 'There you are again.']);
-    if (k === 'blind' && d < 3.4) { Folk.know.add('glasses'); hold([M, 'Is somebody there?']); }
+    if (k === 'stop' && d < 3.4) hold([M, 'Stop.'], .5, [M, 'There’s nothing on that side.']);
+    if (k === 'again' && d < 3.4) hold([M, 'You came again.']);
+    if (k === 'blind' && d < 3.4) { Folk.know.add('glasses'); hold([M, 'Who’s there? Somebody is there?']); }
     if (k === 'cane' && d < 2.6) say(['', 'His cane.'], .8, ['', 'He wouldn’t get far without it.']);
     if (k === 'me' && d < 13 && !this.saw) { this.saw = true; Night.heart(.6); Folk.say(['', 'That’s my jacket.']); } if (k === 'me' && !this.gone && (d < 3 || this.saw && d < 11 && abs(ang(atan2(x - w.x, v - w.v) - w.h)) > 1)) { this.gone = true; this.talked = this.round; Night.heart(1); }
   },

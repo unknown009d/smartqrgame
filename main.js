@@ -476,7 +476,7 @@ const LENS = [Math.tan(28 * RAD), Math.tan(36 * RAD)]; let readable = [], lastRe
 function readCodes() {
   readable = []; if (App.phase === 'home' || !phoneInHand()) { lastRead = null; return; }
   for (const c of CODES) {
-    if (!sameFloor(c) || Ponit.dirty(c) || Own.on && abs(you.y - Own.level(you)) > .3) continue; const dx = c.x - you.x, dv = c.v - you.v, d = hypot(dx, dv), s = App.seen;
+    if (!sameFloor(c) || Pintu.dirty(c) || Own.on && abs(you.y - Own.level(you)) > .3) continue; const dx = c.x - you.x, dv = c.v - you.v, d = hypot(dx, dv), s = App.seen;
     if (d > 3.4) { delete s[c.node]; continue; } if (s[c.node] === true && d > 1.8) s[c.node] = 'left'; if (s[c.node] === 'far' && d < 1.6) s[c.node] = true; if (d > 2.5) continue;
     const q = inLens(c.x, c.v), seen = !!q && abs(q[0]) < LENS[0] && abs(q[1]) < LENS[1]; if (!seen && (d < .2 || abs(ang(atan2(dx, dv) - you.h)) > 44 * RAD) || !bare(c, d)) continue; if (seen) readable.push(c);
     // One that was read counts again once they've left it, another was read, and they're right back at it. A look back is no going back
@@ -531,14 +531,16 @@ const at = {x: you.x, v: you.v};
 // Wind in the grass, and leaves on it. Nothing of what the app shows is out here: that's on the phone.
 let ambientAt = 9, mist = .013; const wind = [.75, -.55, 0], motes = Array.from({length: 34}, () => [random(), random(), random(), random()]);
 function blow(dt) { wind[2] += dt; }
-const LEAVES = [[.62, .56, .20], [.46, .56, .20], [.74, .50, .18], [.60, .36, .20], [.86, .36, .20]];
+const LEAVES = [[.62, .56, .20], [.46, .56, .20], [.74, .50, .18], [.60, .36, .20], [.86, .36, .20]], PETALS = [[.86, .30, .60], [.96, .50, .74], [.74, .20, .50]];
+/** Where a Kanchan stands in blossom, it's petals that come down. */
+const blossom = (x, v) => { if (!Own.on || !Own.L) return false; if (blossom.of !== Own.L) { blossom.of = Own.L; blossom.at = Own.L.objects.filter(o => o.m === 'kanchan' && !o.f); } return blossom.at.some(o => abs(o.x - x) < 7 && abs(o.v - v) < 7); };
 /** By day a few leaves tumble along with the wind, in gusts; after dark fireflies wander about and glow now and then. */
 function ambient(out) {
   const t = wind[2], m = (a, b) => ((a % b) + b) % b; if (indoors(at.x, at.v)) return out; const sky = Sky.now(), dark_ = sky.f[1], K = sky.K, lit = [0, 1, 2].map(i => K[21 + i] * .75 + K[15 + i] * .45), near = (u, B) => min(1, 5 * min(u, B - u) / B);
   motes.forEach(([a, b, c, d], i) => {
     if (i < 22) { // a leaf: it falls slowly, slides from side to side and turns as it does
       if (i > (21 - 12 * dark_) * (1 - .75 * Weather.v[2]) * (1 - min(1.1, 3 * Weather.snow[1]))) return; const B = ambientAt * 1.3, go = t * (.45 + .5 * d) + .9 * sin(t * .31) + .4 * sin(t * .83 + 1), sway = t * (1.1 + .8 * c) + a * 40, u = m(a * B + wind[0] * go * 1.5 + .22 * sin(sway) - at.x, B), w = m(b * B + wind[1] * go * 1.5 + .22 * cos(sway * .8) + at.v, B), x = at.x - B / 2 + u, z = -at.v - B / 2 + w, h = m(c - t * (.035 + .03 * d), 1); if (indoors(x, -z)) return;
-      const k = near(u, B) * near(w, B) * min(1, 9 * min(h, 1 - h)), col = LEAVES[i % 5]; if (k > .02) out.push(x, you.y + .04 + 2.7 * h + .07 * sin(sway * 2), z, (.05 + .035 * b) * k, ...col.map((q, n) => q * lit[n]), 2 + m(sway * 1.3 + 2.2 * sin(sway * .6), 628.3185));
+      const k = near(u, B) * near(w, B) * min(1, 9 * min(h, 1 - h)), col = blossom(x, -z) ? PETALS[i % 3] : LEAVES[i % 5]; if (k > .02) out.push(x, you.y + .04 + 2.7 * h + .07 * sin(sway * 2), z, (.05 + .035 * b) * k, ...col.map((q, n) => q * lit[n]), 2 + m(sway * 1.3 + 2.2 * sin(sway * .6), 628.3185));
     } else if (dark_ > .5 && Weather.v[2] < .4 && Weather.snow[0] < .05 && Weather.snow[1] < .4) {
       const B = 15, w = .22 + .2 * d, s = i * 7.3, x0 = m(a * B + 1.4 * sin(t * w + s) + .5 * sin(t * w * 2.7 + s * 2) - at.x, B), z0 = m(b * B + 1.4 * cos(t * w * .8 + s) + .5 * sin(t * w * 2.1 + s) + at.v, B), x = at.x - B / 2 + x0, z = -at.v - B / 2 + z0, on = sm((sin(t * (.9 + .7 * c) + s) - .1) / .8) * near(x0, B) * near(z0, B) * (dark_ * 2 - 1); if (on < .02 || indoors(x, -z)) return;
       const y = you.y + .35 + 1.3 * c + .25 * sin(t * w * 1.9 + s); out.push(x, y, z, .16, .62, .85, .25, -.42 * on, x, y, z, .014, 1, .97, .62, .95 * on);
@@ -691,7 +693,7 @@ let kept = false, held2 = false, away = false, torch = 1;
 const raised = () => document.body.classList.contains('raised');
 const coffeeToolHeld = () => document.body.classList.contains('holding-coffee-tool');
 const pintuNoPhone = () => typeof Endings !== 'undefined' && Endings.isPintuTaken() && !Endings.retryRun && !Haunt.on && !Led.on; // for the blind walk they have it: it leads them
-const noPhoneHint = () => { if (Folk.here && !Folk.now && !Folk.lines.length && !Folk.with) Folk.say('I gave him my phone.'); };
+const noPhoneHint = () => { if (Folk.here && !Folk.now && !Folk.lines.length && !Folk.with) Folk.say('I gave my phone to him.'); };
 const phoneInHand = () => !away && !Sprint.dropped.phone && !Glass.dead && !Bag.held && !coffeeToolHeld() && !pintuNoPhone() && !(typeof Endings !== 'undefined' && Endings.on && (Endings.id === 'loop' || (Endings.id === 'pintu' && Endings.s?.gearPlaced)));
 const lift = () => {
   const itemUp = !!Bag.held && (kept || held2);
@@ -1432,7 +1434,7 @@ function riding() {
     if (t.autoClicked) { t.autoClicked = false; if (Voice.on && Voice.ctx) { const n = noise(.025, 1800, .06, 2); n.s.start(); } }
     if (t.rang) { t.rang = false; if (hypot(t.o.x - you.x, t.o.v - you.v) < 15 && abs(t.y - you.y) < 3.5) liftChime(); }
   }
-  const q = Own.place.ride, id = q ? `${q.t.o.id} ${q.at} ${q.moving}` : ''; you.riding = !!q?.moving; if (q && Bag.held && Bag.raised) raise(false); if (!q && Own.place?.lifts) for (const l of Own.place.lifts) l.hover = -1; if (id === rode) return; rode = id; if (q) Folk.close(); $('walkbar').hidden = true;
+  const q = Own.place.ride, id = q ? `${q.t.o.id} ${q.at} ${q.moving}` : ''; you.riding = !!q?.moving; if (q && Bag.held && Bag.raised) raise(false); if (!q && Own.place?.lifts) for (const l of Own.place.lifts) l.hover = -1; if (id === rode) return; rode = id; if (q) Folk.leave(); $('walkbar').hidden = true;
 }
 let mapDue = 0, turn_ = 0, tall_ = null;
 function draw(dt = .016) {
@@ -1487,5 +1489,5 @@ new MutationObserver(() => { if (!$('fail').hidden && typeof Intro !== 'undefine
 begin().catch(e => { console.error(e); if ($('fail').hidden) { $('fail').hidden = false; $('fail').replaceChildren('Something went wrong while loading. ', el('a', 'Load it again', null, {href: location.href})); } });
 // For checking it: stop the clock, step it, and see one moment.
 grip($('smash')); $('lamp').onclick = () => { $('lamp').blur(); Trap.light(); }; $('quiet').onclick = () => { $('quiet').blur(); hushApp(); }; $('pocket').onclick = () => { $('pocket').blur(); pocket(!away); }; $('screen').addEventListener('click', () => { if (away) pocket(false); });
-window.sim = {Bag, Bio, Cane, Gfx: typeof Gfx === 'undefined' ? null : Gfx, Sprint, PhoneNav, Rides, Murmur, Wheel, Ponit, Loop, Road: typeof Road === 'undefined' ? null : Road, Hostel, Bus, Home, Endings: typeof Endings === 'undefined' ? null : Endings, Folk, Lore, Desk, Web, Pad, Inspect, Ear, Touch, back, Gouge, Dawn, Led, Blind, Offering, Photos, Haunt, Trap, Den, Rite, Glass, Stare, Stray, Shades, Kid, Still, Far, Lurk, Blood, Own, people, get R() { return R; }, hold: on => { stopped = on; }, draw: s => draw(s), mouse, held, dark, get stageCam() { return stageCam; }, get phoneCam() { return phoneCam; }, run(s, draws = true) { for (let i = 0; i < s * 50; i++) advance(.02); if (draws) { for (let i = 0; i < 30; i++) { settle(.1); drawStage(.1); } mapDue = 0; draw(.02); } }, play: (t, i = 0) => play(TOURS[t], i, true), tours: TOURS, you, put, goHere, speak, roam, App, Aura, Voice, setView, setDim, everyLine, pocket, get away() { return away; }, get step() { return tour ? [TOURS.indexOf(tour), at_, ended] : null; }, state: () => ({x: +you.x.toFixed(2), v: +you.v.toFixed(2), h: round(you.h / RAD), phase: App.phase, at: App.at, walked: +App.walked.toFixed(1), caption: App.caption, err: round(App.err / RAD), t: +time.toFixed(1)})};
+window.sim = {Bag, Bio, Cane, Gfx: typeof Gfx === 'undefined' ? null : Gfx, Sprint, PhoneNav, Rides, Murmur, Wheel, Pintu, Loop, Road: typeof Road === 'undefined' ? null : Road, Hostel, Bus, Home, Endings: typeof Endings === 'undefined' ? null : Endings, Folk, Lore, Desk, Web, Pad, Inspect, Ear, Touch, back, Gouge, Dawn, Led, Blind, Offering, Photos, Haunt, Trap, Den, Rite, Glass, Stare, Stray, Shades, Kid, Still, Far, Lurk, Blood, Own, people, get R() { return R; }, hold: on => { stopped = on; }, draw: s => draw(s), mouse, held, dark, get stageCam() { return stageCam; }, get phoneCam() { return phoneCam; }, run(s, draws = true) { for (let i = 0; i < s * 50; i++) advance(.02); if (draws) { for (let i = 0; i < 30; i++) { settle(.1); drawStage(.1); } mapDue = 0; draw(.02); } }, play: (t, i = 0) => play(TOURS[t], i, true), tours: TOURS, you, put, goHere, speak, roam, App, Aura, Voice, setView, setDim, everyLine, pocket, get away() { return away; }, get step() { return tour ? [TOURS.indexOf(tour), at_, ended] : null; }, state: () => ({x: +you.x.toFixed(2), v: +you.v.toFixed(2), h: round(you.h / RAD), phase: App.phase, at: App.at, walked: +App.walked.toFixed(1), caption: App.caption, err: round(App.err / RAD), t: +time.toFixed(1)})};
 }

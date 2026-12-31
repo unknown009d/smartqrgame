@@ -60,12 +60,12 @@ Use this checklist to fix items one by one: change `- [ ]` to `- [x] ~~...~~` as
 
 ## 3. Dead Dialogue Keys & Minor Bugs
 
-- [x] **5 dead keys in `Answers` / `ponit.js` (verified via VM load of 291 keys):** **Owner decides:** unused lines, no harm. Use or delete?
+- [x] **5 dead keys in `Answers` / `pintu-talk.js` (verified via VM load of 291 keys):** **Owner decides:** unused lines, no harm. Use or delete?
   1. `answers.js:420`: `"Pintu agreed to play one round of badminton, finished the point, and ran straight off talking about cricket."` (drifted from `talk.js:572`).
-  2. `ponit.js:208`: `"Bro, earlier when I opened that routing file, two blocks of code were showing with arrows..."`
-  3. `ponit.js:223`: `"Hey, on my laptop the app page just stopped opening on localhost..."`
-  4. `ponit.js:227`: `"Bro, Gitea signed me out again. I typed the same 1-2-3-4 only..."`
-  5. `ponit.js:244`: `"I typed git status like you showed, now twenty files are showing red..."`
+  2. `pintu-talk.js:208`: `"Bro, earlier when I opened that routing file, two blocks of code were showing with arrows..."`
+  3. `pintu-talk.js:223`: `"Hey, on my laptop the app page just stopped opening on localhost..."`
+  4. `pintu-talk.js:227`: `"Bro, Gitea signed me out again. I typed the same 1-2-3-4 only..."`
+  5. `pintu-talk.js:244`: `"I typed git status like you showed, now twenty files are showing red..."`
 - [x] ~~**Partial Xhatsapp `sessionStorage` sync (`pc.js:1352-1412`)** — `pickStory()` and `pushGroup()` don’t call `saveChats()`; group state isn’t persisted in `sim_xhatsapp_v1`.~~ **Fixed 31 Dec:** `pickStory` saves. Groups starting fresh fits "every visit starts from nothing".
 - [x] ~~**Missing still aborts rest of `Desk.frame()` (`pc.js:184`)** — Early `return` skips video updates for that frame.~~ **Not a bug:** it skips a single frame.
 - [x] ~~**`clip_road` frame-rate-dependent & unguarded `Folk.ready` (`pc.js:274, 277`)** — Also `clip_corridor` has a no-op ternary `t > 13 && t < 16 ? 0 : 0`.~~ **Fixed 31 Dec:** goes by time; the no-op is gone. Not run in the game.
@@ -116,12 +116,12 @@ Use this checklist to fix items one by one: change `- [ ]` to `- [x] ~~...~~` as
 - [x] **`models.js:582` (`biggate` arch)** — Still spells out `'National Institute of Electronics & Information Technology'` (known open item in `HANDOVER.md`).
 - [x] **Minor real-name mentions** — `Agartala`, `MeitY`, `Industrial Estate` (`campus.js`/`models.js`), `Kohli` (`coffee.js:113`), `bosch` (`web.js:28`), `Cannes` (`xocial.js:158`), `STO Room` (`campus.js:537`). **Owner decides:** names. `bosch` is only an invisible search word.
 - [x] **Check `inspect.js:184`** — `'Designed by Druba  ·  Assembled in Nowhere'` (confirm whether `Druba` is a real name you want kept or renamed). **Owner decides:** name.
-- [x] **`Director` vs `Boss`** — `HANDOVER.md` says `"Director", nothing else`, while `"Boss"` is used across `web.js`, `pc.js`, `xocial.js`, `desktop.js`, and `lore.js`. **Owner decides:** about 104 places.
+- [x] **`Boss` vs `Boss`** — `HANDOVER.md` says `"Boss", nothing else`, while `"Boss"` is used across `web.js`, `pc.js`, `xocial.js`, `desktop.js`, and `lore.js`. **Owner decides:** about 104 places.
 - [x] **Hardcoded `27 / 28 December` dates** — Per `NIGHT_REWORK_PLAN.md` Step 7, switch to dynamic `today` / `today + 1` across `answers.js`, `talk.js`, `more.js`, `backend.js`, `desktop.js`, `xocial.js`, and `HANDOVER.md`. (Also `backend.js:423-434` and `desktop.js:197` show daytime `28 Dec` commits/logs after the `03:03` commit.)
-- [x] ~~**Schedule mismatch (`talk.js:624`)** — Bonfire chat says Pintu went for cricket "at six in the evening", whereas `Ponit.cricketAt` is `3:00–4:00 PM` (and at `5:15 PM` he’s at badminton before leaving at `6:05 PM`).~~ **Not a bug:** after the evening match he leaves for cricket, so it fits.
+- [x] ~~**Schedule mismatch (`talk.js:624`)** — Bonfire chat says Pintu went for cricket "at six in the evening", whereas `Pintu.cricketAt` is `3:00–4:00 PM` (and at `5:15 PM` he’s at badminton before leaving at `6:05 PM`).~~ **Not a bug:** after the evening match he leaves for cricket, so it fits.
 - [x] **Emojis** — Only `web.js:403, 414` (`🏠`, `🏆` inside Pintu’s intentional AI-parody portfolio page), plus `✓✓`/`★` glyphs. **Owner decides:** only on Pintu's parody page.
 - [x] ~~**`"sacrifice"` count** — 1 player-facing occurrence (`talk.js:642`), within rule.~~
-- [x] ~~**`Ponit` vs `Pintu`** — Zero player-facing `"Ponit"` leaks (internal identifiers only).~~
+- [x] ~~**`Pintu` vs `Pintu`** — Zero player-facing `"Pintu"` leaks (internal identifiers only).~~
 
 ### Doc vs Code Drift
 - [x] ~~`SLEEP_TIMESKIP_PLAN.md` says *always wake at `04:00 AM`, never `09:00 AM`* and includes passing walkers (`5B`); code jumps `calm` straight to `09:55 AM` (`endings.js:286, 759, 1305`) and uses footsteps audio only (`passers: []`).~~ **Not a bug:** the code is right, the plan is old: waking at 09:55 was decided later.

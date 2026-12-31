@@ -11,7 +11,7 @@ const Folk = {
   AT: {
     lobbyA: [2.3, 4.2, 40], lobbyB: [3.1, 4.9, -80], lobbyC: [2.28, 5.3, 130], myCabin: [-9.82, 3.25, 90, 0, 1], ne: [-8.08, 5.8, -90, 0, 1], front: [-15.92, .78, 90, 0, 1], sw: [-15.6, 3.18, 90, 0, 1], nw: [-15.6, 5.8, 90, 0, 1], desk: [-10.15, 12.95, 90, 0, 1], sofa: [-5.1, 13.4, -90, 0, 1], sofa2: [-5.1, 12.68, -76, 0, 1], langOffice: [8.53, 1.35, 90, 1, 1], books: [14.7, 16.95, -112, 0, 1],
     lunchA: [14, -13, 60], lunchB: [15.3, -13.5, -30], lunchC: [14.7, -12, 180], lunchD: [13.4, -11.8, 130], lunchE: [12.6, -13.1, 80], pitch: [10, -22, 200], bikeA: [-17.6, -50.2, 70], bikeB: [-16.5, -49.9, -100], gate: [3.6, -56.9, 215], porch: [-3, -9, 100], porter: [102.6, 47, 180],
-    dirPorch: [-2.2, -6.2, 145], dirAid: [-0.9, -6.5, -50], dirGuest: [-2.6, -7.4, 30], gfCall: [-7.5, -9.2, 130],
+    bossPorch: [-2.2, -6.2, 145], bossAid: [-0.9, -6.5, -50], bossGuest: [-2.6, -7.4, 30], gfCall: [-7.5, -9.2, 130],
     boss: [8.2, 1.85, 90, 2, 1], beside: [7.7, 3.2, 130, 2], head: [12.55, 6.42, 0, 2, 1], tableA: [10.93, 7.45, 90, 2, 1], tableB: [10.93, 8.85, 90, 2, 1], tableC: [14.17, 8.15, -90, 2, 1], tableD: [14.17, 8.85, -90, 2, 1], office2: [-16.02, 6.28, 90, 2, 1], office1: [-15.82, 3.47, 90, 2, 1], office3: [-8.24, 1.45, -90, 2, 1],
     fire1: [-51.5, 1.05, 0, 0, 1], fire2: [-49.85, 2.05, -68, 0, 1], fire3: [-53.15, 2.25, 72, 0, 1], fire4: [-52.75, 4.15, 138, 0, 1], fire5: [-50.45, 4.25, -145, 0, 1], fire6: [-49.45, 3.35, -108, 0, 0], deskWatch: [-10.95, 3.92, 105, 0], tea: [-18.6, 11.6, 0, 1], tea2: [-17.4, 11.45, -30, 1], class1: [24, -3.4, 20],
     street: [-38, -68.9, 90], street2: [40, -73.2, -90], hostel: [104, 47.4, 0], up: [-5, 5.6, 180], sweep0: [2.2, -6.2, -135],
@@ -236,7 +236,7 @@ const Folk = {
     {id: 'Joy', g: 1, look: {hair: 'curly', skin: '#a8693e', c: '#c2542e', wear: 'shirt', legs: '#2c3448', tall: .4}, day: [[0, 'hostel'], [575, 'lobbyA'], [672, 'sw'], [780, 'lunchA'], [826, 'sw'], [936, 'tea'], [955, 'sw'], [1080.12, 'hostel'], [1114, 'fire1'], [1428, 'hostel']], home: 'sw'},
     {id: 'Mampi', g: 1, look: {she: true, hair: 'plait', skin: '#c08a5c', c: '#2f7f7a', c2: '#e7c25a', wear: 'kurta', tall: .3}, day: [[0, ''], [580, 'lobbyB'], [672, 'nw'], [780, 'lunchB'], [827, 'nw'], [936, 'tea2'], [955, 'nw'], [1080.18, '']], home: 'nw'},
     {id: 'Bikram', g: 1, look: {hair: 'short', skin: '#a8693e', c: '#6f7a3c', wear: 'shirt', legs: '#3a3a3e', tall: .7}, day: [[0, 'hostel'], [585, 'lobbyC'], [672, 'front'], [780, 'lunchC'], [828, 'front'], [1080.28, 'hostel'], [1116, 'fire2'], [1428.05, 'hostel']], home: 'front'},
-    {id: 'Pintu', look: Photos.PINTU_LOOK, day: [[0, ''], [577, 'ne'], [780, 'gfCall'], [826, 'ne'], [995, 'pitch'], [1025, 'ne'], [1035, 'badmPintu'], [1085, '']]}, // ponit.js
+    {id: 'Pintu', look: Photos.PINTU_LOOK, day: [[0, ''], [577, 'ne'], [780, 'gfCall'], [826, 'ne'], [995, 'pitch'], [1025, 'ne'], [1035, 'badmPintu'], [1085, '']]}, // pintu-talk.js
     {id: 'Rupa', look: {she: true, hair: 'bun', skin: '#c8935f', c: '#8c2f52', c2: '#e2b04a', wear: 'saree', tall: .35}, pass: true, day: [[0, ''], [568, 'desk'], [782, 'lunchD'], [824, 'desk'], [1080.22, '']]},
     {id: 'Tuli', look: {she: true, hair: 'long', skin: '#b87f52', c: '#6b4a8c', c2: '#d8c9e6', wear: 'kurta', tall: .45}, day: [[0, ''], [592, 'sofa'], [1080.25, '']]},
     {id: 'Hradhe', look: {hair: 'short', skin: '#b67d50', c: '#2e7d6e', wear: 'shirt', legs: '#2c4670', shoes: 'sport', tuck: true, roundGlasses: true, wide: 1.16, chubby: true, tall: -.35}, pass: true, day: [[0, ''], [582, 'langOffice'], [665, 'sofa2'], [700, 'langOffice'], [785, 'lunchE'], [825, 'langOffice'], [935, 'sofa2'], [975, 'langOffice'], [1080.24, '']]},
@@ -248,9 +248,9 @@ const Folk = {
     {id: 'Guard', look: Photos.GUARD_LOOK, day: [[0, 'gate']]},
     {id: 'Hostel guard', look: {hair: 'bald', skin: '#8f5a34', c: '#5d6a4a', wear: 'shirt', legs: '#2c3226', wide: 1.12, tall: .5}, day: [[0, 'porter']]},
     {id: 'Sweeper', look: {hair: 'scarf', she: true, skin: '#8a5632', c: '#b0573a', c2: '#e0a04a', wear: 'saree', tall: .2}, day: [[0, ''], [400, 'sweep0'], [1062, '']]},
-    {id: 'Director', name: 'Boss', g: 3, look: {hair: 'spiky', skin: '#d0a071', c: '#8b8f95', wear: 'coat', shirt: '#f3f4f2', tie: '#2b5fa8', legs: '#4a4d53', glasses: true, tall: .55}, day: [[0, ''], [588, 'boss'], [690, 'head'], [750, 'boss'], [900, 'head'], [962, 'boss'], [1079, 'dirPorch'], [1088, '']]},
-    {id: 'Assistant', g: 3, look: {she: true, hair: 'bun', skin: '#c08a5c', c: '#3a4a5c', wear: 'kurta', c2: '#d9dde2', tall: .5}, pass: true, day: [[0, ''], [586, 'beside'], [690, 'tableA'], [750, 'beside'], [900, 'tableA'], [962, 'beside'], [1079, 'dirAid'], [1088.5, '']]},
-    {id: 'Officer', g: 3, look: {hair: 'short', grey: true, skin: '#b87a4c', c: '#2f4a63', wear: 'coat', legs: '#23262b'}, pass: true, day: [[0, ''], [584, 'office2'], [690, 'tableB'], [752, 'office2'], [900, 'tableB'], [963, 'office2'], [1079.2, 'dirGuest'], [1080.55, '']]},
+    {id: 'Boss', name: 'Boss', g: 3, look: {hair: 'spiky', skin: '#d0a071', c: '#8b8f95', wear: 'coat', shirt: '#f3f4f2', tie: '#2b5fa8', legs: '#4a4d53', glasses: true, tall: .55}, day: [[0, ''], [588, 'boss'], [690, 'head'], [750, 'boss'], [900, 'head'], [962, 'boss'], [1079, 'bossPorch'], [1088, '']]},
+    {id: 'Assistant', g: 3, look: {she: true, hair: 'bun', skin: '#c08a5c', c: '#3a4a5c', wear: 'kurta', c2: '#d9dde2', tall: .5}, pass: true, day: [[0, ''], [586, 'beside'], [690, 'tableA'], [750, 'beside'], [900, 'tableA'], [962, 'beside'], [1079, 'bossAid'], [1088.5, '']]},
+    {id: 'Officer', g: 3, look: {hair: 'short', grey: true, skin: '#b87a4c', c: '#2f4a63', wear: 'coat', legs: '#23262b'}, pass: true, day: [[0, ''], [584, 'office2'], [690, 'tableB'], [752, 'office2'], [900, 'tableB'], [963, 'office2'], [1079.2, 'bossGuest'], [1080.55, '']]},
     {id: 'Officer 2', name: 'Officer', g: 3, look: {hair: 'bald', skin: '#a8693e', c: '#6d6250', wear: 'shirt', beard: true, legs: '#2a2c30'}, pass: true, day: [[0, ''], [590, 'office1'], [690, 'tableC'], [751, 'office1'], [900, 'tableC'], [964, 'office1'], [1080.35, '']]},
     {id: 'Officer 3', name: 'Officer', g: 3, look: {she: true, hair: 'long', skin: '#c8935f', c: '#7a3d4c', c2: '#d6b98a', wear: 'saree'}, pass: true, day: [[0, ''], [589, 'office3'], [690, 'tableD'], [753, 'office3'], [900, 'tableD'], [961, 'office3'], [1080.35, '']]},
     {id: 'Woman', look: {she: true, hair: 'bun', skin: '#9c6238', c: '#c2257a', c2: '#e28ab4', wear: 'saree', grey: true, tall: .1}, stroll: [[-52, -69.4], [-8, -68.2]], day: [[0, ''], [370, 'street'], [1035, '']]},
@@ -261,7 +261,7 @@ const Folk = {
   SWIVEL: new Set(['officechair', 'redchair', 'confchair']),
   chairAt(x, v, f) { let best = null, least = .45; for (const o of Own.L.objects) if (o.f === f && this.SWIVEL.has(o.m)) { const d = hypot(o.x - x, o.v - v); if (d < least) { least = d; best = o; } } return best; },
   start() {
-    if (this.ready) return; this.ready = true; Trap.find(); const L = Own.L, P = Own.place;
+    if (this.ready) return; this.ready = true; Trap.find(); Hostel.settle(); const L = Own.L, P = Own.place;
     if (typeof Lore !== 'undefined' && Lore.MINE === 'poster') { this.AT.myCabin = [-9.82, 5.73, 90, 0, 1]; this.AT.ne = [-8.08, 3.18, -90, 0, 1]; this.AT.deskWatch = [-10.95, 5.05, 75, 0]; } this.all = this.CAST.map((c, i) => ({...c, n: i, name: c.name || c.id, x: 0, v: 0, y: 0, f: 0, h: 0, eye: 0, chair: null, go: 0, gait: 0, at: undefined, path: null, off: true, kind: 'person', day: c.day.map(([m, p]) => [m ? m + (m >= 1075 && m <= 1090 ? +(random() - .5) * .60 : round((random() - .5) * 8)) : 0, p])})); for (const p of this.all) this.by[p.id] = p;
     this.busAt = 585 + random() * 15; const taken = (x, v, f) => Object.values(this.AT).some(q => (q[3] || 0) === f && hypot(q[0] - x, q[1] - v) < .5) || Lore.SEAT.some(q => !f && hypot(q[0] - x, q[1] - v) < .5) || L.objects.some(o => o.m === 'sitting' && o.f === f && hypot(o.x - x, o.v - v) < .4);
     this.extras = L.objects.filter(o => o.m === 'officechair' && o.x < 16 && o.f < 3 && !taken(o.x, o.v, o.f)).filter(() => random() < .7).map((o, i) => ({name: 'Colleague', x: o.x, v: o.v, f: o.f, y: P.ys[o.f] + upAt(L, o.f, o.x, o.v), h: o.r * RAD, eye: 0, chair: o, look: Photos.someone(200 + i * 7 + floor(random() * 5)), pass: true, sit: true, go: 0, gait: 0, plain: 1 + i, kind: 'person'}));
@@ -404,19 +404,21 @@ const Folk = {
   /** What isn't there at this hour: hides it in the picture, and nobody bumps into it. */
   gone(o) { return Haunt.person(o) || this.absent.has(o.id); }, absent: new Set(), stood: [], olds: [],
   get hide() { return Haunt.on && Own.on ? Haunt.person : !this.ready ? null : this.empty ? o => this.gone(o) : this.absent.size ? o => this.absent.has(o.id) : null; },
+  /** The girls have a house of their own. */
+  bedOf(p, k) { return k === 'hostel' && p.look?.she && this.AT.hostelG ? 'hostelG' : k; },
   spot(k) { const q = this.AT[k], f = q[3] || 0, P = Own.place; return {x: q[0], v: q[1], h: q[2] * RAD, f, sit: !!q[4], y: P.ground(q[0], q[1], P.ys[f] + .1)}; },
   wants(p, m) {
     if (p.id === 'Sage') return this.pintuBlind() ? 'sage' : '';
     if (p.id === 'Woman' && Fortune.left) return '';
     if (p.sent) return p.sent;
-    if (p.dirGone) return '';
-    if (p.dirLeave) return 'dirBoard';
+    if (p.bossGone) return '';
+    if (p.bossLeave) return 'bossBoard';
     if (p.id === 'Pintu' && this.pintuBlind()) {
       let q = ''; for (const [t, k] of [[0, ''], [540, 'porch'], [1040, 'desk'], [1085, '']]) if (t <= m) q = k;
       return q;
     }
-    if (p.id === 'Pintu' && !this.pintuBlind() && typeof Ponit !== 'undefined' && Ponit.cricketSpot && Ponit.cricketGone && m >= Ponit.cricketAt && m < 995) {
-      return Ponit.cricketSpot;
+    if (p.id === 'Pintu' && !this.pintuBlind() && typeof Pintu !== 'undefined' && Pintu.cricketSpot && Pintu.cricketGone && m >= Pintu.cricketAt && m < 995) {
+      return Pintu.cricketSpot;
     }
     if (p.roam !== undefined) return this.drift(p, m);
     let q = ''; for (const [t, k] of p.day) if (t <= m) q = k; return q;
@@ -428,7 +430,7 @@ const Folk = {
     {id: 'acadLobby', f: 0, mid: [73.3, -10.0], slots: [[71.6, -10.8], [73.4, -11.4], [74.9, -10.4], [72.2, -8.8], [74.4, -8.6]]},
     {id: 'workshop', f: 0, mid: [19.0, 55.9], slots: [[17.6, 55.9], [19.1, 55.8], [20.5, 55.9]]},
   ],
-  OUTDOOR_SPOTS: new Set(['lunchA', 'lunchB', 'lunchC', 'lunchD', 'lunchE', 'pitch', 'bikeA', 'bikeB', 'porch', 'dirPorch', 'dirAid', 'dirGuest', 'gfCall', 'class1', 'badmDipu', 'badmPintu', 'street', 'street2', 'sweep0', 'fire1', 'fire2', 'fire3', 'fire4', 'fire5', 'fire6']),
+  OUTDOOR_SPOTS: new Set(['lunchA', 'lunchB', 'lunchC', 'lunchD', 'lunchE', 'pitch', 'bikeA', 'bikeB', 'porch', 'bossPorch', 'bossAid', 'bossGuest', 'gfCall', 'class1', 'badmDipu', 'badmPintu', 'street', 'street2', 'sweep0', 'fire1', 'fire2', 'fire3', 'fire4', 'fire5', 'fire6']),
   RAIN_SHOUTS: ['Rain! Get under the porch!', 'Arre, barish! Pack up!', 'Chalo chalo, inside!', 'Oh no, rain! Run under the shed!'],
   RAIN_CHATTER: ['Accha khasa weather tha.', 'Chai time honestly.', 'Hope it stops before five.', 'Good thing I made it under the shed.', 'Wait kar lo, it’ll slow down.', 'My shoes are gone today.', 'Not playing in this, pakka.', 'Smells nice though, no?'],
   RAIN_REFUSE: {
@@ -437,9 +439,9 @@ const Folk = {
     volleyball: ['Slip once on wet grass and done. Wait it out.', 'Ball gets heavy in the rain yaar, no fun.'],
   },
   RAIN_REPLIES: {
-    push: ['No chance. Go stand under the porch.', 'Tu ja, I’m staying dry.', 'Nope. Catch a cold yourself.'],
-    wait: ['Same. Could use tea right now.', 'Smart choice.', 'Good. Give it ten minutes.'],
-    tea: ['Now you’re talking.', 'First sensible thing today.', 'Chalo, better idea than getting soaked.'],
+    push: ['No chance. Come and stand under the porch.', 'Tu ja, I’m not coming in this rain.', 'No, no. You go and get fever.'],
+    wait: ['Me too. Now one hot tea is needed.', 'Good. It’ll stop in some time.', 'Good. Ten minutes more.'],
+    tea: ['Now you said something nice.', 'Today’s first good idea.', 'Chalo! With pakora also.'],
   },
   rainOn: false, rainChatIn: 10,
   isOutdoorSpot(k) { return !!k && (this.OUTDOOR_SPOTS.has(k) || /^roam1/.test(k)); },
@@ -458,8 +460,8 @@ const Folk = {
     return {shed: s, x: xy[0], v: xy[1], key: s.id + ':x' + (p.n || 0)};
   },
   sendToShelter(p) {
-    if (!p || p.off || p.riding || p.sit || p.washJob || p.dirLeave || p.dirGone || this.bossKicking) return;
-    if (['Woman', 'Sage', 'Guard', 'Hostel guard'].includes(p.id)) return;
+    if (!p || p.off || p.riding || p.sit || p.washJob || p.bossLeave || p.bossGone || this.bossKicking) return;
+    if (['Woman', 'Sage', 'Guard', 'Hostel guard', 'Warden'].includes(p.id)) return;
     const slot = this.pickShed(p);
     p.rainFrom ||= p.at;
     p.rainSpot = slot;
@@ -556,7 +558,7 @@ const Folk = {
         if (iw.p && !shouted && !this.with) { this.say([iw.p.name, shout]); shouted = true; }
       }
       if (!shouted && !this.with && !this.now && !this.lines.length && !Desk.on) {
-        const near = this.all.find(p => !p.off && !p.sit && !Own.place.indoors(p.x, p.v, p.y) && hypot(p.x - w.x, p.v - w.v) < 18 && !['Woman', 'Sage', 'Guard', 'Hostel guard'].includes(p.id));
+        const near = this.all.find(p => !p.off && !p.sit && !Own.place.indoors(p.x, p.v, p.y) && hypot(p.x - w.x, p.v - w.v) < 18 && !['Woman', 'Sage', 'Guard', 'Hostel guard', 'Warden'].includes(p.id));
         if (near) this.say([near.name, shout]);
       }
     } else if (!nowOn && this.rainOn) {
@@ -567,8 +569,8 @@ const Folk = {
     this.stepOldsRain(dt, w, due);
     if (!this.rainOn) return;
     for (const p of this.all) {
-      if (p.off || p.riding || p.sit || p.washJob || p.dirLeave || p.dirGone || this.bossKicking) continue;
-      if (['Woman', 'Sage', 'Guard', 'Hostel guard'].includes(p.id)) continue;
+      if (p.off || p.riding || p.sit || p.washJob || p.bossLeave || p.bossGone || this.bossKicking) continue;
+      if (['Woman', 'Sage', 'Guard', 'Hostel guard', 'Warden'].includes(p.id)) continue;
       if (this.drag?.actor === p || (typeof Badminton !== 'undefined' && Badminton.isBusyWith?.(p)) || (typeof Volleyball !== 'undefined' && Volleyball.isBusyWith?.(p))) continue;
       if (p.rainSpot) {
         if (!p.path && !p.job && !p.legs?.length) {
@@ -606,8 +608,8 @@ const Folk = {
     const refusal = pool[floor(random() * pool.length)];
     const pick = l => l[floor(random() * l.length)];
     g.rainChoices = [
-      {s: 'Just one quick game?', do: () => { this.words(['Me', 'Just one quick game?'], .25, [p.name, pick(this.RAIN_REPLIES.push)]); this.say(() => this.close()); }},
-      {s: 'Okay, waiting it out.', do: () => { this.words(['Me', 'Okay, waiting it out.'], .25, [p.name, pick(this.RAIN_REPLIES.wait)]); this.say(() => this.close()); }},
+      {s: 'Only one small game?', do: () => { this.words(['Me', 'Only one small game?'], .25, [p.name, pick(this.RAIN_REPLIES.push)]); this.say(() => this.close()); }},
+      {s: 'Okay, I’ll also wait.', do: () => { this.words(['Me', 'Okay, I’ll also wait.'], .25, [p.name, pick(this.RAIN_REPLIES.wait)]); this.say(() => this.close()); }},
       {s: 'Tea then?', do: () => { this.words(['Me', 'Tea then?'], .25, [p.name, pick(this.RAIN_REPLIES.tea)]); this.say(() => this.close()); }},
     ];
     this.words(['Me', askLine], .25, [p.name, refusal]);
@@ -629,10 +631,10 @@ const Folk = {
     const from = {x: p.x, v: p.v, f: p.f};
     const poolDriver = out && p.carpool && (!p.carpool.off || Rides.live.some(l => l.r === p.carpool.ride && l.mode === 'carpool'));
     const riderOut = out && (Rides.has(p) || poolDriver);
-    const to = poolDriver ? {...Rides.spot(p.carpool), off: false} : riderOut ? {...Rides.spot(p), off: false} : out ? this.spot(p.bus ? 'bus' : p.n % 2 ? 'street' : 'street2') : this.spot(k);
+    const to = poolDriver ? {...Rides.spot(p.carpool), off: false} : riderOut ? {...Rides.spot(p), off: false} : out ? this.spot(p.bus ? 'bus' : p.n % 2 ? 'street' : 'street2') : this.spot(this.bedOf(p, k)), girl = this.bedOf(p, 'hostel') !== 'hostel', HW = girl ? this.GIRLS_WAYS : this.HOSTEL_WAYS, FW = girl ? this.FIRE_GIRLS_WAY : this.FIRE_HOSTEL_WAY;
     p.at = k; p.sit = false; p.chair = null; p.eye = 0; p.legs = []; p.path = null; p.job = null; p.pause = undefined;
     if (p.off) {
-      const s = this.spot(p.was === 'hostel' || p.was === 'within' ? p.was : p.bus ? 'bus' : p.n % 2 ? 'street' : 'street2');
+      const s = this.spot(p.was === 'hostel' || p.was === 'within' ? this.bedOf(p, p.was) : p.bus ? 'bus' : p.n % 2 ? 'street' : 'street2');
       Object.assign(p, {x: s.x, v: s.v, y: s.y, f: 0, off: false}); from.x = p.x; from.v = p.v; from.f = 0;
     }
     const adminIn = this.isAdminSpot(k) && (!was || was === 'hostel' || was === 'within' || was === 'bus' || p.riding);
@@ -649,7 +651,7 @@ const Folk = {
     };
     const addOutWay = (dst, isHostel) => {
       if (isHostel && from.f === 0) {
-        const w = this.jitter(this.HOSTEL_WAYS[(p.n + floor(random() * 2)) % this.HOSTEL_WAYS.length], .6, true);
+        const w = this.jitter(HW[(p.n + floor(random() * 2)) % HW.length], .6, true);
         for (const q of w) p.legs.push([q[0], q[1], 0]);
         return;
       }
@@ -730,7 +732,7 @@ const Folk = {
       else addOutWay(to, false);
     } else if (adminIn) {
       if (was === 'hostel') {
-        const rev = this.jitter(this.HOSTEL_WAYS[(p.n + floor(random() * 2)) % this.HOSTEL_WAYS.length].slice().reverse(), .5);
+        const rev = this.jitter(HW[(p.n + floor(random() * 2)) % HW.length].slice().reverse(), .5);
         for (const q of rev.slice(1, -1)) p.legs.push([q[0], q[1], 0]);
       } else if (!p.bus && !p.riding && from.x < -10 && from.v < -40) {
         p.legs.push([-4, -38, 0], [0, -10, 0]);
@@ -745,11 +747,11 @@ const Folk = {
       const fc = cabinOf(from.x, from.v, 0); if (fc) p.legs.push(cabinDoor(fc));
       addOutWay(to, false);
     } else if (was === 'hostel' && /^fire|badmDipu/.test(k || '')) {
-      for (const q of this.FIRE_HOSTEL_WAY.slice().reverse()) p.legs.push([q[0], q[1], 0]);
+      for (const q of FW.slice().reverse()) p.legs.push([q[0], q[1], 0]);
       p.legs.push([to.x, to.v, to.f]);
     } else if (k === 'hostel' && /^fire|badmDipu/.test(was || '')) {
       p.fireLeave = /^fire/.test(was || '');
-      for (const q of this.FIRE_HOSTEL_WAY) p.legs.push([q[0], q[1], 0]);
+      for (const q of FW) p.legs.push([q[0], q[1], 0]);
       p.legs.push([to.x, to.v, to.f]);
     } else if (!from.f && !to.f) {
       pushFloor0(to.x, to.v, to.f);
@@ -968,7 +970,7 @@ const Folk = {
           p.legs.shift();
           if (!p.legs.length && p.end) {
             const e = p.end;
-            if (e.rideDir) Rides.boardDirector();
+            if (e.rideBoss) Rides.boardBoss();
             else if (e.ride) Rides.board(p);
             else if (p.f !== w.f || hypot(p.x - w.x, p.v - w.v) > 22) {
               Object.assign(p, {x: e.x, v: e.v, y: e.y, f: e.f, sit: e.sit, off: e.off, to: e.h, eye: 0, chair: e.sit ? this.chairAt(e.x, e.v, e.f) : null});
@@ -1002,7 +1004,7 @@ const Folk = {
           p.legs.shift();
           if (!p.legs.length) {
             const e = p.end;
-            if (e?.rideDir) { Rides.boardDirector(); return; }
+            if (e?.rideBoss) { Rides.boardBoss(); return; }
             if (e?.ride) { Rides.board(p); return; }
             Object.assign(p, {x: e.x, v: e.v, y: e.y, f: e.f, sit: e.sit, off: e.off, to: e.h, eye: 0, chair: e.sit ? this.chairAt(e.x, e.v, e.f) : null});
             if (e.sit) p.h = e.h;
@@ -1095,7 +1097,7 @@ const Folk = {
   },
   busy(p) { return !!p.held || this.with?.g.includes(p); },
   tick(dt, w) {
-    if (!Own.on || Own.L?.base !== 'nielit') return; if (typeof Home !== 'undefined' && Home.on) return; if (Hostel.fade) Hostel.fading(dt, w); if (!Haunt.on) Night.ears(w); if (typeof Badminton !== 'undefined') Badminton.grillTick(dt, w); if (this.here) Murmur.near(); /* that's how they talk (mumble.js) */ if (!this.here) { if (!Haunt.her) Loop.move(w); /* the road has no end at night either */ if (this.with || this.now || this.lines.length) this.hush(); if (this.ready) { Ponit.swept(); this.due = true; for (const p of this.all) p.off = true; Own.place.gone = false; } return; } if (!this.ready) this.start(); this.t += dt; this.w = w;
+    if (!Own.on || Own.L?.base !== 'nielit') return; if (typeof Home !== 'undefined' && Home.on) return; if (Hostel.fade) Hostel.fading(dt, w); if (!Haunt.on) Night.ears(w); if (typeof Badminton !== 'undefined') Badminton.grillTick(dt, w); if (this.here) Murmur.near(); /* that's how they talk (mumble.js) */ if (!this.here) { if (!Haunt.her) Loop.move(w); /* the road has no end at night either */ if (this.with || this.now || this.lines.length) this.hush(); if (this.ready) { Pintu.swept(); this.due = true; for (const p of this.all) p.off = true; Own.place.gone = false; } return; } if (!this.ready) this.start(); this.t += dt; this.w = w;
     const m = Sky.shown(), sweep = performance.now() - Sky.since < Sky.SWEEP; if (!sweep && Math.floor(m) !== this.min || this.due) { this.min = floor(m); const was = this.empty, prevAbsent = this.absent; this.empty = m < this.OPEN + 20 || m > this.CLOSE + 4; Own.place.gone = this.empty; if (was !== this.empty && !this.empty && this.near_(w)) Own.place.gone = true; this.absent = new Set([...this.stood, ...this.dogIds]); for (const q of this.rides) { const off = m < q[1] || m > q[2]; if (off) this.absent.add(q[0].id); for (const b of q.boxes || []) b.off = off; } if (Own.scene && (was !== this.empty || prevAbsent.size !== this.absent.size || [...this.absent].some(id => !prevAbsent.has(id)))) Own.scene.sunAt = [1e9, 0]; }
     if (sweep) { this.due = true; return; } if (abs(m - (this.last_ ?? m)) > 4) this.due = true; this.last_ = m; const due = this.due; this.due = false;
     const cw = this.calmWalk;
@@ -1106,8 +1108,8 @@ const Folk = {
     for (const p of this.all) if (!p.off && p.sit) { const to = this.with?.g.includes(p) ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye = (p.eye || 0) + cl(cl(to, -.7, .7) - (p.eye || 0), -2.6 * dt, 2.6 * dt); if (p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
     for (const p of this.extras) if (p.on) { const to = this.with?.p === p ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye = (p.eye || 0) + cl(cl(to, -.8, .8) - (p.eye || 0), -2.6 * dt, 2.6 * dt); if (p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
     for (const p of this.olds) { const to = this.with?.p === p ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0; p.eye += cl((p.sit ? cl(to, -.8, .8) : to) - p.eye, -2.6 * dt, 2.6 * dt); if (!this.empty && p.chair) Own.place.swivel.set(p.chair.id, ang(p.h + p.eye - p.chair.r * RAD)); }
-    this.seats(w, m); this.tickRain(dt, w, m, due); this.tickBio(dt, w); if (typeof Bio !== 'undefined') Bio.tick(dt, w); this.tickDogs(dt, w, m); this.tickSuspicious(dt, w, m); this.tickNosebleed(dt, w); for (const p of this.all) if (p.gestureT > 0 && (p.gestureT -= dt) <= 0) { p.gestureT = 0; p.gesture = ''; } this.speak(dt); this.tickDrag(dt, w); if (this.bossThrowRecent > 0) this.bossThrowRecent = max(0, this.bossThrowRecent - dt); this.follow(dt, w); this.listen(dt, w); this.boss(dt, w); this.school(dt, w, m); this.gate(dt, w, m); this.dirEve(dt, w, m); this.passBye(dt, w, m); this.tickUnseenPass(dt, w); Lore.tick(dt, w); Ponit.tick(dt, w); if (typeof Badminton !== 'undefined') Badminton.tick(dt, w, m); if (typeof Volleyball !== 'undefined') Volleyball.tick(dt, w, m); if (typeof Carrom !== 'undefined') Carrom.tick(dt, w); Bus.tick(dt, w); Rides.tick(dt, w); Loop.tick(dt, w); Hostel.tick(dt, w); if (Haunt.frozen) return; if (w.f === 2) { Haunt.w = w; Photos.prepare(w); }
-    const g = this.with; if (g) { const p = g.p, d = hypot(p.x - w.x, p.v - w.v); g.away = !this.now && !this.lines.length && d > .5 && abs(ang(atan2(p.x - w.x, p.v - w.v) - w.h)) > 1.05 && w.turnTo === undefined ? (g.away || 0) + dt : 0; if (Wheel.on) { g.wait = (g.wait || 0) + dt; g.walk = w.go > .3 && !(w.turnTo !== undefined) ? (g.walk || 0) + dt : 0; } if (d > (g.far || 3.4) || g.walk > (g.asked ? 1.2 : .45) || g.asked && g.wait > 18 || abs(p.y - w.y) > 1.2 || p.off || g.away > .9) /* walked off, or turned away */ this.close(); }
+    this.seats(w, m); this.tickRain(dt, w, m, due); this.tickBio(dt, w); if (typeof Bio !== 'undefined') Bio.tick(dt, w); this.tickDogs(dt, w, m); this.tickSuspicious(dt, w, m); this.tickNosebleed(dt, w); for (const p of this.all) if (p.gestureT > 0 && (p.gestureT -= dt) <= 0) { p.gestureT = 0; p.gesture = ''; } this.speak(dt); this.tickDrag(dt, w); if (this.bossThrowRecent > 0) this.bossThrowRecent = max(0, this.bossThrowRecent - dt); this.follow(dt, w); this.listen(dt, w); this.boss(dt, w); this.school(dt, w, m); this.gate(dt, w, m); this.bossEve(dt, w, m); this.passBye(dt, w, m); this.tickUnseenPass(dt, w); Lore.tick(dt, w); Pintu.tick(dt, w); if (typeof Badminton !== 'undefined') Badminton.tick(dt, w, m); if (typeof Volleyball !== 'undefined') Volleyball.tick(dt, w, m); if (typeof Carrom !== 'undefined') Carrom.tick(dt, w); Bus.tick(dt, w); Rides.tick(dt, w); Loop.tick(dt, w); Hostel.tick(dt, w); if (Haunt.frozen) return; if (w.f === 2) { Haunt.w = w; Photos.prepare(w); }
+    const g = this.with; if (g) { const p = g.p, d = hypot(p.x - w.x, p.v - w.v); g.away = !this.now && !this.lines.length && d > .5 && abs(ang(atan2(p.x - w.x, p.v - w.v) - w.h)) > 1.05 && w.turnTo === undefined ? (g.away || 0) + dt : 0; if (Wheel.on) { g.wait = (g.wait || 0) + dt; g.walk = w.go > .3 && !(w.turnTo !== undefined) ? (g.walk || 0) + dt : 0; } if (d > (g.far || 3.4) || g.walk > (g.asked ? 1.2 : .45) || g.asked && g.wait > 18 || abs(p.y - w.y) > 1.2 || p.off || g.away > .9) /* walked off, or turned away */ this.leave(); }
   },
   near_(w) { return Own.L.objects.some(o => Haunt.person(o) && o.f === w.f && hypot(o.x - w.x, o.v - w.v) < .8); },
   // ---- Words. One line after the other: [who, what], or a pause in seconds ----
@@ -1175,14 +1177,15 @@ const Folk = {
       this.askRainPlay(p, sport); return;
     }
     if (typeof Sky !== 'undefined' && Sky.powerOff()) {
-      this.words(['Me', 'Let’s play?'], .25, [p.name, 'Too dark outside now, lights are gone.']);
+      this.words(['Me', 'Let’s play?'], .25, [p.name, 'Now? Outside it’s fully dark.']);
       this.say(() => this.close()); return;
     }
     const declines = {
-      Director: 'Not in this blazer. Go ahead with the others.',
-      'Mr. Saha': 'Shh. Someone has to mind the books.',
+      Boss: 'In this blazer? No, no. You all play.',
+      'Mr. Saha': 'Shh. Who will look after the books?',
       Guard: 'Who will watch the gate if I come?',
-      'Hostel guard': 'Duty time. Go play with the boys.',
+      Warden: 'At my age? Go, call the girls.',
+      'Hostel guard': 'I’m on duty. Go, play with the boys.',
       Sweeper: 'Let me finish sweeping first, beta.',
     };
     if (declines[p.id]) {
@@ -1191,11 +1194,11 @@ const Folk = {
     }
     const agrees = {
       Pintu: sport === 'volleyball' ? 'Volleyball? Chalo bro, coming!' : 'Chalo! One quick game, then back to work.',
-      Hradhe: 'Arre chalo! Little stretch will feel good.',
-      Tuli: 'Yes please, anything to get off this sofa!',
+      Hradhe: 'Arre chalo! My back also needs it.',
+      Tuli: 'Yes! Anything to get up from this sofa!',
       Dipu: 'Finally! Come, let’s go to the court.',
     };
-    const pool = ['Chalo, let’s go!', 'Come, one quick round!', 'Sure yaar, lead the way.', 'Okay chalo, I needed a break anyway.'];
+    const pool = ['Chalo, let’s go!', 'Come, one quick round!', 'Okay yaar, you go in front.', 'Okay chalo, I also need a break.'];
     const reply = agrees[p.id] || pool[floor(random() * pool.length)];
     this.words(['Me', 'Let’s play?'], .25, [p.name, reply]);
     this.say(() => { this.close(); Badminton.startInviteWalk(this.w, p, sport); });
@@ -1212,26 +1215,26 @@ const Folk = {
       Wheel.open([
         {s: 'Send me back. I’ll take his place.', do: () => { this.close(); Endings.start('willing', this.w); }},
         {s: 'Send me back. I’ll save both of us.', do: () => { this.close(); Endings.start('retry', this.w); }},
-        {s: 'Not yet.', do: () => { this.words(['Me', 'Not yet.'], .25, ['Old man', 'Whenever you’re ready. The path remembers the night.']); this.say(() => this.close()); }},
+        {s: 'Not yet.', do: () => { this.words(['Me', 'Not yet.'], .25, ['Old man', 'Come when you’re ready. The night will wait for you.']); this.say(() => this.close()); }},
       ]);
       return;
     }
     if (g.key === 'unseen') {
       if (g.unseenDone) { this.close(); return; }
       Wheel.open([
-        {s: 'Can I take the next turn?', do: () => { g.unseenDone = true; this.unseen.talked = true; this.unseen.courtAsked = true; this.unseen.at = this.t; if (typeof Badminton !== 'undefined') Badminton.readyStepIn = true; this.words(['Me', 'Can I take the next turn?'], .3, ['…', 'Go ahead. Nobody counts me anyway.']); this.say(() => this.close()); }},
-        {s: 'Wait — who’s there?', do: () => { g.unseenDone = true; this.unseen.talked = true; this.unseen.at = this.t; this.know.add('ghost'); this.words(['Me', 'Wait — who’s there?'], .35, ['…', 'You already know. Ask by the fire tonight.']); this.say(() => this.close()); }},
-        {s: 'Never mind.', do: () => { g.unseenDone = true; this.unseen.talked = true; this.unseen.at = this.t; this.words(['Me', 'Must’ve misheard…']); this.say(() => this.close()); }},
+        {s: 'Can I play next?', do: () => { g.unseenDone = true; this.unseen.talked = true; this.unseen.courtAsked = true; this.unseen.at = this.t; if (typeof Badminton !== 'undefined') Badminton.readyStepIn = true; this.words(['Me', 'Can I play next?'], .3, ['…', 'You play. Me nobody counts.']); this.say(() => this.close()); }},
+        {s: 'Wait… who’s there?', do: () => { g.unseenDone = true; this.unseen.talked = true; this.unseen.at = this.t; this.know.add('ghost'); this.words(['Me', 'Wait… who’s there?'], .35, ['…', 'You know me. Ask them at the fire tonight.']); this.say(() => this.close()); }},
+        {s: 'Never mind.', do: () => { g.unseenDone = true; this.unseen.talked = true; this.unseen.at = this.t; this.words(['Me', 'I heard wrong, I think…']); this.say(() => this.close()); }},
       ]);
       return;
     }
     if (g.key === 'Pintu' && this.pintuBlind()) {
       Endings.markRegretSeen();
       Wheel.open([
-        {s: 'Pintu… I’m sorry.', do: () => { this.words(['Me', 'Pintu… I’m sorry.'], .25, ['Pintu', 'Don’t do that, bro. Saying sorry won’t give them back. Just… go back to your desk.']); this.say(() => this.close()); }},
-        {s: 'How’s the app working?', do: () => { this.words(['Me', 'How’s the app working?'], .25, ['Pintu', 'Tells me where the pillars are, mostly. Funny, na? Whole month I couldn’t even fix one merge conflict, now I’m your beta tester.']); this.say(() => this.close()); }},
-        {s: 'Let me walk you to the Startup Room.', do: () => { this.words(['Me', 'Let me walk you to the Startup Room.'], .25, ['Pintu', 'No, let me do it myself. If I don’t learn the turns today, what’ll I do tomorrow?']); this.say(() => this.close()); }},
-        {s: 'Who was that in yellow?', do: () => { this.words(['Me', 'Who was that in yellow?'], .25, ['Pintu', 'I don’t know, bro. Nobody here even looks at me when I ask. Like nothing happened.']); this.say(() => this.close()); }},
+        {s: 'Pintu… I’m sorry.', do: () => { this.words(['Me', 'Pintu… I’m sorry.'], .25, ['Pintu', 'Don’t, bro. Sorry won’t bring them back. Just… go to your desk.']); this.say(() => this.close()); }},
+        {s: 'How is the app working?', do: () => { this.words(['Me', 'How is the app working?'], .25, ['Pintu', 'It tells me where the pillars are. Funny, na? I couldn’t fix one merge conflict, now I’m your tester.']); this.say(() => this.close()); }},
+        {s: 'Come, I’ll take you to our room.', do: () => { this.words(['Me', 'Come, I’ll take you to our room.'], .25, ['Pintu', 'No, let me go alone, bro. If I don’t learn the turns today, what will I do tomorrow?']); this.say(() => this.close()); }},
+        {s: 'Who was that lady in yellow?', do: () => { this.words(['Me', 'Who was that lady in yellow?'], .25, ['Pintu', 'I don’t know, bro. When I ask, everybody goes quiet. Like nothing happened.']); this.say(() => this.close()); }},
         bye,
       ]);
       return;
@@ -1245,21 +1248,21 @@ const Folk = {
     const giveCoffee = () => ({s: 'Give coffee to Tuli.', do: () => {
       const m = Bag.coffeeMeta || {}, empty = (m.fill ?? 1) <= .05, boss = !!m.fromBoss && m.cupType !== 'paper';
       Bag.drop('coffee');
-      if (empty) { this.words(['Me', 'Here. Got you a—'], .25, ['Tuli', 'Wait… this cup is empty. Did you spill it on the way down?']); return; }
+      if (empty) { this.words(['Me', 'Here, your cof…'], .25, ['Tuli', 'Wait… this cup is empty. You drank it on the way?!']); return; }
       if (this.awake && this.errand !== 'done') {
         this.errand = 'done'; this.know.add('chair');
-        const bonus = boss ? [['Tuli', 'Wait… is that from the Director’s floor? How did you get that?!'], .3] : [];
-        this.words(['Me', 'Here. Got you a coffee.'], .3, ...bonus, ['Tuli', 'You really brought one. Nobody ever does.'], ['Tuli', 'Then I’ll tell you something. Did you visit the Boss’s room? Did you see the frames?'], ['Tuli', 'In the last one, one chair is still empty.'], .6, ['Tuli', 'Drink something yourself. You look pale.']);
+        const bonus = boss ? [['Tuli', 'Wait… this is from the Boss’s floor, no? How did you get it?!'], .3] : [];
+        this.words(['Me', 'Here, your coffee.'], .3, ...bonus, ['Tuli', 'You really brought it. Nobody does that.'], ['Tuli', 'Then I’ll tell you one thing. You went to the Boss’s room? You saw the photos on the wall?'], ['Tuli', 'In the new one there’s one empty chair.'], .6, ['Tuli', 'You also drink something. You’re looking so tired.']);
       } else if (boss) {
-        this.words(['Me', 'Here. Brought you a coffee.'], .3, ['Tuli', 'Wait… is that from the Director’s floor? How did you get that?!'], ['Tuli', 'Thank you. Best thing I’ve had all week.']);
+        this.words(['Me', 'Here, I got you a coffee.'], .3, ['Tuli', 'Wait… this is from the Boss’s floor, no? How did you get it?!'], ['Tuli', 'Thank you! In this whole week, this is the best thing.']);
       } else {
-        this.words(['Me', 'Here. Brought you a coffee.'], .3, ['Tuli', 'Oh! Thank you. You actually remembered.']);
+        this.words(['Me', 'Here, I got you a coffee.'], .3, ['Tuli', 'Oh! Thank you. You remembered!']);
       }
     }});
     if (r.length || card) { const l = r.slice(0, 4).map(([q, k]) => ({s: q[0], do: () => this.answer(q, k)})); if (playOpt && l.length < 5) l.unshift(playOpt); if (card || isGuard && Hostel.card === 'have') l.unshift(giveGuard()); const no = r.length && r.every(q => /^No\b/.test(q[0][0])); /* to some things there's only one answer */ if (!no) l.push(...(g.asked ? [] : [{s: any.more, do: () => { this.el('lines').hidden = true; this.ask(); }}]), bye); Wheel.open(l); return; }
     if (g.asked) { this.close(); return; }
     const l = [...(g.hi ? [] : [{s: 'Say hi.', do: () => this.choose('hi')}]), {s: 'Ask something.', do: () => this.choose('ask')}], T = Talk[g.key] || Talk.plain;
-    if (this.awake) { const left = Object.keys(any.about).filter(k => this.know.has(k) && !this.told.has(`about${g.key}${k}`)), k = left.find(k => T.on?.[k] || T.dark?.some(q => q.k === k)) || (T.on ? '' : left[0]); if (k) l.push({s: any.about[k], do: () => this.about(k)}); if (this.know.size >= 4) l.push({s: 'Why does it feel like it’s about me?', do: () => this.choose('me')}); }
+    if (this.awake) { const left = Object.keys(any.about).filter(k => this.know.has(k) && !this.told.has(`about${g.key}${k}`)), k = left.find(k => T.on?.[k] || T.dark?.some(q => q.k === k)) || (T.on ? '' : left[0]); if (k) l.push({s: any.about[k], do: () => this.about(k)}); if (this.know.size >= 4) l.push({s: 'Why do I feel it’s about me?', do: () => this.choose('me')}); }
     if (g.key === 'Pintu' && (g.shown || 0) < 3 && l.length < 5) l.push({s: 'Look at this.', do: () => { g.shown = (g.shown || 0) + 1; g.n++; g.kind = 'show'; this.words(...this.one('Pintushow', Talk.Pintu.show).map(t => Array.isArray(t) && !t[0] ? [g.p.name, t[1]] : t)); }});
     if (g.key === 'Pintu' && (this.know.has('ritual') || this.know.has('four'))) l.push({s: 'Do you know about the ritual?', do: () => this.ritual()});
     l.push({s: 'Say something rude.', do: () => this.choose('taunt')}); if (l.length < 6) l.splice(Math.ceil((l.length + 1) / 2) - 1, 0, bye);
@@ -1275,15 +1278,15 @@ const Folk = {
     if (g.p.act === 'moon' || g.p.act === 'lamp') l.unshift({s: 'Hey, are you okay?', do: () => this.checkAct(g.p)});
     else if (g.p.act === 'dog') l.unshift({s: 'Friendly dog, huh?', do: () => this.checkAct(g.p)});
     if (g.p?.id === 'Pintu' && !this.pintuBlind() && g.p.at === 'badmPintu' && typeof Badminton !== 'undefined' && !Badminton.play && !Badminton.pintuDone && Badminton.windowOf(Sky.shown())) {
-      l.unshift({s: 'Want to play one round?', do: () => { if (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .25) { this.askRainPlay(g.p, 'badminton'); return; } const reply = Badminton.pick(Talk.badmintonPlay.pintuAgree); this.words(['Me', 'Want to play one round?'], .25, ['Pintu', reply]); this.say(() => { this.close(); Badminton.startMatch(this.w, g.p, true); }); }});
+      l.unshift({s: 'You’ll play one game?', do: () => { if (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .25) { this.askRainPlay(g.p, 'badminton'); return; } const reply = Badminton.pick(Talk.badmintonPlay.pintuAgree); this.words(['Me', 'You’ll play one game?'], .25, ['Pintu', reply]); this.say(() => { this.close(); Badminton.startMatch(this.w, g.p, true); }); }});
     }
     if (typeof Endings !== 'undefined' && Endings.isRegretReady() && g.key !== 'Pintu' && g.key !== 'Sage') {
-      l.unshift({s: 'If I could change it… I’d take Pintu’s place.', do: () => {
+      l.unshift({s: 'If I can change it… I’ll take Pintu’s place.', do: () => {
         Endings.mysticKnown = true;
         this.words(
-          ['Me', 'If I could change it… I’d take Pintu’s place.'], .3,
-          [g.p.name, 'Don’t say that out loud near the building.'], .35,
-          [g.p.name, '…If you mean it, talk to the old man sitting in the trees behind the admin building. He doesn’t belong to the campus.']
+          ['Me', 'If I can change it… I’ll take Pintu’s place.'], .3,
+          [g.p.name, 'Don’t say that near this building.'], .35,
+          [g.p.name, '…If you really mean it, go to the old man in the trees behind Admin. He’s not from this campus.']
         );
         this.say(() => this.close());
       }});
@@ -1294,20 +1297,20 @@ const Folk = {
         l.unshift({s: 'Play badminton anyway?', do: () => this.askRainPlay(g.p, 'badminton')});
       } else {
         if (!Badminton.volleyOn && typeof Volleyball !== 'undefined') {
-          l.unshift({s: 'Anyone up for volleyball?', do: () => { const reply = Volleyball.pick(Talk.volleyballPlay.gather); this.words(['Me', 'Anyone up for volleyball?'], .25, [g.p.name, reply]); this.say(() => { this.close(); Volleyball.gatherAndStart(this.w, g.p); }); }});
+          l.unshift({s: 'Who’ll play volleyball?', do: () => { const reply = Volleyball.pick(Talk.volleyballPlay.gather); this.words(['Me', 'Who’ll play volleyball?'], .25, [g.p.name, reply]); this.say(() => { this.close(); Volleyball.gatherAndStart(this.w, g.p); }); }});
         }
-        if (Badminton.queued || Badminton.readyStepIn) l.unshift({s: 'Step in and play now.', do: () => { this.close(); Badminton.startMatch(this.w, g.p, false); }});
-        else l.unshift({s: 'Can I take the next turn?', do: () => { Badminton.joinQueue(g.p); this.words(['Me', 'Can I take the next turn?'], .25, [g.p.name, 'Sure — stand on the side, you’re up after this point.']); this.say(() => this.close()); }});
+        if (Badminton.queued || Badminton.readyStepIn) l.unshift({s: 'Play now.', do: () => { this.close(); Badminton.startMatch(this.w, g.p, false); }});
+        else l.unshift({s: 'Can I play next?', do: () => { Badminton.joinQueue(g.p); this.words(['Me', 'Can I play next?'], .25, [g.p.name, 'Okay, stand on the side. After this point you come.']); this.say(() => this.close()); }});
       }
     }
     if (g.key === 'volleyball' && typeof Volleyball !== 'undefined' && !Volleyball.play && !(typeof Badminton !== 'undefined' && Badminton.play) && typeof Badminton !== 'undefined' && Badminton.windowOf(Sky.shown())) {
       const wet = typeof Weather !== 'undefined' && (Weather.rain || 0) >= .25;
       if (wet) {
         l.unshift({s: 'Play volleyball anyway?', do: () => this.askRainPlay(g.p, 'volleyball')});
-      } else if (Volleyball.queued || Volleyball.readyStepIn) l.unshift({s: 'Step in and play volleyball now.', do: () => { this.close(); Volleyball.startMatch(this.w, g.p); }});
+      } else if (Volleyball.queued || Volleyball.readyStepIn) l.unshift({s: 'Play volleyball now.', do: () => { this.close(); Volleyball.startMatch(this.w, g.p); }});
       else {
-        l.unshift({s: 'Jump into 3v3 right now.', do: () => { this.close(); Volleyball.startMatch(this.w, g.p); }});
-        l.unshift({s: 'Can I join the next rotation?', do: () => { Volleyball.joinQueue(g.p); this.words(['Me', 'Can I join the next rotation?'], .25, [g.p.name, 'Sure — wait by the side, you’re in after this point.']); this.say(() => this.close()); }});
+        l.unshift({s: 'Join three-three now.', do: () => { this.close(); Volleyball.startMatch(this.w, g.p); }});
+        l.unshift({s: 'Can I play the next one?', do: () => { Volleyball.joinQueue(g.p); this.words(['Me', 'Can I play the next one?'], .25, [g.p.name, 'Okay, wait on the side. After this point you’re in.']); this.say(() => this.close()); }});
       }
     }
     if (typeof Dev !== 'undefined') l.unshift(...Dev.wheel(g, l.length));
@@ -1318,7 +1321,7 @@ const Folk = {
     if (!p) return false;
     if (p.staringDesk || p.tailingMe || (p.tailRecent || 0) > 0) return true;
     if (p.act === 'lamp' || p.act === 'moon') return true;
-    return Sky.shown() > this.CLOSE + 15 && Own.place.indoors(p.x, p.v, p.y) && !['Mr. Saha', 'Guard', 'Hostel guard'].includes(p.id);
+    return Sky.shown() > this.CLOSE + 15 && Own.place.indoors(p.x, p.v, p.y) && !['Mr. Saha', 'Guard', 'Hostel guard', 'Warden'].includes(p.id);
   },
   /** True while a bonfire student is standing or sitting by the fire absorbed in their phone. */
   isPhoneWatch(p) {
@@ -1404,14 +1407,19 @@ const Folk = {
   /** One of the answers (answers.js), and what comes back. */
   answer(q, key) {
     const g = this.with, o = typeof q.at(-1) === 'object' && !Array.isArray(q.at(-1)) ? q.at(-1) : {}, l = q.slice(1).filter(t => t !== o), me = this.sayer || g.p.name, mine = o.me ?? q[0]; if (key) this.told.add(key); g.n++; if (g.p?.id === 'Guard' && this.gateAsked === 1) this.gateAsked = 2; if (o.k) this.know.add(o.k); if (o.r) g.next = o.r; if (o.deed === 'coffee' && !this.errand) this.errand = 'coffee'; if (o.deed === 'sorry') for (const p of g.g) { this.cross.delete(p.id); p.cross = 0; } if (o.deed === 'badmQueue' && typeof Badminton !== 'undefined') Badminton.joinQueue(g.p); if (o.x && g.p.id && (g.p.cross = (g.p.cross || 0) + 1) > 2) this.cross.add(g.p.id);
-    this.words(...(mine ? [['Me', mine], .25] : []), ...l.map(t => Array.isArray(t) && !t[0] ? [me, t[1]] : t)); if (o.deed === 'badmPlay' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, false); }); return; } if (o.deed === 'badmPlayPintu' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, true); }); return; } if (o.deed === 'badmHandover' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.handOver(this.w, p_, true); }); return; } if (o.deed === 'bossKickFinal') { this.bossFinalKickT = 0; this.say(() => { this.close(); this.kickFromBoss(this.w, true); }); return; } if (o.deed === 'pintuCricketRun' && typeof Ponit !== 'undefined') { this.say(() => { this.close(); Ponit.rushCricket(this.w); }); return; } if (o.end) this.say(() => this.close());
+    this.words(...(mine ? [['Me', mine], .25] : []), ...l.map(t => Array.isArray(t) && !t[0] ? [me, t[1]] : t)); if (o.deed === 'badmPlay' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, false); }); return; } if (o.deed === 'badmPlayPintu' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.startMatch(this.w, p_, true); }); return; } if (o.deed === 'badmHandover' && typeof Badminton !== 'undefined') { const p_ = g.p; this.say(() => { this.close(); Badminton.handOver(this.w, p_, true); }); return; } if (o.deed === 'bossKickFinal') { this.bossFinalKickT = 0; this.say(() => { this.close(); this.kickFromBoss(this.w, true); }); return; } if (o.deed === 'pintuCricketRun' && typeof Pintu !== 'undefined') { this.say(() => { this.close(); Pintu.rushCricket(this.w); }); return; } if (o.end) this.say(() => this.close());
   },
   ritual() { const g = this.with; g.n++; g.kind = 'dark'; this.words(...this.one('mineritual', Talk.mine.ritual), .25, ...this.one('Pinturitual', Talk.Pintu.ritual).map(t => Array.isArray(t) ? [g.p.name, t[1]] : t)); },
   /** About something they have heard of elsewhere: whoever knows more says it. */
   about(k) {
     const g = this.with, T = Talk[g.key] || Talk.plain, q = T.on?.[k] ? {l: T.on[k]} : (T.dark || []).find(q => q.k === k && q.l.every(t => !t[0] || !this.by[t[0]] || g.g.some(p => p.id === t[0]))), i = q ? T.dark.indexOf(q) : 0; this.told.add(`about${g.key}${k}`); if (q && i >= 0) this.told.add(g.key + 'ask' + g.g.length + i); g.n++; g.kind = q ? 'dark' : ''; this.words(['Me', AnswersAny.about[k]], .25, ...(q ? q.l : this.one('none', AnswersAny.none)).map(t => Array.isArray(t) && !t[0] ? [g.p.name, t[1]] : t));
   },
-  key(k) { if (!this.with) return false; if (k === 'escape') { this.close(); return true; } return Wheel.key(k); },
+  key(k) { if (!this.with) return false; if (k === 'escape') { this.leave(); return true; } return Wheel.key(k); },
+  /** The player goes while somebody is still talking: nothing more of it is said or shown. What was to happen after the words still happens. */
+  leave() {
+    if (!this.with) return; Murmur.stop(); this.lines = this.lines.filter(t => typeof t === 'function'); this.line = 0; this.now = null; this.close();
+    if (!(Trap.on && Trap.line > 0)) this.el('lines').hidden = true;
+  },
   close() { if (!this.with) return; for (const p of this.with.g) p.to = undefined; this.with = null; Wheel.close(); document.body.classList.remove('talking'); if (!this.now && !Trap.on) this.el('lines').hidden = true; },
   /** As a group speaks: names in the lines stand for whoever is there. */
   choose(kind) {
@@ -1437,8 +1445,8 @@ const Folk = {
     else if (g.key === 'bonfirePhone' && kind !== 'me') say('bfp' + kind, kind === 'hi' ? Talk.bonfire.phoneHi : kind === 'taunt' ? Talk.bonfire.phoneTaunt : Talk.bonfire.phoneAsk);
     else if (kind === 'hi' && !this.pintuBlind() && typeof Badminton !== 'undefined' && !Badminton.play && !Haunt.on && this.w?.f === 0 && Badminton.windowOf(Sky.shown()) && (typeof Weather === 'undefined' || (Weather.rain || 0) < .3) && g.p?.id === 'Pintu' && g.p.at === 'badmPintu' && !Badminton.pintuDone && random() < .45) { this.say(['Pintu', Talk.badmintonPlay.pintuInvite]); }
     else if (kind === 'hi' && typeof Badminton !== 'undefined' && !Badminton.play && !Haunt.on && this.w?.f === 0 && Badminton.windowOf(Sky.shown()) && (typeof Weather === 'undefined' || (Weather.rain || 0) < .3) && (g.key === 'badminton' || g.key === 'student' || g.p?.id === 'Dipu' || (g.p?.role === 'colleague' && Sky.shown() < 1105) || (g.p?.pass && Sky.shown() < 1105)) && random() < (hypot(this.w.x - Badminton.CX, this.w.v - Badminton.CV) < 16 ? .50 : .25)) { this.say([me, Badminton.pick(Talk.badmintonPlay.invite)]); }
-    else if (g.key === 'Director' && g.p.at === 'dirPorch' && kind !== 'taunt' && kind !== 'me' && T.porch) say('porch', T.porch); else if (g.key === 'Pintu' && g.p.at === 'gfCall' && kind !== 'taunt' && kind !== 'me' && T.gf) say('gf', T.gf); else if (g.p?.id === 'Dipu' && g.p.at === 'badmDipu' && kind !== 'taunt' && kind !== 'me') { const bt = Talk.badminton; say('badm' + kind, kind === 'ask' && this.awake ? [...bt.dark, ...bt.ask] : (bt[kind] || bt.ask)); } else if (kind === 'hi' && Sky.shown() >= 1110 && Talk.after630 && (g.key === 'badminton' || g.key === 'volleyball' || g.key === 'student' || g.p?.id === 'Dipu')) say('after630', this.awake ? [...Talk.after630, ...Talk.after630Dark] : Talk.after630); else if (kind === 'hi' && Sky.shown() >= 1065 && Talk.eveHi) say('eveHi', Talk.eveHi); else if (kind === 'hi') say('hi', T.hi); else if (kind === 'ask' && g.key === 'Tuli' && this.errand === 'done') say('after', T.after); else if (kind === 'ask' && g.key === 'Pintu') { const pool = Ponit.askPool(g.p); say('ask' + (g.p.at || ''), this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .35 ? pool : [])] : pool); } else if (kind === 'ask') say('ask', this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .25 ? T.ask : [])] : T.ask); else if (kind === 'me') { say('me', T.me || Talk.me); this.say(() => { if (!this.answers(this.said).length) this.close(); }); }
-    else { say('taunt' + (g.key === 'Pintu' ? g.p.at || '' : ''), g.key === 'Pintu' ? Ponit.tauntPool(g.p) : (T.taunt || Talk.plain.taunt)); if (g.key === 'Pintu' && g.p.at === 'myCabin') { this.say(() => { g.p.sent = 'ne'; this.close(); }); return; } const c = g.g.filter(p => p.home || p.g === 2); if (g.g.length > 1 && c.length) { this.say(() => { for (const p of g.g) { this.cross.add(p.id); if (p.home && p.at !== p.home) p.sent = p.home; else if (p.g === 2 && p.id === 'Rana') p.sent = 'hostel'; } this.close(); }); } else if (g.p.id) { g.p.cross = (g.p.cross || 0) + 1; if (g.p.cross > 1) this.cross.add(g.p.id); } }
+    else if (g.key === 'Boss' && g.p.at === 'bossPorch' && kind !== 'taunt' && kind !== 'me' && T.porch) say('porch', T.porch); else if (g.key === 'Pintu' && g.p.at === 'gfCall' && kind !== 'taunt' && kind !== 'me' && T.gf) say('gf', T.gf); else if (g.p?.id === 'Dipu' && g.p.at === 'badmDipu' && kind !== 'taunt' && kind !== 'me') { const bt = Talk.badminton; say('badm' + kind, kind === 'ask' && this.awake ? [...bt.dark, ...bt.ask] : (bt[kind] || bt.ask)); } else if (kind === 'hi' && Sky.shown() >= 1110 && Talk.after630 && (g.key === 'badminton' || g.key === 'volleyball' || g.key === 'student' || g.p?.id === 'Dipu')) say('after630', this.awake ? [...Talk.after630, ...Talk.after630Dark] : Talk.after630); else if (kind === 'hi' && Sky.shown() >= 1065 && Talk.eveHi) say('eveHi', Talk.eveHi); else if (kind === 'hi') say('hi', T.hi); else if (kind === 'ask' && g.key === 'Tuli' && this.errand === 'done') say('after', T.after); else if (kind === 'ask' && g.key === 'Pintu') { const pool = Pintu.askPool(g.p); say('ask' + (g.p.at || ''), this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .35 ? pool : [])] : pool); } else if (kind === 'ask') say('ask', this.awake ? [...(T.dark || Talk.plain.dark), ...(random() < .25 ? T.ask : [])] : T.ask); else if (kind === 'me') { say('me', T.me || Talk.me); this.say(() => { if (!this.answers(this.said).length) this.close(); }); }
+    else { say('taunt' + (g.key === 'Pintu' ? g.p.at || '' : ''), g.key === 'Pintu' ? Pintu.tauntPool(g.p) : (T.taunt || Talk.plain.taunt)); if (g.key === 'Pintu' && g.p.at === 'myCabin') { this.say(() => { g.p.sent = 'ne'; this.close(); }); return; } const c = g.g.filter(p => p.home || p.g === 2); if (g.g.length > 1 && c.length) { this.say(() => { for (const p of g.g) { this.cross.add(p.id); if (p.home && p.at !== p.home) p.sent = p.home; else if (p.g === 2 && p.id === 'Rana') p.sent = 'hostel'; } this.close(); }); } else if (g.p.id) { g.p.cross = (g.p.cross || 0) + 1; if (g.p.cross > 1) this.cross.add(g.p.id); } }
   },
   // ---- What happens without being asked ----
   /** They talk among themselves, and whoever is near enough hears it. */
@@ -1447,7 +1455,7 @@ const Folk = {
     const m = Sky.shown();
     if (!this.awake && !this.deskHinted && m >= this.OPEN + 20 && m < this.CLOSE - 15 && !document.body.classList.contains('title') && !document.body.classList.contains('touring')) {
       const workers = [
-        ...this.all.filter(p => p.sit && !p.off && !p.path && p.name !== 'Student' && !['Hostel guard', 'Woman', 'Dipu', 'Rana', 'Director'].includes(p.id) && !this.cross.has(p.id)),
+        ...this.all.filter(p => p.sit && !p.off && !p.path && p.name !== 'Student' && !['Hostel guard', 'Warden', 'Woman', 'Dipu', 'Rana', 'Boss'].includes(p.id) && !this.cross.has(p.id)),
         ...this.extras.filter(p => p.on && p.sit && p.name === 'Colleague'),
         ...(!this.empty ? this.olds.filter(p => p.sit && p.name === 'Colleague') : []),
       ];
@@ -1468,7 +1476,7 @@ const Folk = {
     const near = this.all.filter(p => !p.off && !p.path && abs(p.y - w.y) < 1 && hypot(p.x - w.x, p.v - w.v) < nearDist && !this.blocked(w, p.x, p.v, p.y)).map(p => p.id); if (near.length < 2) return;
     if (this.awake && !this.dared && ['Dipu', 'Rana'].every(id => { const q = this.by[id]; return q && !q.off && !q.path && !this.cross.has(id) && abs(q.y - w.y) < 1 && hypot(q.x - w.x, q.v - w.v) < 4.5 && !this.blocked(w, q.x, q.v, q.y); })) {
       this.dared = true; this.know.add('303');
-      this.say(['Dipu', '3:03. Alone. Bet you won’t.'], .4, ['Rana', 'He didn’t either.']);
+      this.say(['Dipu', '3:03, alone. You won’t go.'], .4, ['Rana', 'He also didn’t go.']);
       this.chatIn = 14 + random() * 8;
       return;
     }
@@ -1505,28 +1513,28 @@ const Folk = {
     let p = null; for (const q of this.all) if (q.path && !q.off && !q.runs && abs(q.y - w.y) < 1 && hypot(q.x - w.x, q.v - w.v) < 5.5 && w.go > .3 && (w.x - q.x) * sin(q.h) + (w.v - q.v) * cos(q.h) < 0 && !this.blocked(w, q.x, q.v, q.y)) { p = q; break; } for (const q of this.all) if (q.held && (q.held -= dt) <= 0) q.held = 0; if (!p) { this.tail = max(0, (this.tail || 0) - dt); return; } if (this.tailed !== p) { this.tailed = p; this.tail = 0; } this.tail += dt; if (this.tail < 8 || this.now) return; this.tail = 0; p.n_ = (p.n_ || 0) + 1; const late = Sky.shown() > this.CLOSE, l = Talk.follow[min(p.n_, 3) - 1]; p.held = 2.2; p.h = atan2(w.x - p.x, w.v - p.v); { const what = late && p.n_ > 1 ? 'I’m going to sleep. Stop following me.' : l[floor(random() * l.length)]; if (p.n_ < 3 && this.answers(what).length) this.faces(p, w, 7, [p.name, what]); else this.say([p.name, what]); }
     if (p.n_ > 2) { p.held = .5; p.runs = true; this.shove = {t: .32, x: sin(p.h) * 3.4, v: cos(p.h) * 3.4}; }
   },
-  /** Director entry & Conference Room doors locked when banned after throwing cups. */
+  /** Boss entry & Conference Room doors locked when banned after throwing cups. */
   BOSS_KNOCK_LINES: [
-    ['Assistant', 'Don’t you dare come back here after what you did.'],
-    ['Assistant', 'You’re not coming inside. Go back to your desk.'],
-    ['Assistant', 'Seriously, knocking again? Leave before I call the guard.'],
-    ['Assistant', 'He doesn’t want to see your face right now. Go away.'],
-    ['Boss', 'Who is it? If it’s that guy, tell him to get out.'],
-    ['Boss', 'Stop knocking. Leave right now.'],
-    ['Boss', 'You have a lot of nerve coming back here. Go.'],
-    ['Assistant', 'Nothing to talk about. Move along, please.'],
+    ['Assistant', 'After what you did, you came back also?'],
+    ['Assistant', 'No entry for you. Go to your desk.'],
+    ['Assistant', 'Again knocking? Should I call the guard?'],
+    ['Assistant', 'Sir doesn’t want to see your face now. Go.'],
+    ['Boss', 'Who is it? If it’s that coffee fellow, tell him to go.'],
+    ['Boss', 'Stop knocking! This is an office, not a drum.'],
+    ['Boss', 'See his courage. He came back again.'],
+    ['Assistant', 'No talking, nothing. Please go.'],
   ],
   BOSS_THROW_LINES: [
     'Get used to this.',
-    'Better get used to being dragged around here.',
-    'Stay down a second. You’ll need the practice.',
-    'Pick yourself up and go back to your desk.',
+    'Today I’m dragging you. Get used to it.',
+    'Lie there for some time. It’s good practice for you.',
+    'Get up. Go to your desk.',
   ],
   BOSS_THROW_DARK: [
     'Get used to this.',
-    'Don’t make a scene. Next time nobody’s going to let go.',
-    'You’re heavier than you look. Good luck later.',
-    'Don’t come back up here. You’ve got a long night ahead anyway.',
+    'Don’t shout. Next time nobody will leave your hand.',
+    'You’re heavy, bhai. Tonight we need two more people.',
+    'Don’t come up again. Tonight anyway you’ll come.',
   ],
   bossBanLeft: 0, bossLastM: null, bossWarned: false, bossWarnedSaid: false, bossKickSoon: 0, bossFinalKickT: 0, bossStayKick: false, bossCupBan: false, bossKicking: false, bossLastKnock: -1, bossThrowCount: 0, bossThrowLast: '', bossThrowRecent: 0,
   drag: null, dragging: false,
@@ -1851,7 +1859,7 @@ const Folk = {
     this.bossFinalKickT = 0;
     this.bossStayKick = false;
     this.in_ = 0;
-    const d = this.by.Director, aid = this.by.Assistant;
+    const d = this.by.Boss, aid = this.by.Assistant;
     if (!aid) { this.bossKicking = false; return; }
     const inConf = d?.at === 'head' || (w.x > 9.55 && w.v > 5.35);
     if (aid.off || aid.f !== 2) this.set(aid, inConf ? 'tableA' : 'beside');
@@ -1900,7 +1908,7 @@ const Folk = {
         this.set(aid, d?.at === 'head' ? 'tableA' : 'beside');
         this.bossThrowRecent = max(this.bossThrowRecent, 5.0);
         if (finalThrow) {
-          this.say(.55, ['Boss', 'Make sure he deserves that.'], .45, ['Assistant', 'Sure sir. Noted.']);
+          this.say(.55, ['Boss', 'Let him enjoy. Few days only.'], .45, ['Assistant', 'Yes sir. Noted.']);
         }
         this.bossKicking = false;
       },
@@ -1959,27 +1967,27 @@ const Folk = {
       this.kickFromBoss(w, true, true);
       return;
     }
-    const d = this.by.Director, a = this.by.Assistant; if (d.off || d.path || w.f !== 2 || abs(w.y - d.y) > 1) { this.in_ = 0; if (this.bossStayKick) { this.bossKickSoon = 0; this.bossStayKick = false; } return; } const inn = d.at === 'boss' ? w.x > 7 && w.x < 15.6 && w.v > .2 && w.v < 5.1 : w.x > 9.6 && w.v > 5.6 && w.v < 11; if (d.kickedT > 0) { d.kickedT = max(0, d.kickedT - dt); if (!inn) this.in_ = 0; return; } if (!inn) { this.in_ = 0; if (this.bossStayKick) { this.bossKickSoon = 0; this.bossStayKick = false; } return; }
+    const d = this.by.Boss, a = this.by.Assistant; if (d.off || d.path || w.f !== 2 || abs(w.y - d.y) > 1) { this.in_ = 0; if (this.bossStayKick) { this.bossKickSoon = 0; this.bossStayKick = false; } return; } const inn = d.at === 'boss' ? w.x > 7 && w.x < 15.6 && w.v > .2 && w.v < 5.1 : w.x > 9.6 && w.v > 5.6 && w.v < 11; if (d.kickedT > 0) { d.kickedT = max(0, d.kickedT - dt); if (!inn) this.in_ = 0; return; } if (!inn) { this.in_ = 0; if (this.bossStayKick) { this.bossKickSoon = 0; this.bossStayKick = false; } return; }
     const holdingCup = typeof Bag !== 'undefined' && Bag.held === 'coffee';
     const holdingWet = holdingCup && (Bag.coffeeMeta?.fill ?? 0) > .05;
     if (this.bossWarned && !this.bossWarnedSaid && holdingWet && !this.now && !this.with) {
       this.bossWarnedSaid = true;
       this.in_ = 13;
-      this.say(['Boss', 'So you brought it again to throw? I’ll fire you if you do so again.']);
+      this.say(['Boss', 'You brought coffee again to throw? Do it once more and you’re fired.']);
       return;
     }
     const t = this.in_, n = this.in_ += dt; if (this.with || this.now) { this.in_ = t; /* pause timer while dialogue plays */ return; } const said = at => t < at && n >= at;
-    if (d.at === 'head') { if (said(.5)) { holdingCup ? this.say(['Officer', '…'], .4, ['Boss', 'We are in a meeting. Close the door, please.']) : this.faces(d, w, 9, 1.2, ['Officer', '…'], ['Boss', 'We are in a meeting. Close the door, please.']); } if (said(9)) this.say(['Assistant', 'You heard him.']); if (said(18) && !this.bossKickSoon && !this.bossFinalKickT) { this.say(['Assistant', 'Get out right now. We’re in a meeting.']); this.bossStayKick = true; this.bossKickSoon = 1.9; } return; }
-    if (said(.9)) { const line = this.met ? 'You again. Do you need anything?' : 'Yes, good day. Do you need anything?'; holdingCup ? this.say(['Boss', line]) : this.faces(d, w, 8, ['Boss', line]); this.met = true; } if (said(12)) this.say(['Boss', 'Please leave now. I’m working.']); if (said(24)) this.say(['Assistant', 'He has a meeting. Later, please.']); if (said(36)) this.say(['Boss', 'Leave. Right now.']); if (said(44) && !this.bossKickSoon && !this.bossFinalKickT) { this.say(['Assistant', 'Out. Now. I’m not asking again.']); this.bossStayKick = true; this.bossKickSoon = 1.9; }
+    if (d.at === 'head') { if (said(.5)) { holdingCup ? this.say(['Officer', '…'], .4, ['Boss', 'Meeting is going on. Close the door, please.']) : this.faces(d, w, 9, 1.2, ['Officer', '…'], ['Boss', 'Meeting is going on. Close the door, please.']); } if (said(9)) this.say(['Assistant', 'You heard sir.']); if (said(18) && !this.bossKickSoon && !this.bossFinalKickT) { this.say(['Assistant', 'Get out right now. We’re in a meeting.']); this.bossStayKick = true; this.bossKickSoon = 1.9; } return; }
+    if (said(.9)) { const line = this.met ? 'You again. What happened now?' : 'Yes, yes. You need something?'; holdingCup ? this.say(['Boss', line]) : this.faces(d, w, 8, ['Boss', line]); this.met = true; } if (said(12)) this.say(['Boss', 'Please go now. I’m working.']); if (said(24)) this.say(['Assistant', 'Sir has a meeting. Come later, please.']); if (said(36)) this.say(['Boss', 'Out. Now.']); if (said(44) && !this.bossKickSoon && !this.bossFinalKickT) { this.say(['Assistant', 'Out. Now. I’m not asking again.']); this.bossStayKick = true; this.bossKickSoon = 1.9; }
   },
   school(dt, w, m) {
     this.class_ = null; if (w.x < 30 || !w.f) return; for (const k of this.classes) if (k.f === w.f && abs(k.x - w.x) + abs(k.v - w.v) < 26 && k.on) { const r = Own.roomAt(w), inn = r?.set?.has(floor(k.key[0] / .25) + ',' + floor(k.key[1] / .25)); k.look = (k.look || 0) + ((inn ? 1 : 0) - (k.look || 0)) * min(1, dt * 3); if (inn && !k.in && this.t - k.seen > 8 && !this.now && !this.with) { const l = this.one('class', this.awake ? [...Talk.class, ...Talk.classDark] : Talk.class), z = l.at(-1); if (k.t && z[0] === 'Teacher' && this.answers(z[1]).length) this.faces(k.t, w, 10, ...l); else this.say(...l); } if (inn) k.seen = this.t; k.in = inn; } else k.in = false;
   },
   /** Send a splashed NPC to wash their shirt at their floor's toilet via real A* pathfinding (Boss on floor 2 uses his locked private toilet). */
   sendToWash(p, w) {
-    if (!p || p.off || p.washJob || this.bossKicking || p.id === 'Hostel guard' || p.id === 'Guard') return;
+    if (!p || p.off || p.washJob || this.bossKicking || p.id === 'Hostel guard' || p.id === 'Warden' || p.id === 'Guard') return;
     const f = p.f ?? 0;
-    const isBoss = p.id === 'Director' && f === 2;
+    const isBoss = p.id === 'Boss' && f === 2;
     const washDoor = isBoss ? Own.place?.doors?.find(d => d.f === 2 && hypot(d.o.x - 13.2, d.o.v - .66) < .8) : null;
     p.washJob = {
       phase: 'wait', t: isBoss ? 3.2 : 3.8, f, isBoss,
@@ -2078,73 +2086,73 @@ const Folk = {
     if (document.body.classList.contains('title') || document.body.classList.contains('touring') || Desk.on || Lore.reading) return;
     if (!this.gateAsked && d < 5.2 && !this.with && !this.now && !this.lines.length) {
       this.gateAsked = 1;
-      if (m >= 210 && m < 300) this.faces(p, w, 7.5, ['Guard', 'You’re up early.'], .45, ['Guard', 'The night shift just wrapped up. Nothing opens till nine—you can grab your things or come back at daylight.']);
-      else if (m < 170) this.faces(p, w, 7.5, ['Guard', 'Oi. Stop there.'], .45, ['Guard', 'It’s past midnight. What are you doing coming in now?']);
-      else this.faces(p, w, 7.5, ['Guard', 'Hold on.'], .35, ['Guard', 'Everybody left hours ago. What brings you back this late?']);
+      if (m >= 210 && m < 300) this.faces(p, w, 7.5, ['Guard', 'So early you came?'], .45, ['Guard', 'Nothing opens before nine. Take your things, or come when it’s day.']);
+      else if (m < 170) this.faces(p, w, 7.5, ['Guard', 'Oi! Stop, stop.'], .45, ['Guard', 'It’s after twelve. Who comes to office now?']);
+      else this.faces(p, w, 7.5, ['Guard', 'One minute.'], .35, ['Guard', 'Everybody went home long back. Why did you come again?']);
       return;
     }
     if (this.gateAsked === 1 && !this.with && !this.now && !this.lines.length && w.f === 0 && w.v > -49) {
       this.gateAsked = 2;
-      if (m >= 210 && m < 300) this.say(['Guard', 'Office is dark till nine, just so you know.']);
-      else this.say(['Guard', 'Hey! Don’t just walk in!'], .5, ['Guard', '…Suit yourself. Don’t come running back when the gate shuts.']);
+      if (m >= 210 && m < 300) this.say(['Guard', 'Office opens at nine only, I’m telling you.']);
+      else this.say(['Guard', 'Hey! Where are you going like that?'], .5, ['Guard', '…Okay, go. Afterwards don’t come running to me.']);
       return;
     }
     if (this.gateIn && !this.gateBack && this.gateAsked === 2 && d < 4.5 && !this.with && !this.now && !this.lines.length) {
       this.gateBack = true;
-      if (m >= 210 && m < 300) this.faces(p, w, 6.5, ['Guard', 'Got what you needed? Head home and get some sleep.']);
-      else this.faces(p, w, 6.5, ['Guard', 'Back already? Or did you hear something inside?']);
+      if (m >= 210 && m < 300) this.faces(p, w, 6.5, ['Guard', 'Got your things? Go home and sleep now.']);
+      else this.faces(p, w, 6.5, ['Guard', 'So fast you came back? You saw something?']);
     }
   },
-  /** Around 6 PM the Director chats with staff on the Admin Porch, then his hatchback drives up to take him home. */
-  dirEve(dt, w, m) {
-    if (m < 1078 || m > 1089) { this.dirEv = null; for (const id of ['Director', 'Assistant', 'Officer']) if (this.by[id]) { this.by[id].dirLeave = false; this.by[id].dirGone = false; } return; }
-    const dir = this.by.Director, aid = this.by.Assistant, off = this.by.Officer;
-    if (!dir || dir.off || dir.riding || dir.dirGone) {
-      if (aid && !aid.off && aid.at === 'dirAid' && !aid.path && !aid.legs?.length && !this.with?.g.includes(aid)) { aid.sent = ''; aid.dirGone = true; }
-      if (off && !off.off && off.at === 'dirGuest' && !off.path && !off.legs?.length && !this.with?.g.includes(off)) { off.sent = ''; off.dirGone = true; }
+  /** Around 6 PM the Boss chats with staff on the Admin Porch, then his hatchback drives up to take him home. */
+  bossEve(dt, w, m) {
+    if (m < 1078 || m > 1089) { this.bossEv = null; for (const id of ['Boss', 'Assistant', 'Officer']) if (this.by[id]) { this.by[id].bossLeave = false; this.by[id].bossGone = false; } return; }
+    const boss = this.by.Boss, aid = this.by.Assistant, off = this.by.Officer;
+    if (!boss || boss.off || boss.riding || boss.bossGone) {
+      if (aid && !aid.off && aid.at === 'bossAid' && !aid.path && !aid.legs?.length && !this.with?.g.includes(aid)) { aid.sent = ''; aid.bossGone = true; }
+      if (off && !off.off && off.at === 'bossGuest' && !off.path && !off.legs?.length && !this.with?.g.includes(off)) { off.sent = ''; off.bossGone = true; }
     }
-    if (!dir || dir.off || dir.riding || dir.dirLeave || dir.dirGone || dir.at !== 'dirPorch' || dir.path || dir.legs?.length) return;
-    const e = this.dirEv ||= {t: 0, seen: false, chatted: false, called: false, boarding: false};
-    const talkTo = off && !off.off && off.at === 'dirGuest' ? off : aid && !aid.off && aid.at === 'dirAid' ? aid : null;
-    if (!this.with?.g.includes(dir) && talkTo) dir.to = atan2(talkTo.x - dir.x, talkTo.v - dir.v);
-    if (aid && !aid.off && aid.at === 'dirAid' && !this.with?.g.includes(aid)) aid.to = atan2(dir.x - aid.x, dir.v - aid.v);
-    if (off && !off.off && off.at === 'dirGuest' && !this.with?.g.includes(off)) off.to = atan2(dir.x - off.x, dir.v - off.v);
+    if (!boss || boss.off || boss.riding || boss.bossLeave || boss.bossGone || boss.at !== 'bossPorch' || boss.path || boss.legs?.length) return;
+    const e = this.bossEv ||= {t: 0, seen: false, chatted: false, called: false, boarding: false};
+    const talkTo = off && !off.off && off.at === 'bossGuest' ? off : aid && !aid.off && aid.at === 'bossAid' ? aid : null;
+    if (!this.with?.g.includes(boss) && talkTo) boss.to = atan2(talkTo.x - boss.x, talkTo.v - boss.v);
+    if (aid && !aid.off && aid.at === 'bossAid' && !this.with?.g.includes(aid)) aid.to = atan2(boss.x - aid.x, boss.v - aid.v);
+    if (off && !off.off && off.at === 'bossGuest' && !this.with?.g.includes(off)) off.to = atan2(boss.x - off.x, boss.v - off.v);
     const quiet = document.body.classList.contains('title') || document.body.classList.contains('touring') || Desk.on;
-    if (!e.seen && !quiet && w.f === 0 && hypot(dir.x - w.x, dir.v - w.v) < 16) e.seen = true;
+    if (!e.seen && !quiet && w.f === 0 && hypot(boss.x - w.x, boss.v - w.v) < 16) e.seen = true;
     if (!e.seen) return;
     e.t += dt;
     if (e.t >= 0.4 && !e.called) {
       e.called = true;
-      Rides.callDirectorCar();
+      Rides.callBossCar();
     }
     if (e.t >= 1.0 && !e.chatted && !quiet && !this.with && !this.now && !this.lines.length) {
       e.chatted = true;
-      if (w.f === 0 && hypot(dir.x - w.x, dir.v - w.v) < 18) {
-        const hasOff = off && !off.off && off.at === 'dirGuest';
+      if (w.f === 0 && hypot(boss.x - w.x, boss.v - w.v) < 18) {
+        const hasOff = off && !off.off && off.at === 'bossGuest';
         const chats = [
           hasOff
-            ? [['Boss', 'I’m late for the Secretariat meeting — send the minutes tonight.'], .25, ['Assistant', 'Yes, sir. Your car is pulling up now.']]
-            : [['Boss', 'I’m already late — send the minutes tonight.'], .25, ['Assistant', 'Yes, sir. Your car is pulling up now.']],
-          [['Boss', 'Wrap up by six, please. I have to run.'], .25, ['Assistant', 'Right away, sir. The car’s here.']],
-          [['Boss', 'Tell everyone not to stay late. I’m rushing out.'], .25, ['Assistant', 'I’ll message the group, sir.']],
+            ? [['Boss', 'I’m late for the Secretariat meeting. Send me the minutes by night.'], .25, ['Assistant', 'Yes, sir. Car is coming, sir.']]
+            : [['Boss', 'I’m already late. Send me the minutes by night.'], .25, ['Assistant', 'Yes, sir. Car is coming, sir.']],
+          [['Boss', 'Finish by six, everybody. I’m leaving.'], .25, ['Assistant', 'Yes, sir. Car has come, sir.']],
+          [['Boss', 'Tell everybody not to sit late. I’m going.'], .25, ['Assistant', 'I’ll put it in the group, sir.']],
         ];
         this.say(...chats[floor(random() * chats.length)]);
       }
     }
-    const hasCompany = (aid && !aid.off && aid.at === 'dirAid' && !aid.path) || (off && !off.off && off.at === 'dirGuest' && !off.path);
-    if (Rides.dirCarReady && (e.t >= 4.5 || !hasCompany && e.t >= 1.8) && !e.boarding && !this.with?.g.includes(dir)) {
+    const hasCompany = (aid && !aid.off && aid.at === 'bossAid' && !aid.path) || (off && !off.off && off.at === 'bossGuest' && !off.path);
+    if (Rides.bossCarReady && (e.t >= 4.5 || !hasCompany && e.t >= 1.8) && !e.boarding && !this.with?.g.includes(boss)) {
       e.boarding = true;
-      if (!quiet && !this.now && !this.lines.length && w.f === 0 && hypot(dir.x - w.x, dir.v - w.v) < 18) {
-        this.say(['Boss', 'Car’s here. Good evening, everyone.']);
+      if (!quiet && !this.now && !this.lines.length && w.f === 0 && hypot(boss.x - w.x, boss.v - w.v) < 18) {
+        this.say(['Boss', 'Car has come. Okay, good evening, everybody.']);
       }
       setTimeout(() => {
-        if (aid && !aid.off && aid.at === 'dirAid') { aid.sent = ''; aid.dirGone = true; }
-        if (off && !off.off && off.at === 'dirGuest') { off.sent = ''; off.dirGone = true; }
+        if (aid && !aid.off && aid.at === 'bossAid') { aid.sent = ''; aid.bossGone = true; }
+        if (off && !off.off && off.at === 'bossGuest') { off.sent = ''; off.bossGone = true; }
       }, 2000);
-      const door = Rides.directorDoor();
-      dir.dirLeave = true; dir.at = 'dirBoard'; dir.was = ''; dir.pace = 1.48;
-      dir.legs = [[door.x, door.v, 0]];
-      dir.end = {...door, off: false, k: '', rideDir: true};
+      const door = Rides.bossDoor();
+      boss.bossLeave = true; boss.at = 'bossBoard'; boss.was = ''; boss.pace = 1.48;
+      boss.legs = [[door.x, door.v, 0]];
+      boss.end = {...door, off: false, k: '', rideBoss: true};
     }
   },
   /** Passing evening goodnight greetings as people head out between 5:45 PM and 7:00 PM. */
@@ -2189,7 +2197,7 @@ const Folk = {
     if (this.with || this.now || this.lines.length || Desk.on || (typeof Carrom !== 'undefined' && Carrom.play) || (typeof Badminton !== 'undefined' && Badminton.play) || (typeof Volleyball !== 'undefined' && Volleyball.play) || document.body.classList.contains('title') || document.body.classList.contains('touring')) return;
     const pool = [...this.all, ...(typeof Badminton !== 'undefined' ? Badminton.shownCast(Badminton.cast, false) : [])];
     for (const p of pool) {
-      if (p.off || ['Director', 'Sage', 'Woman', 'Sweeper'].includes(p.id) || abs((p.y || 0) - w.y) > 1.2) continue;
+      if (p.off || ['Boss', 'Sage', 'Woman', 'Sweeper'].includes(p.id) || abs((p.y || 0) - w.y) > 1.2) continue;
       if (hypot(p.x - w.x, p.v - w.v) < 4.2 && this.canSee(p, w, 0)) {
         this.unseen.passedAsked = true;
         this.know.add('ghost');
@@ -2212,7 +2220,7 @@ const Folk = {
       ]),
       ...this.extras.filter((p, i) => p.on && p.f === w.f && this.isCrowdDrawn('extra', i, p)),
       ...this.classes.filter(k => k.f === w.f && k.t && k.on && this.isCrowdDrawn('teacher', 0, k.t)).map(k => k.t),
-    ]; if (!busy) for (const p of folk) if (p.id === 'Woman') { const q = !p.off && Fortune.offer(p); if (q && this.free(w, p)) try_(p.x, p.v, p.y, 2.6, q); } else if (!p.off && !(p.path && p.runs) && this.free(w, p)) try_(p.x, p.v, p.y, 2.5, {p: [p.x, p.y + (p.sit ? 1.05 : 1.35), p.v], text: 'Talk', do: () => this.open(p, w)}); if (!busy && this.unseenOn(w)) { const [ux, uv] = this.unseen.spot, uy = Own.place.ground(ux, uv, .2); try_(ux, uv, uy, 2.2, {p: [ux, uy + 1.25, uv], text: 'Talk', do: () => this.openUnseen(w)}); } if (!busy && !w.f && !Sky.powerOff()) for (const b of this.bio) if (!b.q.length) try_(b.x, b.v, w.y, 1.6, {p: [b.x, w.y + 1.25, b.v], text: Bio.label(b), do: () => Bio.press(b, w)}); if (!busy && !w.f && this.dogsOn()) for (const d of this.dogs) try_(d.x, d.v, d.y, 2.0, {p: [d.x, d.y + .65, d.v], text: 'Pet dog', do: () => this.petDog(d)}); this.offerBossDoor(w, try_); Lore.offers(w, try_); if (typeof Coffee !== 'undefined') Coffee.offers(w, try_); if (typeof Wash !== 'undefined') { Wash.offerStall?.(w, try_); Wash.offerPee?.(w, try_); } Ponit.offers(w, try_); if (typeof Badminton !== 'undefined') Badminton.offers(w, try_); if (typeof Volleyball !== 'undefined') Volleyball.offers(w, try_); if (typeof Carrom !== 'undefined') Carrom.offers(w, try_); Hostel.offers(w, try_); Home.offers(w, try_); if (best && busy) { const f = best.do; best = {...best, do: () => { this.close(); f(); }}; } return best;
+    ]; if (!busy) for (const p of folk) if (p.id === 'Woman') { const q = !p.off && Fortune.offer(p); if (q && this.free(w, p)) try_(p.x, p.v, p.y, 2.6, q); } else if (!p.off && !(p.path && p.runs) && this.free(w, p)) try_(p.x, p.v, p.y, 2.5, {p: [p.x, p.y + (p.sit ? 1.05 : 1.35), p.v], text: 'Talk', do: () => this.open(p, w)}); if (!busy && this.unseenOn(w)) { const [ux, uv] = this.unseen.spot, uy = Own.place.ground(ux, uv, .2); try_(ux, uv, uy, 2.2, {p: [ux, uy + 1.25, uv], text: 'Talk', do: () => this.openUnseen(w)}); } if (!busy && !w.f && !Sky.powerOff()) for (const b of this.bio) if (!b.q.length) try_(b.x, b.v, w.y, 1.6, {p: [b.x, w.y + 1.25, b.v], text: Bio.label(b), do: () => Bio.press(b, w)}); if (!busy && !w.f && this.dogsOn()) for (const d of this.dogs) try_(d.x, d.v, d.y, 2.0, {p: [d.x, d.y + .65, d.v], text: 'Pet dog', do: () => this.petDog(d)}); this.offerBossDoor(w, try_); Lore.offers(w, try_); if (typeof Coffee !== 'undefined') Coffee.offers(w, try_); if (typeof Wash !== 'undefined') { Wash.offerStall?.(w, try_); Wash.offerPee?.(w, try_); } Pintu.offers(w, try_); if (typeof Badminton !== 'undefined') Badminton.offers(w, try_); if (typeof Volleyball !== 'undefined') Volleyball.offers(w, try_); if (typeof Carrom !== 'undefined') Carrom.offers(w, try_); Hostel.offers(w, try_); Home.offers(w, try_); if (best && busy) { const f = best.do; best = {...best, do: () => { this.close(); f(); }}; } return best;
   },
   /** True if a wall, pillar, closed door, or cubicle divider (height > 1.17 m) lies between the player and (x, v). Desks (0.76 m) and counters (1.07 m) do not block. */
   blocked(w, x, v, y) {
@@ -2234,7 +2242,7 @@ const Folk = {
   /** No wall or cubicle divider between them; a desk doesn't count. */
   free(w, p) { const d = hypot(p.x - w.x, p.v - w.v); return d <= 2.6 && !this.blocked(w, p.x, p.v, p.y); },
   draw(r) {
-    if (!this.here || !this.ready || !this.w) return; const w = this.w, m = Sky.shown(), t = this.t, eye = w, crowdMode = typeof Gfx !== 'undefined' ? Gfx.crowd : 'normal', npcFar = typeof Gfx !== 'undefined' ? Gfx.distCfg().npc : 95, lens = !!Haunt.lens, see = (p, far) => { const dx = p.x - eye.x, dv = p.v - eye.v, d = hypot(dx, dv); return d < far && (d < 3 || dx * sin(eye.h) + dv * cos(eye.h) > d * .15); }, fig = (p, how) => Photos.figure(r, p.x, p.y, p.v, p.look, how); Ponit.draw(r, w); r.rise = 0; const talks = p => this.now?.who && (this.now.who === p.id || this.now.who === p.name && (!this.with || this.with.g.includes(p))) ? .5 + .5 * sin(t * 13 + sin(t * 7)) : 0;
+    if (!this.here || !this.ready || !this.w) return; const w = this.w, m = Sky.shown(), t = this.t, eye = w, crowdMode = typeof Gfx !== 'undefined' ? Gfx.crowd : 'normal', npcFar = typeof Gfx !== 'undefined' ? Gfx.distCfg().npc : 95, lens = !!Haunt.lens, see = (p, far) => { const dx = p.x - eye.x, dv = p.v - eye.v, d = hypot(dx, dv); return d < far && (d < 3 || dx * sin(eye.h) + dv * cos(eye.h) > d * .15); }, fig = (p, how) => Photos.figure(r, p.x, p.y, p.v, p.look, how); Pintu.draw(r, w); r.rise = 0; const talks = p => this.now?.who && (this.now.who === p.id || this.now.who === p.name && (!this.with || this.with.g.includes(p))) ? .5 + .5 * sin(t * 13 + sin(t * 7)) : 0;
     for (const p of this.all) if (!p.off && see(p, min(w.f || p.f ? 34 : 95, npcFar))) {
       const talking = this.with?.g.includes(p), to = talking ? ang(atan2(w.x - p.x, w.v - p.v) - p.h) : 0, torso = p.sit ? (p.eye || 0) : 0;
       const isHradhe = p.id === 'Hradhe', hradheSway = isHradhe && !Haunt.calm && (talking || p.at === 'sofa2') ? sin(t * 2.15) * .15 : 0;
@@ -2287,7 +2295,7 @@ const Folk = {
           ? [[-.22 * pw - bpTap * .28, .92, .22], [-.25 * pw, 1.13, .08]]
           : [[.14 * pw, 1.14 - .09 * bpSk, .28 + .08 * bpSk], [.24 * pw, 1.10 - .03 * bpSk, .10]]
         : scanArms;
-      fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : bpLean, shut: p.id === 'Hostel guard' && p.sit, ...(isHradhe && (talking || p.at === 'sofa2' || sin(t * .55 + 1.1) > .1) ? {squint: true} : null), dark: isBP, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(bpArms ? {arms: bpArms} : null), sit: isSage ? 'floor' : p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.stain > .05 ? {stain: p.stain, stainCol: p.stainCol} : null), ...(p.id === 'Pintu' && !isBP ? Ponit.how(p, t) : null), ...(typeof Volleyball !== 'undefined' && Volleyball.isBusyWith(p) ? Volleyball.how(p, t) : (typeof Badminton !== 'undefined' && ((Badminton.isBusyWith(p) || Badminton.isCourtActive?.(p)) && !(p.id === 'Pintu' && isBP)) ? Badminton.how(p, t) : null)), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
+      fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : bpLean, shut: p.id === 'Hostel guard' && p.sit, ...(isHradhe && (talking || p.at === 'sofa2' || sin(t * .55 + 1.1) > .1) ? {squint: true} : null), dark: isBP, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(bpArms ? {arms: bpArms} : null), sit: isSage ? 'floor' : p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.stain > .05 ? {stain: p.stain, stainCol: p.stainCol} : null), ...(p.id === 'Pintu' && !isBP ? Pintu.how(p, t) : null), ...(typeof Volleyball !== 'undefined' && Volleyball.isBusyWith(p) ? Volleyball.how(p, t) : (typeof Badminton !== 'undefined' && ((Badminton.isBusyWith(p) || Badminton.isCourtActive?.(p)) && !(p.id === 'Pintu' && isBP)) ? Badminton.how(p, t) : null)), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
       if (isSage) {
         r.cube(p.x, p.y, p.v + .08, .96, .016, 1.05, p.h, [.46, .35, .20]);
         r.cube(p.x, p.y + .004, p.v + .08, .82, .014, .90, p.h, [.58, .44, .25]);

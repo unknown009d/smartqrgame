@@ -1,6 +1,6 @@
 # Developer simulator: plan
 
-Written 2026-12-31. **Status: all five rounds (steps 1 to 16) are built and tested, 2026-12-31 (rounds 2 to 5 not yet on a real phone).** Built in round 5: `net.js` (`Net.online`, `Net.set`, `Net.page`, the class `Dino`). Built in round 4: `dev-mail.js` (the mailer `Dev.boot/halt/tail/dockMail`, Pintu's chat `Dev.CHAT/chatMail`, `Dev.post` = how far it is, the player's pull requests `Dev.prs/pulls/spare/ask/side/cut`) and `dev-show.js` (`Talk.site`, `Talk.secret`, `Dev.site`, `Dev.wheel`, called at the end of `Folk.ask()`). The texts of steps 14 and 16 are there, not in `talk.js` and `ponit.js`. Built in round 3, all in `dev-story.js`: `Dev.tick(dt, w)` (every frame, from `main.js`), `Dev.pushed/builds/result/install/wear`, `Dev.tell(key, text, seconds)` for what Pintu writes, `Dev.quiet()`, `Dev.knock/settle/talk/merge/shut` for the pull request, `Dev.home` for "Take me home", `Dev.mend` at the next visit. What differs from the text below: Pintu's own pushes are builds too; #40 is there from the start; a missing file of 1.5 makes a build red; 303's last comment waits until the cost is at least 1; a way that costs nothing is never reverted. Built in round 2: `me-site.js` (`MeSite.draw`, the pages `at_host`, `at_xoudflare`, `at_xdn`), `Dev.host(name)`, `Dev.docker()`, `Dev.boxes/images/dns/target`, `Shell.net()`, `Backend.live()`. Five rounds:
+Written 2026-12-31. **Status: all five rounds (steps 1 to 16) are built and tested, 2026-12-31 (rounds 2 to 5 not yet on a real phone).** Built in round 5: `net.js` (`Net.online`, `Net.set`, `Net.page`, the class `Dino`). Built in round 4: `dev-mail.js` (the mailer `Dev.boot/halt/tail/dockMail`, Pintu's chat `Dev.CHAT/chatMail`, `Dev.post` = how far it is, the player's pull requests `Dev.prs/pulls/spare/ask/side/cut`) and `dev-show.js` (`Talk.site`, `Talk.secret`, `Dev.site`, `Dev.wheel`, called at the end of `Folk.ask()`). The texts of steps 14 and 16 are there, not in `talk.js` and `pintu-talk.js`. Built in round 3, all in `dev-story.js`: `Dev.tick(dt, w)` (every frame, from `main.js`), `Dev.pushed/builds/result/install/wear`, `Dev.tell(key, text, seconds)` for what Pintu writes, `Dev.quiet()`, `Dev.knock/settle/talk/merge/shut` for the pull request, `Dev.home` for "Take me home", `Dev.mend` at the next visit. What differs from the text below: Pintu's own pushes are builds too; #40 is there from the start; a missing file of 1.5 makes a build red; 303's last comment waits until the cost is at least 1; a way that costs nothing is never reverted. Built in round 2: `me-site.js` (`MeSite.draw`, the pages `at_host`, `at_xoudflare`, `at_xdn`), `Dev.host(name)`, `Dev.docker()`, `Dev.boxes/images/dns/target`, `Shell.net()`, `Backend.live()`. Five rounds:
 
 | Round | Steps | What one can do afterwards |
 |---|---|---|
@@ -26,7 +26,7 @@ Read [`HANDOVER.md`](HANDOVER.md) sections 2 and 3. Then keep to these.
 - test on ports 8123, 8124 or 8444. Use your own: `python serve.py --port 8141 --levels <a temporary folder>`, open `http://localhost:8141/?campus=original&time=10:30`, stop it afterwards.
 - change `Backend.STEPS`, `Backend.at`, `ver`, `free`, `started`, `stopped`. That scene (Pintu's route bug) must run exactly as before. After every step from 4 on, play it once: open the terminal, `docker ps`, then follow Pintu in Xhatsapp to the end.
 - write a real name, a real face or anything from the owner's own portfolio. The heading of the site is `Your name`, on purpose.
-- mention `punit.click` anywhere: no search result, no `ping` or `nslookup` answer (it is an unknown host there), no link, chat, completion or help text. **One exception, wanted by the owner:** the mail address in `backend/settings.py` (step 15), for whoever reads the code. Nobody points to it. The site opens only when typed into the address bar. Its style stays untouched.
+- mention `pintu.click` anywhere: no search result, no `ping` or `nslookup` answer (it is an unknown host there), no link, chat, completion or help text. **One exception, wanted by the owner:** the mail address in `backend/settings.py` (step 15), for whoever reads the code. Nobody points to it. The site opens only when typed into the address bar. Its style stays untouched.
 
 **Traps**
 | Trap | Do this |
@@ -126,7 +126,8 @@ Works: `status add restore rm commit reset log show diff blame reflog branch swi
 | `rm -rf /`, `del C:\` and the like | `Access is denied.` |
 | `cls`, `clear`, `exit`, `date`, `whoami`, `tasklist`, `ipconfig`, `help`, `astar`, `cricket` | as today |
 | `pwd` | `C:\Users\you\smartqrnav` |
-| `code f`, `notepad f`, `start f` | opens it in Droid Studio (`start x.html`: the browser, `localhost:5500/x.html`) |
+| `code f`, `notepad f`, `start f` | opens it in Xes Code (`start x.html`: the browser, `localhost:5500/x.html`) |
+| `vim f`, `vi f`, `nano f` | plain vim and nano inside the Terminal (`vim.js`); opening nano makes the player swear in a subtitle |
 | `ping`, `nslookup`, `curl`, `tracert` | step 6 |
 | `adb devices`, `adb install f.apk` | step 10 |
 | `vim`, `nano`, `python`, `node`, `npm`, `java`, `gradle` | `vim: not installed on this computer.` |
@@ -285,7 +286,7 @@ To git.xielitagt.in/pintu/smartqrnav
 ### Step 5: the editor and Gitea read the repository
 **Files:** `desktop.js` (`studio`), `web.js` (`at_gitea`), `pc.js` (`syncPintuGitCommit`), `backend.js` (`startStory`, `done`), `pc.css`.
 
-**Droid Studio.** Left: the files of both repositories in `work`, grouped below `smartqrnav` and `portfolio`; a changed file has an `M` behind it, a new one a `U`, one with a conflict a `!`. A click on the code turns the `pre` into a `textarea` with the same text at the same place; `Ctrl+S` or leaving it writes `git.work[path]` (exactly one line break at the end) and shows the coloured text again. `Tab` puts in four spaces. Stop key events from reaching the game while typing (`e.stopPropagation()`). The emulator on the right stays. `SosDetector.kt` is still the file that opens first.
+**Xes Code** (`xes.js`; Droid Studio until 2026-12-31). It starts with its logo in the middle and the two projects below. One project is shown at a time, never both in one list: a tab for each open one, the house leads back, closing the last tab brings the first page again. A changed file has an `M` behind it, a new one a `U`, one with a conflict a `!`. A click on the code turns the `pre` into a `textarea` with the same text at the same place; `Ctrl+S` or leaving it writes `git.work[path]` (exactly one line break at the end) and shows the coloured text again. While typing, `Hints` completes tags, attributes, files, classes, CSS and words (`Tab` or `Enter` takes one, `Ctrl+Space` asks); it leaves `animation-timeline` out on purpose, that is for XDN. `Run` opens the emulator in its own window, only for `smartqrnav`; it hides while `portfolio` is in front. `SosDetector.kt` is still the file that opens first.
 **Conflicts:** colour the lines between `<<<<<<<` and `=======` green and up to `>>>>>>>` blue, nothing else. No "Accept" buttons: one edits.
 
 **Gitea.** Keep every class and the whole look. Only where the data comes from changes; helper `Dev.gitea(repo)`:
@@ -342,7 +343,7 @@ One reply per second, with `Backend.slow`. An address typed as numbers has no `[
 - `curl <name>`: a known one `<!doctype html><title>Xoogle</title>` with its name, `curl git.xielitagt.in/api/health` `{"status":"ok"}`, unknown `curl: (6) Could not resolve host: foo.bar`.
 - `tracert <name>`: `10.0.0.1  xielit-router`, `10.3.0.3  second-floor`, then the address. Three lines, no comment.
 
-**Check:** all of the above, and `ping punit.click` answers like any unknown host.
+**Check:** all of the above, and `ping pintu.click` answers like any unknown host.
 
 ### Step 7: containers and the domain
 **Files:** `backend.js` (`docker`, new branches **before** `ps`), `dev.js`, `me-site.js` (`Browser.prototype.at_xoudflare`, `at_host`), `web.js` (`search`, `show`).
@@ -442,7 +443,7 @@ From `style.css` only these are read: `--paper`, `--ink`, `--one`, `--two`, `--t
 
 Commits, all by you: `51ab20c7e4` ago(130000) `first page`; `6cd1f08a92` ago(90000) `MeetKarlo, finally`; `8e07b3d415` ago(60000) `ChaiMate: two mockups`; `a2f96c10de` ago(59000) `ChaiMate: move button`; `b7710e5c3a` ago(58900) `ChaiMate: move button back`; `c35d8a94f1` ago(30000) `BachaKucha: two mockups`; `d90e2b6718` ago(9000) `coming soon. it is coming`. Branch `about`: `e61c4f8b07` ago(4000), `about page, does not move`, from `d90e2b6718`.
 
-**That they are building it, shown by day:** when the computer is opened for the first time, the browser is already open behind Droid Studio, at `localhost:5500`. Nobody says anything about it.
+**That they are building it, shown by day:** when the computer is opened for the first time, the browser is already open behind Xes Code, at `localhost:5500`. Nobody says anything about it.
 
 **Check:** change the heading in the editor, reload `localhost:5500`: it's there; `me.in` still has the old one until built and run again. Put `<script>alert(1)</script>` and `<img onerror=alert(1)>` into the page: nothing happens.
 
@@ -633,7 +634,7 @@ import os
 DEBUG = True
 MAIL_HOST = "smtp.xmail.com"
 MAIL_PORT = 587
-MAIL_USER = "contact@punit.click"
+MAIL_USER = "contact@pintu.click"
 MAIL_PASS = "chai bhat momo roti"  # auto generated only
 ```
 This file and its history are the **only** place in the game that shows that address. It's meant to be found by whoever reads the code: nothing points to it. In logs the address is `c*****t@p***t.click`.
@@ -681,7 +682,7 @@ From `done. old one deleted` on, only the new password is right (`mail.pass` in 
 C:\Users\you\smartqrnav> git switch -c no-password-in-code
 Switched to a new branch 'no-password-in-code'
 ```
-In `settings.py`: `MAIL_USER = os.environ["MAIL_USER"]`, `MAIL_PASS = os.environ["MAIL_PASS"]` (`os.getenv("...")` and `os.environ.get("...")` count too). In `.env`: `MAIL_USER=contact@punit.click`, `MAIL_PASS=luci chop dosa puri`, with or without quotes.
+In `settings.py`: `MAIL_USER = os.environ["MAIL_USER"]`, `MAIL_PASS = os.environ["MAIL_PASS"]` (`os.getenv("...")` and `os.environ.get("...")` count too). In `.env`: `MAIL_USER=contact@pintu.click`, `MAIL_PASS=luci chop dosa puri`, with or without quotes.
 ```
 C:\Users\you\smartqrnav> git status -s
  M backend/settings.py
@@ -748,7 +749,7 @@ The number of values is counted. `from environment` or `from settings.py`, as it
 **Check:** the whole way once through a pull request and once straight to `main`; `git log`, `git status` and Gitea never show `.env`; restart **before** changing `.env`: 535; by id, by name, all together. Then Pintu's route scene from the start: unchanged.
 
 ### Step 16: Pintu isn't convinced
-**Files:** `ponit.js` (`Talk.Pintu.secret`, texts), `folk.js` (`ask()`, one line), `more.js` (one chat).
+**Files:** `pintu-talk.js` (`Talk.Pintu.secret`, texts), `folk.js` (`ask()`, one line), `more.js` (one chat).
 
 After step 15 is done, Pintu has `About that password.` on the wheel, until it was talked through once. Answers after `→` come on the wheel; every branch can be reached, one after the other.
 ```
@@ -761,7 +762,7 @@ Pintu   But the code is hidden only, na? Make it private, then no one can see.
         Pintu   No, right? Then why to?
         → Somebody could write mails as you.
             Pintu   To whom? Even I don't read my mails.
-        → To the Director. At three in the night. From you.
+        → To the Boss. At three in the night. From you.
             Pintu   (.8) Saying what?
             Me      That you'd like to work on Sundays.
             Pintu   Bro. Delete everything.
@@ -790,7 +791,7 @@ Nobody ever says the address or the site aloud. Subtitles only, like everything 
 |---|---|
 | About page | The owner, 2026-12-31: can be finished, with the XDN docs |
 | Portfolio | The owner: `me.in`, plain HTML/CSS/JS, one finished project, two stuck at two mockups, a to-do list, in the game's art style. Nothing personal in it |
-| `punit.click` | The owner: stays as it is, hidden. Its only trace is the mail address in `settings.py` |
+| `pintu.click` | The owner: stays as it is, hidden. Its only trace is the mail address in `settings.py` |
 | When the site is online | The owner: no achievement; people can be shown it and react, somebody says it's better than the rainbow one, nobody says whose that is |
 | The mail password | The owner: Pintu's app password stands in the code; the player may fix it, Pintu sends the new one over Xhatsapp, then `.env`, push, restart with real-looking logs, then the banter |
 | Who `303` is | Sujit, never said. Proposed twice, no objection so far |
@@ -798,7 +799,7 @@ Nobody ever says the address or the site aloud. Subtitles only, like everything 
 
 Left out on purpose: interactive rebase, submodules, SSH keys, an editor inside the terminal, running code, a second player.
 
-Possible later, only if the owner wants it: the day after the ways are on the phone, the Director's assistant in passing: `New version? Nice. Sir has read it.` (It answers `from_sujit.txt`: "They read the app.")
+Possible later, only if the owner wants it: the day after the ways are on the phone, the Boss's assistant in passing: `New version? Nice. Sir has read it.` (It answers `from_sujit.txt`: "They read the app.")
 
 ## 5. When all is done
 Play once as somebody who knows Git and once as somebody who doesn't. Pintu's scenes, Last Day, the visit afterwards, the blind walk, a tour and `make_public.py` must work as before. Then add the new files to the table in section 5 of `HANDOVER.md`.

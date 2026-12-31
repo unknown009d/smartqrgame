@@ -10,9 +10,9 @@
 - **Floor numbering in `campus.js`:**
   - `f === 0`: Ground floor (`+0.45 m` raised slab indoors) — **Sports Room** (not Pantry), dirty washrooms, `Xavlon` handwash Easter egg in Gents.
   - `f === 1`: First floor (`Own.ys[1]`) — regular **Pantry** (unchanged stove/fridge), dirty washrooms.
-  - `f === 2`: Top / Boss floor (Director's floor, called "third floor" in everyday count, `Own.ys[2]`) — **Posh Executive Pantry** + **spotless executive washrooms**.
+  - `f === 2`: Top / Boss floor (Boss's floor, called "third floor" in everyday count, `Own.ys[2]`) — **Posh Executive Pantry** + **spotless executive washrooms**.
 - **Style & compliance (`HANDOVER.md`):**
-  - Institute name: **XIELIT**. Role: **Director / Boss**.
+  - Institute name: **XIELIT**. Role: **Boss / Boss**.
   - **No real-world brand names:** Use **`Xavlon`** (white rounded bottle, orange pump, cyan/orange cross label inspired by the uploaded handwash reference) and generic **`"tea time"`** red-and-black paper cup (inspired by the uploaded paper cup reference).
   - **Art style:** Low-poly cel-shaded ink-and-paint aesthetic matching existing `models.js` / `bag.js` / `render.js`. No realistic blood/grime photos — keep grime stylized, flat-shaded, and clean in silhouette.
   - **Audio:** WebAudio foley only (no synthetic speech). Always obey `Q` silent mode (`Voice.on && !App.quietly`).
@@ -103,7 +103,7 @@ When clicking `"Use espresso machine"` (`Coffee.begin(station)`), the camera smo
    - If using `mug` or `takeaway`, optionally tap the rotary **steam control** knob → high-pitched microfoam hiss + small milk pitcher swirls into a pale crema top inside the cup.
 6. **Pick Up & Walk Away:**
    - Cup transitions seamlessly into `Bag` (`coffee`, storing `{cupType, fill: 1, hot: true, frothed}`), held in full 3D perspective in the right hand!
-   - **Tuli errand bonus:** Bringing Tuli a hand-crafted `espresso`/`mug`/`takeaway` from the boss floor unlocks a funny bonus subtitle line (`"Wait… is that from the Director's floor? How did you get that?!"`).
+   - **Tuli errand bonus:** Bringing Tuli a hand-crafted `espresso`/`mug`/`takeaway` from the boss floor unlocks a funny bonus subtitle line (`"Wait… is that from the Boss's floor? How did you get that?!"`).
 
 ### 4.5 Spill-on-Fall Physics (`Sprint.fall()` & `main.js`)
 - Track `coffeeFill` (`0..1`) and `coffeeCup` (`'paper' | 'espresso' | 'mug' | 'takeaway'`).

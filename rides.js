@@ -1,26 +1,26 @@
 'use strict';
-// Vehicles that people actually take: the Director's dark blue-slate small hatchback, and motorbikes/scooters parked across
+// Vehicles that people actually take: the Boss's dark blue-slate small hatchback, and motorbikes/scooters parked across
 // the lawn. When riders arrive in the morning or leave in the evening, the big gate swings open for them and they drive in
 // or out along the campus driveway and main road.
 const Rides = {
-  DIR_COLOR: '#34475a', DIR_AT: [-12.8, -8.8, 92], DIR_SCALE: [.92, .94, .92],
+  BOSS_COLOR: '#34475a', DIR_AT: [-12.8, -8.8, 92], BOSS_SCALE: [.92, .94, .92],
   DIR_PICKUP: [-2.6, -10.8],
   DRIVER: {hair: 'short', skin: '#9c6238', c: '#d8dadf', wear: 'shirt', legs: '#2b323b', tall: .5},
-  GATE: [6.2, -59.1], ready: false, by: new Map(), live: [], car: null, gateOpen: 0, hum: 0, dirCarReady: false,
+  GATE: [6.2, -59.1], ready: false, by: new Map(), live: [], car: null, gateOpen: 0, hum: 0, bossCarReady: false,
 
-  /** Assign parked vehicles to people who commute on wheels, and create the Director's hatchback. */
+  /** Assign parked vehicles to people who commute on wheels, and create the Boss's hatchback. */
   start() {
     if (this.ready || !Own.on || !Own.L) return; this.ready = true;
-    this.by.clear(); this.live = []; this.gateOpen = 0; this.dirCarReady = false;
+    this.by.clear(); this.live = []; this.gateOpen = 0; this.bossCarReady = false;
     const L = Own.L, P = Own.place;
-    // Director's dark blue-slate small hatchback parked by the Admin Block west forecourt
+    // Boss's dark blue-slate small hatchback parked by the Admin Block west forecourt
     this.car = {
-      kind: 'car', id: 'dir-car', m: 'car', c: this.DIR_COLOR, s: this.DIR_SCALE,
+      kind: 'car', id: 'boss-car', m: 'car', c: this.BOSS_COLOR, s: this.BOSS_SCALE,
       park: {x: this.DIR_AT[0], v: this.DIR_AT[1], h: this.DIR_AT[2] * RAD},
       half: [0.92 * 1.62 / 2, 0.92 * 3.7 / 2], shown: false, o: null,
     };
-    const dir = Folk.by.Director;
-    if (dir) { dir.ride = this.car; this.by.set(dir, this.car); }
+    const boss = Folk.by.Boss;
+    if (boss) { boss.ride = this.car; this.by.set(boss, this.car); }
 
     // Existing parked cars/SUVs on the west forecourt/lawn
     const cars = L.objects.filter(o => /^(car|suv)$/.test(o.m) && o.x < -15 && o.v < -5);
@@ -48,7 +48,7 @@ const Rides = {
     const bikes = L.objects.filter(o => /motorbike|scooter/.test(o.m) && o.x > -26 && o.x < -14 && o.v < -45);
     const byId = new Map(bikes.map(o => [o.id, []]));
     for (const q of new Set([...P.cells.values()].flat())) if (byId.has(q.id)) byId.get(q.id).push(q);
-    // Rider preference order: Ponit, Mampi, Rupa, then officers/colleagues who don't already have a car
+    // Rider preference order: Pintu, Mampi, Rupa, then officers/colleagues who don't already have a car
     const riders = [
       'Pintu', 'Mampi', 'Rupa', 'Officer', 'Officer 2', 'Officer 3',
       ...Folk.all.filter(p => p.roam !== undefined && !p.bus).slice(0, 2),
@@ -96,7 +96,8 @@ const Rides = {
   wayOutFrom(x, v, kind, dir = 1) {
     const isCar = kind === 'car' || kind === 'suv';
     let pts;
-    if (isCar && v > -30) {
+    if (isCar && x < -44) pts = [[x, v], [-49.5, -24.5], [-45, -28.5], [-44.2, -36], [-39, -43.8], [-32.2, -48.6], [-22, -50.7], [-6, -51.2], [5.4, -52.8], [6.2, -59.1], [6.2, -68.5]]; // out of the parking by the road round the lawn
+    else if (isCar && v > -30) {
       pts = [
         [x, v],
         ...(x < -16 ? [[x + 5, min(v - 1.5, -10.5)]] : []),
@@ -115,7 +116,7 @@ const Rides = {
     return this.smooth([...pts, ...road]);
   },
   /** Single smooth road path for the Boss's car: from parked forecourt, past the porch, around the island, straight out the gate. */
-  directorRoute() {
+  bossRoute() {
     const line = this.smooth([
       [this.DIR_AT[0], this.DIR_AT[1]],
       [-8.0, -9.6],
@@ -168,30 +169,30 @@ const Rides = {
     return {x: (a[0] + b[0]) / 2, v: (a[1] + b[1]) / 2, h: atan2(b[0] - a[0], b[1] - a[1])};
   },
 
-  /** Chauffeur drives the Director's dark blue-slate hatchback round to the Admin Porch. */
-  callDirectorCar() {
-    const dir = Folk.by.Director;
-    if (!dir || !this.car || this.live.some(l => l.r === this.car)) return false;
-    this.dirCarReady = false; this.car.shown = false;
-    const {line, stopAt} = this.directorRoute();
+  /** Chauffeur drives the Boss's dark blue-slate hatchback round to the Admin Porch. */
+  callBossCar() {
+    const boss = Folk.by.Boss;
+    if (!boss || !this.car || this.live.some(l => l.r === this.car)) return false;
+    this.bossCarReady = false; this.car.shown = false;
+    const {line, stopAt} = this.bossRoute();
     const st = this.pose(line, 0, this.car.half[1]);
-    this.live.push({p: dir, driver: this.DRIVER, passengers: [], r: this.car, mode: 'pickup', line, stopAt, s: 0, go: 0, max: 4.5, t: 0, horn: 0, hum: 0, hold: 0, ...st});
+    this.live.push({p: boss, driver: this.DRIVER, passengers: [], r: this.car, mode: 'pickup', line, stopAt, s: 0, go: 0, max: 4.5, t: 0, horn: 0, hum: 0, hold: 0, ...st});
     return true;
   },
-  /** Porch-side boarding spot beside the waiting Director car. */
-  directorDoor() {
+  /** Porch-side boarding spot beside the waiting Boss car. */
+  bossDoor() {
     const l = this.live.find(q => q.r === this.car);
     if (l) return {x: l.x - cos(l.h) * 1.15, v: l.v + sin(l.h) * 1.15, h: l.h, f: 0, y: 0};
     return {x: -2.0, v: -9.8, h: PI, f: 0, y: 0};
   },
-  /** Director gets into the waiting hatchback and his driver continues smoothly down the road out through the big gate. */
-  boardDirector() {
-    const dir = Folk.by.Director;
+  /** Boss gets into the waiting hatchback and his driver continues smoothly down the road out through the big gate. */
+  boardBoss() {
+    const boss = Folk.by.Boss;
     const l = this.live.find(q => q.r === this.car);
-    if (!l) { if (dir) { dir.dirLeave = false; this.board(dir); } return; }
+    if (!l) { if (boss) { boss.bossLeave = false; this.board(boss); } return; }
     if (!l.passengers.includes(l.p)) l.passengers.push(l.p);
-    l.p.dirLeave = false; l.p.dirGone = true; l.p.at = ''; l.p.off = true; l.p.riding = true; l.p.path = null; l.p.legs = null;
-    this.dirCarReady = false;
+    l.p.bossLeave = false; l.p.bossGone = true; l.p.at = ''; l.p.off = true; l.p.riding = true; l.p.path = null; l.p.legs = null;
+    this.bossCarReady = false;
     l.mode = 'out'; l.hold = 0.6; l.max = 7.4;
     if (l.stopAt === undefined) { l.line = this.wayOutFrom(l.x, l.v, 'car', 1); l.s = 0; l.go = 0; }
   },
@@ -268,8 +269,8 @@ const Rides = {
 
   tick(dt, w) {
     if (!this.ready || !Folk.here) return;
-    const m = Sky.shown(), dir = Folk.by.Director;
-    if (m < 1075 || m > 1090) this.dirCarReady = false;
+    const m = Sky.shown(), boss = Folk.by.Boss;
+    if (m < 1075 || m > 1090) this.bossCarReady = false;
     // If a waiting carpool passenger waits too long, walk out instead
     for (const p of Folk.all) if (p.carpoolReady && (p.waitCar = (p.waitCar || 0) - dt) <= 0) {
       p.carpoolReady = false; p.carpool = null; Folk.send(p, '');
@@ -278,14 +279,14 @@ const Rides = {
     for (const [p, r] of this.by) {
       if (this.live.some(l => l.r === r)) continue;
       if (r === this.car) {
-        const here = dir && !dir.off && !dir.riding;
+        const here = boss && !boss.off && !boss.riding;
         r.shown = !!here;
       } else {
         const want = m >= 555 && m < 1095 && !p.riding;
         if (r.shown !== want) this.setStatic(r, want);
       }
     }
-    // Collide with parked Director's hatchback
+    // Collide with parked Boss's hatchback
     if (this.car?.shown && !this.live.some(l => l.r === this.car)) {
       this.pushOut(w, this.car.park.x, this.car.park.v, this.car.park.h, this.car.half[0], this.car.half[1]);
     }
@@ -343,12 +344,12 @@ const Rides = {
       }
       // Finished driving
       if (l.mode === 'pickup' && l.s >= (l.stopAt ?? l.line.end) - .15) {
-        l.mode = 'wait'; l.go = 0; this.dirCarReady = true;
+        l.mode = 'wait'; l.go = 0; this.bossCarReady = true;
         continue;
       }
       if (l.s >= l.line.end - .15) {
         if (l.mode === 'pickup') {
-          l.mode = 'wait'; l.go = 0; this.dirCarReady = true;
+          l.mode = 'wait'; l.go = 0; this.bossCarReady = true;
           continue;
         }
         this.live.splice(i, 1);
@@ -418,7 +419,7 @@ const Rides = {
     r.rise = 0;
     const lit = Sky.shown() > 1045 || Sky.shown() < 390;
     const gl = r.gl, u = r.lit.u;
-    // Parked Director's hatchback
+    // Parked Boss's hatchback
     if (this.car?.shown && !this.live.some(l => l.r === this.car) && hypot(this.car.park.x - w.x, this.car.park.v - w.v) < 110) {
       this.mesh(r, 'car', this.car.park.x, 0, this.car.park.v, this.car.park.h, this.car.s, this.car.c, false);
     }

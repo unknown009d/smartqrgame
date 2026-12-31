@@ -17,10 +17,10 @@ const Endings = {
     {hair: 'scarf', she: true, skin: '#b8825a', c: '#292128', c2: '#191518', wear: 'kurta', tall: .52},
   ],
   CROWD_LINES: [
-    {name: 'Bystander', text: 'Be happy it’s not you.'},
-    {name: 'Bystander', text: 'Stay back. Don’t make it worse.'},
-    {name: 'Watcher', text: 'You stayed inside… so he walked in.'},
-    {name: 'Watcher', text: 'He came looking for you. Let it finish.'},
+    {name: 'Bystander', text: 'Be happy it is not you.'},
+    {name: 'Bystander', text: 'Stay back. You will make it worse.'},
+    {name: 'Watcher', text: 'You didn’t come out… so he went in.'},
+    {name: 'Watcher', text: 'He went in to search for you. Now let it finish.'},
     {name: 'Figure', text: ''},
   ],
   bannerT1: 0, bannerT2: 0,
@@ -49,13 +49,13 @@ const Endings = {
     document.body.classList.toggle('cinema-lock', !!on && (lock || !this.freeWalk));
   },
   CALL_LINES: [
-    'They have found another one.',
-    'Come downstairs. Quickly. They caught someone.',
-    'By the library—hurry, before sunrise.',
-    'Move, move. It’s starting already.',
-    'Everyone’s already gathered downstairs.',
-    'Go check—do you know who it is?',
-    'You need to come see this.',
+    'They got one more.',
+    'Come down fast. They caught somebody.',
+    'Near the library. Fast, before the sun comes up.',
+    'Come, come. It is starting.',
+    'Everybody is standing there already.',
+    'Go and see once. You know who it is?',
+    'You should come and see this.',
   ],
 
   isPintuTaken() {
@@ -272,7 +272,7 @@ const Endings = {
       keepHide: from === 'hide' && !!Trap.hide,
       cues: new Set(), passers: [],
     };
-    if (from !== 'desk') this.line('', 'Just… five minutes. Stay quiet…');
+    if (from !== 'desk') this.line('', 'Only… five minutes. Quiet…');
   },
 
   /** Stage 2 committed blackout loading curtain: clear haunt, set wake time, pre-spawn actors. */
@@ -486,7 +486,7 @@ const Endings = {
           const d = hypot(a.x - w.x, a.v - w.v);
           if (d < 6.4 && abs(ang(atan2(a.x - w.x, a.v - w.v) - w.h)) < 1.15 && d < bestD + 2.8) {
             bestD = d;
-            best = {p: [a.x, a.y + 1.25, a.v], text: 'Try to push through', do: () => this.beginClimax(w)};
+            best = {p: [a.x, a.y + 1.25, a.v], text: 'Push and go', do: () => this.beginClimax(w)};
           }
           continue;
         }
@@ -748,7 +748,7 @@ const Endings = {
         {id: 'guard', look: this.GUARD, x: gx0, y: gy0, v: gv0, h: atan2(w.x - gx0, w.v - gv0), go: 1, gait: 0, stick: true, show: true},
       ];
       this.s = {
-        stage: 'guard', dirT: 0, fadeT: 0, px: w.x, py: w.y, pv: w.v, gx0, gv0, gx1, gv1, y2,
+        stage: 'guard', bossT: 0, fadeT: 0, px: w.x, py: w.y, pv: w.v, gx0, gv0, gx1, gv1, y2,
         isIndoors, atGate, startOut: w.f === 0 && w.v <= -59.5, outX: w.x, outV: w.v,
         hiddenBlind: null, lockedDoors: null, leadX: 9.78, leadV: .78, cues: new Set(),
       };
@@ -947,7 +947,7 @@ const Endings = {
       const dx = tx - px, dy = ty - (py + 1.54), dv = tv - pv;
       return Renderer.camera(px, py + 1.54, pv, atan2(dx, dv), -atan2(dy, hypot(dx, dv)), 58 * RAD, aspect, 0, 0, .06, 420);
     }
-    const dt_ = s.dirT || 0;
+    const dt_ = s.bossT || 0;
     // One continuous cut-free, shake-free shot: rock-still over right shoulder -> slow single-axis pull-back along +v
     const u = dt_ <= 4.4 ? 0 : (Haunt.calm ? 1 : sm((dt_ - 4.4) / 11.4));
     const k = dt_ <= 4.4 ? 0 : (Haunt.calm ? 1 : sm((dt_ - 4.4) / 5.0));
@@ -979,14 +979,14 @@ const Endings = {
       if (t >= 2.6) this.once('creak', () => Night?.creak?.(Trap.gate.x, Trap.gate.v, 1.1));
       if (t >= 4.1) this.once('shut', () => { Trap.link?.(1.1, w); Night?.thud?.(Trap.gate.x, Trap.gate.v); });
       if (t >= 5.4) this.once('cry', () => this.sound('cry', w));
-      if (t >= 6.8 && t < 10.8) this.once('l1', () => this.line('', 'I didn’t hear that. Let’s just head back home.'));
+      if (t >= 6.8 && t < 10.8) this.once('l1', () => this.line('', 'I didn’t hear anything. I’m going home.'));
       else if (t >= 10.8 && t < 15.0) this.once('l1c', () => this.line('', ''));
       Den.dark(t < 11.4 ? 0 : sm((t - 11.4) / 3.4));
-      if (t >= 15.2 && t < 19.8) this.once('l2', () => this.line('', 'What a crazy night… damn that. Thank god it’s my last day. I’m over working with this app.'));
+      if (t >= 15.2 && t < 19.8) this.once('l2', () => this.line('', 'What a night… Enough. From tomorrow I’m not working on this app.'));
       const d = s.savedPintu ? 3.2 : 0;
-      if (s.savedPintu && t >= 20.0) this.once('pback', () => { this.sound('tap'); this.line('', 'Pintu texted back: ‘Reached home bro, see you tomorrow.’'); });
-      if (t >= 20.2 + d && t < 23.0 + d) this.once('l3', () => { this.sound('key'); this.line('', 'Subject: Resignation — Effective Immediately.'); });
-      if (t >= 23.2 + d && t < 25.4 + d) this.once('l4', () => { this.sound('key'); this.line('', 'Thank you for the opportunity. Today will be my last working day.'); });
+      if (s.savedPintu && t >= 20.0) this.once('pback', () => { this.sound('tap'); this.line('', 'Pintu texted back: ‘reached home bro. see you tomorrow’'); });
+      if (t >= 20.2 + d && t < 23.0 + d) this.once('l3', () => { this.sound('key'); this.line('', 'Subject: Resignation from today'); });
+      if (t >= 23.2 + d && t < 25.4 + d) this.once('l4', () => { this.sound('key'); this.line('', 'Respected sir, thank you for the opportunity. Today is my last working day.'); });
       if (t >= 25.6 + d && t < 27.0 + d) this.once('l5', () => { this.sound('tap'); this.line('', 'Mail sent.'); });
       if (t >= 27.3 + d && t < 28.6 + d) this.once('l6', () => { this.sound('tap'); this.line('', 'Uninstall SmartQrNav?'); });
       if (t >= 28.8 + d && t < 30.1 + d) this.once('l7', () => { this.sound('tap'); this.line('', 'Uninstalling…'); });
@@ -1011,14 +1011,14 @@ const Endings = {
         } else if (guard) {
           guard.go = 0; guard.mouth = (t >= 1.8 && t < 4.4) || (t >= 6.6 && t < 11.8) ? .5 + .5 * sin(t * 13) : 0;
         }
-        const g1 = s.atGate ? 'Hey… what are you still doing out here at four in the morning?' : s.isIndoors ? 'Hey… what are you still doing inside? It’s four in the morning.' : 'Hey… why are you still on campus at four in the morning?';
+        const g1 = s.atGate ? 'Arre… what are you doing out here at four in the morning?' : s.isIndoors ? 'Arre… what are you doing inside? It’s four in the morning.' : 'Arre… why are you still here at four in the morning?';
         if (t >= 1.8) this.once('s1', () => this.line('Guard', g1, 2.7, w));
-        if (t >= 4.6) this.once('s2', () => this.line('', 'The gate was locked—someone was upstairs, the lights went out—'));
-        if (t >= 6.6) this.once('s3', () => this.line('Guard', 'Locked? No, the gate wasn’t locked at all. Nobody’s inside either.', 2.8, w));
-        if (t >= 9.4) this.once('s3b', () => this.line('Guard', 'No worries, you can walk out now. It’s safe… you look kinda worried.', 2.8, w));
+        if (t >= 4.6) this.once('s2', () => this.line('', 'The gate was locked! Somebody was upstairs, the lights went off, and—'));
+        if (t >= 6.6) this.once('s3', () => this.line('Guard', 'Locked? No no, I never locked it today. And nobody is inside.', 2.8, w));
+        if (t >= 9.4) this.once('s3b', () => this.line('Guard', 'It’s okay, you can go now. Go slowly… your face looks so scared.', 2.8, w));
         Den.dark(t < .6 ? 1 - sm(t / .6) : 0);
         if (t >= 12.2) {
-          // Hand control back so player walks freely out the Main Gate (Director's Room doors locked!)
+          // Hand control back so player walks freely out the Main Gate (Boss's Room doors locked!)
           s.stage = 'walkout';
           s.outX = w.x; s.outV = w.v;
           this.lift = undefined;
@@ -1057,7 +1057,7 @@ const Endings = {
         if (ft >= 1.15) {
           // Switch behind solid black (Den.dark === 1) — zero 1-frame snap/flash
           Den.dark(1);
-          s.stage = 'director'; s.dirT = 0;
+          s.stage = 'boss'; s.bossT = 0;
           this.lift = 0;
           Trap.clock = 352;
           Sky.override = Sky.made(8.0, 112, 352);
@@ -1095,8 +1095,8 @@ const Endings = {
         }
         return;
       }
-      // Stage 3: 'director' — locked anger shot over shoulder -> slow single-axis pull-back to last person -> fade to black
-      const dt_ = s.dirT += dt;
+      // Stage 3: 'boss' — locked anger shot over shoulder -> slow single-axis pull-back to last person -> fade to black
+      const dt_ = s.bossT += dt;
       const youA = this.actors.find(a => a.id === 'youBody');
       if (youA) {
         const u = cl(dt_ / 16.4, 0, 1);
@@ -1110,8 +1110,8 @@ const Endings = {
         lead.h = PI + ang(.58 - PI) * k;
         lead.mouth = (dt_ >= 6.6 && dt_ < 10.0) || (dt_ >= 10.8 && dt_ < 14.0) ? .5 + .5 * sin(dt_ * 10) : 0;
       }
-      if (dt_ >= 6.6) this.once('s4', () => this.line('Man in yellow', 'Let him go. The gate never lets them leave for long.', 3.4, w));
-      if (dt_ >= 10.8) this.once('s5', () => this.line('Man in yellow', 'When he returns… the chair will still be warm.', 3.2, w));
+      if (dt_ >= 6.6) this.once('s4', () => this.line('Man in yellow', 'Let him go. Nobody stays away from this gate for long.', 3.4, w));
+      if (dt_ >= 10.8) this.once('s5', () => this.line('Man in yellow', 'He will come back. His chair will be warm.', 3.2, w));
       Den.dark(dt_ < .25 ? 1 : dt_ < 1.65 ? 1 - sm((dt_ - .25) / 1.4) : dt_ > 14.6 ? sm((dt_ - 14.6) / 2.0) : 0);
       if (dt_ >= 16.6) {
         this.settle(); this.record('shift');
@@ -1139,11 +1139,11 @@ const Endings = {
         if (sl.t >= 1.4 && !sl.cues.has('wakeSnd')) {
           sl.cues.add('wakeSnd');
           this.sound('steps', w);
-          this.line('Voice', 'Come downstairs. Quickly. They caught someone.', 2.6, w);
+          this.line('Voice', 'Come down fast. They caught somebody.', 2.6, w);
         }
         if (sl.t >= 2.6 && !sl.cues.has('wakeSnd2')) {
           sl.cues.add('wakeSnd2');
-          this.line('Voice', 'By the library—hurry, before sunrise!', 2.6, w);
+          this.line('Voice', 'Near the library. Fast, before the sun comes up!', 2.6, w);
         }
         if (sl.t >= 3.2) {
           sl.stage = 'open'; sl.t = 0;
@@ -1152,7 +1152,7 @@ const Endings = {
           this.sound('vibe', w);
           if (typeof Desk !== 'undefined') {
             Desk.recordPintuNight?.();
-            Desk.ping?.('Pintu · 03:24 AM', 'guard said light is on. coming inside to check');
+            Desk.ping?.('Pintu · 03:24 AM', 'guard is saying light is on. coming inside to see');
           }
         }
         return;
@@ -1235,9 +1235,9 @@ const Endings = {
           col.gait += dt * 1.15;
         }
       }
-      if (t >= 4.4) this.once('c1', () => this.line(s.colleague.id, 'Hey… wake up. You looked super tensed—did you work the whole night here?', 2.8, w));
-      if (t >= 7.4) this.once('c2', () => this.line('', '…Yeah. Almost done.'));
-      if (t >= 9.0) this.once('c3', () => this.line(s.colleague.id, s.colleague.male ? 'Man, it’s almost ten. Go get some coffee or something.' : 'It’s almost ten already. Go get some coffee or something.', 2.6, w));
+      if (t >= 4.4) this.once('c1', () => this.line(s.colleague.id, 'Hey… wake up. You are looking so tensed. You were working here whole night?', 2.8, w));
+      if (t >= 7.4) this.once('c2', () => this.line('', '…Yes. Almost finished.'));
+      if (t >= 9.0) this.once('c3', () => this.line(s.colleague.id, s.colleague.male ? 'Bro, it’s almost ten. Go and drink some coffee.' : 'It’s almost ten. Go and drink some coffee.', 2.6, w));
       if (t >= 11.6) this.once('c3c', () => this.line('', ''));
       if (t >= 14.2) {
         this.settle(); this.record('calm');
@@ -1299,9 +1299,9 @@ const Endings = {
         const bob = u < .95 && !calm ? .016 * abs(cos(wt * 1.45 * PI / .72)) : 0;
         Den.ride = {y: 1.60 + bob, pitch: .02, roll: u < .95 && !calm ? .32 * sin(wt * 1.45 * PI / .72) : 0, fov: 64};
       }
-      if (wt >= 1.2) this.once('v1', () => { this.sound('vibe'); this.line('', 'Reminder: Charger left inside.'); });
+      if (wt >= 1.2) this.once('v1', () => { this.sound('vibe'); this.line('', 'Reminder: Charger is inside.'); });
       if (wt >= 4.4) this.once('v1c', () => this.line('', ''));
-      if (wt >= 9.0) this.once('v2', () => this.line('', '…Wait. Didn’t I just pass that?'));
+      if (wt >= 9.0) this.once('v2', () => this.line('', '…Wait. I crossed this just now, no?'));
       if (wt >= 12.0) {
         this.record('loop');
         this.toMidnight('02:50 · THE GATE WAS OPEN', true);
@@ -1464,7 +1464,7 @@ const Endings = {
           }
           if (s.pushCd <= 0 && (!s.lineClearAt || t >= s.lineClearAt)) {
             s.pushCd = 4.5;
-            const lines = ['Stay back.', 'Don’t push. Be happy it’s not you.', 'Let it finish.', 'Wait your turn, or leave.'];
+            const lines = ['Stay back.', 'Don’t push. Be happy it is not you.', 'Let it finish.', 'Your turn will also come. Wait, or go.'];
             const txt = lines[(s.pushIdx++) % lines.length];
             this.line('Bystander', txt, 2.8, w);
             s.lineClearAt = this.t + 3.1;
@@ -1496,7 +1496,7 @@ const Endings = {
           }
         }
         if (s.lineClearAt && t >= s.lineClearAt) { s.lineClearAt = 0; this.line('', ''); }
-        if (gt >= .3) this.once('pg1', () => { this.line('', 'Pintu! Let him go—!'); s.lineClearAt = this.t + 3.0; });
+        if (gt >= .3) this.once('pg1', () => { this.line('', 'Pintu! Leave him! Leave him!'); s.lineClearAt = this.t + 3.0; });
         if ((s.asked.size >= 2 && gt > 11) || gt > 22) this.beginClimax(w);
         return;
       }
@@ -1513,9 +1513,9 @@ const Endings = {
           Night?.maaao?.(5.4, spots, 1.35, 4);
         });
         s.fireBoost = ct >= 1.2 && ct < 6.6 ? sm((ct - 1.2) / 4.2) : 0;
-        if (ct >= .3) this.once('pm1', () => this.line('Pintu', 'Wait—you’re here? Bro, tell them I’m not even supposed to be here—', 2.9, w));
-        if (ct >= 3.4) this.once('pm2', () => this.line('Pintu', 'Bro, please! Don’t just stand there—!', 2.0, w));
-        if (ct >= 5.5) this.once('pm3', () => this.line('Pintu', 'Why aren’t you doing anything—', 1.3, w));
+        if (ct >= .3) this.once('pm1', () => this.line('Pintu', 'Bro? You are here? Bro, tell them na, I only came to see the light!', 2.9, w));
+        if (ct >= 3.4) this.once('pm2', () => this.line('Pintu', 'Bro, please! Don’t stand there, do something!', 2.0, w));
+        if (ct >= 5.5) this.once('pm3', () => this.line('Pintu', 'Why are you only looking—', 1.3, w));
         if (pintu) {
           if (ct < 6.6) {
             pintu.mouth = .55 + .45 * sin(ct * 15);
@@ -1574,7 +1574,7 @@ const Endings = {
         if (lead) lead.mouth = tt >= 1.1 && tt < 4.0 ? .5 + .5 * sin(tt * 11) : 0;
         if (!s.trayPrompted) {
           Den.dark(tt < 1.2 ? 1 - sm(tt / 1.2) : 0);
-          if (tt >= 1.1) this.once('pt1', () => this.line('Man in yellow', 'Your phone. And the cane. On the tray.', 3.2, w));
+          if (tt >= 1.1) this.once('pt1', () => this.line('Man in yellow', 'Keep your phone on the tray. The cane also.', 3.2, w));
           if (tt >= 4.2) {
             s.trayPrompted = true;
             this.freeWalk = true; Haunt.frozen = 0; this.camFn = null;
@@ -1622,10 +1622,10 @@ const Endings = {
           pintu.mouth = ((ht >= 3.6 && ht < 6.4) || (ht >= 6.8 && ht < 9.9) || (ht >= 10.2 && ht < 12.7) || (ht >= 13.0 && ht < 15.6)) ? .45 + .45 * sin(ht * 10) : 0;
           if (ht >= 13.0) pintu.nod = mix(.16, .26, sm((ht - 13.0) / 1.6));
         }
-        if (ht >= 3.6) this.once('pa1', () => this.line('Pintu', '…Still here? I can hear you breathing.', 2.8, w));
-        if (ht >= 6.8) this.once('pa2', () => this.line('Pintu', 'I saw the light from outside. Thought you fell asleep at your desk again.', 3.1, w));
-        if (ht >= 10.2) this.once('pa3', () => this.line('Pintu', 'Didn’t even bring my charger… just walked right in.', 2.6, w));
-        if (ht >= 13.0) this.once('pa4', () => this.line('Pintu', 'Leave, bro. I don’t want you watching me figure this out.', 3.2, w));
+        if (ht >= 3.6) this.once('pa1', () => this.line('Pintu', '…You are still here? I can hear you.', 2.8, w));
+        if (ht >= 6.8) this.once('pa2', () => this.line('Pintu', 'I saw the light from outside. I thought you slept at your desk again.', 3.1, w));
+        if (ht >= 10.2) this.once('pa3', () => this.line('Pintu', 'I didn’t come for any charger also… I came to call you only.', 2.6, w));
+        if (ht >= 13.0) this.once('pa4', () => this.line('Pintu', 'Go, bro. Don’t stand here and see me like this.', 3.2, w));
         if (ht >= 16.5) {
           this.setPintuTaken(true);
           this.record('pintu');
@@ -1727,10 +1727,10 @@ const Endings = {
         if (s.meetStarted) {
           const mt = s.meetT += dt;
           if (sp) sp.mouth = ((mt >= .1 && mt < 2.3) || (mt >= 4.9 && mt < 7.0)) ? .45 + .35 * sin(mt * 12) : 0;
-          if (mt >= .1) this.once('wm1', () => this.line('Pintu', 'Wait… bro? Why are you here?', 2.4, w));
+          if (mt >= .1) this.once('wm1', () => this.line('Pintu', 'Bro…? Why did you come here?', 2.4, w));
           if (mt >= 2.7) this.once('wm2', () => this.line('Me', 'Go home, Pintu. Don’t look back.', 2.1, w));
-          if (mt >= 4.9) this.once('wm3', () => this.line('Pintu', 'Bro, what did you do? Come with me—', 2.2, w));
-          if (mt >= 7.3) this.once('wm4', () => this.line('Me', 'I’m fine. Just go.', 2.0, w));
+          if (mt >= 4.9) this.once('wm3', () => this.line('Pintu', 'Bro, what did you do? You also come—', 2.2, w));
+          if (mt >= 7.3) this.once('wm4', () => this.line('Me', 'I’m fine, bro. Go.', 2.0, w));
           if (mt >= 9.4) {
             this.once('wm5', () => { this.line('', ''); s.pintuLeaving = true; s.stage = 'walk'; });
           }
@@ -1746,7 +1746,7 @@ const Endings = {
         const at = s.acceptT += dt;
         const lead = this.actors.find(a => a.id === 'lead');
         if (lead) lead.mouth = at >= 2.6 && at < 5.8 ? .5 + .5 * sin(t * 10) : 0;
-        if (at >= 2.6) this.once('wa2', () => this.line('Man in yellow', 'Thank you. He gets to go home.', 3.2, w));
+        if (at >= 2.6) this.once('wa2', () => this.line('Man in yellow', 'Thank you. He can go home.', 3.2, w));
         Den.dark(at > 5.8 ? sm((at - 5.8) / 1.6) : 0);
         if (at >= 7.6) {
           Choir?.hush?.();
@@ -1785,9 +1785,9 @@ const Endings = {
           this.sound('tap');
           if (typeof Desk !== 'undefined') {
             const p = Desk.ensureChats?.().pintu;
-            if (p) p.log.push(['You', '02:50', 'Don’t come inside tonight, Pintu. I’m fine.'], ['Pintu', '02:50', 'ok bro, not coming. you also leave soon']);
+            if (p) p.log.push(['You', '02:50', 'Pintu, don’t come inside tonight. I’m fine.'], ['Pintu', '02:50', 'ok bro not coming. you also go home soon']);
           }
-          this.line('Me', 'Don’t come inside tonight, Pintu.');
+          this.line('Me', 'Pintu, don’t come inside tonight.');
         });
         if (bt >= 3.3) {
           this.line('', '');
@@ -1955,7 +1955,7 @@ const Endings = {
 
   syncFx(cam) {
     const e = this.el('shift-fx'); if (!e) return;
-    const on = this.on && this.id === 'shift' && this.s?.stage === 'director' && !!cam;
+    const on = this.on && this.id === 'shift' && this.s?.stage === 'boss' && !!cam;
     if (!on) { e.hidden = true; return; }
     const n = Renderer.project(cam, 10.22, this.s.y2 + 1.65, 0);
     if (!n || n[2] < .15) { e.hidden = true; return; }

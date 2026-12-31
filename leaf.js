@@ -4,9 +4,9 @@
 const LEAF = 36;
 const Leaves = {
   SIZE: LIGHT ? 256 : 512, few: LIGHT, tex: new WeakMap(),
-  /** The sheet: broad, broad, feathered, feathered / creeper, hanging, weeds, large. */
+  /** The sheet: broad, broad, feathered, feathered / creeper, hanging, weeds, large / blossom, tall grass. */
   sheet() {
-    if (this.c) return this.c; const T = this.SIZE, c = this.c = document.createElement('canvas'), g = c.getContext('2d'); c.width = T * 4; c.height = T * 2; let seed = 7; const l = () => (seed = seed * 16807 % 2147483647) / 2147483647, r = (a, z) => a + (z - a) * l(), {sin, cos, PI, max, min, hypot} = Math;
+    if (this.c) return this.c; const T = this.SIZE, c = this.c = document.createElement('canvas'), g = c.getContext('2d'); c.width = T * 4; c.height = T * 3; let seed = 7; const l = () => (seed = seed * 16807 % 2147483647) / 2147483647, r = (a, z) => a + (z - a) * l(), {sin, cos, PI, max, min, hypot} = Math;
     const grey = (t, w = 0) => `rgb(${[t * (1.02 + w), t, t * (.90 - w)].map(q => max(0, min(255, q * 255)) | 0)})`;
     /** One leaf from x, y along a: how long, how wide, how light. */
     const leaf = (x, y, a, n, w, t, rim = 1.6) => { const dx = cos(a), dy = sin(a), at = (u, s) => [x + dx * n * u - dy * w * s, y + dy * n * u + dx * w * s]; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(...at(.18, .62), ...at(.62, .62), ...at(1, 0)); g.bezierCurveTo(...at(.62, -.62), ...at(.18, -.62), x, y); g.fillStyle = grey(t, r(-.04, .06)); g.fill(); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(...at(.18, .62), ...at(.62, .62), ...at(1, 0)); g.closePath(); g.fillStyle = grey(t * .82); g.fill(); if (rim) { g.lineWidth = rim; g.strokeStyle = grey(t * .42); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(...at(.18, .62), ...at(.62, .62), ...at(1, 0)); g.bezierCurveTo(...at(.62, -.62), ...at(.18, -.62), x, y); g.stroke(); } };
@@ -22,6 +22,11 @@ const Leaves = {
     tile(5, () => { for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) { const p = twig(256, 200, r(-PI, PI), r(130, 235), 4.5, r(-.6, .6), .34); for (let j = 3; j < 13; j++) for (let q = 0; q < 2; q++) if (l() < .8) leaf(p[j][0], p[j][1], PI / 2 + r(-.5, .5), r(50, 82), r(9, 13), [.42, .72][k] * r(.8, 1.2), 1.2); } });
     tile(6, () => { for (let k = 0; k < 2; k++) for (let i = 0; i < 15; i++) { const p = twig(r(60, 450), 512, -PI / 2 + r(-.35, .35), r(210, 440), 4, r(-.6, .6), .30); for (let j = 1; j < 13; j++) for (const s of [-1, 1]) if (l() < .85) leaf(p[j][0], p[j][1], p[j][2] + s * r(.5, 1.2), r(30, 48), r(15, 22), [.40, .74][k] * r(.8, 1.2)); } for (let i = 0; i < 46; i++) leaf(r(10, 500), 512, -PI / 2 + r(-.4, .4), r(90, 230), 8, r(.45, .9), 1); });
     tile(7, () => { for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) { const a = i * 2 * PI / 9 + k * .35 + r(-.2, .2); leaf(256 + cos(a) * 34, 256 + sin(a) * 34, a, [205, 160][k] * r(.8, 1.05), [74, 62][k], [.42, .74][k] * r(.85, 1.15), 2.4); g.strokeStyle = grey(.95); g.lineWidth = 2; g.beginPath(); g.moveTo(256 + cos(a) * 44, 256 + sin(a) * 44); g.lineTo(256 + cos(a) * 170, 256 + sin(a) * 170); g.stroke(); } });
+    // Blossom: small flowers in loose bunches along thin twigs, five round petals each, darker in the throat, with air between the bunches
+    const flower = (x, y, s, t) => { const a0 = r(0, 6), flat = r(.55, 1), tip = r(0, PI), ct = cos(tip), st = sin(tip); for (let i = 0; i < 5; i++) { const a = a0 + i * 2 * PI / 5, u = cos(a) * s * .56, w = sin(a) * s * .56 * flat; g.save(); g.translate(x + u * ct - w * st, y + u * st + w * ct); g.rotate(tip + Math.atan2(w, u)); g.beginPath(); g.ellipse(0, 0, s * .54, s * .40, 0, 0, 7); g.fillStyle = grey(t * r(.86, 1.10), .02); g.fill(); g.lineWidth = 1.3; g.strokeStyle = grey(t * .62); g.stroke(); g.restore(); } g.beginPath(); g.arc(x, y, s * .22, 0, 7); g.fillStyle = grey(t * .52); g.fill(); g.strokeStyle = grey(1); g.lineWidth = 1.4; for (let i = 0; i < 3; i++) { const a = r(0, 6); g.beginPath(); g.moveTo(x, y); g.lineTo(x + cos(a) * s * .42, y + sin(a) * s * .42); g.stroke(); } };
+    tile(8, () => { const at = []; for (let i = 0; i < 9; i++) { const p = twig(256, 256, i * 2 * PI / 9 + r(-.3, .3), r(130, 215), 4, r(-.8, .8), .26); for (const j of [4, 7, 10, 12]) if (l() < .86) at.push([p[j][0], p[j][1]]); } for (let k = 0; k < 3; k++) for (const [x, y] of at) for (let i = 0; i < 3; i++) if (l() < .8) flower(x + r(-27, 27), y + r(-27, 27), r(15, 24) - k, [.44, .62, .84][k] * r(.88, 1.12)); });
+    // Tall grass gone wild: thin blades that bend over, dry ones among them, and a few stalks in seed
+    tile(9, () => { for (let k = 0; k < 3; k++) for (let i = 0; i < 34; i++) { const x = r(70, 442), n = r(200, [470, 420, 330][k]), side = (x - 256) / 400 + r(-.35, .35), w = r(4, 8), t = [.36, .60, .86][k] * r(.8, 1.2), tx = x + side * n * .75, ty = 512 - n * (1 - side * side * .35), mx = x + side * n * .16, my = 512 - n * .62; g.beginPath(); g.moveTo(x - w, 514); g.quadraticCurveTo(mx - w * .8, my, tx, ty); g.quadraticCurveTo(mx + w * .8, my, x + w, 514); g.closePath(); g.fillStyle = grey(t, l() < .3 ? .14 : 0); g.fill(); g.lineWidth = 1.1; g.strokeStyle = grey(t * .5); g.stroke(); } for (let i = 0; i < 6; i++) { const p = twig(r(150, 362), 512, -PI / 2 + r(-.16, .16), r(400, 490), 3.5, r(-.35, .35), .5); for (let j = 8; j < 13; j++) for (const s of [-1, 0, 1]) leaf(p[j][0], p[j][1], p[j][2] + s * .45, 26, 8, r(.8, 1), 1); } });
     return c;
   },
   bind(gl, at) {
@@ -30,7 +35,7 @@ const Leaves = {
   },
   id: 0,
   /** One corner of a leaf card: [u, w] on tile k. Every plant has a number, so that the ink runs round it and not round each leaf. */
-  dot(b, p, n, c, k, u, w, id) { const f = .004; b.v(p, n, c, LEAF, (k % 4 + f * 4 + u * (1 - f * 8)) / 4 + 2 * id, ((k / 4 | 0) + f * 2 + w * (1 - f * 4)) / 2); },
+  dot(b, p, n, c, k, u, w, id) { const f = .004; b.v(p, n, c, LEAF, (k % 4 + f * 4 + u * (1 - f * 8)) / 4 + 2 * id, ((k / 4 | 0) + f * 2 + w * (1 - f * 4)) / 3); },
   /** One card at p, looking along n, s metres wide, folded down its middle; [roll]: turned in its own plane. It takes its light and shade from the round plant it belongs to: [o] its middle, [a] and [up] its half-widths. */
   card(b, p, n, s, k, c, roll, {o, a, up, id}) {
     const l = hypot(...n) || 1, N = n.map(q => q / l), h = hypot(N[0], N[2]) || 1e-3, R = [N[2] / h, 0, -N[0] / h], O = [N[1] * R[2] - N[2] * R[1], N[2] * R[0] - N[0] * R[2], N[0] * R[1] - N[1] * R[0]], T = O[1] < 0 ? O.map(q => -q) : O, co = cos(roll), si = sin(roll), X = R.map((q, i) => (q * co + T[i] * si) * s / 2), Y = T.map((q, i) => (q * co - R[i] * si) * s / 2);
@@ -48,8 +53,8 @@ const Leaves = {
     for (let i = 0; i < S; i++) for (const s of [0, 1]) for (const [m, n] of [[i, s], [i, s + 1], [i + 1, s + 1], [i, s], [i + 1, s + 1], [i + 1, s]]) { const z = ribs[m][n]; this.dot(b, z[0], z[1], z[2], k, z[3], z[4], id); }
   },
   /** A tuft of weeds: blades that stand round a middle and lean out from it. */
-  tuft(b, x, y, v, s, c, luck) {
-    const id = this.id = (this.id + 3) % 8, n = LIGHT ? 3 : 5, a0 = luck() * 6; for (let i = 0; i < n; i++) { const a = a0 + i * 2 * PI / n, o = [sin(a), cos(a)], w = s * (.40 + .12 * luck()), h = s * (.75 + .35 * luck()), lean = s * (.16 + .30 * luck()), c2 = c.map(q => q * (.88 + .24 * luck())); const V = []; for (const [t, out] of [[0, .10], [.55, .22 + lean * .4 / s], [1, .22 + lean / s]]) for (const e of [-1, 1]) V.push([[x + o[0] * out * s + o[1] * e * w, y + h * t, v + o[1] * out * s - o[0] * e * w], [o[0] * .8, .35 + .5 * t, o[1] * .8], c2.map(q => q * (.42 + .80 * t)), (e + 1) / 2, 1 - t]); for (let m = 0; m < 2; m++) for (const j of [0, 1, 3, 0, 3, 2]) { const z = V[m * 2 + j]; this.dot(b, z[0], z[1], z[2], 6, z[3], z[4], id); } }
+  tuft(b, x, y, v, s, c, luck, k = 6) {
+    const id = this.id = (this.id + 3) % 8, n = LIGHT ? 3 : 5, a0 = luck() * 6; for (let i = 0; i < n; i++) { const a = a0 + i * 2 * PI / n, o = [sin(a), cos(a)], w = s * (.40 + .12 * luck()), h = s * (.75 + .35 * luck()), lean = s * (.16 + .30 * luck()), c2 = c.map(q => q * (.88 + .24 * luck())); const V = []; for (const [t, out] of [[0, .10], [.55, .22 + lean * .4 / s], [1, .22 + lean / s]]) for (const e of [-1, 1]) V.push([[x + o[0] * out * s + o[1] * e * w, y + h * t, v + o[1] * out * s - o[0] * e * w], [o[0] * .8, .35 + .5 * t, o[1] * .8], c2.map(q => q * (.42 + .80 * t)), (e + 1) / 2, 1 - t]); for (let m = 0; m < 2; m++) for (const j of [0, 1, 3, 0, 3, 2]) { const z = V[m * 2 + j]; this.dot(b, z[0], z[1], z[2], k, z[3], z[4], id); } }
   },
   /** A tree at x, y, v: H high; kind: 'feather' (wide, light), 'gum' (tall, pale, thin), 'dense', 'bare'. [lean]: how far its limbs reach for the road. */
   tree(b, x, y, v, H, kind, c, luck, lean = 0) {

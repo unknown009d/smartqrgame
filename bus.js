@@ -20,7 +20,7 @@ LANE: 1.9, STOP: 1.5, L: 8.6, W: 2.35, EVE: 1081.2, FAST: 9, SEATS: 7,
   tick(dt, w) {
     const m = Sky.shown(), am = m >= 585 && m < 602, pm = m >= this.EVE - 2 && m < this.EVE + 14, when = am ? 'am' : pm ? 'pm' : ''; if (performance.now() - Sky.since < Sky.SWEEP) { this.s = null; this.done = ''; this.wait = 0; return; } if (!when) { if (!this.s) { this.done = ''; this.wait = 0; } } else if (this.done !== when && !this.s) { this.wait += dt; const at = am ? Folk.busAt : this.EVE; if (m >= at - .3 && m < at + 2 || this.wait > (am ? 30 : 14)) { this.s = {at: 9, go: this.FAST, t: 0, when, mode: 'in', left: 0}; this.done = when; this.wait = 0; } }
     const s = this.s; if (!s) return; const {stop, end} = this.line; s.t += dt; let room = s.mode === 'in' ? stop - s.at : 99; const q = this.where(s.at), dx = w.x - q.x, dv = w.v - q.v, a = dx * sin(q.h) + dv * cos(q.h), b = dx * cos(q.h) - dv * sin(q.h);
-    if (!w.f && abs(b) < 1.9 && a > 0 && a < 26) { room = min(room, a - this.L / 2 - 1.6); if (room < 1 && !s.horn) { s.horn = 1; Folk.say(['Driver', 'Off the road!']); } }
+    if (!w.f && abs(b) < 1.9 && a > 0 && a < 26) { room = min(room, a - this.L / 2 - 1.6); if (room < 1 && !s.horn) { s.horn = 1; Folk.say(['Driver', 'Move from the road!']); } }
     if (s.mode === 'stop') { s.go = 0; if (s.when === 'am') { if (s.left < this.folk.length && s.t > 1.6 + s.left * 1.1) { const p = this.folk[s.left++]; p.off = true; p.was = ''; p.day[1][0] = min(p.day[1][0], m); } if (s.t > 4 + this.folk.length * 1.1) this.off(); } else if (s.t > 25 && this.folk.every(p => p.off) || s.t > 150) this.off(); }
     else { const want = min(this.FAST, sqrt(2 * 1.5 * max(0, room))); s.go += cl(want - s.go, -6 * dt, 1.4 * dt); s.at += s.go * dt; if (s.mode === 'in' && stop - s.at < .15) { s.mode = 'stop'; s.t = 0; s.at = stop; const [x, v] = this.door(); Night.puff(x, v); } if (s.at > end) { this.s = null; return; } }
     // Nobody walks through it
@@ -74,9 +74,9 @@ const Home = {
       return;
     }
     if (s.stage === 'intro') {
-      if (s.t >= .35 && s.t < 3.0) this.line('Home. Shoes off. Had dinner.');
-      else if (s.t >= 3.3 && s.t < 4.8) this.line('Four percent…');
-      else if (s.t >= 5.1 && s.t < 7.8) this.line('Oh shit. I forgot my charger at the office.');
+      if (s.t >= .35 && s.t < 3.0) this.line('Reached home. Dinner done.');
+      else if (s.t >= 3.3 && s.t < 4.8) this.line('Phone is at four percent…');
+      else if (s.t >= 5.1 && s.t < 7.8) this.line('Oh no. I left my charger in the office.');
       else this.line('');
       if (s.t >= 8.0) { this.line(''); s.stage = 'ask'; s.t = 0; this.showChoice(); }
       return;
@@ -86,7 +86,7 @@ const Home = {
       return;
     }
     if (s.stage === 'yes') {
-      if (s.t >= .15 && s.t < 2.2) this.line('Fine… I’ll head back after dinner and grab it.');
+      if (s.t >= .15 && s.t < 2.2) this.line('Okay… I’ll go once and bring it.');
       else this.line('');
       if (s.t >= 2.35) {
         this.line('');
@@ -101,7 +101,7 @@ const Home = {
         for (const d of Folk.dogs || []) d.off = true;
         if (typeof Bus !== 'undefined') Bus.s = null;
         if (typeof Rides !== 'undefined') {
-          Rides.live = []; Rides.dirCarReady = false;
+          Rides.live = []; Rides.bossCarReady = false;
           if (Rides.car) Rides.car.shown = false;
           for (const [, r] of Rides.by || []) Rides.setStatic(r, false);
         }
@@ -126,8 +126,8 @@ const Home = {
       return;
     }
     if (s.stage === 'no') {
-      if (s.t >= .25 && s.t < 3.7) this.line('Okay… I’m afraid of the ghost at night. Let’s not go at night.');
-      else if (s.t >= 4.0 && s.t < 6.2) this.line('Goodnight…');
+      if (s.t >= .25 && s.t < 3.7) this.line('No yaar. That ghost and all, at night? I’ll not go.');
+      else if (s.t >= 4.0 && s.t < 6.2) this.line('Good night…');
       else if (s.t >= 6.5 && s.t < 8.4) this.line('zzz…');
       else this.line('');
       if (s.t >= 8.7) { this.line(''); Night.drone?.(0); s.stage = 'end'; s.t = 0; this.showEnd(); }
@@ -143,14 +143,14 @@ const Home = {
     const noPhone = typeof Endings !== 'undefined' && Endings.isPintuTaken();
     const kick = mk('span', 'home-kicker', 'Home · After dinner');
     const h = mk('h2', '', noPhone ? 'Stay home tonight' : 'Go back to campus tonight?');
-    const p = mk('p', '', noPhone ? 'You don’t have your phone anymore. Better wait till morning.' : 'You left your charger at the office. Head back at night after dinner to bring it, or stay home and sleep?');
+    const p = mk('p', '', noPhone ? 'Your phone is not with you now. Better go in the morning.' : 'Your charger is in the office. Go now and bring it, or sleep?');
     const btns = mk('div', 'home-btns');
     if (!noPhone) {
-      const yes = mk('button', 'yes', 'Yes, go back tonight');
+      const yes = mk('button', 'yes', 'Go and bring it');
       yes.onclick = () => this.pick(true);
       btns.append(yes);
     }
-    const no = mk('button', noPhone ? 'yes' : 'no', noPhone ? 'Sleep till morning' : 'No, stay home and sleep');
+    const no = mk('button', noPhone ? 'yes' : 'no', noPhone ? 'Sleep till morning' : 'No, sleep');
     no.onclick = () => this.pick(false);
     btns.append(no);
     card.append(kick, h, p, btns);
@@ -172,8 +172,8 @@ const Home = {
     const ui = this.el('home-ui'); if (!ui) return;
     const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
     const card = mk('div', 'home-end');
-    const b = mk('b', '', 'Dare you to come back at 3:00');
-    const sp = mk('span', '', 'Goodnight. Come back when the clock hits 3:00 AM… if you dare.');
+    const b = mk('b', '', 'Come back at 3:00');
+    const sp = mk('span', '', 'Good night. If you are brave, come at 3:00 AM.');
     const btn = mk('button', '', 'Back to title');
     btn.onclick = () => location.reload();
     card.append(b, sp, btn);

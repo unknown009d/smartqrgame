@@ -88,7 +88,7 @@ const App = {
   /** Where it thinks it is: a code in sight, or else roughly. */
   locate() {
     const tell = t => { if (!this.quiet) Voice.add(t); };
-    const c = CODES.find(c => sameFloor(c) && !Ponit.dirty(c) && hypot(c.x - this.you.x, c.v - this.you.v) < 2.6);
+    const c = CODES.find(c => sameFloor(c) && !Pintu.dirty(c) && hypot(c.x - this.you.x, c.v - this.you.v) < 2.6);
     if (c) { this.setAt(c.node, 'QR'); tell(`You're ${spot(c.node)}. ${L.where}`); }
     else { let n = null, d = 1e9; const here = Object.keys(NODES).filter(id => sameFloor(NODES[id])), known = here.filter(id => LANDMARKS.has(NODES[id].type)); for (const id of known.length ? known : here) { const q = hypot(NODES[id].x - this.you.x, NODES[id].v - this.you.v); if (q < d) { d = q; n = +id; } } if (n === null) { tell(L.sorry2); return; } this.setAt(n, 'GPS'); tell(`You're near ${NODES[n].name}. ${L.where}`); }
   },

@@ -20,47 +20,47 @@ const Backend = {
   // Natural, humble Pintu thread delivered purely inside Xhatsapp
   STEPS: [
     {
-      p: ['Roundabout bug is back. Can you check once?'],
+      p: ['bro that roundabout bug came again. can you check once?'],
       pick: [
         ['Checking it now.', 'Thanks.'],
-        ['Did you touch the route file?', 'Tweaked the calm bonus line.'],
+        ['Did you touch the route file?', 'little bit only. the calm bonus line'],
       ],
     },
-    {p: ['Still showing red error on my side… can you check from your black window once?'], cmd: 'logs'},
+    {p: ['my side it’s still red… can you see once from your black screen?'], cmd: 'logs'},
     {
-      p: ['Wait, why is there a minus sign?'],
+      p: ['wait, why is there a minus sign?'],
       pick: [
-        ['Look at the route cost.', 'Oh… minus four.'],
-        ['Roundabout edge went negative.', 'So looping looks cheaper.'],
+        ['Look at the route cost.', 'oh… minus four'],
+        ['Roundabout edge went negative.', 'so for the app, going round and round is cheaper?'],
       ],
     },
-    {p: ['Which edge drops below zero?'], sum: true},
+    {p: ['which one is going below zero?'], sum: true},
     {
-      p: ['12 + 5 − 20 = −3. How should we fix it?'],
+      p: ['12 + 5 − 20 = −3. I did it on paper also. now how to fix?'],
       pick: [
-        ['Tie-breaker only.', 'Makes sense.'],
-        ['Clamp to min 1.', 'Got it, max(1, cost).'],
+        ['Tie-breaker only.', 'ah, okay okay'],
+        ['Clamp to min 1.', 'got it. max(1, cost)'],
       ],
     },
-    {p: ['Saved the change in the file. Can you run the tests from your side once?'], cmd: 'test'},
-    {p: ['Tests look okay? Can you restart that backend thing on the server?'], cmd: 'deploy'},
-    {p: ['Wait, it says port 303 is already running since 2016… I don’t know how to close that one.'], cmd: 'stop 303'},
-    {p: ['Okay looks free now. Can you try starting it up again?'], cmd: 'deploy'},
-    {p: ['Started? Can you check what the server output is saying now?'], cmd: 'logs'},
+    {p: ['changed it and saved. can you run the tests once from your side?'], cmd: 'test'},
+    {p: ['tests are okay na? now restart that backend thing on the server'], cmd: 'deploy'},
+    {p: ['wait, it’s saying port 303 is running since 2016… who started it? I was in school'], cmd: 'stop 303'},
+    {p: ['okay now it’s free. start it once again na'], cmd: 'deploy'},
+    {p: ['started? what is it writing now, see once'], cmd: 'logs'},
     {
-      p: ['What is that last line — “no phone”, heading to your desk?'],
+      p: ['bro what is that last line? “no phone”, and it’s coming to your desk?'],
       pick: [
-        ['Stop the container.', 'Yeah, do it now.'],
-        ['Second floor to my desk.', 'Nobody’s up there.'],
+        ['Stop the container.', 'yes yes, do it now'],
+        ['Second floor to my desk.', 'but nobody is there upstairs'],
       ],
     },
-    {p: ['Please turn that off fast bro, I don’t want to touch any commands.'], cmd: 'stop'},
+    {p: ['bro switch it off fast please. I’m not touching anything'], cmd: 'stop'},
     {
-      p: ['Stopped at 28 of 29. Everything ok?'],
+      p: ['it stopped at 28 of 29. you are okay na?'],
       pick: [
-        ['I’m fine.', 'Okay, see you at tea.'],
+        ['I’m fine.', 'okay. come for tea, I’ll wait'],
         ['Good catch.', 'Thanks.'],
-        ['Check behind you.', 'Just the plant.'],
+        ['Check behind you.', 'it’s only the plant bro'],
       ],
       end: true,
     },
@@ -144,8 +144,8 @@ const Backend = {
               Desk.pickStory?.('pintu', name, () => this.next());
             } else {
               const wrong = i === 0
-                ? '40 + 0 − 10 is 30, that one stays positive. try another?'
-                : '25 + 10 − 10 is 25, still positive. try the roundabout one?';
+                ? '40 + 0 − 10 is 30, that one is okay. see another one'
+                : '25 + 10 − 10 is 25, this also okay. see the roundabout one';
               Desk.pickStory?.('pintu', name, () => {
                 this.sendPintu([wrong], () => {
                   this.ready = true;
@@ -183,15 +183,15 @@ const Backend = {
     if (typeof Xocial !== 'undefined') {
       Xocial.POSTS.unshift([
         'fix', 'Pintu', 'now',
-        'Fixed that roundabout loop on SmartQrNav today! Caught a negative edge cost in the formula. Finally no more walking in circles.',
+        'Today we fixed the roundabout problem in SmartQrNav! One value was going in minus. Now the app will not make anybody walk round and round.',
         'x_cricket', 24,
-        [['Joy', 'no more circles?'], ['Mampi', 'nice catch'], ['Pintu', 'Thanks, good team effort!']],
+        [['Joy', 'you fixed it?'], ['Mampi', 'WE means who?'], ['Pintu', 'Team work only!']],
       ]);
       Xocial.note('Pintu', 'mentioned you', 'xocial/u/Pintu');
     }
     if (typeof Dev !== 'undefined') Dev.fixed();
     if (typeof Talk !== 'undefined' && Talk.Pintu?.hi) {
-      Talk.Pintu.hi.unshift([['', 'Hey bro, containers running smoothly na? Everything fine?']]);
+      Talk.Pintu.hi.unshift([['', 'Bro, all the containers are running fine na? You also fine?']]);
     }
   },
 

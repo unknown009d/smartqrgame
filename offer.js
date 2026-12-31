@@ -17,7 +17,7 @@ const Offering = {
   /** How many things are there by now, 0 … 4. */
   get stage() { return Trap.on && this.place() ? Dawn.on ? 4 : min(4, Trap.cracks) : 0; },
   /** They see it again, and there is more of it. */
-  tick(w) { const n = this.stage, p = this.at; if (n <= this.seen || w.f !== 0 || Haunt.frozen || Haunt.her || Trap.hide || Trap.line > 0 || !Trap.near(w, p.x, p.v, 7) || !Haunt.inView(w, {x: p.x, v: p.v - p.d - .3, y: w.y}, .5)) return; this.seen = n; Trap.say(...['That wasn’t there before.', 'There’s more of it.', 'Whose shoes are these?', 'Something’s missing in the middle.'].slice(n - 1, n)); },
+  tick(w) { const n = this.stage, p = this.at; if (n <= this.seen || w.f !== 0 || Haunt.frozen || Haunt.her || Trap.hide || Trap.line > 0 || !Trap.near(w, p.x, p.v, 7) || !Haunt.inView(w, {x: p.x, v: p.v - p.d - .3, y: w.y}, .5)) return; this.seen = n; Trap.say(...['This was not here before.', 'Now there is more.', 'Whose shoes are these?', 'In the middle something is not there.'].slice(n - 1, n)); },
   /** The place in front of it that everything is arranged around: what lies there in the end is the phone. */
   middle(r = 1.62, a = .02) { const p = this.place(), h = PI + .45 + a; return [p.x + .02 + sin(h) * r, p.v - .06 + cos(h) * r]; },
   /** The two lamps on the floor beside it: blue on one side, red on the other. As many numbers for each as a shader wants. */

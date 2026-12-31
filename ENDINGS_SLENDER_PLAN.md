@@ -19,7 +19,7 @@
 
 ## Canon Lore & Hard Constraints (Do Not Violate)
 
-- Institute name: **XIELIT**. Person in charge: **Director** (or **Boss** in casual dialogue) — grey blazer, frameless rectangular glasses, always with assistant. Never model real people or use real portraits.
+- Institute name: **XIELIT**. Person in charge: **Boss** (or **Boss** in casual dialogue) — grey blazer, frameless rectangular glasses, always with assistant. Never model real people or use real portraits.
 - **No synthetic voices:** All dialogue is subtitles + muffled `Murmur` + WebAudio SFX. Player's own thoughts/lines stay silent. Silent mode (`Q`) = zero sound.
 - **Art style:** Low-poly cel-shaded ink-and-paint aesthetic. No realistic gore. Horror is stillness, anticipation, and things in the wrong place.
 - **Accessibility:** Respect `Haunt.calm` (`prefers-reduced-motion: reduce`) on all camera pans, shakes, blinks, and letterbox bar transitions.
@@ -46,7 +46,7 @@
 - [x] ~~**2A. Unlock Night Clock (`trap.js`)** — Remove the `208.9` / `209.9` (`03:28–03:29 AM`) cap on `Trap.clock` so survival runs cleanly from `02:50 AM` (`170`) to `04:00 AM` (`240`) over ~7–8 real minutes (unless `Sky.pick` overrides). Keep `Dawn` on the canon ritual path unchanged.~~
 - [x] ~~**2B. Create `simulator/endings.js` (Shared Endings Engine)** — Manage active ending state, `body.cinema` letterbox bars, subtitle queue, camera override, audio cleanup (respecting `Q` silent & `Haunt.calm`), end card UI (`Ending: <title>` + Replay / Return to Morning button), and persistent flags in `localStorage` (`sim_endings`). Wire `<script src="endings.js?v=1">` in `index.html` and hook into `main.js` / `trap.js`.~~
 - [x] ~~**2C. Ending 2 — Good Ending: *"Last Day"* (Charger + Key Clean Escape)** — When unlocking the main gate with **both charger AND spare key** (phone still alive) and walking out: play walk-out animation with `body.cinema` letterbox bars → gate shuts → disturbing cry echoes from building → *"I didn’t hear that. Let’s just head back home."* → fade to black → subtitle-only epilogue: *"What a crazy night… damn that. Thank god it’s my last day. I’m over working with this app."* → keyboard typing clicks (`"Subject: Resignation — Effective Immediately."` → `"Thank you for the opportunity. Today will be my last working day."`) → phone tap (`"Mail sent."` → `"Uninstall SmartQrNav?"` → `"Uninstalling…"` → `"SmartQrNav uninstalled."`) → end card.~~
-- [x] ~~**2D. Ending 3 — Survival Ending: *"4:00 AM Shift Change"* (Outdoors / Active Survival)** — When reaching `04:00 AM` while NOT hiding indoors and NOT sitting at Startup desk: haunt breaks, pre-dawn blue creeps in → Security Guard walks up (*"Hey, why are you running here and there like that? Didn’t you go home?"*) → player explains (muffled `Murmur` + subtitles) → smooth camera pan up to Director's Room window (`x: 11.3, v: 0.72, f: 2`) where a mystic figure watches, turns to cult figures inside, and says *"Well… we didn’t get him this time."* → end card.~~
+- [x] ~~**2D. Ending 3 — Survival Ending: *"4:00 AM Shift Change"* (Outdoors / Active Survival)** — When reaching `04:00 AM` while NOT hiding indoors and NOT sitting at Startup desk: haunt breaks, pre-dawn blue creeps in → Security Guard walks up (*"Hey, why are you running here and there like that? Didn’t you go home?"*) → player explains (muffled `Murmur` + subtitles) → smooth camera pan up to Boss's Room window (`x: 11.3, v: 0.72, f: 2`) where a mystic figure watches, turns to cult figures inside, and says *"Well… we didn’t get him this time."* → end card.~~
 - [x] ~~**2E. Ending 5 — Calmness: *"Just Another Shift"* (Startup Desk Survival)** — When sitting calmly at your own Startup Room desk from after the gate locks until `04:00 AM` without panicking/running: wash into 09:00 AM morning light on the monitor → Dipu walks in with chai (*"Wait… you stayed here all night fixing that bug?"* / *"Yeah. Almost done."*) → end card.~~
 - [x] ~~**2F. Ending 6 — Restlessness: *"The Gate Was Open"* (No-Charger Loop)** — When unlocking the main gate with the spare key and walking out **without** the charger (*"Just leave"*): quiet road walk with letterbox bars → one pocket vibration (`"Reminder: Charger left inside."`) → fog parts to reveal the XIELIT Main Gate wide open again, clock showing **`02:50 AM`** → *"…Wait. Didn’t I just walk out of here?"* → loops back to `02:50 AM` (or end card with Loop option).~~
 
@@ -63,7 +63,7 @@
   - ~~Persist `localStorage.setItem('pintu_taken', '1')` and transition to Living Aftermath morning campus.~~
 - [x] ~~**3B. Living Aftermath Campus (`folk.js`, `photos.js`, `lore.js`)** — While `pintu_taken === '1'`:~~
   - ~~**Blind Pintu** walks slowly indoors/outdoors wearing dark round glasses, tapping a white cane, holding the player's SmartQrNav phone. He never goes to the badminton/volleyball courts and never mentions cricket. Short sad lines (*"Hm. I’m fine."*, *"Go work, bro. Don’t stay late again."*).~~
-  - ~~**Director's Room 2026 frame (`photos.js`)** is filled with **Pintu** wearing dark round glasses with the man in yellow's hand on his shoulder. Inspecting triggers: *"That was supposed to be my chair."*~~
+  - ~~**Boss's Room 2026 frame (`photos.js`)** is filled with **Pintu** wearing dark round glasses with the man in yellow's hand on his shoulder. Inspecting triggers: *"That was supposed to be my chair."*~~
 - [x] ~~**3C. Ending 4B — Regret Dialogue & Spiritual Figure (`folk.js`, `endings.js`)**:~~
   - ~~After talking to blind Pintu OR seeing his photo upstairs, unlock *"If I could change it… I’d take Pintu’s place."* option when speaking to campus NPCs.~~
   - ~~NPC points you to a calm, weathered older **spiritual figure** (`Sage`) sitting cross-legged under the far west trees at `(-44, -8)` (visually distinct from the cult's man in yellow).~~
@@ -84,7 +84,7 @@
 | `simulator/endings.js` | Shared ending engine, letterbox control, Endings 2/3/4/4B/5/6 sequences & end cards. |
 | `simulator/folk.js` | Blind Pintu aftermath schedule/rendering, regret confession dialogue, Spiritual Figure (`Sage`) NPC at `(-44, -8)`. |
 | `simulator/photos.js` | 2026 group photo showing Pintu in dark round glasses when `pintu_taken === '1'`. |
-| `simulator/lore.js` | 2nd-floor Director photo inspection triggering regret flag when `pintu_taken === '1'`. |
+| `simulator/lore.js` | 2nd-floor Boss photo inspection triggering regret flag when `pintu_taken === '1'`. |
 
 ### Next Step for Next Agent
 All 3 original phases are complete. See the overhaul tracker below for the remaining Ending 4 / 4B polish before moving back to [`IMMERSION_PACING_PLAN.md`](IMMERSION_PACING_PLAN.md).

@@ -117,5 +117,5 @@ Keep these written down so nothing is forgotten, **do not implement during Steps
 - **No helper / AI-style explanatory text.** Natural everyday Indian English.
 - **No synthetic voices** (subtitles + muffled `Murmur` + WebAudio SFX only; `Q` silent = zero sound).
 - **Accessibility:** Respect `Haunt.calm` (`prefers-reduced-motion`).
-- **Ink & Paint UI:** Zero glassmorphism, zero hard offset drop shadows, zero `#f2c66d` yellow outlines, zero emojis (Lucide SVGs only). Exclude `punit.click`.
+- **Ink & Paint UI:** Zero glassmorphism, zero hard offset drop shadows, zero `#f2c66d` yellow outlines, zero emojis (Lucide SVGs only). Exclude `pintu.click`.
 - **Hygiene:** Never edit `simulator/levels/` or `levels/.edit-key`. Never touch ports `8123`/`8124`/`8444`. Always bump `?v=` tags in `simulator/index.html` (and `editor.html` for shared files). CLI verify (`node --check`).

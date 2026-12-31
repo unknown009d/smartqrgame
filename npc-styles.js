@@ -423,7 +423,7 @@ const NpcStyles = (() => {
     const shirtAccSleek = buildShirtAccents(torsoSleekPts, .87, .038, false, .204, .120);
     const shirtAccBold = buildShirtAccents(torsoPts, .865, .060, true, .222, .140);
 
-    // 6. Baked 1-call Director Suit Front (open grey blazer lapels, white shirt V, crisp collar, blue dotted tie, buttons, pocket square, seam)
+    // 6. Baked 1-call Boss Suit Front (open grey blazer lapels, white shirt V, crisp collar, blue dotted tie, buttons, pocket square, seam)
     const buildSuit = (pts, lapelScale = 1, buttonY = [1.045, .955]) => {
       const m = new Mesh();
       const Rfn = Rtorso(pts);
@@ -805,7 +805,7 @@ const NpcStyles = (() => {
 
       // Style-specific crown additions rooted solidly inside the seamless shell!
       if (style === 'spiky') {
-        // 10 short tapered black spikes rooted cleanly inside the upper crown (Director rule!)
+        // 10 short tapered black spikes rooted cleanly inside the upper crown (Boss rule!)
         for (let i = 0; i < 10; i++) {
           const a = i * 2.39996, rad = .52 * sqrt((i + .30) / 10);
           const bx = sin(a) * rad, bz = -.04 + cos(a) * rad * .86;
@@ -830,7 +830,7 @@ const NpcStyles = (() => {
       curly: buildHairShell(headSoftPts, 'curly'),
     };
 
-    // 12. Neat smooth jaw-hugging beard & mustache (for Ponit only — zero chin smudges on clean-shaven cast!)
+    // 12. Neat smooth jaw-hugging beard & mustache (for Pintu only — zero chin smudges on clean-shaven cast!)
     const beardMesh = (() => {
       const m = new Mesh();
       const col = tintC(1, 1, 1);
@@ -843,7 +843,7 @@ const NpcStyles = (() => {
       return r.upload(m);
     })();
 
-    // 13. Wire-only rectangular frameless glasses (Director rule: transparent wire-only, NO opaque lens panes!)
+    // 13. Wire-only rectangular frameless glasses (Boss rule: transparent wire-only, NO opaque lens panes!)
     const wireGlasses = (() => {
       const m = new Mesh();
       const metal = [.82, .86, .88];
@@ -1107,7 +1107,7 @@ const NpcStyles = (() => {
       const colPos = at(0, 1.485 + bob, .005);
       drawTinted(r, B.collarMed, matAt(colPos[0], colPos[1], colPos[2], h, 1, 1, 1, tilt), [1, 1, 1], scaleC(c, .90));
     } else {
-      // Collared shirt (Ponit etc.): crisp folded collar + placket + buttons + leather belt + buckle + small neck V
+      // Collared shirt (Pintu etc.): crisp folded collar + placket + buttons + leather belt + buckle + small neck V
       const sMat = matAt(x, y + (low + bob) * t, v, h, w, t, w, tilt);
       drawTinted(r, B[cfg.shirtAcc], sMat, [w * w, t * t, w * w], c);
       const colPos = at(0, 1.482 + bob, .006);
@@ -1117,7 +1117,7 @@ const NpcStyles = (() => {
       r.orb(vn[0], vn[1], vn[2], .024, .030, skin, .016, h);
     }
 
-    // Blue ID lanyard & badge (Ponit & Rupa only — Director NEVER has one!)
+    // Blue ID lanyard & badge (Pintu & Rupa only — Boss NEVER has one!)
     if (how.pass) {
       const badgeZ = torsoD + .018;
       for (const s of [-1, 1]) {
@@ -1168,7 +1168,7 @@ const NpcStyles = (() => {
     const hs = cfg.hairScale;
     drawTinted(r, hMesh, matAt(headBase[0], headBase[1], headBase[2], hYaw, hS[0] * hs, hS[1] * hs, hS[2] * hs, tilt), [(hS[0] * hs) ** 2, (hS[1] * hs) ** 2, (hS[2] * hs) ** 2], hairCol);
 
-    // 8. Glasses: wire-only frameless aligned cleanly over eyes (Director) OR dark glasses (?dark=1)
+    // 8. Glasses: wire-only frameless aligned cleanly over eyes (Boss) OR dark glasses (?dark=1)
     if (p.glasses && !how.dark) {
       const gPos = at(0, cfg.headY + bob + kit.eyeY * cfg.headS[1], .015 + kit.eyeZ * cfg.headS[2]);
       drawTinted(r, B.wireGlasses, matAt(gPos[0], gPos[1], gPos[2], hYaw, cfg.headS[0], cfg.headS[1], cfg.headS[2], tilt), [cfg.headS[0] ** 2, cfg.headS[1] ** 2, cfg.headS[2] ** 2], [1, 1, 1]);

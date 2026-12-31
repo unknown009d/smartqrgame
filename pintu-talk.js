@@ -11,7 +11,7 @@
 //   - Patient and blames himself rather than reporting bugs (e.g. creates a new email ID instead of reporting mail failing).
 //   - Treats UX/design as simple poster-making / low-effort work and gets lost when you talk about UX engineering.
 //   - College Open Source Club throwbacks live only on older Xocial posts (never mentioned in live dialogue).
-//   - Parody portfolio (punit.click) is strictly a hidden browser URL Easter egg (never plugged in dialogue/search/Xocial).
+//   - Parody portfolio (pintu.click) is strictly a hidden browser URL Easter egg (never plugged in dialogue/search/Xocial).
 //   - Warm and humble (never boastful or hostile). Drops by randomly to chat, then quietly drifts back to his desk or
 //     outside if conversation slows down. Loves cricket (asks 3–4 PM); warm badminton exit after one round.
 Talk.Pintu = {
@@ -152,11 +152,11 @@ Talk.Pintu = {
   ],
 };
 Talk.Pintu.own = Talk.Pintu.ownCabin;
-Talk.Ponit = Talk.Pintu;
+Talk.Pintu = Talk.Pintu;
 Talk.Pintu.ask = Talk.Pintu.askCabin;
 Talk.Pintu.taunt = Talk.Pintu.tauntDesk;
 Talk.Pintu.dark = [...Talk.Pintu.askCabin, ...Talk.Pintu.odd];
-Talk.mine.ritual = [[['Me', 'Do you know anything about a ritual?']], [['Me', 'Somebody is doing something here at night. Do you know what?']], [['Me', 'Really nothing about four in the morning?']], [['Me', 'I’m asking you again. The ritual.']]];
+Talk.mine.ritual = [[['Me', 'You know something about a ritual?']], [['Me', 'At night they’re doing something here. You know what?']], [['Me', 'Really? Nothing about four in the morning?']], [['Me', 'I’m asking one more time. What ritual?']]];
 Talk.chats.push(
   {id: 30, who: ['Pintu', 'Mampi'], l: [['Pintu', 'Mampi, everything fine na?'], ['Mampi', 'Yes, Pintu.'], ['Pintu', 'Okay good, tell me if you want tea in ten minutes.']]},
   {id: 31, who: ['Joy', 'Pintu'], l: [['Joy', 'How do I push this to Gitea?'], ['Pintu', 'Let us ask him together, I also get stuck on those commands.']]},
@@ -348,7 +348,7 @@ Object.assign(Answers, {
     ['Go ahead, I’ve got work left.', ['', 'Arre always work only! Okay I’m running, otherwise they’ll start without me.'], {deed: 'pintuCricketRun'}],
   ],
 });
-const Ponit = {
+const Pintu = {
   wait: 8, n: 0, act: '', t: 0, hits: 0, dirt: new Map(), kick: 0, HIT: .7, next: rnd(120, 280), DOOR: [-12.4, 5.5],
   awayNext: rnd(70, 125), awayBack: 0, ROAM_SPOTS: ['lobbyB', 'tea', 'porch', 'lobbyA'], VISIT_SPOTS: ['lobbyB', 'tea', 'porch', 'lobbyA', 'myCabin'],
   ACAD_SPOTS: ['acadLab1', 'acadLab3', 'acadFaculty'],

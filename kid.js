@@ -132,8 +132,8 @@ const Still = {
       {id: 'ac' + f + '_e', f, x: 87.60, v: -6.00, prio: 2},
     ]),
     // Hostel east wing corridor (Floor 0)
-    {id: 'hos_w', f: 0, x: 109.60, v: 50.00, prio: 1.5},
-    {id: 'hos_e', f: 0, x: 119.80, v: 50.00, prio: 1.5},
+    {id: 'hos_w', f: 0, get x() { return Hostel.P(...Hostel.plan.angled ? [109.9, 59.9] : [109.6, 50])[0]; }, get v() { return Hostel.P(...Hostel.plan.angled ? [109.9, 59.9] : [109.6, 50])[1]; }, prio: 1.5},
+    {id: 'hos_e', f: 0, get x() { return Hostel.P(...Hostel.plan.angled ? [120.6, 59.9] : [119.8, 50])[0]; }, get v() { return Hostel.P(...Hostel.plan.angled ? [120.6, 59.9] : [119.8, 50])[1]; }, prio: 1.5},
     // Outdoor long straight walkways (Floor 0)
     {id: 'way_e', f: 0, x: 38.50, v: -5.90, prio: 1.6, out: true},
     {id: 'way_w', f: 0, x: 10.50, v: -5.90, prio: 1.6, out: true},

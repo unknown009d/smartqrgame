@@ -151,10 +151,10 @@ Your successor, at your desk. First job, three weeks in. Writes everything into 
 **Woman on the road**
 - "Hm. You're on time today."
 
-**Director and Assistant**
-- Director: "Ah, yes! Good to see you. Which department?" Assistant: "Resigned, sir. By mail."
-- Director: "Very good. Carry on."
-- Asking: Director: "The app is doing well. We have a new person. Same table." Assistant: "Nayan, sir." Director: "Him also." / Director: "If you want to come back, there's a form." Assistant: "There isn't, sir."
+**Boss and Assistant**
+- Boss: "Ah, yes! Good to see you. Which department?" Assistant: "Resigned, sir. By mail."
+- Boss: "Very good. Carry on."
+- Asking: Boss: "The app is doing well. We have a new person. Same table." Assistant: "Nayan, sir." Boss: "Him also." / Boss: "If you want to come back, there's a form." Assistant: "There isn't, sir."
 - Assistant: "You still have one ID card, one lanyard and a stapler." → "Joy has the stapler." → Assistant: "I'll write that down."
 
 **Officer**

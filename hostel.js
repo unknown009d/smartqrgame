@@ -3,36 +3,95 @@
 // opens the way, and the guard finds out too late whose card it is. Late in the evening he sleeps on his chair. In the last
 // room hangs a board, and on it is what nobody will ever explain. Whoever is found there twice at night doesn't walk out.
 const Hostel = {
-  IN: [108.7, 48.95, 121.3, 57.05], ROOM: [111.2, 51.1, 119.2, 57], DOOR: [104.35, 47.45], HALL: [110.0, 49.9, 90], OUT: [104.35, 46.2, 180], LAST: [119.3, 55.3], BOARD: [111.35, 1.62, 54.3], TABLE: [114.6, 54.2],
+  /** Its plan. The house stood elsewhere before campus 45, and straight; since then it stands at an angle, and everything in it is still given on the old plan: the corridor lies otherwise, its last room is the same. */
+  PLANS: [{in: [108.7, 48.95, 121.3, 57.05], room: [111.2, 51.1, 119.2, 57], door: [104.35, 47.45], hall: [110.0, 49.9, 90], out: [104.35, 46.2, 180], front: [104.35, 47.45], turn: PI, drag: [[120.2, 55.3], [120.2, 51.4]]}, {in: [108.7, 51.6, 121.45, 61.95], room: [111.2, 51.6, 119.25, 57], door: [108.55, 59.9], hall: [109.9, 59.9, 90], out: [99.1, 76.2, 0], front: [99.1, 74.35], turn: 0, drag: [[120.4, 55.3], [120.4, 59.9], [115.5, 59.9]]}],
+  /** Which plan, and where it lies: made once for each campus. */
+  LONG: 6, wide(x) { return x > 109.9 ? x < 111.2 ? 109.9 + (x - 109.9) * (1.3 + this.LONG) / 1.3 : x + this.LONG : x; }, narrow(x) { return x > 109.9 ? x < 111.2 + this.LONG ? 109.9 + (x - 109.9) * 1.3 / (1.3 + this.LONG) : x - this.LONG : x; },
+  get plan() { const L = Own.L; if (this.of_ === L && this.plan_) return this.plan_; this.of_ = L; const o = L?.objects.find(q => q.m === 'hostelfront' && !q.o?.solid && !q.o?.girls), T = o ? o.r * RAD : 0, s = sin(T), c = cos(T), X = o ? o.x - 7.85 * s : 0, V = o ? o.v - 7.85 * c : 0, P = this.PLANS[o ? 1 : 0]; return this.plan_ = {...P, T, at: (x_, v) => { if (!o) return [x_, v]; const x = this.wide(x_); return [X + (x - 99.1) * c + (v - 59.9) * s, V - (x - 99.1) * s + (v - 59.9) * c]; }, back: (x, v) => o ? [this.narrow(99.1 + (x - X) * c - (v - V) * s), 59.9 + (x - X) * s + (v - V) * c] : [x, v], angled: !!o}; },
+  /** A place on the plan, on the campus. */
+  P(x, v) { return this.plan.at(x, v); }, get T() { return this.plan.T; },
+  get DOOR() { return this.P(...this.plan.door); }, get FRONT() { return this.P(...this.plan.front); }, get HALL() { const [x, v, h] = this.plan.hall; return [...this.P(x, v), h + this.T / RAD]; }, get OUT() { const [x, v, h] = this.plan.out; return [...this.P(x, v), h + this.T / RAD]; }, get LAST() { return this.P(119.3, 55.3); }, get TABLE() { return this.P(114.6, 54.2); }, get BOARD() { const [x, v] = this.P(111.35, 54.3); return [x, 1.62, v]; },
+  near(w, r = 30) { const [x, v] = this.DOOR; return !!w && !w.f && hypot(w.x - x, w.v - v) < r; },
+  /** The ways there, and where its people wait: said to the others once the campus is known. */
+  settle() {
+    if (!this.plan.angled) return; const F = Folk, [x, v] = this.P(99.1, 75.2), h = this.T / RAD, girls = Own.L.objects.find(q => q.m === 'hostelfront' && (q.o?.solid || q.o?.girls)); F.AT.hostel = [x, v, h + 180]; F.AT.porter = [...this.P(107.1, 60.95), h + 235]; F.AT.vdoor = [...this.P(106.9, 59.5), h + 90, 0];
+    const road = [[84, -28.5], [100, -29], [113, -29.4], [127, -27.9], [139, -24.2], [147.4, -17.4], [151.8, -8.5], [152.7, .5]], up = [...road, [150.4, 9.6], [145.6, 16.6], [139.4, 25], [136.4, 30], [140, 33.8], [146.4, 38.6], [153, 43.5], [158.4, 47.7], [163.6, 51.6], [161.4, 58.6], [150.7, 78.5], [142.4, 92.4], this.P(99.1, 79)], down = [...road, [151, 11.2], [163.6, 23.8], [176.2, 36.4], [184, 27.6], [191.5, 17.6], [198.6, 6.8]], to = q => q.slice(0, q.findIndex(z => z[0] === 104)), go = (w, e, end) => [...to(w).filter(z => z[0] !== 84), ...e, end];
+    if (!F.WAYS_0) F.WAYS_0 = [F.HOSTEL_WAYS, F.FIRE_HOSTEL_WAY]; const [W, E] = F.WAYS_0; F.HOSTEL_WAYS = W.map(w => go(w, up, [x, v])); F.FIRE_HOSTEL_WAY = go(E, up, [x, v]);
+    if (girls) { const g = girls.r * RAD, q = d => [girls.x + sin(g) * d, girls.v + cos(g) * d]; F.AT.hostelG = [...q(7.4), girls.r + 180]; F.GIRLS_WAYS = W.map(w => go(w, [...down, q(12)], q(7.4))); F.FIRE_GIRLS_WAY = go(E, [...down, q(12)], q(7.4)); if (girls.o?.girls) { const W_ = this.houses[1]; F.AT.warden = [...W_.at(8, 1.05), girls.r + 235]; if (!F.CAST.some(p => p.id === 'Warden')) F.CAST.push({id: 'Warden', look: {she: true, hair: 'bun', grey: true, skin: '#a8693e', c: '#5b3f6e', c2: '#d9b25a', wear: 'saree', glasses: true, wide: 1.1, tall: .25}, day: [[0, 'warden']]}); } }
+  },
   ASLEEP: 1365, card: '', spot: null, found: 0, caught: 0, fade: null, room: 0, seen: false, scene: null, up: 0, peeps: null, told: 0, shutAt: 0,
   /** Where Dipu may have lost it. */
   LOST: [[-17.9, -51.6], [15.9, -12.9], [-2.1, -8.9], [-45.0, 4.2], [23.4, -4.4]],
-  get late() { return Sky.shown() > this.ASLEEP; }, get asleep() { return this.late && Sky.shown() > this.up; }, get inside() { const w = Folk.w, [a, b, c, d] = this.IN; return !!w && !w.f && w.x > a - .3 && w.x < c + .3 && w.v > b - .3 && w.v < d + .3; },
-  within(w) { const [a, b, c, d] = this.ROOM; return !w.f && w.x > a && w.x < c && w.v > b && w.v < d; },
+  get late() { return Sky.shown() > this.ASLEEP; }, get asleep() { return this.late && Sky.shown() > this.up; }, get inside() { const w = Folk.w; if (!w || w.f || !Own.on) return false; const [a, b, c, d] = this.plan.in, [x, v] = this.plan.back(w.x, w.v), e = this.plan.angled ? 0 : .3; return x > a - e && x < c + e && v > b - e && v < d + e; },
+  within(w) { const [a, b, c, d] = this.plan.room, [x, v] = this.plan.back(w.x, w.v); return !w.f && x > a && x < c && v > b && v < d; },
   /** Its doors, by the numbers on them; the last has none. */
-  doors() { return this.doors_ ??= Own.place.doors.filter(d => !d.f && d.o.x > this.IN[0] && d.o.x < this.IN[2] && d.o.v > this.IN[1] && d.o.v < this.IN[3]).map(d => Object.assign(d, {last: hypot(d.o.x - this.LAST[0], d.o.v - this.LAST[1]) < .5})).sort((a, b) => a.o.x - b.o.x); },
+  doors() { return this.doors_ ??= Own.place.doors.filter(d => { if (d.f || d.o.m !== 'door') return false; const [a, b, c, e] = this.plan.in, [x, v] = d.on = this.plan.back(d.o.x, d.o.v); return x > a && x < c && v > b - .1 && v < e + .1; }).map(d => Object.assign(d, {last: hypot(d.o.x - this.LAST[0], d.o.v - this.LAST[1]) < .5})).sort((a, b) => a.on[0] - b.on[0]); },
+  /** Behind a door: so far to its side and so far into its room. */
+  behind(d, a, b) { return this.P(this.plan.angled ? this.narrow(this.wide(d.on[0]) + a) : d.on[0] + a, d.on[1] + b * (this.plan.angled && d.on[1] < 59.9 ? -1 : 1)); },
   get built() { return this.doors().length > 3; },
   /** Black for a moment; [f] happens in it. */
   cut(f, long = .55, more) { if (!this.fade) this.fade = {t: 0, f, long, stay: 0, ...more}; },
   fading(dt, w) { const q = this.fade, end = q.long + q.stay; q.t += dt; w.path = null; Den.dark(cl(q.t < q.long ? q.t / q.long : 1 - (q.t - end - .25) / q.long)); if (q.t >= q.long && q.said) { q.said(); q.said = null; } if (q.t >= end && q.f) { const f = q.f; q.f = null; f(); } if (this.fade && q.t > end + q.long + .25) { this.fade = null; Den.dark(0); } },
   go(w, [x, v, h]) { Folk.put(x, v, h * RAD); w.path = null; w.y = Own.place.ground(x, v, .6); },
-  enter(w) { this.cut(() => { this.go(w, this.HALL); this.room = 0; this.seen = false; this.told = 0; this.scene = null; this.peeps = this.late ? [] : this.doors().filter(d => !d.last).map((d, i) => ({d, k: i === 2 || i === 3 || i === 5 ? .34 : 0, look: Photos.someone(1300 + i * 11), i})); if (this.late) { Haunt.stir(); Folk.say(1.2, ['', 'Nobody woke up.']); } }); },
-  leave(w, ...l) { this.cut(() => { this.go(w, this.OUT); this.room = 0; this.peeps = null; this.scene = null; for (const d of this.doors()) d.push = undefined; if (l.length) Folk.say(.8, ...l); }); },
+  enter(w) { const in_ = f => this.plan.angled ? (Object.assign(this.houses[0], {let: true}), f()) : this.cut(() => { this.go(w, this.HALL); f(); }); in_(() => { this.room = 0; this.seen = false; this.told = 0; this.scene = null; this.peeps = this.late ? [] : this.doors().filter(d => !d.last).map((d, i) => ({d, k: i === 2 || i === 3 || i === 5 ? .34 : 0, look: Photos.someone(1300 + i * 11), i})); if (this.late) { Haunt.stir(); Folk.say(1.2, ['', 'Nobody woke up.']); } }); },
+  leave(w, ...l) { this.cut(() => { this.go(w, this.OUT); if (this.plan.angled) for (const h of this.houses) h.let = h.went = false; this.gone?.(); this.room = 0; this.peeps = null; this.scene = null; for (const d of this.doors()) d.push = undefined; if (l.length) Folk.say(.8, ...l); }); },
   /** Whoever keeps the door. */
   get guard() { return Folk.by['Hostel guard']; },
   lines(w) {
     if (this.asleep) { this.enter(w); return; }
     if (this.card !== 'have') { const g = this.guard, q = 'Hostel ID card?'; if (g && !g.off && Folk.answers(q).length) Folk.faces(g, w, 6, [g.name, q]); else Folk.say(...Folk.one('gate', Talk.hostel.no)); return; }
-    this.card = 'taken'; Bag.drop('card'); this.found++; Folk.say(...Folk.one('card', Talk.hostel.card), () => this.enter(w));
+    this.card = 'taken'; Bag.drop('card'); this.found++; if (this.plan.angled) { this.enter(w); Folk.say(...Folk.one('card', Talk.hostel.card)); } else Folk.say(...Folk.one('card', Talk.hostel.card), () => this.enter(w));
   },
+  // ---- Whoever goes on into the corridors ----
+  /** The two houses: a place in them from their middle (along the corridor, towards the front), and who keeps each. */
+  get houses() { const L = Own.L; if (this.houses_?.L === L) return this.houses_; const l = [['Hostel guard', 'porter', q => !q.o?.solid && !q.o?.girls], ['Warden', 'warden', q => q.o?.girls]].flatMap(([id, post, is], i) => { const o = L?.objects.find(q => q.m === 'hostelfront' && is(q)); if (!o) return []; const T = o.r * RAD, s = sin(T), c = cos(T), X = o.x - 7.85 * s, V = o.v - 7.85 * c; return [{id, post, T, boys: !i, let: false, went: false, at: (a, b) => [X + a * c + b * s, V - a * s + b * c], back: (x, v) => [(x - X) * c - (v - V) * s, (x - X) * s + (v - V) * c]}]; }); l.L = L; return this.houses_ = l; },
+  /** Somebody takes them along, or they have a card to show. */
+  get invited() { return this.card === 'have'; },
+  STOP: {'Hostel guard': [['Oye, stop there!', 'Only hostel boys go inside.'], ['Again you?', 'Stop, stop. Come back.'], ['Hello! That side is not for you.']], Warden: [['Excuse me! Where are you going?', 'This is girls’ hostel.'], ['You again. Come back from there.'], ['Stop. Nobody goes that side.']]},
+  GRAB: {'Hostel guard': ['No card, no entry. Come. Out.', 'I told you nicely. Now walk.', 'Every day one new hero.'], Warden: ['Out. Walk with me.', 'I’m old, not blind. Come.', 'Come, come. Outside.']},
+  AFTER: {'Hostel guard': ['Bring hostel ID card, then we’ll talk.', 'Play carrom, sit, eat. But not inside.', 'Go home, bhai. Your mother is waiting.'], Warden: ['Next time I’ll call your father.', 'You can sit in front. Inside, no.', 'I’m writing your name in the register.']},
+  /** They stand in the corridor; whoever goes past them without being let in is called, followed, and taken out by the arm. */
+  watch(dt, w) {
+    if (!this.plan.angled || !w) return; const F = Folk; if (Haunt.on || F.drag || this.fade || this.scene || !F.ready) { this.after = null; return; }
+    for (const h of this.houses) {
+      const g = F.by[h.id]; if (!g) continue; const [a, b] = h.back(w.x, w.v), far = abs(a) > 14 ? abs(a) > 60 || abs(b) > 60 : abs(b) > 60; if (far) { if (h.home) { h.home = false; F.set(g, h.post); } h.let = h.went = false; if (this.after?.h === h) this.after = null; continue; }
+      const deep = abs(a) > 9.7 && abs(a) < 28.6 && abs(b) < 8.5 && w.y < 7, back = !deep && (abs(a) < 7.4 || abs(b) > 4.2 || abs(a) > 29), C = this.after?.h === h ? this.after : null;
+      if (h.boys && this.asleep) { if (deep && !h.went) { h.went = true; this.enter(w); } if (back && h.went) this.left(h); this.after = C ? null : this.after; continue; }
+      if (h.went && back) this.left(h); if (h.let) { if (deep) h.went = true; if (!C) continue; }
+      if (deep && !C && !h.let) { if (h.boys && this.invited) { if (F.t - (this.asked || -99) > 12) { this.asked = F.t; this.lines(w); } continue; } h.n = (h.n ?? -1) + 1; this.after = {h, t: 0}; F.hush(); g.path = null; g.legs = []; g.sit = false; F.say(...this.STOP[h.id][h.n % 3].map(l => [h.id, l])); continue; }
+      if (C) { C.t += dt; if (!deep && back || h.let) { this.after = null; h.home = true; continue; }
+        const [ga, gb] = h.back(g.x, g.v), near = hypot(w.x - g.x, w.v - g.v); if (near < 1.1 && abs(w.y - g.y) < .7) { this.after = null; h.home = true; this.takeOut(w, h, a, b); continue; } if (w.y > g.y + 1 && abs(ga - a) < 1.6 || C.t > 24) { this.after = null; h.home = true; this.leave(w, [h.id, this.AFTER[h.id][h.n % 3]]); continue; }
+        this.step(g, this.toward(h, ga, gb, a, b) || [w.x, w.v], C.t < .7 ? 0 : 4.9, dt);
+      } else if (h.home) { const [x, v, r] = F.AT[h.post], [ga_, gb_] = h.back(g.x, g.v); if (hypot(x - g.x, v - g.v) < .15) { h.home = false; F.set(g, h.post); } else this.step(g, this.toward(h, ga_, gb_, 8, 1) || [x, v], 1.9, dt); }
+    }
+  },
+  /** Not through the walls: out of a room and into one by its door, up the stairs from their foot. */
+  gate(a, b) { return abs(a) > 9.5 && abs(b) > 1.9 ? abs(a) < 14.3 ? sign(a) * (b > 0 ? 12.3 : 11.4) : a : null; },
+  toward(h, ga, gb, a, b) { const G = this.gate(ga, gb), D = this.gate(a, b); if (G !== null && (D === null || sign(gb) !== sign(b) || abs(G - D) > .5)) return abs(ga - G) > .25 && abs(gb) > 2.6 ? h.at(G, gb) : h.at(G, sign(gb) * 1.2); if (D !== null && G === null) return abs(ga - D) > .25 ? h.at(D, cl(gb, -1.2, 1.2)) : h.at(D, sign(b) * 2.8); return null; },
+  step(g, [x, v], fast, dt) { const d = hypot(x - g.x, v - g.v), to = atan2(x - g.x, v - g.v), go = min(d, fast * dt); g.h = ang(g.h + cl(ang(to - g.h), -9 * dt, 9 * dt)); g.x += sin(to) * go; g.v += cos(to) * go; g.y = Own.place.ground(g.x, g.v, g.y + .1); g.go = min(1, fast / 1.6) * (go > 1e-4 ? 1 : 0); g.gait = (g.gait || 0) + go; },
+  /** Out of the corridor again on their own feet. */
+  left(h) { h.let = h.went = false; this.room = 0; this.peeps = null; this.gone?.(); if (h.boys) for (const d of this.doors()) d.push = undefined; },
+  /** By the arm back along the corridor, and off the porch. */
+  takeOut(w, h, a, b) {
+    const g = Folk.by[h.id], n = h.n % 3, O = [sin(h.T), cos(h.T)], s = sign(a), path = [[w.x, w.v]], from = d => h.at(0, 14.45 + d); { const D = this.gate(a, b); if (D !== null) path.push(h.at(D, sign(b) * 2.7), h.at(D, sign(b) * 1)); } path.push(h.at(s * max(5, abs(a) - 3.4), 0)); this.gone?.(); Folk.hush(); Folk.say([h.id, this.GRAB[h.id][n]]);
+    Folk.startDrag({actor: g, w, f: 0, path, shoveDir: O, shoveTo: from(1.65), onMidCut: (pw, pg) => { this.room = 0; this.peeps = null; [pw.x, pw.v] = from(.55); pw.f = 0; pw.h = ang(h.T + PI); pw.y = Own.place.ground(pw.x, pw.v, .6); [pg.x, pg.v] = from(-.1); pg.f = 0; pg.h = ang(h.T); pg.y = Own.place.ground(pg.x, pg.v, .6); return {f: 0, shoveDir: O, shoveTo: from(1.65)}; }, onShove: () => { Folk.hush(); Folk.say([h.id, this.AFTER[h.id][n]]); }, onDone: () => { h.home = false; Folk.set(g, h.post); }});
+  },
+  // ---- Who gives out the food ----
+  COOKS: [[3.1, -11.45, {she: true, hair: 'bun', skin: '#9c6238', c: '#c2622c', c2: '#3f7a4a', wear: 'saree', tall: .15}], [-3.6, -11.45, {hair: 'short', skin: '#8f5a34', c: '#e4e0d4', wear: 'shirt', legs: '#3a3f48', tall: .45}]],
+  get cooking() { const m = Sky.shown(); return this.plan.angled && !Haunt.on && m > 440 && m < 1320; },
+  mess(r, w) { this.drips(r, w); r.rise = 0; const h = this.houses[0]; if (!h || !this.cooking || hypot(...h.back(w.x, w.v)) > 34) return; r.rise = 0; const t = Folk.t, still = Haunt.calm ? 0 : 1; this.COOKS.forEach(([a, b, look], i) => { const [x, v] = h.at(a, b), k = .5 + .5 * sin(t * 1.3 + i * 2) * still, d = hypot(x - w.x, v - w.v), y = Own.place.ground(x, v, .6), to = d < 6 ? cl(ang(atan2(w.x - x, w.v - v) - h.T), -.9, .9) : 0; Photos.figure(r, x, y, v, look, {h: h.T + to * .35, face: to * .65, lean: .07, mouth: Folk.now?.who === 'Mess' ? .5 + .5 * sin(t * 13) : 0, arms: s => s > 0 ? [[.16 + .08 * k, 1.16 + .05 * k, .44], [.27, 1.06, .16]] : [[-.20, 1.10, .36], [-.27, 1.04, .10]]}); }); },
+  /** The taps that were never repaired: a drop swells, falls and breaks, in the cooler's tray, in the trough and from the old filter's pipe. */
+  drips(r, w) { for (const h of this.plan.angled ? this.houses : []) { if (hypot(...h.back(w.x, w.v)) > 16) continue; r.rise = 0; const t = Haunt.calm ? .2 : Folk.t, W = [.72, .86, .92]; [[6.55, -2.39, 1.05, .88, 1.7], [6.27, -2.39, 1.05, .88, 3.1], [8.2, -3.02, .43, .01, 2.3], [-7.63, -2.87, 1.05, .775, 1.2], [-8.69, -2.87, 1.05, .775, 2.7]].forEach(([a, b, y1, y2, T], i) => { const [x, v] = h.at(a, b), y = Own.place.ground(x, v, .8), k = (t / T + i * .37) % 1 * T, F = sqrt((y1 - y2) / 4.9), s = k - (T - F - .28); if (s < 0) { const q = .006 + .008 * max(0, 1 + s / .8); r.cube(x, y + y1 - q, v, q, q * 1.7, q, 0, W); } else if (s < F) r.cube(x, y + y1 - 4.9 * s * s, v, .012, .034, .012, 0, W); else { const u = (s - F) / .28; for (let n = 0; n < 6; n++) { const c = n * 1.05 + i, d = .012 + .055 * u; r.cube(x + sin(c) * d, y + y2 + .06 * u * (1 - u) * 2.2 + .003, v + cos(c) * d, .007 * (1.2 - u), .007 * (1.2 - u), .007 * (1.2 - u), c, W); } if (u < .15 && h.drop !== i) { h.drop = i; const g = hypot(x - w.x, v - w.v); if (g < 7 && typeof Night !== 'undefined') Night.drop?.(.5 / (1 + g)); } } if (s < 0 && h.drop === i) h.drop = -1; }); } },
+  FOOD: [['What is today?', 'Dal.', 'And tomorrow?', 'Also dal. But tomorrow with love.'], ['Is there egg?', 'Egg is Wednesday. One egg.', 'One each?', 'One.'], ['One plate, please.', 'You’re from which room?', 'No room.', 'Then small plate.']],
+
   offers(w, try_) {
-    if (!this.built || this.fade || this.scene) return; const y = w.y;
+    if (!this.built || this.fade || this.scene) return; const y = w.y, A = this.plan.angled, H0 = A && this.houses[0]; if (A && this.cooking && !w.f) for (const [a, b] of this.COOKS) { const [x, v] = H0.at(a, -10.4); try_(x, v, y, 1.9, {p: [...H0.at(a, b).slice(0, 1), y + 1.3, H0.at(a, b)[1]], text: 'Ask for food', do: () => { const l = this.FOOD[this.food = ((this.food ?? -1) + 1) % this.FOOD.length]; Folk.say(...l.map((q, i) => [i % 2 ? 'Mess' : 'Me', q])); }}); }
     if (!this.inside) {
-      const [x, v] = this.DOOR; if (!w.f) try_(x, v, y, 2.1, {p: [x, y + 1.2, v], text: 'Go in', do: () => this.lines(w)});
-      if (this.card === 'lies' && !w.f) { const [a, b] = this.spot; try_(a, b, y, 1.7, {p: [a, y + .25, b], text: 'Pick it up', do: () => { this.card = 'have'; Bag.take('card'); Folk.say(['', 'A hostel ID card. “Dipu. Room 7.”'], .5, ['', 'There are only six rooms, somebody has written on the back.']); }}); }
+      const [x, v] = this.DOOR; if (!w.f && !(A && (H0.let || this.after || this.asleep))) try_(x, v, y, 2.1, {p: [x, y + 1.2, v], text: 'Go in', do: () => this.lines(w)});
+      if (this.card === 'lies' && !w.f) { const [a, b] = this.spot; try_(a, b, y, 1.7, {p: [a, y + .25, b], text: 'Pick it up', do: () => { this.card = 'have'; Bag.take('card'); Folk.say(['', 'A hostel ID card. “Dipu. Room 7.”'], .5, ['', 'On the back somebody has written, “There are only six rooms.”']); }}); }
       return;
     }
-    const [x, v] = this.HALL; try_(x - 1.2, v, y, 1.7, {p: [x - 1.2, y + 1.15, v], text: 'Go out', do: () => this.leave(w)});
+    const [x, v] = this.P(this.plan.hall[0] - 1.2, this.plan.hall[1]); if (!A) try_(x, v, y, 1.7, {p: [x, y + 1.15, v], text: 'Go out', do: () => this.leave(w)});
     for (const d of this.doors()) if (!d.last && !(d.push > .05)) try_(d.o.x, d.o.v, y, 1.5, {p: [d.o.x, y + 1.25, d.o.v], text: 'Knock', do: () => this.knock(d)});
   },
   knock(d) { if (Folk.now) return; Night.knock(.5); setTimeout(() => Night.knock(.45), 190); Folk.say(.6, ...(this.late ? [.5] : [['Me', ['Hello?', 'Anybody in?', 'Excuse me?'][floor(random() * 3)]]]), ...Folk.one(this.late ? 'knockn' : 'knock', this.late ? Talk.hostel.knockLate : Talk.hostel.knock)); },
@@ -40,47 +99,47 @@ const Hostel = {
     if (!this.built) return; const T = Folk, m = Sky.shown();
     if (!this.card && T.awake) { this.card = 'lies'; this.spot = this.LOST[floor(random() * this.LOST.length)]; }
     const g = this.guard; if (g && !g.path) g.sit = this.asleep; // on his chair, chin on his chest
-    if (this.asleep && !this.inside && !w.f && !this.fade) { const d = hypot(g.x - w.x, g.v - w.v), s = this.at_ ? hypot(w.x - this.at_[0], w.v - this.at_[1]) / max(dt, 1e-3) : 0; if (s < 6) this.pace = mix(this.pace || 0, s, min(1, dt * 5)); if (d < 7 && this.pace > 2.2) { this.up = m + 12; T.lines = []; T.line = 0; T.say(['Hostel guard', 'Who’s running there?'], .4, ['Hostel guard', 'Hostel ID card?']); w.turnTo = atan2(g.x - w.x, g.v - w.v); } } this.at_ = [w.x, w.v];
+    this.watch(dt, w); if (this.asleep && (!this.inside || this.plan.angled) && !w.f && !this.fade) { const d = hypot(g.x - w.x, g.v - w.v), s = this.at_ ? hypot(w.x - this.at_[0], w.v - this.at_[1]) / max(dt, 1e-3) : 0; if (s < 6) this.pace = mix(this.pace || 0, s, min(1, dt * 5)); if (d < 7 && this.pace > 2.2) { this.up = m + 12; if (this.plan.angled) Object.assign(this.houses[0], {let: false, went: false}); T.lines = []; T.line = 0; T.say(['Hostel guard', 'Who is running there?'], .4, ['Hostel guard', 'Hostel ID card?']); w.turnTo = atan2(g.x - w.x, g.v - w.v); } } this.at_ = [w.x, w.v];
     if (!this.inside || Folk.drag) return;
-    if (this.scene) { this.scene.t += dt; while (this.scene?.cues[0]?.[0] <= this.scene.t) this.scene.cues.shift()[1](); return; }
+    if (this.scene) { this.scene.t += dt; while (this.scene?.cues[0]?.[0] <= this.scene?.t) this.scene.cues.shift()[1](); return; }
     // By day somebody looks out of a door, and all of them shut as soon as one comes near
-    if (this.peeps) for (const p of this.peeps) { const d = hypot(p.d.o.x - w.x, p.d.o.v - w.v); if (p.k && !p.gone) { p.d.push = p.k; if (d < 4.6 && !this.told) { this.told = 1; T.say(['', p.look.she ? 'She looks at me as if she knew me.' : 'He looks at me as if he knew me.'], .5, ['Somebody', 'He’s here.'], .6, ['Somebody else', 'Shut the door.']); } if (d < (this.told ? 2.5 : 1.7)) { p.gone = true; p.d.push = 0; p.d.slow = 0; setTimeout(() => Night.slam(p.d.o.x, p.d.o.v), 240); } } }
+    if (this.peeps) for (const p of this.peeps) { const d = hypot(p.d.o.x - w.x, p.d.o.v - w.v); if (p.k && !p.gone) { p.d.push = p.k; if (d < 4.6 && !this.told) { this.told = 1; T.say(['', p.look.she ? 'She is looking at me like she knows me.' : 'He is looking at me like he knows me.'], .5, ['Somebody', 'He came.'], .6, ['Somebody else', 'Shut the door.']); } if (d < (this.told ? 2.5 : 1.7)) { p.gone = true; p.d.push = 0; p.d.slow = 0; setTimeout(() => Night.slam(p.d.o.x, p.d.o.v), 240); } } }
     if (!this.within(w)) return; const n = this.room += dt, [bx, , bv] = this.BOARD, sees = !this.seen && hypot(bx - w.x, bv - w.v) < 7.4 && abs(ang(atan2(bx - w.x, bv - w.v) - w.h)) < .5;
-    if (sees && n > .8) { this.seen = true; this.room = 1; T.lines = []; T.line = 0; T.know.add('glasses').add('ritual'); if (this.late) T.say(['', 'That’s the platform by the Library.'], .5, ['', 'That’s…']); else T.say(['', 'That’s me.']); Night.heart(.8); }
+    if (sees && n > .8) { this.seen = true; this.room = 1; T.lines = []; T.line = 0; T.know.add('glasses').add('ritual'); if (this.late) T.say(['', 'That’s the platform near the Library.'], .5, ['', 'That’s…']); else T.say(['', 'That’s me.']); Night.heart(.8); }
     if (!this.late && this.seen && n > 6 || !this.late && n > 13) this.thrown(w); else if (this.late && (this.seen && n > 7.5 || n > 20)) this.torch(w);
   },
   NIGHT_THROW_LINES: [
-    'Go home. And stay there.',
-    'Get used to this. Next time we don’t throw you outside.',
-    'Stay off this side after dark. Next time nobody’s letting go.',
+    'Go home. And stay at home.',
+    'Learn from this. Next time we’ll not leave you outside.',
+    'At night don’t come to this side. Next time nobody will let you go.',
   ],
   nightThrowIdx: 0,
   /** Drag player out by the collar down the hostel corridor and shove them outside into a fall. */
   dragOut(w, kind) {
     const g = this.guard, s = this.scene;
     if (!g || !w) { this.leave(w); return; }
-    const gx = s?.at?.[0] ?? (this.LAST[0] - .5), gv = s?.at?.[1] ?? this.LAST[1];
+    const Q = (x, v) => this.P(x, v), T = this.T + this.plan.turn, O = [sin(T), cos(T)], from = d => { const [x, v] = this.FRONT; return [x + O[0] * d, v + O[1] * d]; }, [wx, wv] = this.plan.back(w.x, w.v), gx = s?.at?.[0] ?? Q(118.8, 55.3)[0], gv = s?.at?.[1] ?? Q(118.8, 55.3)[1];
     this.scene = null;
     g.off = false; g.sit = false; g.f = 0; g.x = gx; g.v = gv; g.y = Own.place.ground(gx, gv, .6);
     const path = [[w.x, w.v]];
-    if (w.v < 54.8) path.push([117.5, 55.3]);
-    path.push([this.LAST[0], this.LAST[1]], [120.2, 55.3], [120.2, 51.4]);
+    if (this.plan.angled && wx < 117) path.push(Q(max(wx, 112), 56.2), Q(117.2, 56.2)); else if (wv < 54.8) path.push(Q(117.5, 55.3));
+    path.push(this.LAST, ...this.plan.drag.map(q => Q(...q)));
     const lines = kind === 'day'
-      ? [['Hostel guard', 'Get used to this. He gets his card back — you don’t.'], .8, ['', 'It wasn’t the card he was looking at.']]
-      : [['Hostel guard', this.NIGHT_THROW_LINES[this.nightThrowIdx++ % this.NIGHT_THROW_LINES.length]], .7, ['', 'He never picked up the phone.']];
+      ? [['Hostel guard', 'He got his card back. You will not get anything back.'], .8, ['', 'He was not looking at the card.']]
+      : [['Hostel guard', this.NIGHT_THROW_LINES[this.nightThrowIdx++ % this.NIGHT_THROW_LINES.length]], .7, ['', 'He didn’t call the police. The phone was on the table.']];
     Folk.startDrag({
       actor: g, w, f: 0, path,
-      shoveDir: [0, -1],
-      shoveTo: [this.DOOR[0], 45.8],
+      shoveDir: O,
+      shoveTo: from(1.65),
       onDoorOpen: (x, v, ax, av) => {
         for (const d of this.doors()) if (d.last && (hypot(d.o.x - x, d.o.v - v) < 2.2 || hypot(d.o.x - ax, d.o.v - av) < 2.2)) d.push = 1;
       },
       onMidCut: (pw, pg) => {
         this.room = 0; this.peeps = null;
         for (const d of this.doors()) d.push = undefined;
-        pw.x = this.DOOR[0]; pw.v = 46.9; pw.f = 0; pw.h = 0; pw.y = Own.place.ground(pw.x, pw.v, .6);
-        pg.x = this.DOOR[0]; pg.v = 47.55; pg.f = 0; pg.h = PI; pg.y = Own.place.ground(pg.x, pg.v, .6);
-        return {f: 0, shoveDir: [0, -1], shoveTo: [this.DOOR[0], 45.8]};
+        [pw.x, pw.v] = from(.55); pw.f = 0; pw.h = ang(T + PI); pw.y = Own.place.ground(pw.x, pw.v, .6);
+        [pg.x, pg.v] = from(-.1); pg.f = 0; pg.h = ang(T); pg.y = Own.place.ground(pg.x, pg.v, .6);
+        return {f: 0, shoveDir: O, shoveTo: from(1.65)};
       },
       onShove: () => {
         Folk.lines = []; Folk.line = 0; Folk.now = null;
@@ -88,25 +147,26 @@ const Hostel = {
         Folk.say(...lines);
       },
       onDone: () => {
+        if (this.plan.angled) for (const h of this.houses) h.let = h.went = false;
         Folk.set(g, 'porter');
       },
     });
   },
   /** By day: a hand on the shoulder. */
   thrown(w) {
-    const h = ang(w.h + PI); this.scene = {t: 0, kind: 'day', at: [w.x + sin(h) * .95, w.v + cos(h) * .95, ang(h + PI)], cues: [[.15, () => { Night.patter(w.x, w.v, 0, 1.2); w.turnTo = h; }], [.7, () => { Folk.lines = []; Folk.line = 0; Folk.say(['Hostel guard', 'Wait.'], .5, ['Hostel guard', 'This isn’t your face.'], ['Hostel guard', 'Out.']); }], [4.6, () => { this.card = 'taken'; this.dragOut(w, 'day'); }]]}; w.path = null;
+    const h = ang(w.h + PI); this.scene = {t: 0, kind: 'day', at: [w.x + sin(h) * .95, w.v + cos(h) * .95, ang(h + PI)], cues: [[.15, () => { Night.patter(w.x, w.v, 0, 1.2); w.turnTo = h; }], [.7, () => { Folk.lines = []; Folk.line = 0; Folk.say(['Hostel guard', 'Wait.'], .5, ['Hostel guard', 'This is not your face.'], ['Hostel guard', 'Out.']); }], [4.6, () => { this.card = 'taken'; this.dragOut(w, 'day'); }]]}; w.path = null;
   },
   /** By night: a light in the door. The first time they are only sent away. */
   torch(w) {
-    const [x, v] = this.LAST, first = !this.caught++; this.scene = {t: 0, kind: 'night', at: [x - .5, v, -PI / 2], cues: [[.1, () => { Night.click(); w.turnTo = atan2(x - w.x, v - w.v); }], [.9, () => { Folk.lines = []; Folk.line = 0; first ? Folk.say(['Hostel guard', 'Leave this place. Now.'], .3, ['Hostel guard', 'Leave, or else we call the police.']) : Folk.say(['Hostel guard', 'Him again.'], .4, ['Somebody', 'Then it’s tonight.'], .3, ['Somebody', 'Hold him. Take the phone.']); }],
-      ...(first ? [[5.4, () => { this.up = Sky.shown() + 6; this.dragOut(w, 'night'); }]] : [[4.4, () => Night.patter(w.x, w.v, 0, 1.6)], [6.2, () => { this.scene.held = true; Night.heart(1); Folk.say(['Me', 'Let go of me! Let…']); }], [8.2, () => { this.scene.cloth = 8.2; }], [10.4, () => this.faint(w)]])]};
+    const [x, v] = this.LAST, first = !this.caught++; this.scene = {t: 0, kind: 'night', at: [...this.P(118.8, 55.3), this.T - PI / 2], cues: [[.1, () => { Night.click(); w.turnTo = atan2(x - w.x, v - w.v); }], [.9, () => { Folk.lines = []; Folk.line = 0; first ? Folk.say(['Hostel guard', 'Get out from here. Now.'], .3, ['Hostel guard', 'Go, or I’m calling the police.']) : Folk.say(['Hostel guard', 'Again this one!'], .4, ['Somebody', 'Then today only we’ll do it.'], .3, ['Somebody', 'Hold him. Take his phone.']); }],
+      ...(first ? [[5.4, () => { this.up = Sky.shown() + 6; this.dragOut(w, 'night'); }]] : [[4.4, () => Night.patter(w.x, w.v, 0, 1.6)], [6.2, () => { this.scene.held = true; Night.heart(1); Folk.say(['Me', 'Leave me! Leave…']); }], [8.2, () => { this.scene.cloth = 8.2; }], [10.4, () => this.faint(w)]])]};
   },
   /** Everything goes black, and the next thing they see is dawn.js. */
   faint(w) { this.cut(() => { this.scene = null; this.peeps = null; Folk.hush(); Haunt.stir(); Haunt.reset(); Haunt.k = 1; Haunt.on = true; Own.place.empty = true; Trap.find(); Trap.begin(w); Glass.flat(); Den.s = {t: 0, act: 'dawn', den: null, gift: true}; Haunt.w = w; Haunt.frozen = 1; App.stop(); Voice.stop(); this.fade = null; this.card = 'taken'; Dawn.begin(w, 'hostel'); }, 1.5); },
   /** Held: they can't walk. */
   get holds() { return !!this.scene || !!this.fade || Loop.stops || (typeof Home !== 'undefined' && Home.on); },
   light() {
-    const s = this.scene; if (!this.inside) return null; if (s?.kind === 'night') return [mix(s.at[0], Folk.w.x, .45), 1.15, -mix(s.at[1], Folk.w.v, .45), -.85 * sm(s.t / .25)]; const [x, v] = this.TABLE; return this.within(Folk.w) || hypot(Folk.w.x - this.LAST[0], Folk.w.v - this.LAST[1]) < 5 ? [x + .35, 1.25, -(v - .1), Haunt.calm ? .8 : .8 + .06 * sin(Folk.t * 9) * sin(Folk.t * 5.3)] : null;
+    const s = this.scene; if (!this.inside) return null; if (s?.kind === 'night') return [mix(s.at[0], Folk.w.x, .45), 1.15, -mix(s.at[1], Folk.w.v, .45), -.85 * sm(s.t / .25)]; const [x, v] = this.TABLE; return this.within(Folk.w) || hypot(Folk.w.x - this.LAST[0], Folk.w.v - this.LAST[1]) < 5 ? [x + .35 * cos(this.T), 1.25, -(v - .1), Haunt.calm ? .8 : .8 + .06 * sin(Folk.t * 9) * sin(Folk.t * 5.3)] : null;
   },
   // ---- What one sees ----
   /** The faces on it: rendered by the game itself, one small picture each. */
@@ -116,7 +176,7 @@ const Hostel = {
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1280; c.height = 800; g.fillStyle = '#a8855a'; g.fillRect(0, 0, 1280, 800); for (let i = 0; i < 2600; i++) { g.fillStyle = i % 2 ? 'rgba(70,45,20,.14)' : 'rgba(255,230,180,.12)'; g.fillRect(Photos.luck(i) * 1280, Photos.luck(i + .5) * 800, 3, 3); }
     const paper = (x, y, w, h, a, col, f) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(30,18,8,.35)'; g.fillRect(-w / 2 + 6, -h / 2 + 8, w, h); g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h); f?.(w, h); g.fillStyle = '#b3261e'; g.beginPath(); g.arc(0, -h / 2 + 9, 7, 0, 7); g.fill(); g.restore(); }, INK = '#2a211b', RED = '#a5281f', pen = (s, x, y, size, col = INK) => { g.fillStyle = col; g.font = `${size}px "Segoe Print", "Bradley Hand", cursive`; g.textAlign = 'center'; g.fillText(s, x, y); };
     // The plan of the campus, with one place on it circled
-    paper(1010, 250, 430, 330, .03, '#e9e2cf', (w, h) => { g.strokeStyle = INK; g.lineWidth = 3; const X = x => (x - 40) * 1.75, Y = v => -(v + 6) * 1.75; for (const [a, b, c2, d] of [[-21, 0, 16, 18], [36, -22, 100, 14], [86, 48, 122, 57]]) g.strokeRect(X(a), Y(d), X(c2) - X(a), Y(b) - Y(d)); g.beginPath(); g.moveTo(X(6), Y(-70)); g.lineTo(X(7), Y(-40)); g.lineTo(X(-2), Y(-8)); g.stroke(); const p = Offering.place(), x = X(p?.x ?? 6), y = Y(p?.v ?? 14); g.strokeStyle = RED; g.lineWidth = 6; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(x, y, 25 + i * 2, 20 + i * 2, i * .3, 0, 7); g.stroke(); } pen('4:00', x + 92, y + 72, 44, RED); });
+    paper(1010, 250, 430, 330, .03, '#e9e2cf', (w, h) => { g.strokeStyle = INK; g.lineWidth = 3; const X = x => (x - 40) * 1.75, Y = v => -(v + 6) * 1.75; for (const [a, b, c2, d] of [[-21, 0, 16, 18], [36, -22, 100, 14], this.plan.angled ? [106, 66, 132, 84] : [86, 48, 122, 57]]) g.strokeRect(X(a), Y(d), X(c2) - X(a), Y(b) - Y(d)); g.beginPath(); g.moveTo(X(6), Y(-70)); g.lineTo(X(7), Y(-40)); g.lineTo(X(-2), Y(-8)); g.stroke(); const p = Offering.place(), x = X(p?.x ?? 6), y = Y(p?.v ?? 14); g.strokeStyle = RED; g.lineWidth = 6; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(x, y, 25 + i * 2, 20 + i * 2, i * .3, 0, 7); g.stroke(); } pen('4:00', x + 92, y + 72, 44, RED); });
     // Those of the years before, in an uneven row, and a thread from each to the one in the middle
     const at = [[120, 150], [310, 118], [505, 160], [700, 122], [118, 590], [300, 655], [1130, 640]], me = [660, 500]; for (const [i, f] of seven.slice(0, 7).entries()) paper(...at[i], 138, 178, (Photos.luck(i * 3 + 2) - .5) * .16, '#ece5d4', () => { g.drawImage(f.c, 20, 24, 160, 176, -60, -80, 120, 132); pen(f.q[2], 0, 80, 24); });
     paper(...me, 250, 318, -.025, '#f3ecda', () => { g.drawImage(seven[7].c, 12, 14, 176, 200, -110, -142, 220, 250); pen(`${new Date().getFullYear()}`, 0, 144, 34, RED); });
@@ -126,19 +186,19 @@ const Hostel = {
   /** Before the picture is begun: the board is painted while they are still in the corridor. */
   prepare() { const gl = Own.scene?.gl; if (gl && this.built && this.inside && !(this.tex && this.gl === gl)) this.board(gl); },
   draw(r, w) {
-    if (!this.built) return; r.rise = 0; const t = Folk.t, still = Haunt.calm ? 0 : 1;
+    if (!this.built) return; r.rise = 0; const t = Folk.t, still = Haunt.calm ? 0 : 1; this.mess(r, w); r.rise = 0;
     if (!this.inside) { // his chair, and the card that somebody has lost
       const g = this.guard; if (this.asleep && g && hypot(g.x - w.x, g.v - w.v) < 40) { const wood = [.34, .20, .12]; r.cube(g.x, g.y + .40, g.v, .48, .05, .46, g.h, wood); r.cube(g.x - sin(g.h) * .22, g.y + .62, g.v - cos(g.h) * .22, .46, .42, .04, g.h, wood); for (const [a, b] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) r.cube(g.x + a, g.y, g.v + b, .04, .40, .04, 0, wood); }
       if (this.card === 'lies' && !w.f) { const [x, v] = this.spot, y = Own.place.ground(x, v, .6) + .006; if (hypot(x - w.x, v - w.v) < 16) { r.cube(x, y, v, .15, .008, .10, .6, [.93, .95, .96]); r.cube(x - .02, y + .004, v + .01, .06, .008, .05, .6, [.22, .42, .72]); let a = [x + .06, y + .008, v + .05]; for (const [p, q] of [[.17, .09], [.24, -.03], [.15, -.12], [.05, -.10]]) { const b = [x + p, y + .008, v + q]; r.bar(a, b, .009, [.16, .32, .66]); a = b; } } }
       return;
     }
-    if (this.peeps) for (const p of this.peeps) if (p.k && !p.gone) { const o = p.d.o; Photos.figure(r, o.x - .20, w.y, o.v + .30, p.look, {h: atan2(w.x - o.x, w.v - o.v), lean: .03 * sin(t + p.i) * still}); }
-    { const [x, v] = this.LAST; if (!this.doors().some(d => d.last && Own.place.swing.get(d.o.id) > .1)) r.bar([x + .125, w.y + .012, v - .42], [x + .125, w.y + .012, v + .42], .016, [1.6, 1.05, .45], .016, Offering.glow(r.gl, 'flame')); }
-    const [bx, by, bv] = this.BOARD, gl = r.gl, {u} = r.lit, W = 2.9, H = W * 800 / 1280, wood = [.22, .13, .08]; for (const s of [-1, 1]) { r.cube(bx - .03, w.y + by + s * (H / 2 + .02) - .025, bv, .05, .05, W + .12, 0, wood); r.cube(bx - .03, w.y + by - H / 2, bv + s * (W / 2 + .03), .05, H, .06, 0, wood); }
-    if (this.tex && this.gl === gl) { gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniformMatrix4fv(u.model, false, matrixOf(bx, w.y + by, bv, PI / 2, 0, 0, [W, H, 1])); gl.uniform3f(u.stretch, 1, 1, 1); gl.uniform4f(u.paint, 0, 0, 0, 0); gl.bindVertexArray(r.quad.vao); gl.drawArrays(gl.TRIANGLES, 0, r.quad.n); gl.bindTexture(gl.TEXTURE_2D, r.sheet); }
+    if (this.peeps) for (const p of this.peeps) if (p.k && !p.gone) { const o = p.d.o, [px, pv] = this.behind(p.d, -.20, .30); Photos.figure(r, px, w.y, pv, p.look, {h: atan2(w.x - o.x, w.v - o.v), lean: .03 * sin(t + p.i) * still}); }
+    { const [x, v] = this.P(119.425, 54.88), [x2, v2] = this.P(119.425, 55.72); if (!this.doors().some(d => d.last && Own.place.swing.get(d.o.id) > .1)) r.bar([x, w.y + .012, v], [x2, w.y + .012, v2], .016, [1.6, 1.05, .45], .016, Offering.glow(r.gl, 'flame')); }
+    const [bx, by, bv] = this.BOARD, T = this.T, off = z => this.P(111.32, 54.3 + z), gl = r.gl, {u} = r.lit, W = 2.9, H = W * 800 / 1280, wood = [.22, .13, .08]; for (const s of [-1, 1]) { r.cube(off(0)[0], w.y + by + s * (H / 2 + .02) - .025, off(0)[1], .05, .05, W + .12, T, wood); const [ex, ev] = off(s * (W / 2 + .03)); r.cube(ex, w.y + by - H / 2, ev, .05, H, .06, T, wood); }
+    if (this.tex && this.gl === gl) { gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniformMatrix4fv(u.model, false, matrixOf(bx, w.y + by, bv, PI / 2 + T, 0, 0, [W, H, 1])); gl.uniform3f(u.stretch, 1, 1, 1); gl.uniform4f(u.paint, 0, 0, 0, 0); gl.bindVertexArray(r.quad.vao); gl.drawArrays(gl.TRIANGLES, 0, r.quad.n); gl.bindTexture(gl.TEXTURE_2D, r.sheet); }
     const [x, v] = this.TABLE; Offering.light(r, x + .35, w.y + .76, v - .1, .17, 1, 1.4); Offering.light(r, x - .5, w.y + .76, v + .22, .10, 3, 1.4);
     // By day they stand round the table with their backs bent, and then all of them look up
-    if (this.peeps?.length) { const k = Haunt.calm ? (this.room > .5 ? 1 : 0) : sm((this.room - .5) / .5), all = [[-1.15, -.92, 21], [-.12, -1.0, 5], [.92, -.94, 33], [1.5, -.42, 12], [-1.0, .98, 47]]; for (const [a, b, n] of all) { const px = x + a, pv = v + b, to = atan2(x - px, v - pv), me = ang(atan2(w.x - px, w.v - pv) - to); Photos.figure(r, px, w.y, pv, Photos.someone(1500 + n), {h: to + .35 * k * cl(me, -1.6, 1.6), face: k * cl(me * .65, -1.1, 1.1), lean: mix(.20, .03, k)}); } }
+    if (this.peeps?.length) { const k = Haunt.calm ? (this.room > .5 ? 1 : 0) : sm((this.room - .5) / .5), all = [[-1.15, -.92, 21], [-.12, -1.0, 5], [.92, -.94, 33], [1.5, -.42, 12], [-1.0, .98, 47]]; for (const [a, b, n] of all) { const [px, pv] = this.P(114.6 + a, 54.2 + b), to = atan2(x - px, v - pv), me = ang(atan2(w.x - px, w.v - pv) - to); Photos.figure(r, px, w.y, pv, Photos.someone(1500 + n), {h: to + .35 * k * cl(me, -1.6, 1.6), face: k * cl(me * .65, -1.1, 1.1), lean: mix(.20, .03, k)}); } }
     const s = this.scene; if (!s) return; const look = this.guard.look, near = s.held ? [w.x + sin(w.h) * .72, w.v + cos(w.h) * .72, ang(w.h + PI)] : s.at; const walk = s.kind === 'night' && this.caught > 1 ? sm((s.t - 4.2) / 1.8) : 0, X = s.held ? near[0] : mix(s.at[0], w.x + (s.at[0] - w.x) * .25, walk), V = s.held ? near[1] : mix(s.at[1], w.v + (s.at[1] - w.v) * .25, walk), H_ = atan2(w.x - X, w.v - V), hand = s.held ? q => [[q * .20, 1.42, .52], [q * .30, 1.26, .24]] : s.kind === 'day' ? q => q > 0 ? [[.14, 1.38, .58], [.28, 1.24, .26]] : [[-.22, .84, .05], [-.24, 1.1, .02]] : q => q > 0 ? [[.16, 1.32, .44], [.27, 1.14, .16]] : [[-.22, .84, .05], [-.24, 1.1, .02]];
     Photos.figure(r, X, w.y, V, look, {h: H_, arms: hand, gait: s.t, go: walk > 0 && walk < 1 ? .8 : 0, mouth: Folk.now?.who === 'Hostel guard' ? .5 + .5 * sin(t * 13) : 0}); if (s.kind === 'night' && !s.held) r.bar([X + sin(H_) * .42, w.y + 1.32, V + cos(H_) * .42], [X + sin(H_) * .60, w.y + 1.33, V + cos(H_) * .60], .030, [.10, .11, .13], .042);
     if (s.kind === 'night' && this.caught > 1 && s.t > 4) for (const q of [-1, 1]) { const d = mix(2.4, .62, sm((s.t - 4.2) / 1.9)), a = w.h + q * 1.05; Photos.figure(r, w.x + sin(a) * d, w.y, w.v + cos(a) * d, Photos.someone(q > 0 ? 1533 : 1512), {h: atan2(-sin(a), -cos(a)), gait: s.t, go: s.held ? 0 : .8, arms: s.held ? z => [[z * .16, 1.30, .46], [z * .28, 1.16, .2]] : undefined}); }

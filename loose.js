@@ -18,7 +18,7 @@ const Loose = {
   strain(dt, may) {
     this.e *= exp(-dt / .6); const r = this.rate, hard = sm((r - 2.2) / 3), say = (...l) => { Trap.lines = []; Trap.line = 0; Trap.say(...l); }; this.rope = max(0, this.rope - dt * this.HOLDS * .046);
     if (this.still > 0) { this.still -= dt; this.worn = max(.42, this.worn - dt * .10); this.rope = min(this.rope, .2); if (this.still <= 0) this.gives = 0; return; }
-    this.worn = max(0, this.worn + dt * (hard / this.BREATH - .075 * (1 - hard))); if (this.gives) { this.gives = 0; Night.rope(1.3); if (this.rope > .5 && !this.told) { this.told = true; say('It’s giving.'); } }
+    this.worn = max(0, this.worn + dt * (hard / this.BREATH - .075 * (1 - hard))); if (this.gives) { this.gives = 0; Night.rope(1.3); if (this.rope > .5 && !this.told) { this.told = true; say('It’s getting loose.'); } }
     if (this.rope >= 1 && may) { this.begin(); return; } this.rope = min(this.rope, 1); if (this.worn >= 1) { this.still = 5.6; this.e = 0; Night.heart(1); say(...(this.tired ? ['I can’t…'] : [.3, 'I can’t…', .8, 'I can’t breathe.'])); this.tired = true; }
   },
   /** How far everything swims, 0 to 1; and how fast their chest goes. */
@@ -38,7 +38,7 @@ const Loose = {
   along(m) { const p = this.path.p; let i = 1; while (i < p.length - 1 && p[i][2] < m) i++; const a = p[i - 1], b = p[i], k = cl((m - a[2]) / (b[2] - a[2])); return [mix(a[0], b[0], k), mix(a[1], b[1], k), atan2(b[0] - a[0], b[1] - a[1])]; },
   begin() {
     const s = Dawn.s; if (!Trap.house) return; this.on = true; this.t = 0; this.m = 0; this.side = 0; this.gait = 0; this.v = 0; this.jolt = 0; this.c = null; this.path = this.way(); this.late = s.cues.filter(q => q[0] >= Dawn.late + Gouge.RED - .001); s.cues = []; s.boy_ = s.boy; Choir.hush(); Haunt.her = null; Trap.lines = []; Trap.line = 0; document.body.classList.add('running');
-    { const q = Trap.house.main; Own.place.swing.set(q.o.id, 1); q.open = true; } Night.rope(1.6); Night.thud(s.x, s.v); Trap.say(.5, 'It’s off.', .2, 'Go. Go!');
+    { const q = Trap.house.main; Own.place.swing.set(q.o.id, 1); q.open = true; } Night.rope(1.6); Night.thud(s.x, s.v); Trap.say(.5, 'It came out.', .2, 'Go. Go!');
     this.x = s.x; this.v_ = s.v; this.vx = 0; this.vv = 0; this.h = s.h; this.pitch = 0; this.y = Offering.at.top; this.look = {x: 0, y: 0}; this.tight = 0; this.outSaid = false; this.doorPos = [Trap.house.main.o.x, Trap.house.main.o.v]; this.outDir = Trap.house.in.map(q => -q);
     this.folk = s.crowd.map(p => ({p, ...this.beside(...Dawn.at(p.r - .165 * s.step - .04 * s.step * (p.r > 3.3), p.a))})); this.boy = this.beside(...Dawn.at(1.16, -.05)); this.lead = this.beside(...Dawn.at(2.22 + .02, -.035)); this.bumped = new Set(); this.hideHands();
   },
@@ -74,7 +74,7 @@ const Loose = {
             const lat = dx * cos(this.h) - dv * sin(this.h);
             this.jolt = (lat > 0 ? -1 : 1) * .8;
             Night.bump(q.x, q.v);
-            if (this.bumped.size === 3) Trap.say('Let me through.');
+            if (this.bumped.size === 3) Trap.say('Move! Let me go!');
           }
         }
       }
@@ -139,7 +139,7 @@ const Loose = {
   },
   taken(dt) {
     const c = this.c, calm = Haunt.calm, w = Haunt.w, s = Dawn.s, was = c.t, t = c.t += dt, at = q => was < q && t >= q, u = t - this.OUT, P = Own.place; Night.drone(u < 0 ? .7 : .3, 0);
-    if (at(.55)) Trap.say('My legs. I’m not doing this.'); if (at(this.TURNED + .35)) Night.whisper(this.door[0], this.door[1]); if (at(this.OUT - .55)) { Trap.lines = []; Trap.line = 0; Night.squelch(.6); } if (at(this.OUT)) { Night.torn(); Night.agony(1); } if (at(this.OUT + 1.25)) Night.thud(...this.body()); if (at(this.OUT + 2.1)) { Night.thud(...this.body()); Night.squelch(.3); } if ((s.beat -= dt) <= 0) { s.beat = u < 0 ? .40 : .9; Night.heart(u < 0 ? 1 : .5); }
+    if (at(.55)) Trap.say('My legs… I’m not doing this. Who is doing this?'); if (at(this.TURNED + .35)) Night.whisper(this.door[0], this.door[1]); if (at(this.OUT - .55)) { Trap.lines = []; Trap.line = 0; Night.squelch(.6); } if (at(this.OUT)) { Night.torn(); Night.agony(1); } if (at(this.OUT + 1.25)) Night.thud(...this.body()); if (at(this.OUT + 2.1)) { Night.thud(...this.body()); Night.squelch(.3); } if ((s.beat -= dt) <= 0) { s.beat = u < 0 ? .40 : .9; Night.heart(u < 0 ? 1 : .5); }
     // Their legs go on by themselves the whole time
     const pace = c.v0 * (u < 0 ? mix(1, .52, sm(t / 1.2)) * (t < this.TURNED ? 1 : .55) : .95 * (1 - sm((u - .75) / .9))); c.run += pace * dt; this.gait += pace * dt; if (u < 1 && floor(this.gait / .62) !== this.foot) { this.foot = floor(this.gait / .62); Night.tread(true); }
     const [bx, bv] = this.body(), g = this.gait * PI / .62, face = atan2(this.door[0] - bx, this.door[1] - bv);

@@ -536,16 +536,16 @@ const Badminton = {
     if (pintuIn) {
       if (typeof Folk !== 'undefined' && Folk.unseen?.courtAsked) {
         Folk.unseen.courtAsked = false;
-        Folk.say(['Pintu', 'Hey — whom did you ask before joining, bro? A ghost? Haha… serve.']);
+        Folk.say(['Pintu', 'You asked whom before joining, bro? A ghost? Haha… serve.']);
       } else {
         // Pintu starts quiet — just one quick Indian-English nod
-        Folk.say(['Pintu', 'Serve bro.']);
+        Folk.say(['Pintu', 'Serve, bro.']);
       }
       this.play.pintuLines++;
     } else if (typeof Folk !== 'undefined' && Folk.unseen?.courtAsked && (partner || opps[0])) {
       Folk.unseen.courtAsked = false;
       const speaker = (isDoubles && partner && partner.id !== 'Pintu') ? partner : (opps[0] || partner);
-      Folk.say([speaker.name, 'Hey — whom did you ask before joining? A ghost? Haha… alright, your serve!']);
+      Folk.say([speaker.name, 'You asked whom before joining? A ghost? Haha… okay, your serve!']);
     } else if (switched && opps[0] && typeof Talk !== 'undefined' && Talk.sportSwitch) {
       Folk.say([opps[0].name, this.pickFresh('swB', Talk.sportSwitch.abandonedVolley)]);
     } else if (opps[0]) {
@@ -1490,7 +1490,7 @@ const Badminton = {
     if (pl.myMisses >= 2 && !this.xoutubeHinted && !(typeof Desk !== 'undefined' && Desk.watched?.has('badminton')) && !Folk.with && !Folk.now && !pl.withPintu) {
       this.xoutubeHinted = true;
       const tipster = pl.watchers.find(q => !q.off && !q.leaving && q.id !== 'Pintu') || pl.opps.find(p => p.id !== 'Pintu');
-      if (tipster) Folk.say([tipster.name, 'Check Dipu’s badminton guide on Xoutube — shows the smashes, dives and tricks.']);
+      if (tipster) Folk.say([tipster.name, 'See Dipu’s badminton video on Xoutube. Smash, dive, everything is there.']);
     }
 
     // Player active swing hit detection (middle-ground arcady feel: forgiving reach + light whiff cooldown)
@@ -2016,7 +2016,7 @@ const Badminton = {
   startPickup(w, sport) {
     if (!w || !Own.on || Own.L?.base !== 'nielit' || Haunt.on || w.f !== 0) return false;
     if (typeof Weather !== 'undefined' && (Weather.rain || 0) >= .25) {
-      if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say(['', 'Not in this rain — court’s soaked.']);
+      if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say(['', 'In this rain? The court is a pond now.']);
       return false;
     }
     if (typeof Sky !== 'undefined' && Sky.powerOff()) return false;
@@ -2144,7 +2144,7 @@ const Badminton = {
       iw.waitT += dt;
       if (iw.waitT > 6.5 && !iw.nudged && !Folk.with && !Folk.now) {
         iw.nudged = true;
-        Folk.say([p.name, 'Coming na? Court’s this way.']);
+        Folk.say([p.name, 'Coming, na? Court is this side.']);
       }
       return;
     }

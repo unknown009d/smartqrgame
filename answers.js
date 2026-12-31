@@ -3,69 +3,57 @@
 // back, as in talk.js ('' is whoever they are talking to; a number is a pause). At the end there may be {r: further answers, k: something to know,
 // x: 1, it was rude, end: 1, that was the end of it, deed: something happens (Folk.DEEDS), me: what the player says if it isn't what stands on the wheel}.
 const Answers = {
-  // ---- The Director ----
-  'Yes, good day. Do you need anything?': [
-    ['No. Sorry, wrong room.', ['', 'It happens. The door is where it was.'], {end: 1}],
-    ['I work here. On the app.', ['', 'Yes. I know who you are.'], 1, ['Assistant', 'Everybody knows, sir.'], {r: [['Everybody?', ['Assistant', 'From the meetings.'], ['Boss', 'From the good reports. Of course.']], ['Nice to hear.', ['', 'Yes. Keep it up. Not much longer now.'], .6, ['', 'Until the holidays.']]]}],
-    ['Who are the people in the frames?', ['', 'Staff. Every year one photo.'], .7, ['', 'You’ll be in the next one. In the front.'], {k: 'chair'}],
-    [`I need a day off. The ${Eve.eve}.`, ['', 'No.'], 1, ['', 'I mean, that’s a very busy day.'], ['Assistant', 'Very busy.']],
+  // ---- The Boss ----
+  'Yes, yes. You need something?': [
+    ['No sir. Sorry, wrong room.', ['', 'It’s okay. Close the door softly.'], {end: 1}],
+    ['I work here, sir. On the app.', ['', 'Yes, yes. I know who you are.'], 1, ['Assistant', 'Everybody knows him, sir.'], {r: [['Everybody, sir?', ['Assistant', 'From the meetings.'], ['Boss', 'From your good work. What else?']], ['Thank you, sir.', ['', 'Keep it up. Only few days more.'], .6, ['', 'For the holidays, I mean.']]]}],
+    ['Sir, who are the people in the photos?', ['', 'Our staff. Every year we take one group photo.'], .7, ['', 'This year you’ll also be there. In the front, in the middle.'], {k: 'chair'}],
+    [`I need a day off. The ${Eve.eve}.`, ['', 'No.'], 1, ['', 'I mean, that day is very important. You must be here.'], ['Assistant', 'He must be here.']],
   ],
-  'You again. Do you need anything?': [
-    ['No. I was just leaving.', ['', 'Good. That’s good.'], {end: 1}], ['Why is everybody whispering?', ['', 'Are they?'], .8, ['', 'Write that down.'], ['Assistant', 'I have, sir.']], ['Do YOU need anything?', ['', '…'], 1.1, ['', 'Not yet.']], ['What’s on your laptop?', ['', 'A list.'], ['Assistant', 'A budget, sir.'], ['Boss', 'A budget.']],
+  'You again. What happened now?': [
+    ['Nothing, sir. I was going only.', ['', 'Good, good.'], {end: 1}], ['Sir, why is everybody whispering?', ['', 'Who is whispering?'], .8, ['', 'Write that down. Slowly.'], ['Assistant', 'Already, sir.']], ['You need something, sir?', ['', '…'], 1.1, ['', 'Not yet.']], ['What’s on your laptop, sir?', ['', 'A list of names.'], ['Assistant', 'The budget, sir.'], ['Boss', 'Yes. The budget.']],
   ],
-  'The app. Yes. Very good. Carry on.': [['Have you ever tried it?', ['', 'I had it lead me to my own office. It asked me to turn round.']], ['What happens to it after us?', ['', 'After you? It goes on. Everything goes on.']], ['That’s all you have to say?', ['', 'I’ve said more than I wanted.'], {x: 1}]],
-  'Whatever it is, please give it to my assistant.': [['It’s about my contract.', ['Assistant', `It runs until the ${Eve.day}.`], ['Me', 'Of which month?'], ['Boss', 'Thank you. That was all.']], ['It’s nothing.', ['', 'Then please give nothing to my assistant.']]],
-  'Leave. Right now.': [['All right. I’m going.', ['', 'Yes. Go.'], {end: 1}], ['Whose chair is it?', ['', 'It will be taken. That’s all you need to know.'], {end: 1}], ['Not before you tell me.', ['', 'Then it’s my colleague who will tell you. At four.'], .5, ['Assistant', 'Sir!'], {k: 'four', x: 1, end: 1}]],
-  'Please leave now. I’m working.': [['Sorry.', ['', 'Yes. So am I.'], {end: 1}], ['Why does one of them always wear dark glasses?', ['', 'The flash. It was a strong flash.'], ['Assistant', 'Every year, sir?'], .5, ['Boss', 'Every year.'], {k: 'glasses'}], ['You’re sweating.', ['', 'It’s warm in here.'], ['Assistant', 'It’s nineteen degrees, sir.']]],
-  'Sir.': [['What kind of ritual?', ['', 'A small one. With flowers.'], .8, ['', 'You like flowers?'], {k: 'ritual', r: [['I do.', ['', 'Good. That’s good. There’ll be many.']], ['Not really.', ['', 'You won’t have to look at them.']]]}], ['At four in the morning?', ['', 'It’s quieter then.']], ['Can I come?', ['', '…'], 1.4, ['Assistant', 'That was a question, sir. If one can come.'], {end: 1}]],
-  'Please go. Now.': [['What did I do?', ['', 'Nothing. That’s what’s so hard about it.'], {end: 1}], ['I’m going.', ['', 'By daylight. Promise me that.'], {end: 1}]],
-  'Still here? My car is just coming round. You should head home too.': [
-    ['Just wrapping up.', ['', 'Don’t wrap up too long. The gate closes at eleven.'], {end: 1}],
-    ['Nice car, sir.', ['', 'Thank you. It knows the road home better than I do.'], {end: 1}],
-    ['Could I get a drop to the gate?', ['', 'Walk with the others. It’s only fifty metres.'], {end: 1}],
+  'Ah, the app. Very good, very good. Continue.': [['Did you try it, sir?', ['', 'I tried. I was in my chair, and it told me to turn left.']], ['Sir, who will run it after us?', ['', 'After you? Don’t worry. Next year another boy will come.']], ['That’s all, sir?', ['', 'What more? You want a certificate?'], {x: 1}]],
+  'Whatever it is, please give it to my assistant.': [['Sir, it’s about my contract.', ['Assistant', `It runs until the ${Eve.day}.`], ['Me', 'Not one year more?'], ['Boss', 'We’ll see that later. Next.']], ['It’s nothing, sir.', ['', 'Then give the nothing to my assistant.']]],
+  'Out. Now.': [['Okay, okay. I’m going.', ['', 'Yes. Go.'], {end: 1}], ['Who will sit on it?', ['', 'Somebody will sit. You’ll see it from very close.'], {end: 1}], ['First tell me, sir.', ['', 'You’ll know at four.'], .5, ['Assistant', 'Sir!'], {k: 'four', x: 1, end: 1}]],
+  'Please go now. I’m working.': [['Sorry.', ['', 'Yes. I’m also sorry.'], {end: 1}], ['Why is one person always in dark glasses?', ['', 'The camera flash was too strong.'], ['Assistant', 'Every year, sir?'], .5, ['Boss', 'Yes. Every year.'], {k: 'glasses'}], ['Sir, you’re sweating.', ['', 'It’s hot in here.'], ['Assistant', 'AC is on nineteen, sir.']]],
+  'Sir.': [['What is this ritual?', ['', 'Small one. Some flowers, some singing.'], .8, ['', 'You like flowers?'], {k: 'ritual', r: [['Yes, sir.', ['', 'Good. There will be a lot.']], ['Not much, sir.', ['', 'No problem. You won’t be seeing them.']]]}], ['At four in the morning, sir?', ['', 'That time nobody disturbs.']], ['Can I also come?', ['', '…'], 1.4, ['Assistant', 'He’s asking if he can come, sir.'], {end: 1}]],
+  'Please go now.': [['What did I do, sir?', ['', 'Nothing. You didn’t do anything. That’s the problem.'], {end: 1}], ['I’m going, sir.', ['', 'While it’s day. Promise me.'], {end: 1}]],
+  'Still here? My car is coming. You also go home now.': [
+    ['Just finishing, sir.', ['', 'Finish fast. The gate closes at eleven.'], {end: 1}],
+    ['Nice car, sir.', ['', 'It’s the government’s car. Only the scratches are mine.'], {end: 1}],
+    ['Sir, can you drop me till the gate?', ['', 'The gate is there only. Walk with the others.'], {end: 1}],
   ],
-  'Good work on SmartQrNav today. Don’t stay back after six.': [
-    ['Thank you, sir. Heading out now.', ['', 'Good. See you tomorrow morning.'], {end: 1}],
-    ['I left my charger inside.', ['', 'Pick it up quickly. Not after dark.'], {k: 'charger', end: 1}],
+  'Good work today. But don’t sit after six.': [
+    ['Thank you, sir. I’m leaving now.', ['', 'Good. Come fresh tomorrow.'], {end: 1}],
+    ['Sir, I forgot my charger inside.', ['', 'Then take it now. Not after dark.'], {k: 'charger', end: 1}],
   ],
-  'Waiting for the bus? Don’t miss it tonight.': [
-    ['I’ll catch it.', ['', 'Good. Don’t walk the road alone.'], {end: 1}],
-    ['I might stay a bit longer.', ['', 'I wouldn’t advise that.'], {end: 1}],
+  'Waiting for the bus? Don’t miss it today.': [
+    ['I’ll get it, sir.', ['', 'Good. Don’t go walking on that road alone.'], {end: 1}],
+    ['I’ll stay a little more, sir.', ['', 'No. Go home, I’m telling you.'], {end: 1}],
   ],
-  '…Just remember. The night is ours.': [
-    ['What night?', ['', 'You’ll find out soon enough.'], {deed: 'bossKickFinal'}],
-    ['What do you mean “ours”?', ['', 'Some things don’t belong to the day.'], {deed: 'bossKickFinal'}],
+  '…Just remember. The day is yours. The night is ours.': [
+    ['What night?', ['', 'You’ll come to know. Very soon.'], {deed: 'bossKickFinal'}],
+    ['Whose night, sir?', ['', 'Ask the people in the photos.'], {deed: 'bossKickFinal'}],
     ['Are you threatening me?', ['', 'No. Just reminding you.'], {deed: 'bossKickFinal'}],
   ],
   // ---- Students outside and in the Library ----
-  'Oh, hi. Are you the one with the app?': [['That’s me.', ['', 'It told me good morning. At four in the afternoon.']], ['Did it help you?', ['', 'It found the toilet. That’s more than the teachers do.']]],
-  'My phone says turn right. It has said that since the gate.': [['Then you’ve been round four times.', ['', 'Five. I thought it knew something.']], ['Scan a code on the floor.', ['', 'Oh. I thought those were tiles.']]],
-  'If you see the bus, tell it that I’m here.': [['Which bus?', ['', 'The one that leaves when I arrive.']], ['I’ll tell it.', ['', 'Thanks. It never listens to me.']]],
-  'Exam on Tuesday. I don’t know which one.': [['Read everything, then.', ['', 'That’s what I’m afraid of.']], ['It’s Sunday.', ['', 'It can’t be. I have classes on Sunday?']]],
-  'I’ve read this page four times. It gets shorter.': [['What’s it about?', ['', 'Memory. I think.']], ['Try the next one.', ['', 'It says the same, but in a table.']]],
-  'It’s a name I’ve heard today.': [['Whose?', ['', 'I’d have to look again.'], .8, ['', 'I’d rather not look again.']], ['Show me the card.', ['', 'I put it back. It was warm.']]],
-  'We’re one fewer in class since last winter. The teacher still counts to the old number.': [['Who’s missing?', ['', 'That’s the thing. We went through the list. Nobody is.']], ['Did you ask?', ['', 'He said, “everybody’s here”. And looked at the empty bench.']]],
-  // Joy, Mampi and Bikram together, and Mampi and Bikram alone: in more.js, with reply(…)
-  // ---- The boys at the bikes ----
-  'We closed at six.': [['You’re still here.', ['', 'I’m always here. Somebody has to be.']], ['I only want to look at something.', ['', 'In the dark? What one finds in the dark isn’t catalogued.']]],
-  'Still here? So am I. One of us should go home.': [['You first.', ['', 'I can’t. This chair and I are used to each other.']], ['Don’t you have a home?', ['', 'I had. It was quieter there than here, and I couldn’t stand it.']], ['I’m going.', ['', 'By the gate. While it’s only a gate.'], {end: 1}]],
-  'I’m waiting for somebody to bring a book back.': [['Who?', ['', 'It’s eleven of them now.'], {k: 'charger'}], ['At this hour?', ['', 'They only come at this hour. I put the lamp on so they find the desk.']]],
-  'Yes? We are in the middle of a class.': [['Sorry. Wrong room.', ['', 'It happens. Close the door, please.'], {end: 1}], ['Can I sit in?', ['', 'There’s one seat free.'], .8, ['', 'No. Not that one. Not today.'], {end: 1}], ['Is Dipu here?', ['', 'On paper, yes.'], {end: 1}]],
-  '…Can I help you?': [['Which picture?', ['', 'In the textbook. Page twelve.'], ['A voice', 'There’s no page twelve.'], {k: 'chair', end: 1}], ['Were you talking about me?', ['', 'We’re talking about circuits.'], 1, ['', 'Open ones.'], {end: 1}], ['No. Go on.', ['', 'Thank you. Softly with the door.'], {end: 1}]],
-  'About the app, I mean.': [['What about it?', ['', 'That it’s for people who can’t see. A fine thing. Very… fitting.'], {k: 'glasses', end: 1}], ['Then why are they staring?', ['', 'They’re young. They haven’t learned to look away yet.'], {end: 1}]],
-  'Yo.': [['Yo.', ['Dipu', 'See? It speaks.']], ['No class today?', ['Dipu', 'There’s always a class. It just goes on without us.']]],
-  'Hi. You’re the one with the talking phone.': [['It’s an app.', ['Rana', 'It told Dipu there was a person in front of him.'], ['Dipu', 'There was nobody.']], ['It’s for blind people.', ['Rana', 'Yeah. Useful. You never know.'], .6, ['Dipu', 'Rana!']], ['Want to try it?', ['Rana', 'No, thanks. I like walls.']]],
-  'From work.': [['Good job so far.', ['Dipu', 'Nobody has stolen a single exam.']], ['Is one of them yours?', ['Rana', 'I have a helmet.']]],
-  'The bus was late again. Between a quarter to ten and ten, they say. They say.': [['Who drives it?', ['Rana', 'Nobody ever looks.'], .6, ['Dipu', 'I looked. He looks straight ahead.']], ['Walk, then.', ['Rana', 'On that road? You walk.'], ['Dipu', 'You come out where you went in.']]],
-  'Class? What class?': [['The one behind that window. They’re waving.', ['Dipu', 'Don’t wave back!']], ['The teacher is looking for you.', ['Rana', 'He counts thirty-one without us. He’ll live.']]],
-  'He didn’t either. He sent a photo from his bed.': [['Show me the photo.', ['Dipu', 'I deleted it.'], ['Rana', 'There was somebody else in it.'], .5, ['Dipu', 'I deleted it, I said.']], ['I’ll come if you come.', ['Dipu', 'Tonight?'], .9, ['Dipu', 'Not tonight.']], ['Cowards.', ['Rana', 'Alive ones.'], {x: 1}]],
-  'Drunk men have a shadow.': [['I’ll watch it.', ['Rana', 'Don’t watch it to the end.']], ['Why did you film there at night?', ['Rana', 'I forgot something.'], .6, ['Dipu', 'His courage.']], ['It’s a filter.', ['Rana', 'I wish it were. Filters wear off.']]],
-  'The guard sleeps.': [['Then who looks out?', ['Dipu', 'Come at night and wave. If it waves back, that’s worse.']], ['You go there at night?', ['Rana', 'Only past it. Fast.']]],
-  'My battery went from sixty to zero up there. In one step.': [['Old battery.', ['Dipu', 'New phone.']], ['And then?', ['Dipu', 'Then it was dark, and then I ran, and then I had one shoe.'], ['Rana', 'We found the shoe. It was tied.']]],
-  'I lost my ID card. If you find it, it isn’t mine, I never lost it.': [['The hostel card?', ['Dipu', 'He means mine. He had it. Now nobody has it.']], ['Where did you have it last?', ['Rana', 'At the bikes. Or the lunch. Or the fire. Somewhere on the way to somewhere.']]],
-  'We have to go.': [['Go where?', ['Rana', 'To practise. For… music.'], {end: 1}], ['Dipu. Look at me.', ['Dipu', 'Nice jacket.'], .8, ['Dipu', 'It’ll suit you.'], {end: 1}]],
+  'Oh, hi. Are you the one with the app?': [['That’s me.', ['', 'It said good morning to me. At four in the afternoon.']], ['Did it help you?', ['', 'It found me the toilet. Best app, bro.']]],
+  'My phone keeps saying turn right. Since the gate only.': [['So you’ve gone round four times.', ['', 'Five. I thought it’s a shortcut.']], ['Scan a code on the floor.', ['', 'Oh, that’s a code? I thought somebody’s sticker came off.']]],
+  'If the bus comes, please ask the driver to wait. Two minutes only.': [['Which bus?', ['', 'The one that always leaves when I reach.']], ['Okay, I’ll tell him.', ['', 'Thank you! He never listens to me.']]],
+  'Exam on Tuesday. Which subject, I don’t know.': [['Then read everything.', ['', 'That’s what I’m scared of.']], ['Ask your friends.', ['', 'I asked. Now they’re also scared.']]],
+  'I read this page four times. Nothing is going inside.': [['What’s it about?', ['', 'Memory, I think. I forgot.']], ['Try the next page.', ['', 'Same thing is there, in a table.']]],
+  'I think I heard that name today only.': [['Whose name?', ['', 'I have to check again.'], .8, ['', 'No. I don’t want to check again.']], ['Show me the card.', ['', 'I kept it back. It was warm, bro.']]],
+  'We’re one less in class since last winter. Sir still counts the old number.': [['Who’s missing?', ['', 'That’s the thing. We checked the register. That roll number is blank.']], ['Did you ask Sir?', ['', 'He said “all present”. And he was looking at the empty bench.']]],
+  // Joy, Mampi and Bikram, together and alone, and Dipu and Rana: in more.js, with reply(…)
+  'Library closed at six.': [['But you’re still here, sir.', ['', 'I’m always here. Somebody has to sit.']], ['I just want to see one book.', ['', 'In the dark? Come tomorrow. In the light.']]],
+  'You didn’t go home? I also didn’t. One of us should go.': [['You go first, sir.', ['', 'I can’t. I tried once.']], ['Nobody is waiting at home?', ['', 'Not since long. They think I left. But I’m here only.']], ['I’m going, sir.', ['', 'Good. Go straight to the gate. Don’t stop for anybody.'], {end: 1}]],
+  'I’m waiting for some people. They have to return their books.': [['Who?', ['', 'Eleven people. All forgot their charger, went back, and that’s all.'], {k: 'charger'}], ['At this time?', ['', 'They come at this time only. I keep the lamp on for them.']]],
+  'Yes? Class is going on.': [['Sorry sir, wrong room.', ['', 'Okay. Close the door. The AC is on.'], {end: 1}], ['Can I sit in the class, sir?', ['', 'There’s one empty seat.'], .8, ['', 'No, no. Not that seat. Please.'], {end: 1}], ['Is Dipu here, sir?', ['', 'In the register, yes.'], {end: 1}]],
+  '…Yes? What do you want?': [['Which photo?', ['', 'In the textbook. Page twelve.'], ['A voice', 'There’s no page twelve.'], {k: 'chair', end: 1}], ['Were you talking about me?', ['', 'We’re talking about circuits.'], 1, ['', 'Open ones.'], {end: 1}], ['No. Go on.', ['', 'Thank you. Softly with the door.'], {end: 1}]],
+  'About your app, I mean.': [['What about it?', ['', 'That it’s for people who can’t see. A fine thing. Very… fitting.'], {k: 'glasses', end: 1}], ['Then why are they staring?', ['', 'They’re young. They haven’t learned to look away yet.'], {end: 1}]],
   // ---- Each of them alone ----
-  'Hi! Sit, sit. Not there, that chair is Bikram da’s.': [['He’ll get angry?', ['', 'No. He’ll just stand there and look at you.']], ['I’ll stand.', ['', 'Then I also have to stand. Sit na.']]],
+  'Hi! Sit, sit. Not there, that chair is Bikram da’s.': [['He’ll get angry?', ['', 'No. He’ll just stand there and look at you.']], ['I’ll stand only.', ['', 'Then I also have to stand. Sit na.']]],
   'This thing is beeping since morning. You know anything about it?': [['What is it?', ['', 'Smoke alarm from the lobby. They told me to switch it off for one night.'], .6, ['', 'Don’t ask me why.']], ['Take out the battery.', ['', 'I took it out. See, still beeping.']]],
   'Today canteen has fish. You’re coming or not?': [['Save one piece for me.', ['', 'I’ll try. But Pintu is also going.']], ['I brought food from home.', ['', 'What did Ma give? Show na.']]],
   'Mampi laughs at me. But after five she never takes the stairs alone. Ask her.': [['Okay, I’ll ask her.', ['', 'Don’t say I told you.']], ['Why, what’s there?', ['', 'You go up, and somebody is coming up behind you.'], .6, ['', 'You stop. They take two more steps.']]],
@@ -73,41 +61,41 @@ const Answers = {
   [`My pen was missing. You know where I got it? In the visitor register, on the page for the ${Eve.day}.`]: [['What was written there?', ['', 'In: 4 am. Out was empty.'], {k: 'four'}], ['That’s tomorrow’s page.', ['', 'I know. That’s why I’m telling you.']]],
   'Don’t sit late today. Okay?': [['Why not today?', ['', 'Just go home na. Please.'], {end: 1}], ['Okay, I won’t.', ['', 'Promise?'], .8, ['', 'Good.'], {end: 1}]],
   // ---- Rupa at the desk ----
-  'Good day. How can I help you?': [['I work here.', ['', 'I know. I have to ask everybody. Twice, on some days.']], ['Has anybody asked for me?', ['', 'Not by name.']], ['Just passing.', ['', 'That’s what I write down, then.']]],
-  'Hello. Please sign, if you’re staying.': [['I’m not staying.', ['', 'I’ll leave the line empty. Just in case.']], ['Haven’t I signed already?', ['', 'You have. In a much nicer hand.']]],
-  'Two persons mainly developed it.': [['Who?', ['', 'I can’t disclose that.'], .7, ['', 'You’re standing very straight for somebody who asks.']], ['Are they still here?', ['', `One of them, at least. Until the ${Eve.eve}.`]], ['It’s a good app.', ['', 'It is. It was made by somebody who thinks a lot about not seeing.']]],
-  'Their names? Sorry, I can’t disclose that.': [['It’s my own name.', ['', 'Then you don’t need me for it.']], ['Who can?', ['', 'The second floor. It’s under the picture.']]],
-  'We’re open from half past nine to six. Lunch is from one to a quarter to two.': [['And at night?', ['', 'At night we’re closed.'], .7, ['', 'To visitors.']], ['Thanks.', ['', 'You’re welcome. Six. Not later.']]],
-  'The Boss is on the second floor. Please knock.': [['What’s the Boss like?', ['', 'Busy. Kind. He sends flowers every year.'], ['', 'To the families.']], ['Can I just go up?', ['', 'You can. You’re expected.'], 1, ['', 'I mean, everybody is.']]],
-  'You of all people should know.': [['Is it me?', ['', 'I can neither confirm that nor look at you.']], ['What do you mean by that?', ['', 'Please sign here.']]],
-  'Someone calls this desk every night. The log says 03:03. Zero seconds.': [['From which number?', ['', 'This one.']], ['Do you pick up?', ['', 'I’m at home then. Somebody does.'], {k: '303'}], ['A wrong number.', ['', 'Three hundred and sixty-two times.']]],
-  'Well. They do come back.': [['Who does?', ['', 'The owners.'], .6, ['', 'For the chargers. What did you think?']], ['Can I see the box?', ['', 'It’s full. We’ve got one place left.']]],
-  'Please don’t write in the register after six. It’s kept by somebody else then.': [['By whom?', ['', 'I find it closed in the morning. And wet.']], ['I’ve never done that.', ['', 'It’s your handwriting. I compared.']]],
-  'A ghost? We say “a drunk man” to visitors.': [['And to staff?', ['', 'To staff we say “go home”.']], ['So it is a ghost.', ['', 'I said what we say.']]],
-  'If you go now, I haven’t seen you today.': [['Then you haven’t.', ['', 'Good luck. I mean, good day.'], {end: 1}], ['What are you not allowed to say?', ['', 'Your name, mostly.'], {end: 1}]],
+  'Hello. How can I help you?': [['I work here.', ['', 'I know. But I have to ask everybody. Even Boss.']], ['Anybody asked for me?', ['', 'One courier. He said “the boy with the app”.']], ['Just passing.', ['', 'Okay. You’re the first person today who doesn’t want the Wi-Fi password.']]],
+  'Hello. Please sign in the register.': [['I’m not staying.', ['', 'Going also you have to sign. Rules.']], ['I signed already, na?', ['', 'That was yesterday. Your sign is only one line, by the way.']]],
+  'Mainly two people made it.': [['Who?', ['', 'That I can’t tell.'], .7, ['', 'But why are you smiling?']], ['They still work here?', ['', `One of them, yes. Till the ${Eve.eve}.`]], ['It’s a good app.', ['', 'It is. My uncle can’t see. He came till my desk with it, all alone.']]],
+  'Their names? Sorry, names I can’t give.': [['But it’s my own name.', ['', 'Then you know it already, na?']], ['Who can tell me?', ['', 'Second floor. Names are written below the photos.']]],
+  'We’re open half past nine to six. One to quarter to two is lunch, please don’t come then.': [['And at night?', ['', 'At night it’s closed.'], .7, ['', 'For visitors, I mean.']], ['Thanks.', ['', 'Welcome. Six means six, okay?']]],
+  'Boss sits on the second floor. Knock first, please.': [['How is sir as a person?', ['', 'Busy, but nice. Every year he sends flowers.'], ['', 'To the families.']], ['Can I go up directly?', ['', 'You can. They’re waiting for you.'], 1, ['', 'I mean, they’re free now.']]],
+  'You should know that better than me.': [['Is it me?', ['', 'I can’t say yes, I can’t say no. Don’t look at me like that.']], ['What do you mean?', ['', 'Nothing. Please sign here.']]],
+  'Somebody calls this desk every night. In the phone it shows 3:03 AM, missed call.': [['From which number?', ['', 'That’s the thing. From this number only.']], ['You pick it up?', ['', 'I’m at home that time. But some days it’s not missed. Somebody picks up.'], {k: '303'}], ['Wrong number, must be.', ['', 'Every night? For one year?']]],
+  'I mean, they came back at night. After that, no.': [['Who came back?', ['', 'The owners.'], .6, ['', 'And in the morning the charger is on my desk.']], ['Can I see the box?', ['', 'Not now, please. There’s space for one more, that’s all.']]],
+  'Please don’t sign my register at night. I close it at six.': [['Who signs at night?', ['', 'I don’t know. In the morning there’s one new name, and the page is wet.']], ['I never did that.', ['', 'It’s your handwriting. I checked two times.']]],
+  'Ghost? No, no. To visitors we say it’s a drunk man.': [['And to staff?', ['', 'To staff we say go home early.']], ['So it’s a ghost.', ['', 'I only told you what we say.']]],
+  'If you go now, I didn’t see you today.': [['Okay. You didn’t see me.', ['', 'Go by the main road. And don’t come back for anything.'], {end: 1}], ['Not to say what?', ['', 'Your name. They told me not to say your name.'], {end: 1}]],
   // ---- Tuli ----
-  'Hi. I’m waiting. For what, I forgot.': [['For the Boss?', ['', 'He sees me through the glass and goes the other way.']], ['How long already?', ['', 'What year is it?'], .5, ['', 'I’m joking. Since ten.']]],
-  'I’d do anything for a coffee. The pantry on the first floor has some.': [['It’s free. Go and get one.', ['', 'And lose my seat? People lose seats here.']], ['I’ll think about it.', ['', 'Think with milk.']]],
-  'Can you bring me a coffee from the pantry? First floor. Then I’ll tell you something.': [['Sure. Give me a minute.', ['', 'With sugar. And don’t let anybody else touch it.'], {deed: 'coffee', end: 1}], ['Tell me first.', ['', 'No coffee, no story. That’s how it works.']], ['Do I look like a waiter?', ['', 'You look like somebody who’ll need friends tonight.'], {x: 1}]],
-  'You came back without spilling it. That’s more than the last one managed.': [['Who was the last one?', ['', 'Somebody nice. They had your chair.']], ['What are you waiting for, really?', ['', `I write about small colleges. Somebody disappears from one every ${Eve.month}. I’m counting.`]]],
-  'If they ask you to sit in the middle for a photo, be ill.': [['Why the middle?', ['', 'Look at the frames again. Look at who sits there.'], {k: 'chair'}], ['I hate photos anyway.', ['', 'Good. Hate this one most.']]],
-  'I asked for the staff list of last year. They gave me one with a hole in it.': [['A hole?', ['', 'Cut out. With nice, straight edges. Somebody does that every year.']], ['Maybe a mistake.', ['', 'Then it’s a tidy one.']]],
-  'Did you come alone today?': [['Yes.', ['', 'Don’t leave alone, then.'], {end: 1}], ['Why?', ['', 'Because everybody else here comes in twos lately. Haven’t you seen?'], {end: 1}]],
+  'Hi. I’m waiting since so long, I forgot for what.': [['For Boss?', ['', 'Yes. He sees me and takes the other way.']], ['Since when?', ['', 'Which year is it now?'], .5, ['', 'Joking, joking. Since ten.']]],
+  'One coffee I need so badly. It’s there in the first floor pantry.': [['It’s free. Go and take.', ['', 'And if they call my name at that time?']], ['I’ll see.', ['', 'With milk, please. While you’re seeing.']]],
+  'Can you bring me one coffee? From the first floor pantry. Then I’ll tell you something.': [['Sure. One minute.', ['', 'With sugar! And you carry it yourself, okay? Don’t give it to anybody.'], {deed: 'coffee', end: 1}], ['First tell me.', ['', 'No, no. First coffee, then story.']], ['Am I the canteen boy?', ['', 'Okay, don’t bring. It was about you only.'], {x: 1}]],
+  'You really brought it! Last year also one person brought me coffee.': [['Who was that?', ['', 'A very sweet person. Same desk as yours.']], ['Why are you really waiting here?', ['', `I’m from a small newspaper. From this campus one person goes missing every ${Eve.month}.`]]],
+  'If they call you for the group photo, say you have fever.': [['Why?', ['', 'See the frames upstairs. See who’s sitting in the middle. Next year that person is not there.'], {k: 'chair'}], ['I don’t like photos only.', ['', 'Good. This one don’t like at all.']]],
+  'I asked for last year’s staff list. They gave it, but one name is cut out.': [['Cut out?', ['', 'With scissors, very neatly. The year before also, same thing.']], ['Must be a mistake.', ['', 'Same mistake every year?']]],
+  'Did you come alone today?': [['Yes.', ['', 'Then don’t go home alone. Go with somebody you know from outside.'], {end: 1}], ['Why?', ['', 'Because since morning somebody is always behind you. You didn’t see?'], {end: 1}]],
   // ---- Mr. Saha ----
-  'Shh. Good day.': [['There’s nobody here.', ['', 'Exactly. They’re reading.']], ['Good day. (quietly)', ['', 'Thank you. You’re the first this week.'], {me: 'Good day.'}]],
-  'Books come back late here. Some come back wet.': [['Wet? From the rain?', ['', 'We had no rain.']], ['Is there a fine?', ['', 'I don’t know where to send it.']]],
-  'If you look for something on circuits, second shelf. If you look for something else, no.': [['And if I look for something old?', ['', 'How old? Last year is already missing.']], ['Second shelf. Thanks.', ['', 'Left to right. Never the other way.']]],
-  'I read one page. I won’t read another.': [['What did it say?', ['', '“They were all so kind to me today.”'], 1, ['', 'That was the last entry.']], ['Where is it now?', ['', 'Where it always lies. It doesn’t stay where I put it.']], ['Give it to me.', ['', 'You’ll find it. Everybody it’s meant for does.']]],
-  'There’s a gap in the yearbooks. The same gap every year.': [['Which page?', ['', 'The one with the dark glasses.'], {k: 'glasses'}], ['Somebody tore it out?', ['', 'No. It was never printed. The numbers just go on.']]],
-  'I used to know them all by name, the ones with the glasses. One a year.': [['Were they blind?', ['', 'Not in January.']], ['Tell me one name.', ['', 'No. They turn round when I say them.']]],
-  'The clock over the door stops at three past three. I set it every morning.': [['Get a new one.', ['', 'That is the new one.'], {k: '303'}], ['Why don’t you leave it?', ['', 'Because then it goes on. Backwards.']]],
+  'Shh. Hello.': [['But there’s nobody here.', ['', 'Exactly. See how nicely they’re reading.']], ['Hello, sir. (softly)', ['', 'Very good. You’re the first person this week who can whisper.'], {me: 'Hello.'}]],
+  'Everybody returns books late. Last week one came back wet.': [['Wet? From the rain?', ['', 'What rain? It didn’t rain for one month.']], ['Is there a fine?', ['', 'Two rupees a day. He owes seven hundred and thirty now.']]],
+  'Circuits is second shelf. Novels we had one, somebody took it in 2011.': [['And old yearbooks?', ['', 'Same shelf, on top. Last year’s is missing.']], ['Second shelf. Thanks, sir.', ['', 'And keep it back where you took it from. Nobody does.']]],
+  'I read one page. After that I couldn’t sleep.': [['What was written?', ['', '“Today everybody was so nice to me.”'], 1, ['', 'After that all pages are empty.']], ['Where is it now?', ['', 'I kept it in my drawer. In the morning it’s again on that table.']], ['Can I have it?', ['', 'You’ll find it. Every year one person finds it.']]],
+  'In every yearbook one page is missing. Every year the same page.': [['Which page?', ['', 'The one about the person in dark glasses.'], {k: 'glasses'}], ['Somebody tore it?', ['', 'No. Not torn. They never printed it.']]],
+  'The ones in dark glasses, in the photos? I knew all of them. Good readers.': [['They were blind?', ['', 'No, no. They read very well. Till the photo day.']], ['Tell me one name.', ['', 'Not here. If I say the name, somebody looks up from there.']]],
+  'That clock stops at three minutes past three every night. I set it every morning.': [['Buy a new one, sir.', ['', 'That is the new one.'], {k: '303'}], ['Then leave it like that.', ['', 'I left it one time. It started going backwards.']]],
   'No. Don’t sit down. Go home.': [['You’re the third who says that.', ['', 'Then why are you still counting?'], {end: 1}], ['What’s in that diary?', ['', 'You. A little. Near the end.'], {end: 1, k: 'ritual'}]],
   // ---- The guards ----
-  'The night shift just wrapped up. Nothing opens till nine—you can grab your things or come back at daylight.': [
+  'Nothing opens before nine. Take your things, or come when it’s day.': [
     ['Did anything happen here last night?', ['', 'Quiet as always. Nobody was inside.'], .5, ['', 'Go get some sleep, brother.'], {end: 1}],
     ['Alright, I’ll head back.', ['', 'Smart. Dawn’s coming anyway.'], {end: 1}],
   ],
-  'It’s past midnight. What are you doing coming in now?': [
+  'It’s after twelve. Who comes to office now?': [
     ['I work here. Just finishing something.', ['', 'At twelve in the night?'], .5, ['', 'Your Startup Centre has been dark since six. Show me your badge, then.'], {r: [
       ['I left my badge inside.', ['', 'Of course you did.'], .6, ['', 'Go on, then. I’m writing your name down.'], {end: 1}],
       ['It’s right here.', ['', 'Hm. All right.'], .5, ['', 'Don’t take the lift to the second floor. Not after twelve.'], {end: 1}],
@@ -116,275 +104,275 @@ const Answers = {
     ['Just walking around.', ['', 'Walking around an empty campus at midnight?'], .6, ['', 'You’re either brave or stupid.'], .4, ['', 'Stay on the main road. Don’t go upstairs.'], {end: 1}],
     ['Why are you still awake?', ['', 'Because the last guard who slept at twelve didn’t wake up here.'], .7, ['', 'Now go home before I lock the small gate.'], {k: 'walk', end: 1}],
   ],
-  'Everybody left hours ago. What brings you back this late?': [
-    ['Is anyone still up?', ['', 'Standing right in front of you, oh and ya don’t go to that bonfire they are weirdos.'], {end: 1}],
+  'Everybody went home long back. Why did you come again?': [
+    ['Anybody else is awake?', ['', 'I am. And don’t go near that bonfire. They’re not our people.'], {end: 1}],
     ['Checking the server.', ['', 'You IT people never sleep.'], .5, ['', 'If the lights flicker in the corridor, come straight back out.'], {end: 1}],
     ['Just passing by.', ['', 'Then keep passing. Nothing good stays open after ten.'], {end: 1}],
   ],
-  'Back already? Or did you hear something inside?': [
+  'So fast you came back? You saw something?': [
     ['I heard knocking in the corridor.', ['', 'Told you.'], .6, ['', 'Don’t answer any door that knocks from the inside.'], {k: 'walk', end: 1}],
     ['Nothing. Just leaving.', ['', 'Good. Don’t look back until you pass the trees.'], {end: 1}],
     ['Is the gate still open?', ['', 'For now.'], .6, ['', 'Until ten to three. After that it’s not up to me.'], {end: 1}],
   ],
-  'ID card? Or did you forget something inside?': [
-    ['Is anyone still up?', ['', 'Standing right in front of you, oh and ya don’t go to that bonfire they are weirdos.']],
-    ['I’m staff. You saw me this morning.', ['', 'I see a lot of people in the morning.'], .6, ['', 'Not all of them are the same people at night.']],
-    ['Just checking the campus.', ['', 'Nobody checks a campus at this hour except me.'], .5, ['', 'Keep your phone light ready.']],
+  'ID card? Or you forgot something inside?': [
+    ['Anybody else is awake?', ['', 'I am. And don’t go near that bonfire. They’re not our people.']],
+    ['I work here. You saw me in the morning.', ['', 'In the morning I see everybody.'], .6, ['', 'At night some of them don’t answer me.']],
+    ['Just taking a round.', ['', 'At this time only I take rounds.'], .5, ['', 'Keep your torch ready.']],
   ],
-  'Everybody out by eleven. Look at your phone—what time does it say?': [
-    ['I lost track of time.', ['', 'People lose more than time in that building.'], .5, ['', 'Go home.']],
-    ['I’ll only be five minutes.', ['', 'That’s what the last one said at twelve.'], .7, ['', 'I found his shoes at four.'], {k: 'four'}],
+  'Everybody out by eleven, I told you. See the time once.': [
+    ['I didn’t see the time.', ['', 'Inside there, nobody sees the time.'], .5, ['', 'Go home, beta.']],
+    ['Five minutes only.', ['', 'The last one also said five minutes. At twelve.'], .7, ['', 'After four I found only his shoes.'], {k: 'four'}],
   ],
-  'You’re walking very quietly for someone who works here.': [
-    ['I didn’t want to wake anyone.', ['', 'Nobody sleeps here.'], .5, ['', 'And the ones who don’t sleep already heard you at the gate.']],
-    ['Just tired.', ['', 'Then go home and sleep. Not here.']],
+  'Why are you walking so quietly? I thought thief.': [
+    ['I didn’t want to wake anybody.', ['', 'Nobody is sleeping here today.'], .5, ['', 'And they already heard you at the gate.']],
+    ['I’m just tired.', ['', 'Then go home and sleep. Don’t sleep here.']],
   ],
-  'I’m not opening the gate if it locks itself.': [
-    ['Locks itself?', ['', 'Chains and all.'], .6, ['', 'I don’t even keep a key for that chain.'], {k: '303'}],
-    ['I’ll be out before then.', ['', 'Make sure you are.']],
+  'At that time it locks by itself.': [
+    ['By itself? How?', ['', 'With chain and all.'], .6, ['', 'And that chain is not mine. I don’t have the key.'], {k: '303'}],
+    ['I’ll be out before that.', ['', 'Good. I’ll be looking.']],
   ],
-  'Good day. Go in, go in.': [['Busy day?', ['', 'Many in. Many will stay long today.']], ['Is the gate always open?', ['', 'By day. At night it does what it wants.']]],
-  'Everybody out by eleven. That’s the rule.': [['And whoever isn’t?', ['', 'I lock up at eleven. I don’t look back.']], ['Who made the rule?', ['', 'Somebody who had stayed.']]],
-  'The big gate stays shut. The small one is for people.': [['And the big one?', ['', 'For the bus. For flowers, once a year.']], ['Makes sense.', ['', 'It does until you hear it move.']]],
-  'That road goes to town. Eight kilometres of trees.': [['I’d like to walk it.', ['', 'You can. You’ll be back sooner than you think.']], ['No houses?', ['', 'Trees. And one man who says he’s going home.']]],
-  'It hasn’t matched since the monsoon.': [['Too many or too few?', ['', 'One too many comes out.']], ['Count me.', ['', 'I have. Twice today. You came in twice.']]],
-  'I’ve seen it. From here. I don’t go nearer than here.': [['What did it look like?', ['', 'Like somebody who has all the time in the world.']], ['Why don’t you stop it?', ['', 'I’m paid for the gate.']], ['You were asleep.', ['', 'I haven’t slept since.'], {x: 1}]],
-  'Don’t walk that road alone at night. If you hear steps, they’re yours. Keep telling yourself that.': [['And if I stop?', ['', 'Then listen how long they take to stop, too.']], ['I’ll take the bus.', ['', 'Good. Sit in front.']]],
-  'They run out, and then they stop there, where you stand. “My charger.” And they turn round.': [['Did you warn them?', ['', 'I opened the gate as wide as it goes. What more can I do?']], ['I won’t turn round.', ['', 'That’s what they say when they stand there.']]],
-  'It’s open. Look, it’s open right now.': [['I’m not going anywhere.', ['', 'No.'], .8, ['', 'No, I don’t suppose you are.'], {end: 1}], ['Should I run?', ['', 'I only watch the gate.'], {end: 1}]],
-  'Hostel ID card?': [['I don’t have one.', ['', 'Then that was it.'], {end: 1}], ['I left it in my room.', ['', 'Which room?'], {r: [['Three.', ['', 'Three has been asleep since yesterday.'], {end: 1}], ['Seven.', ['', 'There are six.'], 1, ['', 'Who told you seven?'], {end: 1}], ['The one at the end.', ['', 'Go away. Now.'], {end: 1}]]}], ['What are you guarding in there?', ['', 'Sleep.'], {end: 1}]],
-  'No card, no entry.': [['Can’t you make an exception?', ['', 'I made one last year.'], .8, ['', 'Never again.']], ['Who’s in there?', ['', 'Students. Mostly.']]],
-  'You don’t live here. I know every face.': [['Do you know mine?', ['', 'Yes.'], 1, ['', 'You don’t live here.']], ['I’m new.', ['', `Nobody is new in ${Eve.month}.`]]],
-  'Before the exams.': [['The exams are in May.', ['', 'Then they’re very early.']], ['It sounds like singing.', ['', 'They learn better that way.'], {k: 'ritual'}]],
-  'Never mind. Card?': [['Which picture?', ['', 'A big one. On a board.'], .8, ['', 'With exam results. Go.']], ['No card.', ['', 'Then I haven’t seen you. And you haven’t seen me.']]],
-  'I’m being kind. Go.': [['Kind would be telling me.', ['', 'I’ve got a room here. And a wife. Go.'], {end: 1}], ['Thank you, then.', ['', 'Don’t thank me. Please, not that.'], {end: 1}]],
+  'Hello, hello. Go in.': [['Busy day?', ['', 'Very busy. One dog, two cycles and you.']], ['The gate is always open?', ['', 'Daytime, yes. At eleven I put the lock.']]],
+  'Everybody out by eleven. That’s the rule here.': [['And if somebody is late?', ['', 'Eleven means eleven. I lock and I don’t look back.']], ['Who made this rule?', ['', 'Boss. After one boy stayed.']]],
+  'Big gate is closed. Use the small one, please.': [['When does the big one open?', ['', 'For the bus. And once a year for a van full of flowers.']], ['Okay, no problem.', ['', 'Good. Yesterday one car wanted to try the small one.']]],
+  'That road goes to town. Eight kilometres, only trees.': [['I’ll walk one day.', ['', 'Many tried. After ten minutes they’re back at this gate only.']], ['No shops, nothing?', ['', 'Nothing. One tea stall was there. He also left.']]],
+  'Since the rains it’s not matching.': [['More or less?', ['', 'One more is coming out. Every evening.']], ['Did you count me?', ['', 'I did. Today you came in two times. Only one time you went out.']]],
+  'I saw it. From here only. Closer than this I don’t go.': [['How did it look?', ['', 'Like somebody walking after dinner. No hurry. But no face also.']], ['Why didn’t you stop it?', ['', 'My salary is for the gate.']], ['You were sleeping, dada.', ['', 'After that night I’m not sleeping only.'], {x: 1}]],
+  'Don’t walk that road alone at night. If you hear steps behind you, keep walking.': [['And if I stop?', ['', 'Then they’ll also stop. A little late.']], ['I’ll take the bus only.', ['', 'Good. Sit in front, near the driver.']]],
+  'They come till here. Then they say, “Oh, my charger.” And they go back in.': [['You didn’t stop them?', ['', 'I opened the full gate for them. What more can I do?']], ['I won’t go back.', ['', 'Everybody says that. Standing there only.']]],
+  'See, it’s open now. Right now it’s open.': [['I’m not going anywhere.', ['', 'No.'], .8, ['', 'No. That’s what they also told me.'], {end: 1}], ['Should I run?', ['', 'I only look after the gate, beta.'], {end: 1}]],
+  'Hostel ID card?': [['I don’t have one.', ['', 'Then no entry.'], {end: 1}], ['I left it in my room.', ['', 'Which room?'], {r: [['Three.', ['', 'Three is sleeping since yesterday. You’re not from there.'], {end: 1}], ['Seven.', ['', 'We have six rooms only.'], 1, ['', 'Who told you seven?'], {end: 1}], ['The one at the end.', ['', 'There’s nothing at the end. Go. Now.'], {end: 1}]]}], ['What are you guarding in there?', ['', 'Their sleep. And my chair.'], {end: 1}]],
+  'No card, no entry. Simple.': [['Just this once, dada?', ['', 'Last year I let one go, just this once.'], .8, ['', 'Never again.']], ['Who’s in there?', ['', 'Students. Who else?']]],
+  'You don’t stay here. I know every face.': [['You know my face?', ['', 'Yes.'], 1, ['', 'But not from the hostel.']], ['I’m new here.', ['', `Nobody is new in ${Eve.month}.`]]],
+  'I mean, before exams.': [['Exams are in May.', ['', 'Then… good students.']], ['It sounds like singing.', ['', 'Yes. They’re practising for the night. For a function.'], {k: 'ritual'}]],
+  'Leave it. Card?': [['Which photo?', ['', 'A big one, in a frame.'], .8, ['', 'Must be somebody else. Go.']], ['No card.', ['', 'Then I didn’t see you. And you didn’t see me.']]],
+  'I’m saying it for your good.': [['Then tell me why.', ['', 'I have a job here. And two daughters. Please go.'], {end: 1}], ['Thank you, then.', ['', 'Don’t say thank you to me. Not today.'], {end: 1}]],
   // ---- The sweeper, the officers, the teacher ----
-  'Mind the wet floor.': [['Sorry!', ['', 'It dries. Everything dries.']], ['It’s always wet here.', ['', 'Yes. And I only mop on Mondays.']]],
-  'Leaves. Every day the same leaves.': [['The same ones?', ['', 'I’ve marked one. It comes back.']], ['Do you need help?', ['', 'You? You should be saving your strength.']]],
-  'Every morning there are footprints on the second floor. Bare ones. I wipe them. They only go in.': [['Go in where?', ['', 'Into the wall by the frames.']], ['Somebody’s feet are cold, then.', ['', 'They’re small. And they’re wet. And you’re laughing.'], {x: 1}], ['Show me.', ['', 'Come before six, then. But come from outside. Don’t have been here.']]],
-  'I start at six. The ashes are still warm then.': [['Which ashes?', ['', 'By the platform. Flowers and ashes. Once a year. I get a sari for it.'], {k: 'ritual'}], ['From the hostel fire?', ['', 'That’s outside, child.']]],
-  'I found a tooth-white button, eleven chargers and one shoe. The shoe was mine.': [['Eleven chargers?', ['', 'One a year. They look alike. You’d know yours, wouldn’t you?'], {k: 'charger'}], ['And the button?', ['', 'From a jacket like that one.']]],
-  'Poor child.': [['Why poor?', ['', 'I talk too much. I sweep, and I talk.'], {end: 1}], ['Stop looking at me like that.', ['', 'I’m only remembering it.'], {end: 1}]],
-  'Yes?': [['Am I disturbing you?', ['', 'A little. It’s nice, actually.']], ['Nothing. Sorry.', ['', 'Fine. That form is quick.']]],
-  'There’s a form for that. There’s a form for the form.': [['Can I have both?', ['', 'In April.']], ['And who reads them?', ['', 'You’re the first to ask. I’ll need a form for that.']]],
-  'I’m on the list for the 4 o’clock meeting. I’ve asked for a transfer.': [['A meeting at four in the morning?', ['', 'Bring nothing, it says. Wear something bright.'], {k: 'ritual'}], ['Did you get it?', ['', `They said: after the ${Eve.day}.`]]],
-  'I signed something years ago. I’ve never been ill since.': [['What did you sign?', ['', 'It was a long page. There was a name on it that wasn’t mine.']], ['Lucky you.', ['', 'Yes. Somebody wasn’t.']]],
-  'I mean… good luck with the app.': [['What vote?', ['', 'Hands up, hands down. It was very quick.'], {end: 1}], ['What was your vote?', ['', 'Everybody’s hand was up.'], {end: 1}]],
-  'The empty seat? Somebody left the course.': [['When?', ['', `Every ${Eve.month}.`]], ['Who was it?', ['', 'Page twelve, everybody. Page twelve.']]],
-  'I mark thirty present. I count thirty-one.': [['Who’s the extra one?', ['', 'The one who doesn’t cast a shadow on the desk. I don’t look there.']], ['Count again.', ['', 'I do it out loud. Somebody counts along.']]],
-  'Please go home. Today, if you can.': [['Why does everybody say that?', ['', 'Because we’re not all bad.'], {end: 1}], ['I can’t. The app isn’t finished.', ['', 'It’ll be finished. That’s the terrible part.'], {end: 1}]],
+  'Careful, floor is wet.': [['Sorry, sorry!', ['', 'No problem. Everybody walks on it.']], ['It’s always wet here.', ['', 'Yes, no? And I mopped on Monday only.']]],
+  'Leaves, leaves, leaves. I finish here and it starts there.': [['Every day?', ['', 'Every day. Sunday also the tree is on duty.']], ['Should I help you?', ['', 'You? You first clean your desk, beta.']]],
+  'Every morning there are wet footprints on the second floor. No shoes. They go in, they don’t come out.': [['Go in where?', ['', 'Till the wall with the photos. Then finished.']], ['Somebody forgot their slippers.', ['', 'You laugh. I’m the one who has to wipe it.'], {x: 1}], ['Show me.', ['', 'Come at six. But come from home. Don’t stay here for that.']]],
+  'I come at six. One morning every year there’s ash on the ground, still hot.': [['Ash from where?', ['', 'Near the platform. Ash and flowers. They give me a new sari and say don’t tell.'], {k: 'ritual'}], ['From the hostel bonfire?', ['', 'No, no. That one is outside, beta.']]],
+  'While cleaning I found eleven chargers and one shirt button. Nobody came to ask.': [['Eleven chargers?', ['', 'Every year one. All same type. You check yours once.'], {k: 'charger'}], ['What button?', ['', 'White one. Like from your shirt.']]],
+  'Poor boy.': [['Why poor?', ['', 'Nothing, nothing. I talk too much.'], {end: 1}], ['Why are you looking at me like that?', ['', 'Just seeing your face properly, beta.'], {end: 1}]],
+  'Yes?': [['You’re busy?', ['', 'Yes. Please continue. I have thirty files here.']], ['Nothing. Sorry.', ['', 'First person who came for nothing. Very good.']]],
+  'For that you have to fill a form. For the form, write an application.': [['Give me both, please.', ['', 'Forms are finished. New ones will come in April.']], ['And who reads all this?', ['', 'Read? We file them.']]],
+  'My name is there for the 4 o’clock meeting. I applied for transfer.': [['Four in the morning?', ['', 'Yes! “Wear white, don’t bring phone.” What meeting is that?'], {k: 'ritual'}], ['You got the transfer?', ['', `They said, “After the ${Eve.day}. That night we need everybody.”`]]],
+  'Years back I signed one paper here. Since then not even one fever.': [['What paper?', ['', 'I didn’t read properly. There was one name on it. Not mine.']], ['What was the reason?', ['', 'I am. That person wasn’t.']]],
+  'I mean… all the best for the app.': [['Voting for what?', ['', 'Raise hand, put it down. In one minute it was over.'], {end: 1}], ['What did you vote?', ['', 'Everybody raised. What could I do alone?'], {end: 1}]],
+  'That empty seat? One student left the course.': [['When?', ['', `Last ${Eve.month}. The year before also, one left.`]], ['Who was it?', ['', 'Everybody, page twelve! Page twelve.']]],
+  'In the register I have thirty. When I count heads, thirty-one.': [['Who’s the extra one?', ['', 'Last bench, corner. I don’t look there now.']], ['Count again, sir.', ['', 'I did, loudly. From behind somebody said “thirty-one, present sir”.']]],
+  'Please go home. If you can, today itself.': [['Why is everybody telling me that?', ['', 'Because all of us are not bad people.'], {end: 1}], ['I can’t. The app is not finished.', ['', 'It’s finished, beta. That’s why.'], {end: 1}]],
   // ---- Anybody else ----
-  'Hello. Looking for someone?': [['Yes. Somebody who tells me what’s going on.', ['', 'Then you want another building.']], ['No, just walking.', ['', 'Nice day for it. Isn’t it.']]],
-  'I’m only here for the printer.': [['It works again.', ['', 'That’s what worries me.']], ['What are you printing?', ['', 'Invitations.'], .8, ['', 'Birthday. My aunt’s.']]],
-  'It’s a drunk man. Everybody knows it’s a drunk man. We agreed on that.': [['Agreed?', ['', 'I mean, we all think so. Separately.']], ['When did you agree?', ['', `On the ${Eve.day}.`], .5, ['', 'Last one.']], ['Then why are you whispering?', ['', 'Was I whispering?']]],
-  'I never stay after six. Neither should you.': [['What happens after six?', ['', 'I don’t know. That’s how I want it.']], ['I often stay late.', ['', 'I know. I mean, I’ve heard.']]],
-  'Is that your charger on the desk? Pack it. Pack it now, or you’ll forget.': [['I won’t forget it.', ['', 'You’re exactly the kind who does.']], ['Why does everybody care?', ['', 'Do we? I don’t. It’s a charger.']]],
-  'I hear the lift at night. I live eight kilometres away.': [['That’s impossible.', ['', 'Thank you. Could you tell the lift?']], ['Which floor does it stop on?', ['', 'The second. Then somebody gets in.']]],
-  'Don’t buy dark glasses. Just… don’t.': [['I wasn’t going to.', ['', 'Good. Don’t let anybody give you some, either.']], ['Why not?', ['', 'You have nice eyes. That’s all.'], 1, ['', 'Sorry. That came out wrong.']]],
-  'Somebody has moved my chair again. Always a little nearer to the wall.': [['Move it back.', ['', 'I do. Then I hear it.']], ['Maybe the cleaner?', ['', 'She’s afraid of the chair, too.']]],
-  'We were all in the photo. Except… no. Forget it.': [['Except whom?', ['', 'The photographer. Obviously.']], ['Except me?', ['', '…'], 1, ['', 'Is that the time?'], {end: 1}]],
-  'I found my own handwriting on a note. “Don’t answer it.” Answer what?': [['The phone?', ['', 'It hasn’t rung.'], .9, ['', 'Do you hear that?']], ['Maybe a joke.', ['', 'I’m not that funny. Ask anybody.']]],
-  'Do you have family here?': [['Yes.', ['', 'Call them. Today. Just to talk.'], {end: 1}], ['Why do you ask?', ['', 'They always ask us that. On the form.'], {end: 1}], ['No.', ['', 'Yes. That’s what it said.'], {end: 1}]],
-  'Leave the campus.': [['Why?', ['', 'I didn’t say anything. You didn’t hear anything.'], {end: 1}], ['Who’s listening?', ['', 'Everybody who isn’t talking.'], {end: 1}]],
-  'What? I… I don’t know what you mean.': [['Yes, you do.', ['', 'Please. I have children.'], {end: 1}], ['Never mind.', ['', 'Thank you.'], 1, ['', 'I’m sorry.'], {end: 1}]],
+  'Hello. You’re looking for somebody?': [['Yes. Somebody who knows what’s going on here.', ['', 'In this office? Nobody.']], ['No, just walking.', ['', 'Very good. Walking is good for gas.']]],
+  'I came for the printer only.': [['It’s working now.', ['', 'Quickly, quickly, before it changes its mind.']], ['What are you printing?', ['', 'Railway tickets. For going home.'], .8, ['', 'Don’t tell my sir. It’s in colour.']]],
+  'At night it’s only a drunk man. That’s what we all decided.': [['You all decided?', ['', 'I mean, we all think same. Not together.']], ['When did you decide?', ['', `On the ${Eve.day}.`], .5, ['', 'Last one.']], ['Then why are you talking so slowly?', ['', 'Who, me?']]],
+  'I never sit after six. You also don’t sit.': [['What happens after six?', ['', 'I don’t know, and I don’t want to know.']], ['I sit late many days.', ['', 'I know. I mean, somebody told me.']]],
+  'That charger on the desk is yours? Keep it in your bag now, or you’ll forget.': [['I won’t forget.', ['', 'All of them said that only.']], ['Why is everybody asking about my charger?', ['', 'Everybody? No, no. Who asked?']]],
+  'Every night in my dream I hear this lift. My house is eight kilometres from here.': [['It’s only a dream.', ['', 'My wife also heard it.']], ['Which floor does it stop on?', ['', 'Second. The door opens. Then I wake up.']]],
+  'If anybody gives you dark glasses, don’t take them.': [['I don’t wear them.', ['', 'Good. Nobody wants to. In the end they make you wear them.']], ['Why?', ['', 'You have nice eyes. That’s why.'], 1, ['', 'Sorry. I didn’t mean it like that.']]],
+  'Every morning somebody turned my chair to the wall.': [['Turn it back.', ['', 'I do. By lunch it’s again like that.']], ['Must be the sweeper.', ['', 'I asked her. She said, “I thought you’re doing it.”']]],
+  'In last year’s photo, all of us are looking at the camera. Only the middle one is not.': [['Who’s in the middle?', ['', 'He was from your room only. Such a nice boy.']], ['Where is he looking?', ['', '…'], 1, ['', 'He had dark glasses. How will I know? Okay, I’m going.'], {end: 1}]],
+  'I found one paper on my desk. “Don’t pick it up.” It’s my own handwriting!': [['Pick up the phone?', ['', 'Which phone? This one is not connected.'], .9, ['', '…You heard it ring just now?']], ['Somebody is joking with you.', ['', 'I locked that drawer myself.']]],
+  'You have family here, or alone?': [['Yes.', ['', 'Call them. Today. Just to talk.'], {end: 1}], ['Why do you ask?', ['', 'They always ask us that. On the form.'], {end: 1}], ['No.', ['', 'Yes. That’s what it said.'], {end: 1}]],
+  'Go home. Now only.': [['Why?', ['', 'I didn’t say anything. You didn’t hear anything.'], {end: 1}], ['Who’s listening?', ['', 'Everybody who isn’t talking.'], {end: 1}]],
+  'What? No, no. Who told you that?': [['Yes, you do.', ['', 'Please. I have children.'], {end: 1}], ['Never mind.', ['', 'Thank you.'], 1, ['', 'I’m sorry.'], {end: 1}]],
   // ---- When they stop and ask ----
   'Why are you following me?': [['I’m not. We go the same way.', ['', 'Then go first.'], {end: 1}], ['You look like you know something.', ['', 'I know that I’m late.'], {end: 1}], ['Because I can.', ['', 'I’ll tell the guard.'], {x: 1, end: 1}]],
-  'Yes? Do you want something?': [['Where are you going?', ['', 'To work. Like yesterday. Like tomorrow, I hope.'], {end: 1}], ['No. Sorry.', ['', 'All right.'], {end: 1}]],
-  'Is there something on my back?': [['Yes. A spider.', ['', 'Where? Where?!'], .8, ['', 'That’s not funny.'], {end: 1}], ['No, nothing.', ['', 'Then what are you looking at?'], {end: 1}]],
-  'Stop following me, please.': [['Sorry.', ['', 'It’s all right. Everybody is a bit tense this week.'], {end: 1}], ['What are you hiding?', ['', 'Nothing. That’s what I’ve been told to say.'], {end: 1}]],
+  'Yes? You want something?': [['Where are you going?', ['', 'To my table. Where else?'], {end: 1}], ['No. Sorry.', ['', 'Okay.'], {end: 1}]],
+  'Something is there on my back?': [['Yes. A lizard.', ['', 'Where? Where?!'], .8, ['', 'Very funny. My heart stopped.'], {end: 1}], ['No, nothing.', ['', 'Then why are you looking?'], {end: 1}]],
+  'Please don’t come behind me.': [['Sorry.', ['', 'It’s okay. This week everybody is a little tense.'], {end: 1}], ['What are you hiding?', ['', 'Nothing. They told me to say “nothing”.'], {end: 1}]],
   // ---- The man on the road (loop.js) ----
-  'There’s nothing that way.': [['There’s the main road.', ['', 'That’s what I said, too.'], .4, ['', 'Go back, or go on. It’s the same.'], {end: 1}], ['Who are you?', ['', 'Somebody on his way home.'], .8, ['', 'It’s not far. It’s never far.'], {end: 1}], ['Out of my way.', ['', 'I’m not in it. Go on. I’ll be here.'], {end: 1}]],
-  'There you are again.': [['I went straight on.', ['', 'I know. I did, too.'], .6, ['', 'Don’t still be walking when it gets late. I was.'], {end: 1}], ['You walked round me.', ['', 'I haven’t moved. Have you?'], {end: 1}], ['How do I get out of here?', ['', 'By not coming back for anything.'], {k: 'charger', end: 1}]],
-  'Is somebody there?': [['It’s me. We talked. Just now.', ['', 'Just now.'], .8, ['', 'What year is it?'], {end: 1}], ['What happened to your eyes?', ['', 'Nothing. It’s dark, that’s all.'], 1, ['', 'Isn’t it dark?'], {end: 1}], ['(Say nothing)', 1.4, ['', 'You’re wearing the jacket. I can hear it.'], {me: '', end: 1}]],
-  'We are in a meeting. Close the door, please.': [['Sorry. I’ll close it.', ['', 'From the outside.'], {end: 1}], ['What’s the meeting about?', ['', 'The budget.'], ['Officer', 'Is that what we call it?'], ['Boss', 'The budget.'], {end: 1}], ['Is it about me?', 1.2, ['Officer', 'Well. That was quick.'], ['Boss', 'Close the door.'], {end: 1}]],
+  'There’s nothing on that side.': [['The main road is there.', ['', 'I also said that.'], .4, ['', 'Go straight or go back. Same place you’ll come.'], {end: 1}], ['Who are you?', ['', 'I’m just going home.'], .8, ['', 'It’s near only. Always it’s near only.'], {end: 1}], ['Side please.', ['', 'Go, go. I’ll be here when you come back.'], {end: 1}]],
+  'You came again.': [['But I went straight!', ['', 'I know. I also went straight.'], .6, ['', 'Don’t be on this road when it’s dark. I was.'], {end: 1}], ['You came from the other side.', ['', 'I didn’t move from here.'], {end: 1}], ['How do I get out of here?', ['', 'Go home and don’t come back. Not even for one small thing.'], {k: 'charger', end: 1}]],
+  'Who’s there? Somebody is there?': [['It’s me. We talked just now.', ['', 'Just now?'], .8, ['', 'Which year is it now?'], {end: 1}], ['What happened to your eyes?', ['', 'Nothing. It’s just dark.'], 1, ['', 'It’s dark, na?'], {end: 1}], ['(Say nothing)', 1.4, ['', 'They gave you the white shirt? I can smell the flowers.'], {me: '', end: 1}]],
+  'Meeting is going on. Close the door, please.': [['Sorry, sir. I’m closing it.', ['', 'From outside, please.'], {end: 1}], ['What’s the meeting for, sir?', ['', 'The budget.'], ['Officer', 'We’re calling it budget now?'], ['Boss', 'The budget.'], {end: 1}], ['Is it about me, sir?', 1.2, ['Officer', 'He’s fast, sir.'], ['Boss', 'Close the door!'], {end: 1}]],
   // ---- After 6:30 PM & badminton court ----
-  'Hey, why are you still here? Office closed at six.': [
-    ['Left my charger inside.', ['', 'Again? Grab it fast before they latch the grill.'], {k: 'charger', end: 1}],
-    ['Just watching for five minutes.', ['', 'Fair enough. Better than sitting in that room alone.'], {end: 1}],
-    ['Missed the six o’clock bus.', ['', 'Don’t walk that road alone in the dark, seriously.'], {end: 1}],
-    ['Thought I’d play one round.', ['', 'Nice — wait on the side, winner stays on.'], {deed: 'badmQueue', end: 1}],
+  'Arre, you’re still here? Office closed at six, na?': [
+    ['I left my charger inside.', ['', 'Again? Go fast, they’ll lock the grill.'], {k: 'charger', end: 1}],
+    ['I’m watching for five minutes.', ['', 'Good. Better than sitting alone in that room.'], {end: 1}],
+    ['I missed the six o’clock bus.', ['', 'Then go with somebody. Don’t walk that road alone.'], {end: 1}],
+    ['I also want to play one game.', ['', 'Nice! Wait on the side. Who wins will stay.'], {deed: 'badmQueue', end: 1}],
   ],
-  'Wait — you didn’t go home? The bus left half an hour ago.': [
-    ['I’ll manage.', ['', 'Don’t walk that road alone after dark.'], {end: 1}],
-    ['Just relaxing here a bit.', ['', 'Fair enough — grab a turn if you want.'], {deed: 'badmQueue', end: 1}],
-    ['Got held up inside.', ['', 'Most people run out right at six.'], {end: 1}],
+  'You didn’t go home? The bus left half an hour back!': [
+    ['I’ll manage.', ['', 'At night don’t walk that road alone, okay?'], {end: 1}],
+    ['I’m relaxing here only.', ['', 'Good. Play one game if you want.'], {deed: 'badmQueue', end: 1}],
+    ['Work got late.', ['', 'Work? At six everybody else is already in the bus.'], {end: 1}],
   ],
-  'Still on campus? Didn’t your work finish?': [
-    ['Almost done.', ['', 'Don’t stay too late, the main gate closes eventually.'], {end: 1}],
-    ['Left my charger on my desk.', ['', 'Go get it before the grill locks up.'], {k: 'charger', end: 1}],
-    ['Just taking a break.', ['', 'Watch a game then, it beats staring at a screen.'], {end: 1}],
+  'Still here? Your work didn’t finish?': [
+    ['Almost finished.', ['', 'Don’t sit very late. Gate closes at eleven.'], {end: 1}],
+    ['My charger is on my desk.', ['', 'Then bring it now, before they lock the grill.'], {k: 'charger', end: 1}],
+    ['I’m on a break.', ['', 'Then watch our game. Better than your computer.'], {end: 1}],
   ],
-  'Bro, it’s past six-thirty. Won’t you go home?': [
-    ['Waiting for my turn.', ['', 'Alright, stand by the side — you’re after this guy.'], {deed: 'badmQueue', end: 1}],
-    ['Had a bug to fix.', ['', 'Classic. Even Pintu packed up before six.'], {end: 1}],
-    ['Going in a minute.', ['', 'Take the main gate, the side grill’s probably shut by now.'], {end: 1}],
+  'Bro, it’s six-thirty already. You won’t go home?': [
+    ['I’m waiting for my turn.', ['', 'Okay, stand on the side. You’re after him.'], {deed: 'badmQueue', end: 1}],
+    ['One bug was there.', ['', 'Kill it tomorrow. Even Pintu left before six.'], {end: 1}],
+    ['Going in one minute.', ['', 'Go from the main gate. The side grill is closed now.'], {end: 1}],
   ],
-  'You’re still here? Everyone from the Admin block left ages ago.': [
-    ['Just winding down.', ['', 'Alright, just don’t be the last one left in there.'], {end: 1}],
-    ['Forgot something inside.', ['', 'Take it and head straight out.'], {k: 'charger', end: 1}],
-    ['Waiting for next game.', ['', 'Stick around on the side, you’re in next.'], {deed: 'badmQueue', end: 1}],
+  'You’re still here? From Admin everybody left long back.': [
+    ['I’m just taking some air.', ['', 'Okay. But don’t be the last one inside there.'], {end: 1}],
+    ['I forgot something inside.', ['', 'Take it and come straight out. Don’t stop anywhere.'], {k: 'charger', end: 1}],
+    ['I’m waiting for the next game.', ['', 'Stand on the side. Next you’re in.'], {deed: 'badmQueue', end: 1}],
   ],
-  'Hey, why not come at midnight instead?': [
-    ['Don’t tempt me.', ['', 'Haha, relax. Nobody actually comes here at midnight.'], {end: 1}],
-    ['Maybe I will.', ['', 'Good luck with the guard. And whatever’s on the second floor.'], {k: 'walk', end: 1}],
-    ['I’m heading out soon.', ['', 'Good call. Before the road gets pitch black.'], {end: 1}],
+  'Six-thirty also? Why don’t you come at midnight only?': [
+    ['Don’t give me ideas.', ['', 'Haha, joking. At midnight nobody comes here.'], {end: 1}],
+    ['Maybe I’ll come.', ['', 'Then say hi to the guard. And to whoever is on the second floor.'], {k: 'walk', end: 1}],
+    ['I’m going soon.', ['', 'Good. Go before the road gets fully dark.'], {end: 1}],
   ],
-  'Still here? Even the staff don’t stay past six-thirty.': [
-    ['Just catching my breath.', ['', 'Catch it outside the gate, seriously.'], {end: 1}],
-    ['Is something wrong after six?', ['', 'Nothing. It’s just quieter than it should be.'], {end: 1}],
-    ['I’ll leave soon.', ['', 'Good. Don’t stay till the lights go out.'], {end: 1}],
+  'Still here? After six-thirty even the staff don’t stay.': [
+    ['I’m resting for some time.', ['', 'Rest outside the gate, na. I’m serious.'], {end: 1}],
+    ['What’s the problem after six?', ['', 'Nothing. It’s just too quiet, no? Even the dogs go.'], {end: 1}],
+    ['I’ll go soon.', ['', 'Good. Go before the lights go.'], {end: 1}],
   ],
-  'Hey, why not come at midnight instead? Half the lights are out by then anyway.': [
-    ['I was joking.', ['', '…You’re not actually planning to, right?'], {end: 1}],
-    ['What happens when they go out?', ['', 'Nothing good. Ask the guard, not me.'], {k: 'walk', end: 1}],
-    ['No thanks.', ['', 'Smart.'], {end: 1}],
+  'Why don’t you come at midnight only? By then half the lights are off.': [
+    ['I was joking.', ['', '…You’re not really coming, na?'], {end: 1}],
+    ['What happens when they’re off?', ['', 'Ask the guard, not me. I want to sleep tonight.'], {k: 'walk', end: 1}],
+    ['No, thank you.', ['', 'Good boy.'], {end: 1}],
   ],
-  'You’re staying late again? Don’t forget your charger this time.': [
-    ['Good catch.', ['', 'Every time, man. Pack it first.'], {k: 'charger', end: 1}],
-    ['It’s in my bag.', ['', 'Check again before you leave the gate.'], {k: 'charger', end: 1}],
-    ['I’ll come back if I do.', ['', 'No. Just buy a new one.'], {k: 'charger', end: 1}],
+  'Again sitting late? This time don’t forget your charger.': [
+    ['Thanks for reminding me.', ['', 'Every time you forget. First keep it in the bag.'], {k: 'charger', end: 1}],
+    ['It’s in my bag.', ['', 'Check one more time before the gate.'], {k: 'charger', end: 1}],
+    ['If I forget, I’ll come back.', ['', 'No! Buy a new one. Three hundred rupees only.'], {k: 'charger', end: 1}],
   ],
-  'Hey, I’m playing right now — don’t disturb!': [
-    ['Sorry, carry on.', ['', 'All good — grab the next rotation.'], {end: 1}],
-    ['Who’s winning?', ['', 'Me, if you stop standing in my line of sight!'], {end: 1}],
-    ['Give me next game.', ['', 'Wait on the sideline, you’re up after this.'], {deed: 'badmQueue', end: 1}],
+  'Bro, I’m playing! Don’t disturb now!': [
+    ['Sorry, sorry. Play.', ['', 'No problem. Play the next one.'], {end: 1}],
+    ['Who’s winning?', ['', 'Me, if you move from there!'], {end: 1}],
+    ['Next game is mine.', ['', 'Okay, wait on the side. After this one.'], {deed: 'badmQueue', end: 1}],
   ],
-  'Hold on, mid-rally! Talk to the guys waiting on the side.': [
-    ['Sorry, carry on.', ['', 'Thanks — winner stays on.'], {end: 1}],
-    ['Give me next game.', ['', 'Tell the guy on the side, I’ll call you in.'], {deed: 'badmQueue', end: 1}],
+  'Not now, not now! Talk to those guys on the side.': [
+    ['Sorry, sorry. Play.', ['', 'Thanks!'], {end: 1}],
+    ['Next game is mine.', ['', 'Okay, stand there. I’ll call you.'], {deed: 'badmQueue', end: 1}],
   ],
-  'Not now, 18–19! Ask me after this point.': [
-    ['Oh, sorry — match point!', ['', 'Shh! Watch the serve!'], {end: 1}],
-    ['Put me in next.', ['', 'After this game — wait on the side.'], {deed: 'badmQueue', end: 1}],
+  'Not now, it’s 18–19! After this point!': [
+    ['Oh, sorry!', ['', 'Shh! He’s serving!'], {end: 1}],
+    ['Next I’ll play.', ['', 'After this game. Wait there.'], {deed: 'badmQueue', end: 1}],
   ],
-  'Watch out, shuttle’s coming — wait till this game finishes!': [
-    ['Stepping back!', ['', 'Good, stay clear of the line.'], {end: 1}],
-    ['Count me in for next.', ['', 'You got it, stand on the side.'], {deed: 'badmQueue', end: 1}],
+  'Careful, shuttle is coming! Let this game finish!': [
+    ['Moving, moving!', ['', 'Good. Stand behind the line.'], {end: 1}],
+    ['Next game I’m also in.', ['', 'Okay, pakka. Stand on the side.'], {deed: 'badmQueue', end: 1}],
   ],
-  'Hey, want next game?': [
-    ['Yeah, put me in next.', ['', 'Cool, wait on the side — you’re up after this point.'], {deed: 'badmQueue', end: 1}],
-    ['Just watching for now.', ['', 'No rush, jump in whenever you feel like it.'], {end: 1}],
+  'Hey, you’ll play next game?': [
+    ['Yes, I’ll play.', ['', 'Nice. Wait on the side, after this point you come.'], {deed: 'badmQueue', end: 1}],
+    ['Now I’m only watching.', ['', 'No problem. Come when you feel like.'], {end: 1}],
   ],
-  'Come, one round before it gets too dark.': [
-    ['Alright, put me in.', ['', 'Stand by the side — next rotation is yours.'], {deed: 'badmQueue', end: 1}],
-    ['Maybe another time.', ['', 'Your loss — it’s getting cooler now.'], {end: 1}],
+  'Come, one game before it’s dark.': [
+    ['Okay, I’m in.', ['', 'Stand on the side. Next one is yours.'], {deed: 'badmQueue', end: 1}],
+    ['Some other day.', ['', 'Every day you say some other day.'], {end: 1}],
   ],
-  'Nice throw — want next game?': [
-    ['Yeah, put me in next.', ['', 'Awesome — wait on the side, next point’s almost done.'], {deed: 'badmQueue', end: 1}],
-    ['Just watching for now.', ['', 'Fair enough. Thanks for the shuttle!'], {end: 1}],
+  'Nice throw! You’ll play next game?': [
+    ['Yes, I’ll play.', ['', 'Super. Wait on the side, this point is almost over.'], {deed: 'badmQueue', end: 1}],
+    ['Now I’m only watching.', ['', 'Okay. Thanks for the shuttle!'], {end: 1}],
   ],
-  'Your turn! Step in — take my racket when you’re ready.': [
-    ['Let’s play!', ['', 'Alright, take the east side — good luck!'], {deed: 'badmPlay', end: 1}],
-    ['Give me a minute, warming up.', ['', 'Take your time — we’ll hold this side for you.'], {end: 1}],
-    ['Actually I’ll just watch this one.', ['', 'No worries, next guy in!'], {end: 1}],
+  'Your turn! Come, take my racket.': [
+    ['Chalo, let’s play!', ['', 'You take the east side. All the best!'], {deed: 'badmPlay', end: 1}],
+    ['One minute, let me warm up.', ['', 'Take your time. We’re here only.'], {end: 1}],
+    ['This one I’ll only watch.', ['', 'No problem. Next, next!'], {end: 1}],
   ],
-  'Alright, game’s over — you’re up next!': [
-    ['Let’s play!', ['', 'Nice, step onto the east side!'], {deed: 'badmPlay', end: 1}],
-    ['Give me a minute, warming up.', ['', 'Alright, call when you’re ready.'], {end: 1}],
-    ['Actually I’ll just watch this one.', ['', 'Cool, we’ll keep the rotation going.'], {end: 1}],
+  'Game over! Now your turn!': [
+    ['Chalo, let’s play!', ['', 'Nice, go to the east side!'], {deed: 'badmPlay', end: 1}],
+    ['One minute, let me warm up.', ['', 'Okay, tell me when you’re ready.'], {end: 1}],
+    ['This one I’ll only watch.', ['', 'Okay, then we’ll play.'], {end: 1}],
   ],
-  'Hey, we need one more — want to play badminton?': [
-    ['Sure, I’m in.', ['', 'Awesome — step onto the east side!'], {deed: 'badmPlay', end: 1}],
-    ['Maybe later.', ['', 'No worries, catch you after.'], {end: 1}],
+  'We need one more. You’ll play badminton?': [
+    ['Yes, I’m in.', ['', 'Super! Come to the east side!'], {deed: 'badmPlay', end: 1}],
+    ['Later, bro.', ['', 'No problem, later then.'], {end: 1}],
   ],
-  'Come, one quick game?': [
-    ['Sure, I’m in.', ['', 'Come on then, grab a racket!'], {deed: 'badmPlay', end: 1}],
-    ['Maybe later.', ['', 'Alright, call out if you change your mind.'], {end: 1}],
+  'Come, one small game?': [
+    ['Yes, I’m in.', ['', 'Then what are you waiting for? Take a racket!'], {deed: 'badmPlay', end: 1}],
+    ['Later, bro.', ['', 'Okay. Shout if you change your mind.'], {end: 1}],
   ],
-  'Short one player here — want to play a round?': [
-    ['Sure, I’m in.', ['', 'Great, we’ll start with your serve!'], {deed: 'badmPlay', end: 1}],
-    ['Maybe later.', ['', 'Fine, we’ll grab someone from the side.'], {end: 1}],
+  'One player is less. You’ll play?': [
+    ['Yes, I’m in.', ['', 'Great! First serve is yours!'], {deed: 'badmPlay', end: 1}],
+    ['Later, bro.', ['', 'Okay, we’ll catch somebody else.'], {end: 1}],
   ],
   'Hey bro, want to play one round? Come come, let’s play!': [
     ['Haan, let’s play!', ['Pintu', 'Haan haan, come! Let’s play one round.'], {deed: 'badmPlayPintu', end: 1}],
-    ['Maybe later, Pintu.', ['Pintu', 'Okay okay, no problem. I am watching only.'], {end: 1}],
+    ['Later, Pintu.', ['Pintu', 'Okay okay, no problem. I am watching only.'], {end: 1}],
   ],
-  'Hey, are you playing fine? Want me to grab it for you?': [
-    ['Yeah, here — take it.', ['', 'Alright, watch and learn!'], {deed: 'badmHandover', end: 1}],
-    ['No, I got this!', ['', 'Alright, show us then — don’t miss the next one!'], {end: 1}],
-    ['Just warming up, relax.', ['', 'You’ve been warming up for four points, bro.'], {end: 1}],
+  'Bro, are you okay? Should I play for you?': [
+    ['Yes, take it.', ['', 'Now see how it’s done!'], {deed: 'badmHandover', end: 1}],
+    ['No, no, I’m playing!', ['', 'Okay, show us then!'], {end: 1}],
+    ['I’m only warming up, yaar.', ['', 'Since four points you’re warming up, bro.'], {end: 1}],
   ],
-  'Bro, rough set — give me the racket, you can watch and learn.': [
-    ['Yeah, here — take it.', ['', 'Cool, stand back and watch how it’s done.'], {deed: 'badmHandover', end: 1}],
-    ['No, I got this!', ['', 'Okay, let’s see a comeback then!'], {end: 1}],
-    ['Just warming up, relax.', ['', 'Sure, sure — keep telling yourself that!'], {end: 1}],
+  'Bro, give me the racket. You sit and watch for some time.': [
+    ['Yes, take it.', ['', 'Good. Stand there and see.'], {deed: 'badmHandover', end: 1}],
+    ['No, no, I’m playing!', ['', 'Okay, one last chance!'], {end: 1}],
+    ['I’m only warming up, yaar.', ['', 'Yes, yes. Tell the shuttle that.'], {end: 1}],
   ],
-  'Want to tag out for a bit? I can take this side.': [
-    ['Yeah, here — take it.', ['', 'Got it — take a breather!'], {deed: 'badmHandover', end: 1}],
-    ['No, I got this!', ['', 'Alright, stay sharp!'], {end: 1}],
-    ['Just warming up, relax.', ['', 'Good, because we need points now!'], {end: 1}],
+  'You’re tired? I can play this side.': [
+    ['Yes, take it.', ['', 'Okay, sit. Drink some water.'], {deed: 'badmHandover', end: 1}],
+    ['No, no, I’m playing!', ['', 'Okay, okay. Look at the shuttle!'], {end: 1}],
+    ['I’m only warming up, yaar.', ['', 'Then warm up fast! We need points!'], {end: 1}],
   ],
-  'Should I step in? We’re getting cooked here, haha.': [
-    ['Yeah, here — take it.', ['', 'Leave it to me, haha!'], {deed: 'badmHandover', end: 1}],
-    ['No, I got this!', ['', 'Prove it next serve!'], {end: 1}],
-    ['Just warming up, relax.', ['', 'Bro, this set is almost over!'], {end: 1}],
+  'Should I come in? They’re killing us, haha.': [
+    ['Yes, take it.', ['', 'Now see me, haha!'], {deed: 'badmHandover', end: 1}],
+    ['No, no, I’m playing!', ['', 'Then show me in the next serve!'], {end: 1}],
+    ['I’m only warming up, yaar.', ['', 'Bro, the game is almost over!'], {end: 1}],
   ],
-  'We’re heading back to the hostel. You’re really staying here alone?': [
-    ['Heading straight to the main gate.', ['', 'Good. Walk fast.'], {end: 1}],
-    ['Just five more minutes.', ['', 'Don’t make it ten. Nobody’s left after this.'], {end: 1}],
+  'We’re going to the hostel now. You’ll stay here alone?': [
+    ['No, I’m going to the gate.', ['', 'Good. Walk fast.'], {end: 1}],
+    ['Five minutes more.', ['', 'Five only, okay? After this nobody is here.'], {end: 1}],
   ],
-  'Packing up before ten — don’t stay out by that wall.': [
-    ['Heading straight to the main gate.', ['', 'See you tomorrow then.'], {end: 1}],
-    ['Just five more minutes.', ['', 'Suit yourself. We’re locking up our room.'], {end: 1}],
+  'It’s almost ten, we’re packing up. Don’t stand near that wall.': [
+    ['No, I’m going to the gate.', ['', 'Okay, see you tomorrow.'], {end: 1}],
+    ['Five minutes more.', ['', 'Your wish. We’re locking our room.'], {end: 1}],
   ],
   // ---- Bonfire stories & phone watchers ----
-  'Nobody went to get it. Two seconds later, it floated right back over.': [
-    ['Probably the wind.', ['', 'Wind doesn’t lob a shuttle straight over a net.'], {end: 1}],
-    ['Are you sure nobody was there?', ['', 'That corner lamp’s dead. It was pitch black.'], {k: 'walk', end: 1}],
-    ['Good reason to stop by ten.', ['', 'Exactly. We leave on time now.'], {end: 1}],
+  'Nobody went to bring it. And it came back. Straight to my racket.': [
+    ['Must be the wind.', ['', 'Wind plays better than Dipu then.'], {end: 1}],
+    ['Nobody was standing there?', ['', 'That lamp is not working. We didn’t go to see. Would you?'], {k: 'walk', end: 1}],
+    ['So you stop before ten.', ['', 'Now at nine-thirty my feet go by themselves.'], {end: 1}],
   ],
-  'Doors opened, nobody inside, nobody in the corridor.': [
-    ['Faulty button panel.', ['', 'Every single night at the exact same minute?'], {k: '303', end: 1}],
-    ['I take the stairs anyway.', ['', 'Smart choice.'], {end: 1}],
+  'The door opened. Nobody inside, nobody outside.': [
+    ['The button is bad, that’s all.', ['', 'Every night? Same minute?'], {k: '303', end: 1}],
+    ['I always take the stairs.', ['', 'Good. But don’t look back on the stairs.'], {end: 1}],
   ],
-  'Dipu’s old card says Room 7. Nobody counts the last door without a number.': [
-    ['What’s behind it?', ['', 'Nobody asks. Don’t go looking if you visit the hostel.'], {k: 'ritual', end: 1}],
-    ['Maybe just a storeroom.', ['', 'A storeroom doesn’t stay lit at 3 AM.'], {end: 1}],
+  'But one old card says Room 7. And at the end there’s one door with no number.': [
+    ['What’s behind that door?', ['', 'I heard singing one time. I put my earphones and slept.'], {k: 'ritual', end: 1}],
+    ['Must be a store room.', ['', 'With the light on at three at night?'], {end: 1}],
   ],
-  'He told us never to wave back.': [
-    ['Has anyone ever waved back?', ['', 'Not that they admitted. Guard quit asking questions after that.'], {k: 'walk', end: 1}],
-    ['Good advice.', ['', 'Yeah. Keep your head down if you pass at night.'], {end: 1}],
+  'He told us, whatever happens, don’t wave back.': [
+    ['Did anybody wave back?', ['', 'One guard did. That’s why we have a new guard.'], {k: 'walk', end: 1}],
+    ['Good that he told you.', ['', 'Yes. At night I walk like I lost a coin.'], {end: 1}],
   ],
-  'One senior swore he saw someone in white standing completely still near the Admin gate. Didn’t move, didn’t blink.': [
-    ['At 3 AM? Who’d even be there?', ['', 'That’s the point. Don’t go checking at that hour.'], {k: '303', end: 1}],
-    ['Sounds like a prank.', ['', 'Sure, bro. You go stand there at 3 and tell me tomorrow.'], {end: 1}],
+  'One senior saw somebody in white near the Admin gate. Not moving. Not even the eyes.': [
+    ['At three? Who will be there at three?', ['', 'That’s what I’m saying. Nobody normal.'], {k: '303', end: 1}],
+    ['Somebody was joking with him.', ['', 'Okay bro. You go and stand there at three. Tell me tomorrow.'], {end: 1}],
   ],
-  'Not a drunk guy, not a prank. Just don’t be on campus at that hour.': [
-    ['Did you actually see it?', ['', 'No thanks. Guard’s face was enough for me.'], {k: 'walk', end: 1}],
-    ['I’ll leave before midnight.', ['', 'Good. Go home, sleep, forget about this place till morning.'], {end: 1}],
+  'The office says it’s a drunk man. Which drunk man wears a sari?': [
+    ['Did you see her?', ['', 'No, no. I saw the guard’s face after. That was enough.'], {k: 'walk', end: 1}],
+    ['I’ll go before twelve.', ['', 'Good. And if you forgot something, let it be.'], {end: 1}],
   ],
-  'They turned back from the lobby in ten seconds. Said some pale figure was just standing there watching them.': [
-    ['Could’ve been the guard.', ['', 'Guard doesn’t stand in the dark facing nobody at 3 AM.'], {k: '303', end: 1}],
-    ['Okay, definitely not coming at three.', ['', 'Smart. Leave it alone.'], {end: 1}],
+  'In ten seconds they came out running. One left his slippers. He never went back for them.': [
+    ['Must be the guard they saw.', ['', 'Our guard? At three? He’s sleeping with his cap on his face.'], {k: '303', end: 1}],
+    ['Okay, I’m not coming at three.', ['', 'Nobody plans to come at three, bro. That’s the thing.'], {end: 1}],
   ],
-  'Some senior uploaded a blurry clip of the second-floor corridor at 3 AM. Probably fake… still creepy though.': [
-    ['Show me the clip.', ['', 'Hold on, buffering… yeah, campus Wi-Fi’s dead again. You can just hear footsteps, though.'], {k: 'walk', end: 1}],
-    ['Put the phone down and warm up.', ['', 'Haha, fair. My battery’s almost dead anyway.'], {k: 'phone', end: 1}],
-    ['Check your battery.', ['', 'Eleven percent. I’m grabbing my charger as soon as we head back.'], {k: 'charger', end: 1}],
+  'One senior put a video of the second-floor corridor, three at night. Must be fake… but why did he delete it?': [
+    ['Show me the video.', ['', 'Wait, it’s loading… Wi-Fi went. But hear, hear! Footsteps, no?'], {k: 'walk', end: 1}],
+    ['Keep the phone and warm your hands.', ['', 'No, no. Dipu said keep the phone on till the room.'], {k: 'phone', end: 1}],
+    ['How much is your battery?', ['', 'Eleven. My charger is in class… no. Tomorrow I’ll bring it.'], {k: 'charger', end: 1}],
   ],
-  'Just scrolling reels — wait, let me pause it. Too cold to stay in the room.': [
-    ['Anything good?', ['', 'Mostly memes and cricket clips. Want to sit by the fire?'], {end: 1}],
-    ['Better than listening to ghost stories.', ['', 'Exactly! They start talking about 3:03 every single night.'], {end: 1}],
+  'Reels only. My room is so cold, so I came here.': [
+    ['Anything good is there?', ['', 'One uncle is dancing at a wedding. I saw it nine times. Sit!'], {end: 1}],
+    ['Better than ghost stories.', ['', 'Yes! Every night same thing. 3:03, 3:03, 3:03.'], {end: 1}],
   ],
-  'Cricket highlights from last night. Pintu kept talking about that last over all day.': [
-    ['Classic Pintu.', ['', 'Right? He walked off a badminton game in two minutes just to talk cricket.'], {end: 1}],
-    ['Who won?', ['', 'Still watching the last over — no spoilers!'], {end: 1}],
+  'Yesterday’s match. Whole day Pintu was telling about the last over.': [
+    ['That’s Pintu.', ['', 'He told me the winner also. Before I saw it!'], {end: 1}],
+    ['Who won?', ['', 'Don’t tell, don’t tell! Last over is going on!'], {end: 1}],
   ],
-  'Honestly just staring at my phone so I don’t have to listen to Dipu’s ghost stories.': [
-    ['Are they that bad?', ['', 'Every night it’s a new story about the second floor or that dark pole.'], {end: 1}],
-    ['Fair enough.', ['', 'Pass me some firewood if it dies out, though.'], {end: 1}],
+  'Nothing. If I look up, Dipu will start one more ghost story.': [
+    ['Are they so bad?', ['', 'The stories are good. Then I have to go to the washroom alone.'], {end: 1}],
+    ['Okay, okay.', ['', 'Put one more wood there, na.'], {end: 1}],
   ],
-  'Dipu was bragging about his jump smash all evening, then hit the tall volleyball pole twice in a row.': [
-    ['Sounds like Dipu.', ['', 'He’ll swear the pole moved, just wait.'], {end: 1}],
-    ['To be fair, that pole is weirdly placed.', ['', 'Don’t defend him or he’ll play till midnight.'], {end: 1}],
+  'Whole evening Dipu was talking about his jump smash. Then he hit the pole. Two times.': [
+    ['That’s Dipu only.', ['', 'He’s telling everybody the pole moved.'], {end: 1}],
+    ['That pole is really in a bad place.', ['', 'Don’t say it in front of him! He’ll play till twelve.'], {end: 1}],
   ],
   'Pintu agreed to play one round of badminton, finished the point, and ran straight off talking about cricket.': [
     ['He loves cricket.', ['', 'He was holding his phone like a bat before the round even ended.'], {end: 1}],
     ['At least he showed up.', ['', 'True, more than I can say for the guys hiding in their rooms.'], {end: 1}],
   ],
-  'Nobody took the money.': [
-    ['Wait, who offered five hundred?', ['', 'The seniors last semester. They stopped joking about it after winter.'], {k: 'four', end: 1}],
-    ['I’d definitely skip that.', ['', 'Yeah, sleep beats five hundred rupees.'], {end: 1}],
+  'One boy took the bet. Nobody took the money.': [
+    ['Who’s giving five hundred?', ['', 'Seniors. But after that boy, nobody is talking about it now.'], {k: 'four', end: 1}],
+    ['I won’t do it.', ['', 'Me also. For five hundred I can’t even buy a new heart.'], {end: 1}],
   ],
   'Uploaded one small thing last night… if you get time, just see once.': [
     ['Sure, where did you post it?', ['', 'Xoutube and Xocial both. Nothing big, just timepass.'], {end: 1}],
@@ -405,13 +393,13 @@ const Answers = {
 /** For whatever has no answers of its own. */
 const AnswersAny = {
   hi: [],
-  ask: [['Good to know.', ['', 'Is it?']], ['Right. Thanks.', ['', 'Mm. You’re welcome.']], ['Really?', ['', 'Would I make that up?']], ['That’s your whole job?', ['', 'Some of us have one.'], {x: 1}]],
-  dark: [['I believe you.', ['', 'Don’t say it so loud.']], ['You’re making that up.', ['', 'I wish I were.']], ['Have you told anybody?', ['', 'I’ve just told you. That was a mistake.']], ['Are you scared?', ['', 'I’m at work. It’s the same thing.']], ['Since when?', ['', 'Since before you. And before the one before you.']], ['What nonsense.', ['', 'Then stay till three.'], {x: 1}]],
-  taunt: [['Just kidding.', ['', 'Very funny.']], ['Sorry. Bad day.', ['', 'It happens. We all sleep badly this week.']], ['I meant it.', ['', 'Then we’re done here.'], {x: 1, end: 1}]],
-  work: [['Sorry about before.', ['', 'All right.'], .5, ['', 'Forget it. It’s not a good week to be angry with you.'], {deed: 'sorry'}], ['Come on. Don’t be like that.', ['', 'I’m working.']]],
+  ask: [['Okay, good.', ['', 'What good? Nothing is good.']], ['Okay, thank you.', ['', 'Welcome, welcome.']], ['Really?', ['', 'Why will I lie to you?']], ['That’s all you do whole day?', ['', 'And you? You’re standing here talking.'], {x: 1}]],
+  dark: [['I believe you.', ['', 'Slowly! Somebody will hear.']], ['You’re making it up.', ['', 'I wish it was like that.']], ['Did you tell anybody?', ['', 'Only you. Don’t take my name.']], ['You’re scared?', ['', 'In the daytime, no. Ask me after six.']], ['Since when?', ['', 'Since before you came. Since before the last one also.']], ['What nonsense.', ['', 'Then sit here till three at night. Tell me tomorrow.'], {x: 1}]],
+  taunt: [['I was joking.', ['', 'Very funny. Ha ha.']], ['Sorry. Bad day.', ['', 'It’s okay. This week nobody is sleeping properly.']], ['I meant it.', ['', 'Okay. Then don’t talk to me.'], {x: 1, end: 1}]],
+  work: [['Sorry for that time.', ['', 'Okay.'], .5, ['', 'Leave it. This week we shouldn’t be angry with you.'], {deed: 'sorry'}], ['Arre, don’t be angry.', ['', 'I’m working.']]],
   /** What one can ask about once one has heard of it. */
-  about: {walk: 'What walks up there at night?', charger: 'What’s with all the chargers?', 303: 'What happens at 3:03?', chair: 'Who is the empty chair for?', phone: 'Why doesn’t it like phones?', four: 'What’s at four o’clock?', glasses: 'Why the dark glasses?', ritual: 'What kind of ritual?'},
+  about: {walk: 'Who walks upstairs at night?', charger: 'Why is everybody talking about chargers?', 303: 'What happens at 3:03?', chair: 'Who is the empty chair for?', phone: 'Why should I keep my phone on?', four: 'What’s happening at four o’clock?', glasses: 'Why the dark glasses?', ritual: 'What is this ritual?'},
   /** And they know nothing about it, or say so. */
-  none: [[['', 'No idea.'], .8, ['', 'Who told you about that?']], [['', 'You’d better ask somebody else.']], [['', 'I haven’t heard that word today. Neither have you.']], [['', 'Not here.']]],
-  leave: ['I have to go.', 'See you.', 'Never mind.', 'Bye.'], more: 'Something else.',
+  none: [[['', 'I don’t know.'], .8, ['', 'Who told you all this?']], [['', 'Ask somebody else, na.']], [['', 'I didn’t hear anything. You also didn’t.']], [['', 'Not here. Walls have ears.']]],
+  leave: ['Okay, I have to go.', 'See you.', 'Never mind.', 'Bye.'], more: 'Something else.',
 };

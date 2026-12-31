@@ -27,11 +27,11 @@ Object.defineProperties(Dev, Object.getOwnPropertyDescriptors({
   add(b) { this.builds.push(b); if (this.builds.length > 12) this.builds.shift(); return b; },
   /** Somebody has pushed from this computer. What it gives is printed below the push. */
   pushed(branch, id, old) {
-    if (this.off) return ''; if (branch !== 'main') return this.side(branch, id, old); if (!id) return ''; const g = this.repos.smartqrnav; if (old && !g.has(id, old)) { const now = new Set(g.past(id)); if (g.past(old).some(k => !now.has(k) && g.all.get(k).who === 'pintu')) this.tell('gone', 'bro my commit is gone?? I had two lines there', 4); }
+    if (this.off) return ''; if (branch !== 'main') return this.side(branch, id, old); if (!id) return ''; const g = this.repos.smartqrnav; if (old && !g.has(id, old)) { const now = new Set(g.past(id)); if (g.past(old).some(k => !now.has(k) && g.all.get(k).who === 'pintu')) this.tell('gone', 'bro where is my commit?? my two lines were there', 4); }
     this.settle(); const b = this.add({n: ++this.n, id, mine: true, runs: true}); Backend.after(7, () => this.done(b)); return `remote: Build #${b.n} started: git.xielitagt.in/pintu/smartqrnav/actions`;
   },
   done(b) {
-    b.runs = false; const red = this.result(b).bad.length; if (red) this.tell('red', 'bro the app build is red. I didn\'t touch', 4); else if (b.n > (this.app?.n || 0)) { this.ready = b; this.asks = this.askIn = 0; } if (!red) this.readMail(b);
+    b.runs = false; const red = this.result(b).bad.length; if (red) this.tell('red', 'bro the app build is red. I didn\'t touch anything', 4); else if (b.n > (this.app?.n || 0)) { this.ready = b; this.asks = this.askIn = 0; } if (!red) this.readMail(b);
     if (Desk.on) Desk.toast('web', 'Gitea', `Build #${b.n} ${red ? 'failed' : 'passed'}`, () => Desk.go(`${this.ACTIONS}/${b.n}`)); this.save(); this.changed();
   },
   /** The build an .apk is from, or nothing. */
@@ -69,7 +69,7 @@ Object.defineProperties(Dev, Object.getOwnPropertyDescriptors({
     const g = this.repos.smartqrnav, main = g.server.main, at = /^WAYS = \[\n/m, now = this.file(this.NIGHT) || '', T = at.test(now) ? now : DevSeed.NIGHT, had = this.walked, put = l => T.replace(at, m => `${m}${l.join('\n')}\n`), d = new Date(g.now()); d.setHours(3, 3, 0, 0); this.story.asked = true; let free = false;
     const rows = [...this.WAYS.filter(w => had.includes(w[0])), ...this.WAYS.filter(w => !had.includes(w[0]))].map(([k, a, b, o, why]) => { const known = had.includes(k), cost = known || free ? 1 : 0; if (!known) free = true; return `    edge("${a}", "${b}", opens="${o}", cost=${cost}),  # ${why}${known ? ' (walked)' : ''}`; });
     g.pulls[15] = g.make('fix(route): there is a way\n\nThere are several. Closes #11.', g.with(g.tree(main), {[this.NIGHT]: put(rows)}), [main], ['303', 'sujit@xielitagt.in'], d.getTime()); this.pintu('update', {[this.NIGHT]: put(['    edge("main gate", "home", opens="always", cost=1),  # pintu: simple only'])});
-    Desk.toast('web', 'Gitea', '303 opened a pull request', () => Desk.go('gitea/pintu/smartqrnav/pulls/15')); this.tell('who', 'bro who is 303? he sent one PR. code is very clean. not me', 6);
+    Desk.toast('web', 'Gitea', '303 opened a pull request', () => Desk.go('gitea/pintu/smartqrnav/pulls/15')); this.tell('who', 'bro who is this 303? he sent one PR. code is so clean, so it\'s not mine', 6);
   },
   /** The way in the pull request that costs nothing. */
   get toll() { const g = this.repos.smartqrnav, id = g.pulls[15]; return id && Check.ways(g.tree(id)[this.NIGHT]).find(w => w.cost < 1); },
@@ -82,7 +82,7 @@ Object.defineProperties(Dev, Object.getOwnPropertyDescriptors({
   /** The button on Gitea: what "git merge" and "git push" would do. */
   merge(p) { const g = this.repos.smartqrnav, main = g.server.main, {tree, bad} = g.blend(p.id, g.fork(main, p.id), p.from, g.tree(main)); if (bad.length || this.off) return; g.server[p.to] = g.make(`Merge pull request '${p.title}' (#${p.num}) from ${p.from} into ${p.to}`, tree, [main, p.id]); this.pushed(p.to, g.server[p.to], main); this.save(); this.changed(); },
   /** What is said below a pull request: [who, words, is it only a note]. */
-  talk(p) { if (p.mine) return [...(p.mine.said ? [['pintu', 'looks good. I didn\'t read it']] : []), ...(p.merged ? [['you', 'merged this', true]] : [])]; if (p.num !== 15) return []; const S = this.story; return [['pintu', 'clean code. I got scared'], ...S.log.flatMap((k, i) => k === 'open' ? [['303', 'reopened this', true]] : [['you', 'closed this', true], ...(i ? [] : [['303', 'Okay. It will still be true.']])]), ...(p.merged ? [['you', 'merged this', true]] : []), ...(S.thanked ? [['303', `${S.thanked}. That's about right.`]] : [])]; },
+  talk(p) { if (p.mine) return [...(p.mine.said ? [['pintu', 'looks good bro. I didn\'t read it']] : []), ...(p.merged ? [['you', 'merged this', true]] : [])]; if (p.num !== 15) return []; const S = this.story; return [['pintu', 'so clean code. I got scared'], ...S.log.flatMap((k, i) => k === 'open' ? [['303', 'reopened this', true]] : [['you', 'closed this', true], ...(i ? [] : [['303', 'Okay. It will still be true.']])]), ...(p.merged ? [['you', 'merged this', true]] : []), ...(S.thanked ? [['303', `${S.thanked}. That's about right.`]] : [])]; },
 
   // ---- Every frame (main.js) ----
   /** [w]: what only main.js knows: a tour, the title page, the phone in their hand. */

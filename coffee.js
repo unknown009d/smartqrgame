@@ -596,9 +596,9 @@ const Coffee = {
     const sn = sin(w.h), cs = cos(w.h);
     // Track if the player is aiming toward the Boss on the 2nd floor so the Assistant doesn't accidentally eat the throw
     let aimedAtBoss = false;
-    if ((w.f || 0) === 2 && typeof Folk !== 'undefined' && Folk.by?.Director && !Folk.by.Director.off) {
-      const dir = Folk.by.Director;
-      const dx = dir.x - w.x, dv = dir.v - w.v, dist = hypot(dx, dv);
+    if ((w.f || 0) === 2 && typeof Folk !== 'undefined' && Folk.by?.Boss && !Folk.by.Boss.off) {
+      const boss = Folk.by.Boss;
+      const dx = boss.x - w.x, dv = boss.v - w.v, dist = hypot(dx, dv);
       if (dist < 8.5 && abs(ang(atan2(dx, dv) - w.h)) < .62) aimedAtBoss = true;
     }
     const pitch = -(w.tilt ?? 0); // positive = looking up, negative = looking down
@@ -641,7 +641,7 @@ const Coffee = {
     p.to = atan2(w.x - p.x, w.v - p.v);
     p.held = max(p.held || 0, 5.2);
     const wet = c.hadFill;
-    if (p.id === 'Director') {
+    if (p.id === 'Boss') {
       p.gesture = 'what';
       p.gestureT = 5.5;
       p.kickedT = 25;
@@ -665,11 +665,11 @@ const Coffee = {
         Folk.awake = true;
         Folk.know.add('nightOurs');
         Folk.bossFinalKickT = 14;
-        Folk.faces(p, w, 10, ['Boss', '…Just remember. The night is ours.']);
+        Folk.faces(p, w, 10, ['Boss', '…Just remember. The day is yours. The night is ours.']);
         return;
       }
       if (this.bossCupHits === 2) {
-        // 2nd throw: Assistant pulls player out and locks both Director entry doors + Conference Room for 2.5 in-game hours
+        // 2nd throw: Assistant pulls player out and locks both Boss entry doors + Conference Room for 2.5 in-game hours
         p.kickedT = 40;
         if (aidNear) {
           Folk.say([p.name, 'Enough. Get him out of here.'], .3, [aid.name, 'Come out. Right now.']);
@@ -757,21 +757,21 @@ const Coffee = {
               this.spills.push({f: c.f, x: w.x, y: floorY, v: w.v, r: .10 + random() * .03, h: random() * PI * 2, drink: c.drink, cupType: c.cupType, ruined: false, shattered: false, life: 42});
               while (this.spills.length > (this.MAX_SPILLS || 6)) this.spills.shift();
               this.burst(.16, 1100, 360, .09, 1.2);
-              this.say('Oh shit, my shirt is stained.');
+              this.say('Oh no, it fell on my shirt.');
             } else {
               this.tone(260, 140, .05, .04, 'triangle');
             }
             c.vx = (random() - .5) * .9; c.vv = (random() - .5) * .9;
           }
         }
-        // NPC hit check (check Director first and spare Assistant when aiming at Boss)
+        // NPC hit check (check Boss first and spare Assistant when aiming at Boss)
         if (!c.hitNpc && c.age > .08 && c.thrownByPlayer && !(typeof Haunt !== 'undefined' && Haunt.on) && typeof Folk !== 'undefined' && Array.isArray(Folk.all)) {
-          const dir = Folk.by?.Director;
-          const ordered = dir ? [dir, ...Folk.all.filter(q => q !== dir)] : Folk.all;
+          const boss = Folk.by?.Boss;
+          const ordered = boss ? [boss, ...Folk.all.filter(q => q !== boss)] : Folk.all;
           for (const p of ordered) {
             if (!p || p.off || (p.f ?? 0) !== c.f || abs((p.y ?? 0) - floorY) > 1.3) continue;
-            if (p.id === 'Assistant' && c.f === 2 && (c.aimedAtBoss || (dir && !dir.off && dir.f === 2 && hypot(dir.x - c.x, dir.v - c.v) < 5.5))) continue;
-            const hr = p.id === 'Director' ? .82 : .54;
+            if (p.id === 'Assistant' && c.f === 2 && (c.aimedAtBoss || (boss && !boss.off && boss.f === 2 && hypot(boss.x - c.x, boss.v - c.v) < 5.5))) continue;
+            const hr = p.id === 'Boss' ? .82 : .54;
             if (hypot(c.x - p.x, c.v - p.v) < hr && ny >= (p.y ?? 0) + .35 && ny <= (p.y ?? 0) + 1.88) {
               c.hitNpc = true;
               c.hadFill = c.fill > .05;
@@ -833,18 +833,18 @@ const Coffee = {
             c.fill = 0;
           }
           if (c.f === 2 && w) {
-            const dir = typeof Folk !== 'undefined' ? Folk.by?.Director : null;
-            if (!c.hitNpc && c.thrownByPlayer && dir && !dir.off && (dir.f ?? 0) === 2 && hypot(c.x - dir.x, c.v - dir.v) < 1.35) {
+            const boss = typeof Folk !== 'undefined' ? Folk.by?.Boss : null;
+            if (!c.hitNpc && c.thrownByPlayer && boss && !boss.off && (boss.f ?? 0) === 2 && hypot(c.x - boss.x, c.v - boss.v) < 1.35) {
               c.hitNpc = true;
               c.hadFill = false;
-              this.reactNpcCup(dir, c, w);
+              this.reactNpcCup(boss, c, w);
             } else if (!c.hitNpc) {
               const wit = this.findSecondFloorWitness(c, w);
               if (wit) {
                 c.scoldedBy = wit.id; c.scoldAt = this.t;
                 wit.to = atan2(w.x - wit.x, w.v - wit.v);
                 wit.held = max(wit.held || 0, 4.5);
-                const line = wit.id === 'Director'
+                const line = wit.id === 'Boss'
                   ? pick(['Excuse me — pick that cup up and put it in the dustbin.', 'Don’t throw cups on the floor up here. Pick it up and put it in the bin.'])
                   : pick(['Hey — pick that up and throw it in the dustbin, please.', 'Don’t leave your cup on the floor here. Pick it up and put it in the bin.', 'Excuse me, pick that cup up. The dustbin is right near the toilet.', 'Hey! Pick up that cup and throw it in the dustbin.']);
                 if (typeof Folk !== 'undefined' && !Folk.with && !Folk.now) Folk.say([wit.name, line]);
@@ -890,7 +890,7 @@ const Coffee = {
     const spots = [
       ['Joy', 'sw'], ['Mampi', 'nw'], ['Bikram', 'front'],
       ['Rupa', 'desk'], ['Hradhe', 'langOffice'], ['Mr. Saha', 'books'],
-      ['Director', 'boss'], ['Officer', 'office2'], ['Officer 2', 'office1'], ['Officer 3', 'office3'],
+      ['Boss', 'boss'], ['Officer', 'office2'], ['Officer 2', 'office1'], ['Officer 3', 'office3'],
     ];
     const deskRe = /^(desk|readingdesk|frontdesk|blackdesk|pcdesk|boarddesk)$/;
     const out = [];
@@ -1097,15 +1097,15 @@ const Coffee = {
       this.shatterSound();
       if (night && typeof Trap !== 'undefined') Trap.hear(w.x, w.v, w.f || 0);
       const line = night
-        ? pickLine(['Oh shit—hope she didn’t hear.', 'Shit… that was loud.', 'Damn it.'])
+        ? pickLine(['Oh shit. I hope she didn’t hear.', 'Shit… that was so loud.', 'Arre yaar.'])
         : cupType === 'mug'
-          ? pickLine(['Oh shit… Boss’s mug.', 'Arre yaar, broke the mug.', 'Oh shit.'])
-          : pickLine(['Oh shit…', 'Arre yaar, broke it.', 'Damn, that’s gone.']);
+          ? pickLine(['Oh no… that was the Boss’s mug.', 'Arre yaar, the mug broke.', 'Oh shit.'])
+          : pickLine(['Oh shit…', 'Arre yaar, it broke.', 'Gone. One more cup gone.']);
       this.say(line, night);
     } else {
       this.burst(.24, 1050, 290, .13, 1.0);
       if (night && typeof Trap !== 'undefined') Trap.hear(w.x, w.v, w.f || 0);
-      this.say(night ? pickLine(['Oh shit…', 'Damn it.']) : pickLine(['Oh shit, spilled it.', 'Arre yaar…', 'Damn, all gone.']), night);
+      this.say(night ? pickLine(['Oh shit…', 'Arre yaar.']) : pickLine(['Oh no, it fell.', 'Arre yaar…', 'Full coffee gone.']), night);
     }
     if (typeof Folk !== 'undefined' && Folk.errand === 'carry') Folk.errand = 'coffee';
     Bag.drop('coffee');

@@ -711,7 +711,7 @@ const Volleyball = {
         if (this.queueT <= 0 && !Folk.with && !Folk.now && !Folk.lines.length) {
           this.queued = false; this.readyStepIn = true;
           const caller = this.queueBy || Badminton.vcast.find(p => !p.off && !p.leaving);
-          if (caller) Folk.faces(caller, w, 9, [caller.name, 'Your rotation — jump in!']);
+          if (caller) Folk.faces(caller, w, 9, [caller.name, 'Your turn, come in!']);
         }
       }
       return;

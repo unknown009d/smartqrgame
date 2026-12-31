@@ -18,7 +18,7 @@ const WALL_STYLES = {
   lining: {name: 'Wood panelling, for a wall', t: .024, c: [.68, .41, .19], planks: .26},
   woodpanel: {name: 'Dark teak wood panelling', t: .10, c: [.43, .24, .12], k: 'teak', planks: .46},
   low: {name: 'Low wall', t: .2, h: 1, c: [.93, .88, .80]}, parapet: {name: 'Roof edge', t: .24, h: .8, c: [.86, .74, .56], cap: [.52, .22, .16]}, boundary: {name: 'Boundary wall', t: .22, h: 1.85, c: [.93, .91, .86], cap: [.80, .79, .75]},
-  fence: {name: 'Iron fence', t: .06, h: 1.7, c: [.14, .16, .18]}, rail: {name: 'Railing', t: .06, h: 1, c: [.66, .70, .72]}, hedge: {name: 'Hedge', t: .6, h: .8, c: [.26, .44, .18]}, jungle: {name: 'Jungle, on the right of the line', t: .4, h: 9, c: [.20, .36, .15]}, kerb: {name: 'Kerb, striped', t: .28, h: .22, c: [.82, .81, .77]}, kerb2: {name: 'Kerb, white', t: .24, h: .22, c: [.94, .93, .90]},
+  fence: {name: 'Iron fence', t: .06, h: 1.7, c: [.14, .16, .18]}, rail: {name: 'Railing', t: .06, h: 1, c: [.66, .70, .72]}, wire: {name: 'Barbed wire on posts', t: .08, h: 1.15, c: [.70, .68, .62]}, hedge: {name: 'Hedge', t: .6, h: .8, c: [.26, .44, .18]}, jungle: {name: 'Jungle, on the right of the line', t: .4, h: 9, c: [.20, .36, .15]}, kerb: {name: 'Kerb, striped', t: .28, h: .22, c: [.82, .81, .77]}, kerb2: {name: 'Kerb, white', t: .24, h: .22, c: [.94, .93, .90]},
 };
 /** What can lie on the ground or on a floor. */
 const GROUNDS = {
@@ -101,8 +101,49 @@ function bakeOwn(L, m, b, depth = 0) {
 function pack(a) { let lo = 9e9, hi = -9e9; for (let i = 0; i < a.length; i += 9) for (let k = 0; k < 3; k++) { lo = min(lo, a[i + k]); hi = max(hi, a[i + k]); } const s = max(1e-6, hi - lo), n = a.length / 9, u = new Uint8Array(n * 12 + 8), d = new DataView(u.buffer); d.setFloat32(0, lo); d.setFloat32(4, s); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) d.setUint16(8 + i * 12 + k * 2, round((a[i * 9 + k] - lo) / s * 65535)); for (let k = 0; k < 3; k++) { d.setInt8(14 + i * 12 + k, round(cl(a[i * 9 + 3 + k], -1, 1) * 127)); u[17 + i * 12 + k] = round(cl(a[i * 9 + 6 + k]) * 255); } } let s_ = ''; for (let i = 0; i < u.length; i += 8192) s_ += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s_); }
 function unpack(t) { const b = atob(t), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const d = new DataView(u.buffer), lo = d.getFloat32(0), s = d.getFloat32(4), n = (u.length - 8) / 12, a = new Float32Array(n * 9); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { a[i * 9 + k] = lo + d.getUint16(8 + i * 12 + k * 2) / 65535 * s; a[i * 9 + 3 + k] = d.getInt8(14 + i * 12 + k) / 127; a[i * 9 + 6 + k] = u[17 + i * 12 + k] / 255; } return a; }
 
+// ---- Where the ground isn't level ----
+/** [L.relief]: hollows ({pts, deep, bank}: so deep, over so wide a slope from its edge) ([low]: [v0, v1, deep], less deep south of v0, growing to v1) ([open]: ways and a place in it where no trees stand) and slants ({pts, lean: [height at its south edge, height at its north edge], bank}). Kept as heights a metre apart, so that feet, things and the picture agree; 0 everywhere else. */
+const RELIEF = new WeakMap();
+function reliefOf(L) {
+  const list = L.relief; if (!Array.isArray(list) || !list.length) return null; let g = RELIEF.get(list); if (g) return g; const all = list.flatMap(q => q.pts), x0 = floor(min(...all.map(p => p[0]))) - 1, v0 = floor(min(...all.map(p => p[1]))) - 1, nx = Math.ceil(max(...all.map(p => p[0]))) + 2 - x0, nv = Math.ceil(max(...all.map(p => p[1]))) + 2 - v0, a = new Float32Array(nx * nv);
+  for (const q of list) { const P = q.pts, n = P.length, xs = P.map(p => p[0]), vs = P.map(p => p[1]), lo = min(...vs), hi = max(...vs); for (let i = max(0, floor(min(...xs)) - x0); i < min(nx, max(...xs) - x0 + 1); i++) for (let j = max(0, floor(lo) - v0); j < min(nv, hi - v0 + 1); j++) {
+    const x = x0 + i, v = v0 + j; let inn = false, d = 1e9; for (let k = 0, m = n - 1; k < n; m = k++) { const [x1, v1] = P[k], [x2, v2] = P[m], dx = x2 - x1, dv = v2 - v1, t = cl(((x - x1) * dx + (v - v1) * dv) / (dx * dx + dv * dv || 1)); if ((v1 > v) !== (v2 > v) && x < dx * (v - v1) / dv + x1) inn = !inn; d = min(d, hypot(x - x1 - dx * t, v - v1 - dv * t)); }
+    if (!inn) continue; const k = sm(d / (q.bank || 4)); a[i * nv + j] += q.lean ? k * mix(q.lean[0], q.lean[1], (v - lo) / (hi - lo)) : -k * ((q.low ? mix(q.low[2], q.deep, sm((v - q.low[0]) / (q.low[1] - q.low[0]))) : q.deep) + .5 * sin(x * .19 + 1.3 * sin(v * .13)) * cos(v * .23)); } }
+  g = {x0, v0, nx, nv, a}; RELIEF.set(list, g); return g;
+}
+/** [L.tilt]: a ground that isn't quite level. It rises from the lines [from] to the line [to], which runs from west to east, and ends there; along [x] it begins, is full, is full, and ends. */
+const TILT = new WeakMap();
+function tiltOf(T) {
+  let g = TILT.get(T); if (g) return g; const P = [...T.from.flat(), ...[...T.to].reverse().map(p => [p[0], p[1] + 2])], xs = P.map(p => p[0]), vs = P.map(p => p[1]), c = .5, x0 = min(...xs) - 1, v0 = min(...vs) - 1, x1 = max(...xs) + 1, v1 = max(...vs) + 1, nx = Math.ceil((x1 - x0) / c) + 1, nv = Math.ceil((v1 - v0) / c) + 1, a = new Float32Array(nx * nv), off = (x, v, K) => { let d = 1e9; for (let i = 1; i < K.length; i++) d = min(d, offLine(x, v, K[i - 1], K[i])); return d; };
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nv; j++) { const x = x0 + i * c, v = v0 + j * c, k = sm((x - T.x[0]) / (T.x[1] - T.x[0])) * (1 - sm((x - T.x[2]) / (T.x[3] - T.x[2]))); if (!k) continue; let inn = false; for (let n = 0, m = P.length - 1; n < P.length; m = n++) if ((P[n][1] > v) !== (P[m][1] > v) && x < (P[m][0] - P[n][0]) * (v - P[n][1]) / (P[m][1] - P[n][1]) + P[n][0]) inn = !inn; if (!inn) continue; const lo = min(...T.from.map(K => off(x, v, K))), hi = off(x, v, T.to); a[i * nv + j] = T.high * k * lo / (lo + hi || 1); }
+  g = {x0, v0, x1, v1, nx, nv, a, c}; TILT.set(T, g); return g;
+}
+function tiltAt(T, x, v) { const g = tiltOf(T); if (x <= g.x0 || v <= g.v0 || x >= g.x1 || v >= g.v1) return 0; const K = T.to; for (let i = 1; i < K.length; i++) if (x < K[i][0] || i === K.length - 1) { const a = K[i - 1], b = K[i]; if (v > a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])) return 0; break; } const p = (x - g.x0) / g.c, q = (v - g.v0) / g.c, i = min(g.nx - 2, floor(p)), j = min(g.nv - 2, floor(q)), s = p - i, t = q - j, k = i * g.nv + j, a = g.a; return (a[k] * (1 - t) + a[k + 1] * t) * (1 - s) + (a[k + g.nv] * (1 - t) + a[k + g.nv + 1] * t) * s; }
+/** How high the ground lies there. */
+const landAt = (L, x, v) => hollowAt(L, x, v) + (L.tilt ? tiltAt(L.tilt, x, v) : 0);
+function hollowAt(L, x, v) { const g = reliefOf(L); if (!g) return 0; const p = x - g.x0, q = v - g.v0; if (!(p >= 0 && q >= 0 && p < g.nx - 1 && q < g.nv - 1)) return 0; const i = floor(p), j = floor(q), s = p - i, t = q - j, k = i * g.nv + j, a = g.a; return (a[k] * (1 - t) + a[k + 1] * t) * (1 - s) + (a[k + g.nv] * (1 - t) + a[k + g.nv + 1] * t) * s; }
+/** [area.deep]: a line with a width that is an open channel in the ground, so deep. Its pieces fit edge to edge, and everything flat round it is cut out there. */
+const DITCH = new WeakMap();
+function ditches(L) {
+  const key = L.areas, n = key.length; let g = DITCH.get(key); if (g && g.n === n) return g; g = []; g.n = n;
+  for (const a of key) { if (!a.deep || a.f || !a.w) continue; const r = a.w / 2, P = a.pts, side = P.map((p, i) => { const q = P[max(0, i - 1)], z = P[min(P.length - 1, i + 1)], l = hypot(z[0] - q[0], z[1] - q[1]) || 1, nx = (z[1] - q[1]) / l * r, nv = -(z[0] - q[0]) / l * r; return [[p[0] + nx, p[1] + nv], [p[0] - nx, p[1] - nv]]; });
+    for (let i = 0; i + 1 < P.length; i++) { const p = [side[i][0], side[i + 1][0], side[i + 1][1], side[i][1]], x = p.map(q => q[0]), v = p.map(q => q[1]); g.push({a, p, deep: a.deep, first: !i, last: i + 2 === P.length, box: [min(...x), min(...v), max(...x), max(...v)]}); } }
+  DITCH.set(key, g); return g;
+}
+/** A flat piece without the channels in it. */
+function undug(L, p) { const x = p.map(q => q[0]), v = p.map(q => q[1]), B = [min(...x), min(...v), max(...x), max(...v)]; let out = [p]; for (const d of ditches(L)) if (d.box[0] < B[2] && d.box[2] > B[0] && d.box[1] < B[3] && d.box[3] > B[1]) out = out.flatMap(q => without(q, d.p)); return out; }
+/** How far feet go down in a channel there: less than it's deep, so that nobody is caught between its lips. */
+function ditchAt(L, x, v) { for (const d of ditches(L)) if (x >= d.box[0] && x <= d.box[2] && v >= d.box[1] && v <= d.box[3] && inPiece(d.p, x, v)) return -min(d.deep, .24); return 0; }
+/** Whether anything in that box isn't level. */
+function uneven(L, x1, v1, x2, v2) { if (L.tilt) { const t = tiltOf(L.tilt); if (x1 < t.x1 && x2 > t.x0 && v1 < t.v1 && v2 > t.v0) return true; } const g = reliefOf(L); if (!g) return false; for (let i = max(0, floor(x1 - g.x0)); i <= min(g.nx - 1, Math.ceil(x2 - g.x0)); i++) for (let j = max(0, floor(v1 - g.v0)); j <= min(g.nv - 1, Math.ceil(v2 - g.v0)); j++) if (g.a[i * g.nv + j]) return true; return false; }
+/** A piece of an area cut into squares of [G] metres, so that it can follow the ground. */
+function squares(p, G = 1) {
+  const cut = (p, k, at, s) => { const out = []; p.forEach((a, i) => { const b = p[(i + 1) % p.length], da = (a[k] - at) * s, db = (b[k] - at) * s; if (da >= 0) out.push(a); if (da * db < 0) { const t = da / (da - db); out.push([mix(a[0], b[0], t), mix(a[1], b[1], t)]); } }); return out; }, bands = (p, k) => { const lo = floor(min(...p.map(q => q[k])) / G), hi = Math.ceil(max(...p.map(q => q[k])) / G), out = []; for (let i = lo; i < hi; i++) { const q = cut(cut(p, k, i * G, 1), k, (i + 1) * G, -1); if (q.length > 2) out.push(q); } return out; };
+  return bands(p, 0).flatMap(q => bands(q, 1)).filter(q => sizeOf(q) > 1e-5);
+}
+
 /** Where a thing stands: the height of its foot. */
-function footOf(L, o, ys = floorYs(L)) { const d = recipe(L, o.m), y = o.y ?? d?.y ?? 0; return d?.on === 'ceiling' ? ys[o.f + 1] - SLAB - y : ys[o.f] + y + upAt(L, o.f, o.x, o.v); }
+function footOf(L, o, ys = floorYs(L)) { const d = recipe(L, o.m), y = o.y ?? d?.y ?? 0; return d?.on === 'ceiling' ? ys[o.f + 1] - SLAB - y : ys[o.f] + y + upAt(L, o.f, o.x, o.v) + (o.f ? 0 : landAt(L, o.x, o.v)); }
 function matrixOf(x, y, v, r, p = 0, q = 0, s = [1, 1, 1]) { const R = turning(r, p, q); return new Float32Array([R[0][0] * s[0], R[1][0] * s[0], -R[2][0] * s[0], 0, R[0][1] * s[1], R[1][1] * s[1], -R[2][1] * s[1], 0, -R[0][2] * s[2], -R[1][2] * s[2], R[2][2] * s[2], 0, x, y, -v, 1]); }
 const times = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
 
@@ -121,7 +162,7 @@ const CUT = [.13, .25, .30];
 function buildStorey(L, f, ys) {
   const b = new Kit(), glass = new Kit(), top = new Kit(), solids = [], floors = [], H = L.floors[f].h, yb = ys[f], gaps = openingsOf(L, f), walls = L.walls.filter(w => w.f === f), luck = (n => () => (n = n * 16807 % 2147483647) / 2147483647)(77);
   for (const w of walls) {
-    const S = styleOf(w), {l, h, ux, uv} = wallLine(w), t = w.t || S.t, tall = min(w.h || S.h || H, 60), full = !w.h && !S.h, c = w.c ? colour(w.c) : S.c, k = w.m ?? S.k ?? '', mat = STUFF[k]?.[1] || 0, see = isGlass(k) && !S.wood, kit = see ? glass : b, up_ = wallUp(L, w), y0 = yb + up_, hi = full ? yb + H - .004 : y0 + tall;
+    const S = styleOf(w), {l, h, ux, uv} = wallLine(w), t = w.t || S.t, tall = min(w.h || S.h || H, 60), full = !w.h && !S.h, c = w.c ? colour(w.c) : S.c, k = w.m ?? S.k ?? '', mat = STUFF[k]?.[1] || 0, see = isGlass(k) && !S.wood, kit = see ? glass : b, up_ = wallUp(L, w) + (f ? 0 : landAt(L, (w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2)), y0 = yb + up_, hi = full ? yb + H - .004 : y0 + tall;
     const at_ = (p, o) => { const q = wallLine(o), dx = p[0] - o.a[0], dv = p[1] - o.a[1], u = dx * q.ux + dv * q.uv; return o !== w && u > -.05 && u < q.l + .05 && abs(dx * q.uv - dv * q.ux) < .06; }, meets = p => walls.find(o => at_(p, o)), looks = o => `${o.c || o.k}|${o.in || ''}|${!!o.skirt}`,
       isPerp = o => !styleOf(o).h && !o.h && (o.t || styleOf(o).t) > .1 && abs(wallLine(o).ux * ux + wallLine(o).uv * uv) < .3,
       /* across a wall of another look it ends just under that one's face, or its end shows there as a strip.
@@ -150,10 +191,11 @@ function buildStorey(L, f, ys) {
         }
         return t / 2;
       }, e0 = -past(w.a), e1 = l + past(w.b);
-    const wMat = isGlass(k) ? 'glass' : w.k === 'fence' || w.k === 'rail' ? 'metal' : S.wood || w.k === 'lining' || w.k === 'board' ? 'wood' : w.k === 'hedge' || w.k === 'jungle' ? 'foliage' : w.k === 'kerb' || w.k === 'kerb2' ? 'kerb' : 'wall';
+    const wMat = isGlass(k) ? 'glass' : w.k === 'fence' || w.k === 'rail' || w.k === 'wire' ? 'metal' : S.wood || w.k === 'lining' || w.k === 'board' ? 'wood' : w.k === 'hedge' || w.k === 'jungle' ? 'foliage' : w.k === 'kerb' || w.k === 'kerb2' ? 'kerb' : 'wall';
     const stop = (a, z, lo, up, step = false) => solids.push({x: w.a[0], v: w.a[1], c: cos(h), s: sin(h), x1: -t / 2, x2: t / 2, v1: a, v2: z, y1: lo, y2: up, step, mat: wMat, see: isGlass(k) && k !== 'mirror'});
-    if (up_) b.at(w.a[0], 0, w.a[1], h, 0, 0, () => b.box(-t / 2 - .02, e0 - .02, t / 2 + .02, e1 + .02, yb, y0 + .002, [.34, .38, .36], 30));
+    if (up_ > .01) b.at(w.a[0], 0, w.a[1], h, 0, 0, () => b.box(-t / 2 - .02, e0 - .02, t / 2 + .02, e1 + .02, yb, y0 + .002, [.34, .38, .36], 30));
     kit.at(w.a[0], 0, w.a[1], h, 0, 0, () => {
+      if (w.k === 'wire') { const n = max(1, round(l / 2.6)), end = i => [(luck() - .5) * .16, y0 + tall + (luck() - .5) * .12, l * i / n]; let was = null; for (let i = 0; i <= n; i++) { const e = end(i), p = [0, y0 - .5, l * i / n]; kit.rod(p, e, .055, c.map(q => q * (.86 + .2 * luck())), .048, 6); if (was) for (const [t, sag] of [[.96, .03], [.70, .07], [.42, .05]]) { const A = was.map((q, k) => mix([0, y0 - .1, l * (i - 1) / n][k], q, t)), B = e.map((q, k) => mix([0, y0 - .1, p[2]][k], q, t)), M = A.map((q, k) => (q + B[k]) / 2 - (k === 1 ? sag : 0)); kit.rod(A, M, .006, [.42, .30, .22], .006, 4); kit.rod(M, B, .006, [.42, .30, .22], .006, 4); } was = e; } stop(0, l, y0, y0 + tall); return; }
       if (w.k === 'fence' || w.k === 'rail') {
         const n = max(1, round(l / 2.2)); for (let i = 0; i <= n; i++) kit.b(0, y0, l * i / n, .06, tall, .06, c); const hs = w.k === 'fence' ? [.12, tall - .16] : [.1, .4, .68, tall - .05]; for (const q of hs) kit.box(-.02, 0, .02, l, y0 + q, y0 + q + .045, c);
         if (w.k === 'fence') for (let q = .16; q < l; q += .16) { kit.quad([-.008, y0 + .1, q], [.008, y0 + .1, q], [.008, y0 + tall, q], [-.008, y0 + tall, q], c); kit.quad([0, y0 + .1, q - .008], [0, y0 + .1, q + .008], [0, y0 + tall, q + .008], [0, y0 + tall, q - .008], c); } stop(0, l, y0, y0 + tall); return;
@@ -174,15 +216,15 @@ function buildStorey(L, f, ys) {
       let at = e0; for (const [a, z, sill, head] of gapsIn(L, w, gaps)) { const p = max(at, a + .003), q = min(e1, z - .003); if (q <= p) continue; run(at, p, y0, hi); run(p, q, y0, min(hi, y0 + (sill ? sill + .003 : 0))); run(p, q, min(hi, y0 + head - .003), hi); at = q; } run(at, e1, y0, hi);
       if (see && k !== 'mirror') { b.at(w.a[0], 0, w.a[1], h, 0, 0, () => { const n = max(1, round(l / (S.bars ? 1.1 : 1.5))), m = S.bar || (S.bars ? [.60, .62, .62] : [.30, .36, .38]), open = gapsIn(L, w, gaps);
         for (const q of S.bars || []) { let from = 0; for (const g of [...open.filter(g => g[2] < q && g[3] > q).sort((a, b) => a[0] - b[0]), [l, l]]) { if (g[0] > from) b.box(-.03, from, .03, g[0], y0 + q, y0 + q + .06, m); from = max(from, g[1]); } } for (const q of [y0, hi - .05]) b.box(-.03, 0, .03, l, q, q + .05, m); for (let i = 0; i <= n; i++) { const q = l * i / n, g = open.find(g => q > g[0] - .04 && q < g[1] + .04 && g[2] < .3), lo = g ? min(hi, y0 + g[3]) : y0; b.b(0, lo, q, .05, hi - lo, .05, m); } if (S.foot) { let from = 0; for (const g of [...open.filter(g => g[2] < .1).sort((a, b) => a[0] - b[0]), [l, l]]) { if (g[0] > from) b.box(-.09, from, .09, g[0], y0, y0 + S.foot, [.23, .30, .28]); from = max(from, g[1]); } } }); }
-      if (w.band) kit.box(-t / 2 - .16, e0 - .1, t / 2 + .16, e1 + .1, hi - .22, hi, [.52, .22, .16]);
-      if (S.cap) kit.box(-t / 2 - .06, e0 - .06, t / 2 + .06, e1 + .06, hi, hi + .12, S.cap);
+      if (w.band) kit.box(-t / 2 - .16, e0 - .1, t / 2 + .16, e1 + .1, hi - .22, hi, w.band === true ? [.52, .22, .16] : colour(w.band));
+      if (S.cap) kit.box(-t / 2 - .06, e0 - .06, t / 2 + .06, e1 + .06, hi, hi + .12, w.old ? [.49, .48, .44] : S.cap);
       if (w.k === 'boundary') {
         const iron = [.13, .14, .16], relief = [.56, .23, .17], topY = hi + .12, grillH = .68, spans = max(1, round(l / 4.8));
         const bayW = l / spans, sides = w.out ? [w.out] : [-1, 1];
         for (let i = 0; i <= spans; i++) {
           const pz = l * i / spans;
           kit.b(0, y0, pz, t + .16, tall + grillH + .14, .34, c);
-          kit.b(0, topY + grillH + .02, pz, t + .24, .09, .42, S.cap);
+          if (w.old) { const cap = [.40, .39, .35]; kit.b(0, topY + grillH + .02, pz, t + .36, .07, .56, cap); kit.b(0, topY + grillH + .09, pz, t + .24, .07, .44, cap); kit.b(0, topY + grillH - .10, pz, t + .24, .12, .42, c.map(q => q * .97)); } else kit.b(0, topY + grillH + .02, pz, t + .24, .09, .42, S.cap);
         }
         // Signature stepped terracotta relief motif centered in each bay on the outside face
         if (bayW > 2.2) for (let i = 0; i < spans; i++) {
@@ -198,6 +240,7 @@ function buildStorey(L, f, ys) {
           kit.quad([-.008, topY + .08, q], [.008, topY + .08, q], [.008, topY + grillH + .02, q], [-.008, topY + grillH + .02, q], iron);
           kit.quad([0, topY + .08, q - .008], [0, topY + .08, q + .008], [0, topY + grillH + .02, q + .008], [0, topY + grillH + .02, q - .008], iron);
         }
+        if (w.old) for (let q = .28; q < l - .2; q += .28) for (const [a, b_] of [[.026, 0], [0, .026]]) kit.face([[-a, topY + grillH + .02, q - b_], [a, topY + grillH + .02, q + b_], [0, topY + grillH + .15, q]], iron, [0, y0, q - 1]); // a point on every bar
         stop(0, l, y0, y0 + tall + grillH + .12);
       }
     });
@@ -205,20 +248,34 @@ function buildStorey(L, f, ys) {
   const holes = f ? holesIn(L, f) : [], over = holesIn(L, f + 1);
   L.areas.filter(a => a.f === f).forEach((a, i) => { if (a.dry) return; // only keeps the rain off what's below: the roof itself is a thing
     const y0 = yb + (a.up || 0);
-    const [, c0, m0] = GROUNDS[a.m] || GROUNDS.tile, c = a.c ? colour(a.c) : c0, flat = f === 0 ? (LEVEL_Y[a.m] ?? .002) + (a.over ? .0112 : 0) + min(i, 60) * 4e-5 : min(i, 25) * .0015; let pieces = areaPieces(a); const whole = pieces; for (const h of holes) pieces = pieces.flatMap(p => without(p, h));
+    const [, c0, m0] = GROUNDS[a.m] || GROUNDS.tile, c = a.c ? colour(a.c) : c0, flat = f === 0 ? (LEVEL_Y[a.m] ?? .002) + (a.over ? .0112 : 0) + (a.lift || 0) /* one worn patch on another */ + min(i, 60) * 4e-5 : min(i, 25) * .0015; let pieces = areaPieces(a); const whole = pieces; for (const h of holes) pieces = pieces.flatMap(p => without(p, h));
     const lay = (kit, ps, y, up, col, m) => { for (const p of ps) { const mid = [0, y - up, 0]; mid[0] = p[0][0]; mid[2] = p[0][1]; kit.face(p.map(q => [q[0], y, q[1]]), col, mid, m); } };
-    lay(b, pieces, y0 + flat, 1, c, m0); for (const p of pieces) floors.push({p, y: y0, sky: a.sky, m: a.m});
+    if (a.deep && !f && a.w) { const wall = [c[0] * 1.12, c[1] * 1.12, c[2] * 1.12]; for (const d of ditches(L)) { if (d.a !== a) continue; const p = d.p, lo = y0 - a.deep; b.face(p.map(q => [q[0], lo, q[1]]), c.map(q => q * .72), [p[0][0], lo - 1, p[0][1]], m0); const mx = (p[0][0] + p[2][0]) / 2, mv = (p[0][1] + p[2][1]) / 2; for (let k = 0; k < 4; k++) { if (k === 1 && !d.last || k === 3 && !d.first) continue; const q = p[k], z = p[(k + 1) % 4], ex = (q[0] + z[0]) / 2, ev = (q[1] + z[1]) / 2; b.face([[q[0], lo, q[1]], [z[0], lo, z[1]], [z[0], y0 + .01, z[1]], [q[0], y0 + .01, q[1]]], wall, [2 * ex - mx, (lo + y0) / 2, 2 * ev - mv], m0); } floors.push({p, y: y0, sky: a.sky, m: a.m, low: true}); } return; }
+    if (!f && !a.up && ditches(L).length) pieces = pieces.flatMap(p => undug(L, p));
+    const low = !f && !a.up; if (low && L.relief?.length) { const level = []; for (const p of pieces) { const x = p.map(q => q[0]), v = p.map(q => q[1]); if (!uneven(L, min(...x), min(...v), max(...x), max(...v))) { level.push(p); continue; } for (const s of squares(p)) b.face(s.map(q => [q[0], y0 + flat + landAt(L, ...q), q[1]]), c, [s[0][0], y0 - 99, s[0][1]], m0); } lay(b, level, y0 + flat, 1, c, m0); } else lay(b, pieces, y0 + flat, 1, c, m0);
+    for (const p of pieces) floors.push({p, y: y0, sky: a.sky, m: a.m, low});
     const edge = (kit, ps, lo, up, col) => { for (const p of ps) { const mid = [p.reduce((t, q) => t + q[0], 0) / p.length, (lo + up) / 2, p.reduce((t, q) => t + q[1], 0) / p.length]; for (let k = 0; k < p.length; k++) { const q = p[(k + 1) % p.length]; kit.face([[p[k][0], lo, p[k][1]], [q[0], lo, q[1]], [q[0], up, q[1]], [p[k][0], up, p[k][1]]], col, mid); } } };
     if (a.up && !a.w) { edge(b, pieces, yb, y0 - .002, [.34, .38, .36]); a.pts.forEach((p, i) => { const q = a.pts[(i + 1) % a.pts.length], {l, h} = wallLine({a: p, b: q}); solids.push({x: p[0], v: p[1], c: cos(h), s: sin(h), x1: -.05, x2: .05, v1: 0, v2: l, y1: yb - .5, y2: y0, step: !!a.step /* a stage one steps onto */, mat: 'wall'}); }); }
     if (f) { const u = a.pts && !a.w ? [a.pts] : whole; edge(b, u.length === 1 && a.pts.length > 4 ? pieces : pieces, y0 - SLAB + .004, y0 - .002, [.70, .66, .60]); lay(b, pieces, y0 - SLAB, -1, [.90, .91, .88], a.tiles ? 29 : 0); }
     if (a.roof) { let r = whole; for (const h of over) r = r.flatMap(p => without(p, h)); const y = ys[f + 1]; lay(top, r, y - SLAB, -1, [.90, .91, .88], a.tiles ? 29 : 0); lay(top, r, y, 1, [.60, .60, .57], 30); edge(top, r, y - SLAB + .004, y - .002, [.52, .24, .18]); for (const p of r) floors.push({p, y, m: 'concrete'}); }
-    if (a.m === 'forest') plant(b, whole, yb, luck, solids);
+    if (a.m === 'forest') plant(b, whole, yb, luck, solids, L);
   });
   return {b, glass, top, solids, floors};
 }
 /** Trees all over an area, close together. */
-function plant(b, pieces, y, luck, solids) {
-  b.far = true; for (const p of pieces) { const n = sizeOf(p) / 26, x = p.map(q => q[0]), v = p.map(q => q[1]); let got = 0; for (let i = 0; i < n * 6 && got < n; i++) { const a = mix(min(...x), max(...x), luck()), c = mix(min(...v), max(...v), luck()); if (!inPiece(p, a, c)) continue; got++; const s = .9 + luck() * .9, g = luck(), col = [mix(.12, .24, g), mix(.30, .42, luck()), mix(.15, .21, g)]; b.up(a, c, .2 * s, y, y + 2.4 * s, [.27, .24, .24], .13 * s, 5); const k = (dx, h, dv, r, q, m) => b.ball(a + dx * s, y + h * s, c + dv * s, r * s, q * s, col.map(z => z * m), .12, i + r * 9); k(0, 3.4, 0, 1.9, 1.5, .92); k(.9, 2.8, .5, 1.2, .95, .8); if (luck() > .4) k(-.6, 4.4, -.3, 1.2, 1.05, 1.14); solids.push({x: a, v: c, c: 1, s: 0, x1: -.22, x2: .22, v1: -.22, v2: .22, y1: y, y2: y + 2.4, step: false}); } } b.far = false;
+function plant(b, pieces, y_, luck, solids, L) {
+  const leafy = !!L.relief?.length; b.far = true; for (const p of pieces) { const n = sizeOf(p) / 26, x = p.map(q => q[0]), v = p.map(q => q[1]); let got = 0; for (let i = 0; i < n * 6 && got < n; i++) { const a = mix(min(...x), max(...x), luck()), c = mix(min(...v), max(...v), luck()); if (!inPiece(p, a, c)) continue; got++; if (leafy && L.relief.some(q => q.open && (hypot(a - q.open.at[0], c - q.open.at[1]) < q.open.at[2] || q.open.ways.some(w => w.some((z, i) => i && offLine(a, c, w[i - 1], z) < q.open.w))))) continue; const y = y_ + landAt(L, a, c); if (leafy) { grown(b, a, y, c, luck, solids); continue; } const s = .9 + luck() * .9, g = luck(), col = [mix(.12, .24, g), mix(.30, .42, luck()), mix(.15, .21, g)]; b.up(a, c, .2 * s, y, y + 2.4 * s, [.27, .24, .24], .13 * s, 5); const k = (dx, h, dv, r, q, m) => b.ball(a + dx * s, y + h * s, c + dv * s, r * s, q * s, col.map(z => z * m), .12, i + r * 9); k(0, 3.4, 0, 1.9, 1.5, .92); k(.9, 2.8, .5, 1.2, .95, .8); if (luck() > .4) k(-.6, 4.4, -.3, 1.2, 1.05, 1.14); solids.push({x: a, v: c, c: 1, s: 0, x1: -.22, x2: .22, v1: -.22, v2: .22, y1: y, y2: y + 2.4, step: false}); } } b.far = false;
+}
+/** How far a place is from the line between two others. */
+const offLine = (x, v, a, b) => { const dx = b[0] - a[0], dv = b[1] - a[1], t = cl(((x - a[0]) * dx + (v - a[1]) * dv) / (dx * dx + dv * dv || 1)); return hypot(x - a[0] - dx * t, v - a[1] - dv * t); };
+/** One tree of a wood that people come close to: a bent trunk with two or three limbs, each with its own mass of leaves round a dark heart, creepers up some of them, and shrubs at its foot. */
+function grown(b, x, y, v, luck, solids) {
+  const r = (p, q) => p + (q - p) * luck(), s = r(.95, 1.75), g = luck(), warm = luck() < .22 ? .35 : 0, col = [(.19 + .11 * g) * (1 + warm), (.39 + .13 * luck()) * (1 + warm * .3), .17 + .06 * g], bark = [.29, .25, .21].map(q => q * r(.8, 1.15)), kind = [1, 0, 1, 2, 3, 1][luck() * 6 | 0], top = [x + r(-.5, .5) * s, y + r(2.6, 3.4) * s, v + r(-.5, .5) * s], mid = [(x + top[0]) / 2 + r(-.2, .2), y + 1.4 * s, (v + top[2]) / 2 + r(-.2, .2)];
+  b.rod([x, y - .3, v], mid, .17 * s, bark, .13 * s, 6); b.rod(mid, top, .13 * s, bark, .07 * s, 5); const heart = col.map(q => q * .42), crown = (p, a, up, k) => { b.ball(p[0], p[1], p[2], a * .62, up * .60, heart, .1, x + a); Leaves.mass(b, ...p, a, up, kind, col.map(q => q * k), 13, 1.5 * s ** .5 + .35, luck); };
+  crown([top[0], top[1] + .5 * s, top[2]], 1.65 * s, 1.15 * s, 1.05); const n = luck() < .5 ? 2 : 3, a0 = luck() * 6; for (let i = 0; i < n; i++) { const a = a0 + i * 6.28 / n + r(-.4, .4), d = r(1.1, 1.6) * s, q = [mid[0] + cos(a) * d, y + r(2.1, 3.2) * s, mid[2] + sin(a) * d]; b.rod(mid, q, .07 * s, bark, .03 * s, 4); crown(q, r(.95, 1.35) * s, r(.7, .95) * s, r(.78, 1.0)); }
+  if (luck() < .3) for (let h = .5; h < 2.6 * s; h += .8) Leaves.mass(b, mix(x, mid[0], min(1, h / 1.4 / s)), y + h, mix(v, mid[2], min(1, h / 1.4 / s)), .42, .5, 4, col.map(q => q * .95), 4, .95, luck);
+  for (let i = luck() * 3 | 0; i >= 0; i--) { const a = luck() * 6.3, d = r(1.2, 3), k = r(.7, 1.1); if (luck() < .6) Leaves.mass(b, x + cos(a) * d, y + .4, v + sin(a) * d, r(.6, 1), r(.45, .7), [1, 4, 0][luck() * 3 | 0], [.25 * k, .46 * k, .21 * k], 6, 1.15, luck); else Leaves.tuft(b, x + cos(a) * d, y - .05, v + sin(a) * d, r(.6, 1.2), [.30 * k, .48 * k, .22 * k], luck); }
+  solids.push({x, v, c: 1, s: 0, x1: -.22, x2: .22, v1: -.22, v2: .22, y1: y - .3, y2: y + 2.4, step: false, mat: 'foliage'});
 }
 /** How far the campus reaches: x1, v1, x2, v2. */
 function reach(L, pad = 0) { let b = [1e9, 1e9, -1e9, -1e9]; const g = (x, v, r = 0) => { b = [min(b[0], x - r), min(b[1], v - r), max(b[2], x + r), max(b[3], v + r)]; }; for (const w of L.walls) { g(...w.a); g(...w.b); } for (const a of L.areas) for (const p of a.pts) g(...p, (a.w || 0) / 2); for (const o of L.objects) g(o.x, o.v, 1); for (const p of L.points) g(p.x, p.v, 1); if (b[0] > b[2]) b = [-12, -12, 12, 12]; return [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]; }
@@ -262,12 +319,12 @@ class Place {
   /** Ground or floor material name under (x, v, y), checking tactile paving strips first. */
   surface(x, v, y) {
     for (const t of this.tactiles) { if (abs(t.y - y) >= .45) continue; const dx = x - t.x, dv = v - t.v, a = dx * t.c - dv * t.s, b = dx * t.s + dv * t.c; if (a >= t.x1 - .08 && a <= t.x2 + .08 && b >= t.v1 - .08 && b <= t.v2 + .08) return 'tactile'; }
-    let best = -1e9, mat = ''; for (const p of this.floors.get(this.key(floor(x / 2), floor(v / 2))) || []) if (p.y > best && p.y <= y + .46 && inPiece(p.p, x, v)) { best = p.y; mat = p.m || 'concrete'; }
+    let best = -1e9, mat = ''; for (const p of this.floors.get(this.key(floor(x / 2), floor(v / 2))) || []) { const h = p.low ? landAt(this.L, x, v) : p.y; if (h > best && h <= y + .46 && inPiece(p.p, x, v)) { best = h; mat = p.m || 'concrete'; } }
     return mat || (this.indoors(x, v, y) ? 'tile' : 'lawn');
   }
   /** The height of what's underfoot: the highest that can be stepped onto from y. */
   ground(x, v, y) {
-    let best = 0; for (const p of this.floors.get(this.key(floor(x / 2), floor(v / 2))) || []) if (p.y > best && p.y <= y + .46 && inPiece(p.p, x, v)) best = p.y;
+    let best = landAt(this.L, x, v) + ditchAt(this.L, x, v); for (const p of this.floors.get(this.key(floor(x / 2), floor(v / 2))) || []) if (!p.low && p.y > best && p.y <= y + .46 && inPiece(p.p, x, v)) best = p.y;
     for (const q of this.cells.get(this.key(floor(x / 2), floor(v / 2))) || []) if (q.step && q.y2 > best && q.y2 <= y + .46) { const dx = x - q.x, dv = v - q.v, a = dx * q.c - dv * q.s, b = dx * q.s + dv * q.c; if (a >= q.x1 && a <= q.x2 && b >= q.v1 && b <= q.v2) best = q.y2; }
     for (const t of this.lifts) { const [a, b] = this.inLift(t, x, v); if (abs(a) < .85 * t.z[0] && abs(b) < .85 * t.z[2] && t.y <= y + .5) best = max(best, t.y); }
     return best;
@@ -380,7 +437,7 @@ void main(){
   if (P.y > clip) discard; int m = int(M + .5); bool pane = m >= 20 && m <= 24; if (pane != (through > .5)) discard;
   vec3 away = P - eye; float far = length(away); vec3 d = away / far, n = facet > .5 ? normalize(cross(dFdx(P), dFdy(P))) : normalize(N);
 #ifdef INK_MRT
-  { vec3 e = dot(n, d) > 0. ? -n : n; e /= abs(e.x) + abs(e.y) + abs(e.z); if (e.z < 0.) e.xy = (1. - abs(e.yx)) * vec2(e.x < 0. ? -1. : 1., e.y < 0. ? -1. : 1.); G = vec4(e.xy, m == 36 ? 10. + floor(U.x * .5) : m == 11 ? 9. : m == 1 ? 8. : dot(C, vec3(.37, .61, .23)), 1. / gl_FragCoord.w); }
+  { vec3 e = dot(n, d) > 0. ? -n : n; e /= abs(e.x) + abs(e.y) + abs(e.z); if (e.z < 0.) e.xy = (1. - abs(e.yx)) * vec2(e.x < 0. ? -1. : 1., e.y < 0. ? -1. : 1.); G = vec4(e.xy, m == 36 ? 10. + floor(U.x * .5) : m == 11 ? 9. : m == 1 ? 8. : m == 45 ? .45 : dot(C, vec3(.37, .61, .23)), 1. / gl_FragCoord.w); if (m == 45) { G.xy = normalize(vec3(0., 1., 0.)).xy; G.w *= clamp((eye.y + .016) / max(eye.y - P.y, .05), 1., 2.); } } // a petal on the ground: to the ink it is the ground
 #endif
   if (m == 33) { float e = pow(1. - abs(dot(normalize(N), d)), 1.5), k = exp(-far * .035); O = vec4(C * (.42 + .20 * dot(normalize(N), vec3(0., 1., 0.)) + .95 * e) * vec3(.70, .95, 1.06), only * smoothstep(.16, 1.0, U.y) * (.62 + .36 * e) * k); return; } // one of those who are only seen through the phone
   if (cap > .5 && dot(n, d) > 0. && P.y > clip - 1.6) { O = vec4(.13, .25, .30, 1.); return; }
@@ -503,7 +560,7 @@ class Scene extends Renderer {
 layout(location=0) in vec3 p; layout(location=2) in vec3 c; layout(location=4) in float m; uniform mat4 vp; layout(location=3) in vec2 u; uniform float stuff; flat out float M; out vec2 U; void main(){ U = u; M = c.r < 0. && stuff > .5 ? stuff : m; gl_Position = vp * vec4(p, 1.); }`, `#version 300 es
 precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; void main(){ if (M > 35.5 && M < 36.5) { if (texture(leafy, vec2(fract(U.x), U.y)).a < .4) discard; } else if (M > 14.5 && M < 15.5 || M > 19.5 && M < 24.5) discard; }`);
     this.plan = gl.createTexture(); this.words = new Map(); this.pose = new WeakMap(); this.storeys = []; this.swing = new Map(); this.bigSwing = new Map(); this.swivel = new Map(); this.lifts = new Map(); this.sunAt = [1e9, 0]; this.show = 99; this.time = 0;
-    { const m = new Mesh(); m.quad([.5, -.5, 0], [-.5, -.5, 0], [-.5, .5, 0], [.5, .5, 0], [1, 1, 1], 1, [0, 0, 1, 1]); this.quad = this.upload(m); } { const m = new Mesh(), z = .16; m.flat(-z, -z, z, z, 0, [1, 1, 1], 1, [0, 0, 1, 1]); this.code = this.upload(m); }
+    { const m = new Mesh(); m.quad([.5, -.5, 0], [-.5, -.5, 0], [-.5, .5, 0], [.5, .5, 0], [1, 1, 1], 1, [0, 0, 1, 1]); this.quad = this.upload(m); } { const m = new Mesh(); m.quad([.5, -.5, 0], [-.5, -.5, 0], [-.5, .5, 0], [.5, .5, 0], [1, 1, 1], 41, [0, 0, 1, 1]); this.skin = this.upload(m); } { const m = new Mesh(), z = .16; m.flat(-z, -z, z, z, 0, [1, 1, 1], 1, [0, 0, 1, 1]); this.code = this.upload(m); }
     { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 148; g.fillStyle = '#fff'; g.fillRect(0, 0, 148, 148); g.fillStyle = '#111'; QR_ROWS.forEach((r, j) => { for (let i = 0; i < 37; i++) if (r >> BigInt(36 - i) & 1n) g.fillRect(i * 4, j * 4, 4, 4); }); this.qr = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.qr); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); }
   }
   shadows() { // once here: the picture they're kept in. They are drawn again whenever something moves.
@@ -535,11 +592,11 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
   touch(o) { this.pose.delete(o); this.sunAt = [1e9, 0]; }
   /** The ground all round, and its grass. Made again only when the campus has grown a lot. */
   land() {
-    const r = reach(this.L).map((q, i) => (i < 2 ? floor((q - 6) / 20) : Math.ceil((q + 6) / 20)) * 20), key = r.join(); if (this.landKey === key) return; this.landKey = key; this.drop(this.earth); this.drop(this.grass);
+    const r = reach(this.L).map((q, i) => (i < 2 ? floor((q - 6) / 20) : Math.ceil((q + 6) / 20)) * 20), key = r.join() + JSON.stringify([this.L.relief || 0, this.L.tilt || 0, ditches(this.L).map(d => d.p)]); if (this.landKey === key) return; this.landKey = key; this.drop(this.earth); this.drop(this.grass);
     let seed = 7; const luck = () => (seed = seed * 16807 % 2147483647) / 2147483647, tone = (c, k) => c.map(q => q * (1 + (luck() - .5) * k)), b = new Mesh(), G = 6, X0 = r[0] - 72, V0 = r[1] - 72, nx = Math.ceil((r[2] - r[0] + 144) / G), nv = Math.ceil((r[3] - r[1] + 144) / G);
-    const at = (i, j) => { const k = (i * 73 + j * 151) % 97 / 97, q = (i * 37 + j * 89) % 83 / 83, x = X0 + (i + .6 * k) * G, v = V0 + (j + .6 * q) * G, out = max(r[0] - 8 - x, x - r[2] - 8, r[1] - 14 - v, v - r[3] - 8, 0); return [x, -.035 + min(.9, out * out * .0006) * (.4 + k), v]; };
-    for (let i = 0; i < nx; i++) for (let j = 0; j < nv; j++) { const p = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; for (const t of [[0, 1, 2], [0, 2, 3]]) b.tri(...t.map(k => p[k]), tone([.34, .46, .22], .10), [p[0][0], -99, p[0][2]]); } this.earth = this.sorted(b.a, 36);
-    const gs = typeof Gfx !== 'undefined' ? Gfx.grassScale : 1, g = new Mesh(), size = (r[2] - r[0] + 8) * (r[3] - r[1] + 8), n = min(round(24000 * gs), size * .9 * gs); for (let i = 0; i < n; i++) { const x = mix(r[0] - 4, r[2] + 4, luck()), v = mix(r[1] - 4, r[3] + 4, luck()), thick = .5 + .5 * sin(x * .31 + 2 * sin(v * .17)) * cos(v * .27 + x * .11); if (luck() > thick * .75 + .12) continue; const c = tone([.32, .47, .19], .25), H = .14 + .3 * thick * luck(), tip = luck() < .03 ? [.95, .52, .30] : c.map((q, k) => q * 1.35 + [.10, .06, 0][k]); for (let k = 0; k < 3; k++) { const a = luck() * PI, w = .035 + .03 * luck(), ox = (luck() - .5) * .3, ov = (luck() - .5) * .3, y = H * (.7 + .5 * luck()), up = [0, 1, 0]; g.v([x + ox - w * cos(a), -.03, v + ov - w * sin(a)], up, c.map(q => q * .8), 11); g.v([x + ox + w * cos(a), -.03, v + ov + w * sin(a)], up, c.map(q => q * .8), 11); g.v([x + ox, y, v + ov], up, tip, 11, 0, y * 2.2); } } this.grass = this.sorted(g.a);
+    const at = (i, j) => { const k = (i * 73 + j * 151) % 97 / 97, q = (i * 37 + j * 89) % 83 / 83, x = X0 + (i + .6 * k) * G, v = V0 + (j + .6 * q) * G, out = max(r[0] - 8 - x, x - r[2] - 8, r[1] - 14 - v, v - r[3] - 8, 0); return [x, -.035 + min(.9, out * out * .0006) * (.4 + k), v]; }, L = this.L, rough = reliefOf(L), dug = ditches(L);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nv; j++) { const p = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; if (rough && uneven(L, min(...p.map(q => q[0])), min(...p.map(q => q[2])), max(...p.map(q => q[0])), max(...p.map(q => q[2]))) || dug.some(d => d.box[0] < max(...p.map(q => q[0])) && d.box[2] > min(...p.map(q => q[0])) && d.box[1] < max(...p.map(q => q[2])) && d.box[3] > min(...p.map(q => q[2])))) { for (const t of [[0, 1, 2], [0, 2, 3]]) { const c = tone([.34, .46, .22], .10); for (const s of squares(t.map(k => [p[k][0], p[k][2]])).flatMap(q => undug(L, q))) for (let k = 1; k + 1 < s.length; k++) b.tri(...[s[0], s[k], s[k + 1]].map(q => [q[0], -.035 + landAt(L, ...q), q[1]]), c, [s[0][0], -99, s[0][1]]); } continue; } for (const t of [[0, 1, 2], [0, 2, 3]]) b.tri(...t.map(k => p[k]), tone([.34, .46, .22], .10), [p[0][0], -99, p[0][2]]); } this.earth = this.sorted(b.a, 36);
+    const gs = typeof Gfx !== 'undefined' ? Gfx.grassScale : 1, g = new Mesh(), size = (r[2] - r[0] + 8) * (r[3] - r[1] + 8), n = min(round(24000 * gs), size * .9 * gs); for (let i = 0; i < n; i++) { const x = mix(r[0] - 4, r[2] + 4, luck()), v = mix(r[1] - 4, r[3] + 4, luck()), thick = .5 + .5 * sin(x * .31 + 2 * sin(v * .17)) * cos(v * .27 + x * .11); if (luck() > thick * .75 + .12) continue; const c = tone([.32, .47, .19], .25), H = .14 + .3 * thick * luck(), tip = luck() < .03 ? [.95, .52, .30] : c.map((q, k) => q * 1.35 + [.10, .06, 0][k]); for (let k = 0; k < 3; k++) { const a = luck() * PI, w = .035 + .03 * luck(), ox = (luck() - .5) * .3, ov = (luck() - .5) * .3, y = H * (.7 + .5 * luck()), up = [0, 1, 0], y0 = rough ? landAt(L, x, v) : 0; g.v([x + ox - w * cos(a), y0 - .03, v + ov - w * sin(a)], up, c.map(q => q * .8), 11); g.v([x + ox + w * cos(a), y0 - .03, v + ov + w * sin(a)], up, c.map(q => q * .8), 11); g.v([x + ox, y0 + y, v + ov], up, tip, 11, 0, y * 2.2); } } this.grass = this.sorted(g.a);
   }
   /** Where it's indoors, how the lamps light it, and where no grass grows: one small picture for each storey. */
   bake() {
@@ -635,15 +692,15 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       this.words.set(bkey, bw); return bw;
     }
-    if (t.paint) { const key = 'paint ' + t.paint; let w = this.words.get(key); if (!w) { const gl = this.gl, c = document.createElement('canvas'), W = c.width = ratio > 1 ? 768 : 512, H = c.height = round(W / ratio); Pictures[t.paint](c.getContext('2d'), W, H); w = {tex: gl.createTexture(), ratio, ground: [.9, .88, .82]}; gl.bindTexture(gl.TEXTURE_2D, w.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); this.words.set(key, w); } return w; } // pictures.js
+    if (t.paint) { const key = 'paint ' + t.paint; let w = this.words.get(key); if (!w) { const gl = this.gl, c = document.createElement('canvas'), W = c.width = t.wide || (ratio > 1 ? 768 : 512), H = c.height = round(W / ratio); Pictures[t.paint](c.getContext('2d'), W, H); w = {tex: gl.createTexture(), ratio, ground: [.9, .88, .82]}; gl.bindTexture(gl.TEXTURE_2D, w.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); this.words.set(key, w); } return w; } // pictures.js
     const img = t.img ?? (d.image ? o.img : null), plain = t.text ?? (t.line === undefined ? o.t ?? d.text ?? '' : (o.t ?? d.text).split('\n')[t.line] ?? ''), text = this.twist ? this.twist(plain) : plain, arrow = t.arrow ?? o.o?.arrow, ground = t.ground ?? hex(o.c || d.c), light = colour(ground).reduce((a, q, i) => a + q * [.3, .59, .11][i], 0) > .56, ink = t.ink || (o.ink ?? (!o.c && d.ink)) || (light ? '#1b2a30' : '#ffffff'), key = [text, arrow, ground, ink, t.fit ? 'fit' : ratio.toFixed(2), t.bare, t.plain, img, t.mirror, t.raised, t.graffiti, t.etched].join('|');
     let w = this.words.get(key); if (w) return w; if (!text && !img && !t.always && !d.image && (!arrow || t.line !== undefined)) { this.words.set(key, w = {}); return w; }
     const gl = this.gl, c = document.createElement('canvas'), g = c.getContext('2d');
     const put = () => { gl.bindTexture(gl.TEXTURE_2D, w.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); };
     if (t.graffiti && text) { // weathered hand-painted brush lettering directly on the wall
-      const raw = String(text), gL = raw.trimStart().startsWith('←'), gR = raw.trimEnd().endsWith('→'), core = raw.replace(/^←\s*|\s*→$/g, '').trim();
+      const raw = String(text), gL = raw.trimStart().startsWith('←'), gR = raw.trimEnd().endsWith('→'), gT = raw.trimEnd().endsWith('⤙') /* the feathers of the arrow the word stands in */, core = raw.replace(/^←\s*|\s*[→⤙]$/g, '').trim();
       const H = 192, px = H * .62, font = `800 ${px}px "Arial Narrow", Arial, sans-serif`; g.font = font;
-      const chars = [...core], widths = chars.map(ch => g.measureText(ch).width + px * .10), leftM = gL ? H * .68 : H * .2, rightM = gR ? H * .95 : H * .2;
+      const chars = [...core], widths = chars.map(ch => g.measureText(ch).width + px * .10), leftM = gL ? H * .68 : H * .2, rightM = gR || gT ? H * .95 : H * .2;
       const W = c.width = min(2048, max(64, round(leftM + widths.reduce((a, b) => a + b, 0) + rightM))); c.height = H;
       let seed = 2166136261; for (let i = 0; i < raw.length; i++) seed = Math.imul(seed ^ raw.charCodeAt(i), 16777619) >>> 0;
       const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
@@ -661,6 +718,10 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
         const x1 = leftM - H * .14, x0 = x1 - H * .44, y = midY + (rnd() - .5) * 4;
         g.globalAlpha = .94; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y - H * .17); g.lineTo(x1 - H * .10, y - H * .02); g.lineTo(x1 + H * .02, y - H * .015); g.lineTo(x1 + H * .02, y + H * .035); g.lineTo(x1 - H * .10, y + H * .04); g.lineTo(x1 - H * .02, y + H * .18); g.closePath(); g.fill();
         g.lineWidth = H * .02; g.stroke();
+      }
+      if (gT) { // the end of an arrow: a short shaft and two feathers
+        const x0 = cx + H * .10, x1 = W - H * .16, y = midY; g.globalAlpha = .94; g.lineWidth = H * .06; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1 - H * .1, y); g.stroke();
+        g.lineWidth = H * .018; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x1 - H * .30, y); g.lineTo(x1 - H * .12, y + s * H * .15); g.lineTo(x1, y + s * H * .15); g.lineTo(x1 - H * .13, y); g.closePath(); g.fill(); g.stroke(); }
       }
       if (gR) { // slightly uneven brush shaft and rough right arrowhead
         const x0 = cx + H * .10, x1 = W - H * .14, hx = x1 - H * .28, y = midY + (rnd() - .5) * 4;
@@ -741,7 +802,7 @@ precision mediump float; flat in float M; in vec2 U; uniform sampler2D leafy; vo
       const baseM = t.part && q.e.parts[t.part] ? swung(o, q, t.part) : q.m;
       if (t.thick) { gl.uniform4f(u.paint, ...wd.ground.map(z => z * .7), 1); part(this.block, times(baseM, times(matrixOf(y.x, y.y - hh / 2 - .012, y.v - .012 * cos(t.r || 0), t.r || 0, t.p || 0), matrixOf(0, 0, 0, 0, 0, 0, [ww + .024, hh + .024, .02]))), q.s2); gl.uniform4f(u.paint, 0, 0, 0, 0); }
       gl.bindTexture(gl.TEXTURE_2D, wd.tex); if (t.raised) for (let k = q.far < 40 ? 6 : 2, i = 1; i <= k; i++) part(this.quad, times(baseM, matrixOf(y.x, y.y, y.v - t.raised * i / k * cos(t.r || 0), t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]);
-      if ((t.live || t.bio || litBtn) && !scrOff) gl.uniform3f(u.glow, -1, 0, 0); /* it shines by itself */ part(this.quad, times(baseM, matrixOf(y.x, y.y, y.v, t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]); if ((t.live || t.bio || litBtn) && !scrOff) gl.uniform3f(u.glow, 0, 0, 0); }
+      if ((t.live || t.bio || litBtn) && !scrOff) gl.uniform3f(u.glow, -1, 0, 0); /* it shines by itself */ part(t.skin ? this.skin : this.quad /* a wall's own face is lit like the wall */, times(baseM, matrixOf(y.x, y.y, y.v, t.r || 0, t.p || 0, 0, [ww, hh, 1])), [1, 1, 1]); if ((t.live || t.bio || litBtn) && !scrOff) gl.uniform3f(u.glow, 0, 0, 0); }
     if (u.devOff) gl.uniform1f(u.devOff, 0);
     gl.bindTexture(gl.TEXTURE_2D, this.sheet); if (codes && this.qr) { gl.bindTexture(gl.TEXTURE_2D, this.qr); for (const p of L.points) if (p.code && p.f <= upTo) part(this.code, matrixOf(p.code[0], this.ys[p.f] + .014 + upAt(L, p.f, ...p.code), p.code[1], 0), [1, 1, 1]); gl.bindTexture(gl.TEXTURE_2D, this.sheet); }
     if (people) { gl.uniform2f(u.snow, 0, 0); gl.uniform1f(u.facet, LOOK ? 0 : 1); people(this); gl.uniform1f(u.facet, 0); gl.uniform4f(u.paint, 0, 0, 0, 0); }

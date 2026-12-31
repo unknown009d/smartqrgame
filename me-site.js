@@ -36,12 +36,12 @@ const MeSite = {
     } return h_('span', {class: 'gone_'}, p);
   },
   MOCKS: {
-    chaimate: ['ChaiMate', '#c98f83', ['Dada’s Tea Stall', '4 min, if Dada is awake'], ['Canteen, first floor', 'Two cups, one is for Tuli'], ['Tea near bus stop', 'Closes when the bus comes']],
+    chaimate: ['ChaiMate', '#c98f83', ['Dada’s Tea Stall', '4 min, if Dada is awake'], ['Canteen, first floor', 'Two cups, one is for Tuli'], ['Tea near bus stop', 'Closed when the bus comes']],
     bachakucha: ['BachaKucha', '#d9a94a', ['Rice, one day old', 'Becomes: fried rice'], ['Dal, brave', 'Becomes: thicker dal'], ['Half a papaya', 'Becomes: a problem']],
   },
   /** A mockup, drawn in ink: the first page, or the list. */
   mock(n) {
-    const m = n.match(/^(\w+)-([12])$/), M = m && this.MOCKS[m[1]], c = h_('canvas', {width: 520, height: 960, role: 'img', 'aria-label': n}), g = c.getContext('2d'); if (!M) return h_('span', {class: 'gone_'}, n); const [name, col, ...rows] = M, ink = '#1f1915', box = (x, y, w, h, r, f) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (f) { g.fillStyle = f; g.fill(); } g.stroke(); };
+    const own = this.meetkarlo(n); if (own) return own; const m = n.match(/^(\w+)-([12])$/), M = m && this.MOCKS[m[1]], c = h_('canvas', {width: 520, height: 960, role: 'img', 'aria-label': n}), g = c.getContext('2d'); if (!M) return h_('span', {class: 'gone_'}, n); const [name, col, ...rows] = M, ink = '#1f1915', box = (x, y, w, h, r, f) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (f) { g.fillStyle = f; g.fill(); } g.stroke(); };
     g.strokeStyle = ink; g.lineWidth = 7; g.lineJoin = g.lineCap = 'round'; box(8, 8, 504, 944, 62, '#fffaf0'); g.lineWidth = 5; g.beginPath(); g.moveTo(212, 44); g.lineTo(308, 44); g.stroke(); g.fillStyle = ink; g.textAlign = 'center'; const say = (t, x, y, f) => { g.font = f; g.fillStyle = ink; g.fillText(t, x, y); }, head = '"Bricolage Grotesque",Rubik,sans-serif';
     if (m[2] === '1') {
       if (m[1] === 'chaimate') { box(170, 330, 160, 130, [8, 8, 60, 60], col); g.beginPath(); g.arc(330, 380, 34, -1.3, 1.5); g.stroke(); for (const x of [215, 285]) { g.beginPath(); g.moveTo(x, 300); g.bezierCurveTo(x - 22, 275, x + 22, 255, x, 225); g.stroke(); } } else { box(150, 330, 220, 130, [12, 12, 50, 50], col); box(136, 304, 248, 28, 12, '#fffaf0'); g.beginPath(); g.arc(260, 290, 13, 0, 7); g.stroke(); }

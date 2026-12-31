@@ -2,29 +2,29 @@
 // Showing people the site on me.in, and Pintu, who isn't sure what is wrong with a password in the code. What they can say is a tree:
 // [what the player says, ...what comes back (a number is a pause), {r: what can be said then, only: nothing else fits, end: 1, that was it}].
 Talk.site = {
-  Mampi: {l: [['Mampi', 'It’s clean. Very aesthetic. I hate that I like it.']], r: [['What would you change?', ['Mampi', 'The button. Two pixels left.']], ['Thank you.', ['Mampi', 'Don’t tell Joy I said that.']]]},
-  Joy: {l: [['Joy', 'Oh, this is nice! So much better than that rainbow one.']], again: [['Joy', 'Oh, this is nice!']], r: [['Which rainbow one?', ['Joy', 'Hm? Nothing. Biscuit?']], ['Thanks.', ['Joy', 'Seriously. My eyes are fine.']]], both: ['Mampi', [['Mampi', 'Joy.'], ['Joy', 'I said nothing!']]]},
-  Bikram: {l: [['Bikram', 'Hm.'], .8, ['Bikram', 'It opens fast.']], plus: ['Mampi', [['Mampi', 'That’s his best review ever.']]]},
+  Mampi: {l: [['Mampi', 'So clean. So nice. I’m angry that I like it.']], r: [['What would you change?', ['Mampi', 'The button. Two pixels left.']], ['Thank you.', ['Mampi', 'Don’t tell Joy I said that.']]]},
+  Joy: {l: [['Joy', 'Arre, this is nice! So much better than that rainbow one.']], again: [['Joy', 'Oh, this is nice!']], r: [['Which rainbow one?', ['Joy', 'Which one? Nothing, nothing. You had lunch?']], ['Thanks.', ['Joy', 'Seriously. My eyes are not paining.']]], both: ['Mampi', [['Mampi', 'Joy.'], ['Joy', 'I said nothing!']]]},
+  Bikram: {l: [['Bikram', 'Hm.'], .8, ['Bikram', 'It’s opening fast.']], plus: ['Mampi', [['Mampi', 'From him this is five stars.']]]},
   Pintu: {l: [['Pintu', 'Wow, so good bro! It looks so good. You are the best.']], r: [['me.in.', ['Pintu', 'Yes yes, very nice. Anything you need, you tell me, okay?']], ['Which part do you like?', ['Pintu', 'All of it, bro. Everything.']], ['Thanks, Pintu.', ['Pintu', 'Arre, what thanks. You work so hard.']]]},
-  Tuli: {l: [['Tuli', 'ChaiMate, is it real? I’d use it now.']], r: [['Coming soon.', ['Tuli', 'So is my coffee, they said.']]]},
-  Rupa: {l: [['Rupa', 'Good. This photo is better than your badge.']]},
-  Hradhe: {l: [['Hradhe', 'So quiet. I like it. Put one song in the background?']], r: [['No autoplay.', ['Hradhe', 'You people have no heart.']], ['Which song?', ['Hradhe', 'I’ll send you. It’s eleven minutes.']]]},
+  Tuli: {l: [['Tuli', 'ChaiMate is real? I need it now only.']], r: [['Coming soon.', ['Tuli', 'For my coffee also they said that.']]]},
+  Rupa: {l: [['Rupa', 'Very nice. This photo is better than your ID card.']]},
+  Hradhe: {l: [['Hradhe', 'So peaceful. You can put one song behind it, no?']], r: [['No autoplay.', ['Hradhe', 'You people have no heart.']], ['Which song?', ['Hradhe', 'I’ll send. It’s only eleven minutes.']]]},
   'Mr. Saha': {l: [['Mr. Saha', 'I pressed the button and nothing broke. Very good.']]},
-  Dipu: {l: [['Dipu', 'MeetKarlo! I’d press Maybe.']], r: [['There is no Maybe.', ['Dipu', 'Then I’m not coming.']]]},
-  Rana: {l: [['Rana', 'Where is the video? One drone shot and it’s viral.']]},
-  Guard: {l: [['Guard', 'me.in? You are in or you are out? I have to write it.']]},
-  Sweeper: {l: [['Sweeper', 'Clean.'], .6, ['Sweeper', 'Finally somebody.']]},
-  Director: {l: [['Boss', 'Very nice. Is it for a new job?']], plus: ['Assistant', [['Assistant', 'It’s a hobby, sir.']]], r: [['Just a hobby.', ['Boss', 'Good. Hobbies can stay here.']]]},
-  any: {l: [['', 'Nice. Does it work on my phone?']], r: [['Try it.', ['', 'It says no data.']]]},
-  down: {l: [['', 'It says 502. Is that the design?']], r: [['One minute.', ['', 'Take your time. It’s very minimal.']]]},
+  Dipu: {l: [['Dipu', 'MeetKarlo! Where is the Maybe button?']], r: [['There is no Maybe.', ['Dipu', 'Then I’m not coming.']]]},
+  Rana: {l: [['Rana', 'Where is the video? Put one drone shot, it’ll go viral.']]},
+  Guard: {l: [['Guard', 'me.in? You are in or out? I have to write in the register.']]},
+  Sweeper: {l: [['Sweeper', 'Clean.'], .6, ['Sweeper', 'Finally something clean.']]},
+  Boss: {l: [['Boss', 'Very nice. You are searching for a new job?']], plus: ['Assistant', [['Assistant', 'It’s a hobby, sir.']]], r: [['Just a hobby.', ['Boss', 'Good. Then you are staying.']]]},
+  any: {l: [['', 'Nice. Will it open in my phone?']], r: [['Try it.', ['', 'My data pack is over.']]]},
+  down: {l: [['', 'It’s showing 502. This is the design?']], r: [['One minute.', ['', 'Take your time. It looks very simple.']]]},
   name: {l: [['', 'Who is Your name?'], ['Me', '…I’ll change it.']]},
-  moves: {l: [['', 'Wait, it moves when I scroll! How long did that take?']], r: [['Three lines.', ['', 'I’ll say three weeks if anybody asks.']], ['Don’t ask.', ['', 'That long. Okay.']]]},
+  moves: {l: [['', 'Arre, it’s moving when I scroll! How many days it took?']], r: [['Three lines.', ['', 'If anybody asks, tell three weeks.']], ['Don’t ask.', ['', 'That long. Okay.']]]},
 };
 Talk.secret = {l: [['Me', 'The password is out of the code now.'], .25, ['Pintu', 'But the code is hidden only, na? Make it private, then no one can see.']], r: [
   ['It is private. It’s still wrong.', ['Pintu', 'How is it wrong?'], ['Pintu', 'With this password, will my bank account get hacked?'], {only: 1, r: [
     ['No.', ['Pintu', 'No, right? Then why to?'], {r: [
       ['Somebody could write mails as you.', ['Pintu', 'To whom? Even I don’t read my mails.'], {r: [
-        ['To the Director. At three in the night. From you.', .8, ['Pintu', 'Saying what?'], ['Me', 'That you’d like to work on Sundays.'], ['Pintu', 'Bro. Delete everything.']]]}],
+        ['To the Boss. At three in the night. From you.', .8, ['Pintu', 'Saying what?'], ['Me', 'That you’d like to work on Sundays.'], ['Pintu', 'Bro. Delete everything.']]]}],
       ['Where does your bank send the link for a new password?', ['Pintu', 'To my mail.'], 1.2, ['Pintu', '…To this mail.'], .5, ['Pintu', 'Bro! Say this first, na!'], () => { if (!Dev.post.talked) { Dev.post.talked = true; Dev.told(); Dev.save(); } }]]}]]}],
   ['The old one is still in the history.', ['Pintu', 'Then delete history. Xoogle has a button for that.'], ['Me', 'Git doesn’t.'], ['Pintu', 'Then what’s the use of removing?'], ['Me', 'That’s why you had to make a new one.'], .6, ['Pintu', 'Ohh. I thought you didn’t like the words.']],
   ['Fine. Leave it.', ['Pintu', 'See? I told you. Private.'], {end: 1}]]};

@@ -1,7 +1,7 @@
 'use strict';
-// The security cameras on the Director's screen: four small, grey, slow pictures. What they show is the campus itself, drawn
+// The security cameras on the Boss's screen: four small, grey, slow pictures. What they show is the campus itself, drawn
 // again from up in a corner, a tile at a time. By day that is all. After midnight the cameras see more than there is: somebody
-// down the corridor, nearer in every picture; people in the lobby; and in the Director's room they themselves, from behind,
+// down the corridor, nearer in every picture; people in the lobby; and in the Boss's room they themselves, from behind,
 // and not alone. Whoever turns round finds nobody. Nothing here can hurt anybody, it only shows.
 const Cctv = {
   W: 512, H: 320, SHOT: [208, 130], N: 4, tv: undefined, due: 0, next: 0, t: 0, seen: 0, turn: 0, n: [0, 0, 0, 0], said: new Set(),
@@ -69,6 +69,6 @@ const Cctv = {
     // One camera after the other begins to see them; the one in this room is the last
     const from = [9, 5, 1.5, 13][i], n = this.seen < from ? 0 : ++this.n[i]; if (i === 3 && n > 5) this.with = true; if (i === 2 && n > 8 && n < 14) { this.tile(i, null, true); this.send(); return; } if (i === 2 && n >= 14) this.n[2] = -12;
     this.shoot(i, (r, y) => { const g = Haunt.her; if (g) { r.rise = g.y ?? 0; Her.draw(r); } [this.gate, this.lobby, this.floor, this.room][i].call(this, r, y, max(0, n)); }); this.send();
-    const say = (k, ...t) => { if (!this.said.has(k) && Haunt.on && !Haunt.her && !Trap.hide) { this.said.add(k); Trap.say(...t); } }; if (i === 1 && n === 6) say('lobby', 'There was nobody in the lobby.'); if (i === 3 && n === 3) say('me', 'That’s me.', .8, '…Who’s filming?'); if (i === 3 && n === 9) say('back', 'Somebody’s behind me.');
+    const say = (k, ...t) => { if (!this.said.has(k) && Haunt.on && !Haunt.her && !Trap.hide) { this.said.add(k); Trap.say(...t); } }; if (i === 1 && n === 6) say('lobby', 'But nobody was in the lobby.'); if (i === 3 && n === 3) say('me', 'That’s me.', .8, '…Then who is taking this video?'); if (i === 3 && n === 9) say('back', 'Somebody is behind me.');
   },
 };

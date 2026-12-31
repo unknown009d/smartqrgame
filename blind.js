@@ -19,7 +19,7 @@ const Led = {
     // It has asked where to; if nothing happens it asks again
     this.wait = App.phase === 'idle' && !Voice.busy && this.el('sheet').hidden && w.go < .3 ? this.wait + dt : 0; if (this.wait > (this.asked ? 26 : .8) && this.asked < 3) { this.wait = 0; this.asked++; if (this.asked > 1) Voice.say(this.asked === 2 ? "Hold the screen if you'd like to go somewhere else." : 'Where would you like to go?', {polite: true}); }
     if (App.phase === 'go' && this.asked && this.asked < 9) { this.asked = 9; this.el('keys').classList.add('gone'); } // they know how now
-    if (App.phase === 'there' && !this.been && !Voice.busy) { this.been = true; Trap.say(1.4, 'I walked here. By myself.'); }
+    if (App.phase === 'there' && !this.been && !Voice.busy) { this.been = true; Trap.say(1.4, 'I walked here. Alone.'); }
     // The platform is empty and bare in the morning. Their ears don't believe it
     if (!this.hummed) { const p = Offering.place(); if (p && !w.f && abs(p.y - w.y) < 1 && hypot(p.x - w.x, p.v - w.v) < 4.6) { this.hummed = true; Night.verse(Dawn.VERSES[0], Dawn.SYL * 1.15, [[p.x, p.v]], .13); } }
   },
@@ -29,7 +29,7 @@ const Led = {
     if ((this.sing -= dt) <= 0) { this.sing = rnd(11, 24); if (!indoors(w.x, w.v)) Night.birds(); }
   },
   // ---- Those who stand about, in twos and threes. They know who that is ----
-  SAY: ['Hey. It’s him.', 'Look. That’s the guy.', 'That’s him.', 'He came.', 'He came back.', 'Shh. Not so loud.', 'Don’t stare.', 'Is that really him?', 'He can’t see us.', 'It was him. This year.'],
+  SAY: ['Hey. It’s him.', 'See, see. That’s the one.', 'That’s him.', 'He came.', 'He came back.', 'Shh. Talk slowly.', 'Don’t look like that.', 'It’s really him?', 'He can’t see us.', 'This year it was him.'],
   /** Beside the ways to both buildings, a step aside, where nothing stands. */
   gather() {
     this.scatter(); this.groups = []; this.said = []; this.next_ = 0; const w = Haunt.w, P = Own.place; if (!Own.on || !P || !w || !Trap.house) return; const free = (x, v) => { const y = P.ground(x, v, .3); return !P.hit(x, v, .45, y) && !indoors(x, v) ? y : null; };
