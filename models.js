@@ -2,6 +2,8 @@
 // The models one can put into a campus: each is a short recipe of boxes, rods and balls, in metres.
 // A model stands on y = 0 around its middle, with its front towards +v. A negative colour is the one that can be chosen.
 
+/** The thick wood of the old tree, for its model here and for the light in its bark (bender.js). */
+const XAG = {trunk: [[0, -.3, .2], [.05, .8, .2], [-.05, 2.0, .2], [0, 2.9, .2]], limbs: [-1, 1].map(s => [[s * .35, 2.3, .2], [s * 1.15, 3.5, .1], [s * 2.1, 4.3, -.2], [s * 3.5, 4.9, -.6], [s * 5.1, 5.3, -1.2], [s * 6.6, 5.9, -1.5]]), stem: [[0, 2.7, .2], [.25, 4.2, .45], [-.15, 5.8, .2], [.2, 7.4, .35], [0, 9.0, .1], [.15, 10.2, .2]]};
 /** Cuts any flat outline into triangles. pts: [[a, b], …]; gives indices. */
 function ears(pts) {
   const area = pts.reduce((t, p, i) => { const q = pts[(i + 1) % pts.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0), ix = pts.map((_, i) => i), out = []; if (area < 0) ix.reverse();
@@ -924,8 +926,8 @@ add('leantree', 'Leaning tree, once cut back', N, {c: [.40, .54, .17], seen: 'Po
 add('greattree', 'Very old tree with hanging roots', N, {c: [.17, .33, .15], seen: 'Post', solid: [-1.5, -.9, 1.5, 1.6, 0, 4], tags: 'banyan aged jungle aerial roots'}, b => {
   // It stands behind the stone seat and is seen from -v: a trunk of many trunks that splits low into two great limbs, and on both sides what hangs down from them
   const l = chance(4099), r = (p, q) => p + (q - p) * l(), B = k => [.33 * k, .27 * k, .21 * k], rope = (pts, w, c, end = .5, s = 6) => { for (let i = 1; i < pts.length; i++) { const t = i / (pts.length - 1), o = (i - 1) / (pts.length - 1); b.rod(pts[i - 1], pts[i], w * (1 - (1 - end) * o), c, w * (1 - (1 - end) * t), s); } };
-  rope([[0, -.3, .2], [.05, .8, .2], [-.05, 2.0, .2], [0, 2.9, .2]], 1.5, B(.85), .78, 12);
-  const LIMB = [-1, 1].map(s => [[s * .35, 2.3, .2], [s * 1.15, 3.5, .1], [s * 2.1, 4.3, -.2], [s * 3.5, 4.9, -.6], [s * 5.1, 5.3, -1.2], [s * 6.6, 5.9, -1.5]]); LIMB.forEach((p, i) => rope(p, i ? .84 : .92, B(.92), .25, 10)); rope([[.1, 2.6, .5], [.5, 4.2, 1.2], [.2, 5.9, 1.8]], .6, B(.8), .35, 8);
+  rope(XAG.trunk, 1.5, B(.85), .78, 12);
+  const LIMB = XAG.limbs; LIMB.forEach((p, i) => rope(p, i ? .84 : .92, B(.92), .25, 10)); rope([[.1, 2.6, .5], [.5, 4.2, 1.2], [.2, 5.9, 1.8]], .6, B(.8), .35, 8);
   for (const s of [-1, 1]) { rope([[s * 2.1, 4.3, -.2], [s * 2.5, 5.3, .3], [s * 3.3, 6.5, .8]], .34, B(.85), .3, 7); rope([[s * 3.5, 4.9, -.6], [s * 3.7, 5.1, -1.9], [s * 4.3, 5.5, -3.0]], .28, B(.9), .3, 7); }
   // Roots that grew down the trunk and into one another, and spread out at its foot
   for (let i = 0; i < 26; i++) { const a = i * 2 * PI / 26 + r(-.1, .1), k = r(.75, 1.25), top = r(2.2, 3.3), p = []; for (let j = 0; j <= 7; j++) { const t = j / 7, y = top * (1 - t) - .1 * t, R = 1.16 + .28 * t + (t > .8 ? (t - .8) * r(1.0, 2.6) : 0), e = a + .22 * sin(t * 5 + i * 1.7) * (1 - t * .5); p.push([R * sin(e), y, .2 + R * .92 * cos(e)]); } rope(p, r(.10, .21), B(k), .8, 6); }
@@ -938,8 +940,11 @@ add('greattree', 'Very old tree with hanging roots', N, {c: [.17, .33, .15], see
   // Crooked old branches: out of the limbs, bent at every joint, some of them down to the ground again
   const crook = (p, d, n, w, seed) => { const P = [p]; let q = p, e = d; for (let i = 0; i < n; i++) { e = [e[0] + r(-.55, .55), e[1] + r(-.42, .34), e[2] + r(-.55, .55)]; const m = hypot(...e) || 1, z = r(.38, .72); q = q.map((c, j) => c + e[j] / m * z); if (q[1] < .1) { q[1] = .05; P.push(q); break; } P.push(q); } rope(P, w, B(r(.8, 1.2)), .22, 6); return P; };
   LIMB.forEach((p, i) => { const s = i ? 1 : -1; for (let k = 0; k < 11; k++) { const t = .22 + .74 * k / 11, o = on(p, t), low = k % 3 === 0, P = crook(o, [s * r(.1, .9), low ? -1.1 : r(-.5, .4), r(-1.0, .5)], low ? 11 : 7, r(.07, .15) * (low ? 1.2 : 1)); for (const j of [2, 4, 6]) if (P[j]) { const T = crook(P[j], [r(-.8, .8), r(-.9, .2), r(-.8, .6)], 4, .035), z = T.at(-1); if (l() < .6) { Leaves.id = (k + j) % 8; Leaves.mass(b, ...z, .34, .36, l() < .6 ? 5 : 4, C(r(.6, 1.0)), 4, r(.55, .8), l); } } } });
-  // Its crown, dark below and light on top
-  for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, x = s * r(.2, 6.8), v = r(-3.6, 2.6), y = 5.6 + .10 * abs(x) + r(0, 1.1); Leaves.id = i % 8; Leaves.mass(b, x, y, v, r(1.3, 1.9), r(.65, 1.0), i % 3 ? 1 : 0, C(r(.60, 1.15)), 11, r(1.5, 2.0), l); }
+  // The stem goes on between the two limbs, up through the roof of the wood, and carries limbs of its own: "Xagdarsil", the tree the others stand under
+  const STEM = XAG.stem; rope(STEM, 1.16, B(.86), .34, 11);
+  for (let i = 0; i < 11; i++) { const g = i * 2.4 + r(-.3, .3), o = on(STEM, .22 + .68 * i / 11), P = [o], long = r(4.2, 6.6) * (1 - .25 * i / 11); for (let k = 1; k <= 5; k++) { const t = k / 5, e = g + r(-.28, .28); P.push([o[0] + sin(e) * long * t, o[1] + 1.5 * t - .7 * t * t + r(-.2, .2), o[2] + cos(e) * long * t]); } rope(P, r(.24, .40), B(r(.8, 1)), .25, 7); }
+  // Its crown in layers, one over another: dark below, the dark itself between them, and light on top
+  for (const [y, R, step, k] of [[6.0, 7.4, 1.75, .62], [7.9, 7.0, 1.85, .82], [9.8, 5.9, 1.9, 1.02], [11.3, 3.9, 1.8, 1.2]]) for (let a = -R; a < R; a += step) for (let c = -R; c < R; c += step) { const x = a + r(0, step), v = c + r(0, step), d = hypot(x, v); if (d > R) continue; const h = y - .9 * (d / R) ** 2 + r(-.3, .4); b.ball(x, h + .35, v, r(1.25, 1.6), r(.35, .5), [.050, .085, .045], .12, x + v); Leaves.id = (a * 3 + c) & 7; Leaves.mass(b, x, h, v, r(1.2, 1.6), r(.55, .85), l() < .7 ? 0 : 1, C(k * r(.8, 1.2)), 7, r(1.5, 2.0), l); }
 });
 add('stoneseat', 'Old brick ring round a tree', 'Outdoor', {c: [.50, .49, .45], seen: 'Post', tags: 'platform planter meditation jungle moss'}, b => {
   // Three rows of old blocks laid round the tree when it was small. It has grown over them since: roots lie on them and push some out, others are broken or gone, and moss ("shewla") is on everything. Its front is +v

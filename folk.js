@@ -10,7 +10,7 @@ const Folk = {
   /** Where somebody can be: x, v, which way (degrees), and on what floor; sit: on something. */
   AT: {
     lobbyA: [2.3, 4.2, 40], lobbyB: [3.1, 4.9, -80], lobbyC: [2.28, 5.3, 130], myCabin: [-9.82, 3.25, 90, 0, 1], ne: [-8.08, 5.8, -90, 0, 1], front: [-15.92, .78, 90, 0, 1], sw: [-15.6, 3.18, 90, 0, 1], nw: [-15.6, 5.8, 90, 0, 1], desk: [-10.15, 12.95, 90, 0, 1], sofa: [-5.1, 13.4, -90, 0, 1], sofa2: [-5.1, 12.68, -76, 0, 1], langOffice: [8.53, 1.35, 90, 1, 1], books: [14.7, 16.95, -112, 0, 1],
-    lunchA: [14, -13, 60], lunchB: [15.3, -13.5, -30], lunchC: [14.7, -12, 180], lunchD: [13.4, -11.8, 130], lunchE: [12.6, -13.1, 80], pitch: [10, -22, 200], bikeA: [-17.6, -50.2, 70], bikeB: [-16.5, -49.9, -100], gate: [3.6, -56.9, 215], porch: [-3, -9, 100], porter: [102.6, 47, 180],
+    lunchA: [14, -13, 60], lunchB: [15.3, -13.5, -30], lunchC: [14.7, -12, 180], lunchD: [13.4, -11.8, 130], lunchE: [12.6, -13.1, 80], pitch: [112.54, -37.02, 172], bikeA: [-17.6, -50.2, 70], bikeB: [-16.5, -49.9, -100], gate: [3.6, -56.9, 215], porch: [-3, -9, 100], porter: [102.6, 47, 180],
     bossPorch: [-2.2, -6.2, 145], bossAid: [-0.9, -6.5, -50], bossGuest: [-2.6, -7.4, 30], gfCall: [-7.5, -9.2, 130],
     boss: [8.2, 1.85, 90, 2, 1], beside: [7.7, 3.2, 130, 2], head: [12.55, 6.42, 0, 2, 1], tableA: [10.93, 7.45, 90, 2, 1], tableB: [10.93, 8.85, 90, 2, 1], tableC: [14.17, 8.15, -90, 2, 1], tableD: [14.17, 8.85, -90, 2, 1], office2: [-16.02, 6.28, 90, 2, 1], office1: [-15.82, 3.47, 90, 2, 1], office3: [-8.24, 1.45, -90, 2, 1],
     fire1: [-51.5, 1.05, 0, 0, 1], fire2: [-49.85, 2.05, -68, 0, 1], fire3: [-53.15, 2.25, 72, 0, 1], fire4: [-52.75, 4.15, 138, 0, 1], fire5: [-50.45, 4.25, -145, 0, 1], fire6: [-49.45, 3.35, -108, 0, 0], deskWatch: [-10.95, 3.92, 105, 0], tea: [-18.6, 11.6, 0, 1], tea2: [-17.4, 11.45, -30, 1], class1: [24, -3.4, 20],
@@ -378,9 +378,8 @@ const Folk = {
       let q = ''; for (const [t, k] of [[0, ''], [540, 'porch'], [1040, 'desk'], [1085, '']]) if (t <= m) q = k;
       return q;
     }
-    if (p.id === 'Pintu' && !this.pintuBlind() && typeof Pintu !== 'undefined' && Pintu.cricketSpot && Pintu.cricketGone && m >= Pintu.cricketAt && m < 995) {
-      return Pintu.cricketSpot;
-    }
+    // Cricket is his: he goes when it begins and stays until the last ball (the owner: "he should always stay")
+    if (p.id === 'Pintu' && !this.pintuBlind() && typeof Pintu !== 'undefined' && typeof Cricket !== 'undefined' && m >= Pintu.cricketAt && m < Cricket.hours[1] && (Pintu.cricketGone || m >= 992)) return 'pitch';
     if (p.roam !== undefined) return this.drift(p, m);
     let q = ''; for (const [t, k] of p.day) if (t <= m) q = k; return q;
   },
@@ -2287,7 +2286,7 @@ const Folk = {
           ? [[-.22 * pw - bpTap * .28, .92, .22], [-.25 * pw, 1.13, .08]]
           : [[.14 * pw, 1.14 - .09 * bpSk, .28 + .08 * bpSk], [.24 * pw, 1.10 - .03 * bpSk, .10]]
         : scanArms;
-      fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : bpLean, shut: isSage || p.id === 'Hostel guard' && p.sit, ...(isSage ? Bender.pose(t) : null), ...(isHradhe && (talking || p.at === 'sofa2' || sin(t * .55 + 1.1) > .1) ? {squint: true} : null), dark: isBP, h: p.h + torso, ...(face !== undefined ? {face} : null), ...(bpArms ? {arms: bpArms} : null), sit: isSage ? 'floor' : p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.stain > .05 ? {stain: p.stain, stainCol: p.stainCol} : null), ...(p.id === 'Pintu' && !isBP ? Pintu.how(p, t) : null), ...(typeof Cricket !== 'undefined' && Cricket.isBusyWith(p) ? Cricket.shape(p) : null), ...(typeof Volleyball !== 'undefined' && Volleyball.isBusyWith(p) ? Volleyball.how(p, t) : (typeof Badminton !== 'undefined' && ((Badminton.isBusyWith(p) || Badminton.isCourtActive?.(p)) && !(p.id === 'Pintu' && isBP)) ? Badminton.how(p, t) : null)), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
+      fig(p, {lean: p.id === 'Hostel guard' && p.sit ? .16 + .015 * sin(t * 1.1) * !Haunt.calm : bpLean, shut: isSage || p.id === 'Hostel guard' && p.sit, ...(isSage ? Bender.pose(t) : null), ...(isHradhe && (talking || p.at === 'sofa2' || sin(t * .55 + 1.1) > .1) ? {squint: true} : null), dark: isBP, h: p.h + torso, ...(face !== undefined && !isSage ? {face} : null), ...(bpArms ? {arms: bpArms} : null), sit: isSage ? 'floor' : p.sit, gait: p.gait, go: p.go, mouth: talks(p), pass: p.pass, ...(p.stain > .05 ? {stain: p.stain, stainCol: p.stainCol} : null), ...(p.id === 'Pintu' && !isBP ? Pintu.how(p, t) : null), ...(typeof Cricket !== 'undefined' && Cricket.isBusyWith(p) ? Cricket.shape(p) : null), ...(typeof Volleyball !== 'undefined' && Volleyball.isBusyWith(p) ? Volleyball.how(p, t) : (typeof Badminton !== 'undefined' && ((Badminton.isBusyWith(p) || Badminton.isCourtActive?.(p)) && !(p.id === 'Pintu' && isBP)) ? Badminton.how(p, t) : null)), ...(p.id === 'Woman' ? {face: p.face, ...Fortune.how(p)} : null)});
       if (isSage) {
         Bender.locks(r, p);
       }

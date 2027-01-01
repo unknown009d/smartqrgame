@@ -20,7 +20,7 @@ const CricketWays = {
   sets(l, w) {
     const new_ = l.filter(q => q.fresh_); for (const q of l) q.fresh_ = false; if (!new_.length) return; let n = l.length - new_.length;
     const used = new Set(); for (const p of this.packs(new_)) {
-      let way = this.unseen(this.WAYS[p.by], w, p.real && p.men[0].was_); if (!way) for (const k of ['hostel', 'corner', 'acad', 'path', 'east', 'admin', 'west'].map(k => [random() + (used.has(k) ? 1 : 0), k]).sort((a, b) => a[0] - b[0]).map(z => z[1])) if (way = this.unseen(this.WAYS[k], w)) { p.by = k; break; } way ||= this.WAYS.corner; used.add(p.by); const len = this.long(way), soon = n < 4, pace = cl(len / (soon ? 11 + 6 * random() : 19 + 14 * random()), 1.3, soon ? 4.6 : 3); n += p.men.length;
+      let way = this.unseen(this.WAYS[p.by], w, p.real && p.men[0].was_); if (!way) for (const k of ['hostel', 'corner', 'acad', 'path', 'east', 'admin', 'west'].map(k => [random() + (used.has(k) ? 1 : 0), k]).sort((a, b) => a[0] - b[0]).map(z => z[1])) if (way = this.unseen(this.WAYS[k], w)) { p.by = k; break; } way ||= this.WAYS.corner; used.add(p.by); if (way.length < 2) continue; /* he stands on the ground already */ const len = this.long(way), soon = n < 4, pace = cl(len / (soon ? 11 + 6 * random() : 19 + 14 * random()), 1.3, soon ? 4.6 : 3); n += p.men.length;
       p.men.forEach((q, i) => { const [s, b] = [[0, 0], [.95, .5], [-.8, 1.1], [.2, 2]][i] || [0, 2.6]; q.by = p.by; q.road = way.slice(1).map(z => [...z]); q.road.pace = pace * (1 + .03 * i); const [x, v] = way[0], [c, d] = way[1], h = atan2(c - x, d - v); Object.assign(q, {x: x + s * cos(h) - b * sin(h), v: v - s * sin(h) - b * cos(h), h, side_: s}); q.y = this.ground(q.x, q.v); });
     }
   },

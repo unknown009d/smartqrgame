@@ -22,7 +22,7 @@ const Seat = {
     if (o.m === 'planter') { const a = atan2(w.x - o.x, w.v - o.v), R = 1.78 * s[0]; return [{o, x: o.x + sin(a) * R, v: o.v + cos(a) * R, y, h: a, top: .68 * s[1]}]; } // on its rim, wherever they come to it
     const n = o.m === 'metalbench' ? (o.o?.four ? 4 : 3) : 0, [at, top] = n ? [Array.from({length: n}, (_, i) => [(i - (n - 1) / 2) * .52, .04]), .44] : this.ON[o.m];
     const away = o.m === 'stoneseat' ? PI /* on the ground before the old tree, looking at it */ : /parkbench|stool/.test(o.m) && (w.x - o.x) * sin(h) + (w.v - o.v) * cos(h) < 0 ? PI : 0; // nothing to lean on: they face the side they came from
-    return at.map(([a, b]) => { const [x, v] = local(o, a * s[0], b * s[2]); return {o, x, v, y, h: ang(h + away), top: top * s[1] + (o.y || 0)}; });
+    return at.map(([a, b]) => { const [x, v] = local(o, a * s[0], b * s[2]); return {o, x, v, y: o.m === 'stoneseat' ? y + landAt(Own.L, x, v) /* down where the old tree stands */ : y, h: ang(h + away), top: top * s[1] + (o.y || 0)}; });
   },
   /** Somebody sits there, or it's the chair of someone who does so now. */
   taken(q, mine = false) { // [mine]: they sit there themselves, and somebody who only walks past takes nothing from them
@@ -47,10 +47,10 @@ const Seat = {
     if (this.on || this.going || this.busy || Folk.with || this.use.sport()) return; let best = null, least = 2.0;
     for (const o of this.seats()) {
       if ((o.f || 0) !== w.f || o.hidden || hypot(o.x - w.x, o.v - w.v) > (o.m === 'stoneseat' ? 9 : 3.4)) continue; if (!o.f && Lore.mine && Desk.runs?.(false) && hypot(o.x - Lore.mine[0], o.v - Lore.mine[1]) < .7) continue;
-      for (const q of this.spots(o, w)) { const d = hypot(q.x - w.x, q.v - w.v), a = d < .5 ? 0 : abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)); if (d + a * .5 > least || a > .75 || abs(q.y - w.y) > .9 || this.taken(q)) continue; least = d + a * .5; best = q; }
+      for (const q of this.spots(o, w)) { const d = hypot(q.x - w.x, q.v - w.v), a = d < .5 ? 0 : abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)); const wide = o.m === 'stoneseat'; /* there it's enough to stand somewhere before the tree */ if (d - wide * 1.6 + a * .5 > least || a > (wide ? 1.3 : .75) || abs(q.y - w.y) > .9 || this.taken(q)) continue; least = d - wide * 1.6 + a * .5; best = q; }
     }
     if (!best) { const g = this.grass(w); if (g && !this.taken(g)) try_(g.x + sin(w.h) * (g.block ? .2 : .9), g.v + cos(w.h) * (g.block ? .2 : .9), w.y, 2.0, {p: g.block ? [g.x, g.y + .3, g.v] : [g.x + sin(w.h) * 1.5, g.y + .5, g.v + cos(w.h) * 1.5], text: 'Sit down', do: () => this.sit(g, w)}); return; }
-    try_(best.x, best.v, w.y, 2.0, {p: [best.x, best.y + best.top + .16, best.v], text: 'Sit down', do: () => this.sit(best, w)});
+    try_(best.x, best.v, w.y, best.o.m === 'stoneseat' ? 3.6 : 2.0, {p: [best.x, best.y + best.top + .16, best.v], text: 'Sit down', do: () => this.sit(best, w)});
   },
   sit(q, w) { if (this.on || this.busy) return; this.from = {x: w.x, v: w.v, y: w.y, h: w.h}; this.on = q; this.k = 0; this.t = 0; this.up_ = false; document.body.classList.add('seated'); this.use.still(); this.sound(); },
   /** The creak of whatever they sit down on: a short soft rustle. */

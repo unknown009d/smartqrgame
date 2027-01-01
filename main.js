@@ -708,8 +708,8 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let kept = false, held2 = false, away = false, torch = 1;
 const raised = () => document.body.classList.contains('raised');
 const coffeeToolHeld = () => document.body.classList.contains('holding-coffee-tool');
-const pintuNoPhone = () => typeof Endings !== 'undefined' && Endings.isPintuTaken() && !Endings.retryRun && !Haunt.on && !Led.on; // for the blind walk they have it: it leads them
-const noPhoneHint = () => { if (Folk.here && !Folk.now && !Folk.lines.length && !Folk.with) Folk.say('I gave my phone to him.'); };
+const phoneGiven = () => typeof Endings !== 'undefined' && Endings.isPintuTaken() && !Endings.retryRun && !Haunt.on && !Led.on, pintuNoPhone = () => phoneGiven() || Bender.still(you); // for the blind walk they have it: it leads them
+const noPhoneHint = () => { if ((Folk.here || Bender.still(you)) && !Folk.now && !Folk.lines.length && !Folk.with) Folk.say(phoneGiven() ? 'I gave my phone to him.' : 'Not here.'); };
 const phoneInHand = () => !away && !Sprint.dropped.phone && !Glass.dead && !Bag.held && !coffeeToolHeld() && !pintuNoPhone() && !(typeof Endings !== 'undefined' && Endings.on && (Endings.id === 'loop' || (Endings.id === 'pintu' && Endings.s?.gearPlaced)));
 const lift = () => {
   const itemUp = !!Bag.held && (kept || held2);
@@ -851,7 +851,7 @@ Sprint.dropItems = () => {
 };
 /** "Stop everything", or the button: the phone goes dark and down to their side. It stays there until they press the button again, and then it starts afresh. */
 function syncGear() {
-  const taken = pintuNoPhone();
+  const taken = phoneGiven();
   document.body.classList.toggle('pintu-taken', taken);
   if (taken) {
     you.cane = false; you.phone = false; away = true; kept = held2 = false;
@@ -1099,6 +1099,11 @@ if (Visit.on) $('tours').append(el('a', 'The usual day', null, {href: 'index.htm
   if (left && !Visit.on) $('tours').append(el('button', 'Start again', () => { Visit.fresh(); if (typeof Dev !== 'undefined') Dev.forget(); location.href = 'index.html'; }, {id: 'start-again'}));
 }
 for (const [k, n] of [['person', 'Person'], ['bag', 'Bag'], ['sign', 'Sign']]) $('put').append(el('button', n, () => put(k))); $('put').append(el('button', 'Clear', clear));
+/** Somebody who jumps to another place is out of whatever went on: matches, talks, the seat, the computer, a story by the fire (the owner). Anything new that holds the player belongs in here. Before they are put down: some of these move them. */
+function dropAll() {
+  for (const f of [() => { for (const S of [Cricket, Badminton, Volleyball, Carrom]) if (S.play) S.endMatch('closed'); }, () => Eyes.on && Eyes.leave(), () => Pet.end(true), () => Desk.on && Desk.close(), () => { if (Seat.use.raised()) Seat.use.phone(false); Seat.rise(you, true); Seat.going = null; /* half up already: it would pull them back */ },
+    () => { Tales.on = null; Tales.later = undefined; }, () => Reels.hush(), () => Wheel.close(), () => Folk.hush(), () => Voice.stop()]) guard(f);
+}
 // The pause menu (pause.js); on a screen without keys a button opens it.
 $('pause-button').innerHTML = ICON.pause; $('pause-button').onclick = () => { $('pause-button').blur(); Pause.open(); };
 Pause.init({you, dark, may: () => !titled() && !Haunt.frozen && !Home.on && !(typeof Endings !== 'undefined' && Endings.on && !Endings.freeWalk) && $('fail').hidden,
@@ -1107,7 +1112,7 @@ Pause.init({you, dark, may: () => !titled() && !Haunt.frozen && !Home.on && !(ty
   sound() { $('sound').click(); Voice.ctx?.suspend(); },
   /** The haunted hours: no jumping. */
   late: () => Led.on || Haunt.on || Haunt.k > .02 || !!Haunt.frozen || !!Den.locked || !tour && Sky.shown() >= Haunt.START && Sky.shown() < Haunt.END,
-  jump(x, v, y, f, h) { if (this.late()) return; if (tour) roam(); Pause.close(); Sprint.reset(); Object.assign(you, {y, f, fall: 0}); vel.x = vel.v = mouse.x = mouse.y = eyeTilt = 0; place(x, v, h / RAD); App.put(); },
+  jump(x, v, y, f, h) { if (this.late()) return; if (tour) roam(); Pause.close(); dropAll(); Sprint.reset(); Object.assign(you, {y, f, fall: 0}); vel.x = vel.v = mouse.x = mouse.y = eyeTilt = 0; place(x, v, h / RAD); App.put(); },
   plan: (g, X, Y, s, f, c) => Own.on ? Own.chart(g, X, Y, s, {f}, c) : plain(g, X, Y, s, c)});
 let hinted = 0, said_ = ''; /** Only for what the browser itself is in the way of (gyro, sound, an unknown controller). Never for how to play. */ function hint(text = '', s = 9) { if (!text) { $('keys').classList.add('gone'); return; } said_ = text; $('keys').textContent = Pad.say(text); $('keys').classList.remove('gone'); clearTimeout(hinted); hinted = setTimeout(() => $('keys').classList.add('gone'), s * 1000); }
 if (typeof Badminton !== 'undefined') Badminton.hint = hint;

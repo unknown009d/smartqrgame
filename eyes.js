@@ -28,11 +28,17 @@ const Eyes = {
     const t = performance.now(); try { await this.fetch(); } catch (e) { console.error('meditate', e); this.over(); return; } await new Promise(r => setTimeout(r, max(0, 700 - (performance.now() - t)))); if (!this.on) return; if (Haunt.on || !Seat.on) { this.over(); return; }
     try { this.begin(w); } catch (e) { console.error('meditate', e); this.over(); }
   },
+  /** Out of the body from somewhere else, and there below them is the old tree: once in a sitting they say so. */
+  sees() {
+    if (this.saw || Med.out < .6 || Med.ends || Med.bang || !Bender.way) return; const [x, y, v] = Med.out_(Med.pos), T = Bender.AT; if (hypot(this.seat.x - T[0], this.seat.v - T[1]) < 30 || hypot(x - T[0], v - T[1]) > 21 || y > 30) return;
+    this.saw = true; const p = document.createElement('p'); p.id = 'eyes-say'; p.role = 'status'; p.textContent = 'Ohh! What’s that?'; this.box.append(p); setTimeout(() => p.classList.add('on'), 60); setTimeout(() => p.classList.remove('on'), 4200); setTimeout(() => p.remove(), 5200);
+  },
   begin(w) {
-    this.woke = false; this.gone_ = 0;
+    this.woke = this.saw = false; this.gone_ = 0;
     const q = Seat.on, first = !Med.gl, seat = {x: w.x, v: w.v, y: q.y + q.top + .75, eye: q.top + .75, h: w.h, sunk: .53 - (q.grass ? q.top : 0) - (q.grass ? 0 : .46), on: q.grass ? 'floor' : true};
     this.box.className = 'soon'; this.box.hidden = false; // it has a size now, but isn't seen before its first picture
     if (first) { Med.Q = {Own, Photos, Xocial, Badminton, Folk, Desk, Reels, Renderer, Sky, Haunt, Ink, Offering}; Med.SEAT = () => this.seat; Med.crowd = r => { Folk.draw(r); Omen.draw(r); }; Med.live = dt => this.run(dt); Med.onend = q => this.open(q); Med.ondie = () => this.died(); this.seat = seat; Med.init(this.canvas); } else { this.seat = seat; Med.sit(seat); }
+    { const here = Bender.here(w); Object.assign(Med.S, here ? {self: true, hold: 3, world: 3} : {self: false, hold: 5, world: 5}); } // under the old tree it goes by itself: nothing to hold and nothing to do wrong, three breaths and the place opens
     Object.assign(Med.S, {night: Folk.awake && !this.day ? .5 : 0, calm: !!Haunt.calm}); Med.keys.f = Med.keys.r = Med.keys.d = 0;
     sim.hold(true); this.stage = 'in'; this.due = 0; this.see(.001); Med.lid = 0; Med.start(); Med.sound.silent = () => this.quiet; this.sound(); this.box.append(Med.gauge.el, Med.gauge.dn); clearTimeout(this.gone); Med.tick(.001); this.box.className = ''; this.x.hidden = !Touch.on; this.last = performance.now(); requestAnimationFrame(this.frame);
   },
@@ -54,7 +60,7 @@ const Eyes = {
       if ((Haunt.on || Haunt.frozen || !Seat.on) && !Med.bang) Med.stop(); // the night has begun: that opens anybody's eyes
       if (Med.ends && !this.woke) { this.woke = true; this.gone_ = this.day ? 0 : TimePass.slept(Med.gain); } // timepass.js: it's later when they open
       if (Med.ends && Med.lid < .999 || Med.white > .01 && Med.ends || !Med.ends && !Med.dead && Med.lid < .98 && !Med.bang) this.see(dt); else if (Med.out > .01 && !Med.bang && !Med.dead) this.run(min(dt, .05));
-      Med.tick(dt); Nowhere.tick(dt); // nowhere.js: in rooms that were never built
+      Med.tick(dt); this.sees(); Nowhere.tick(dt); // nowhere.js: in rooms that were never built
     } catch (e) { if (this.bad !== e.message) { this.bad = e.message; console.error('meditate', e); } if ((this.fails = (this.fails || 0) + 1) > 60) { this.fails = 0; Med.on = false; Med.sound.stop(); this.over(); return; } }
     if (this.stage === 'in') requestAnimationFrame(this.frame);
   },
@@ -98,7 +104,7 @@ const Eyes = {
     if (e.code === 'Space') this.press(down); else if (e.code === 'KeyC') Med.keys.d = down ? 1 : 0; else if (this.WAY[e.code]) { down ? this.held.add(e.code) : this.held.delete(e.code); this.move(); } else if (down && e.code === 'KeyQ') { App.setQuiet(!App.quietly); this.sound(); } else if (down && (e.code === 'Escape' || e.code === 'KeyZ')) this.leave();
   },
   init() {
-    const st = document.createElement('style'); st.textContent = `#eyes-box{position:fixed;inset:0;z-index:14;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}#eyes-box[hidden]{display:none}#eyes-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}#eyes-box.soon{opacity:0}#eyes-box.off{opacity:0;pointer-events:none;transition:opacity .6s ease}#eyes-box.off.slow{transition:opacity 4.6s ease}#eyes-box.dead>*{visibility:hidden}
+    const st = document.createElement('style'); st.textContent = `#eyes-say{position:absolute;left:50%;bottom:15vh;translate:-50% 0;margin:0;max-width:88vw;text-align:center;font:600 clamp(18px,1.7vw,26px)/1.35 Hind,"Segoe UI",sans-serif;color:#f6efe2;text-shadow:0 1px 3px #000,0 0 14px #000c;opacity:0;transition:opacity .7s;pointer-events:none}#eyes-say.on{opacity:1}#eyes-box{position:fixed;inset:0;z-index:14;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}#eyes-box[hidden]{display:none}#eyes-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}#eyes-box.soon{opacity:0}#eyes-box.off{opacity:0;pointer-events:none;transition:opacity .6s ease}#eyes-box.off.slow{transition:opacity 4.6s ease}#eyes-box.dead>*{visibility:hidden}
 #eyes-x{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:#efe6d4;opacity:.42}#eyes-x[hidden]{display:none}
 body.shutting #right{translate:0 90vh!important;pointer-events:none!important;transition:translate .6s cubic-bezier(.5,0,.8,.4),transform .4s ease!important}
 body.bare #right{translate:0 90vh}

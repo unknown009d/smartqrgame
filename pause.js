@@ -107,9 +107,11 @@ const Pause = {
   /** Somewhere to stand, as near as can be: [x, v, height], or nothing. [land]: the open ground will do as well, however low it lies (the khai). */
   stand(x, v, f, far = 2.4, land = false) {
     const wild = Own.on && !f && land && inWild(Own.L, x, v); if (wild) far = 60; // nobody gets into the jungle: beside it, then
-    for (let r = 0; r <= far; r += wild ? .8 : .3) for (let i = 0, n = r ? wild ? 24 : 12 : 1; i < n; i++) { const a = i / n * 2 * PI, p = x + r * sin(a), q = v + r * cos(a); if (!Own.on) { if (roomFor(p, q, .3)) return [p, q, 0]; continue; } if (!f && inWild(Own.L, p, q)) continue; const base = Own.ys[f] + upAt(Own.L, f, p, q), y = Own.place.ground(p, q, base + .1); if ((abs(y - base) < .35 || land && !f && y === landAt(Own.L, p, q)) && !Own.place.hit(p, q, .3, y)) return [p, q, y]; }
+    for (let r = 0; r <= far; r += wild ? .8 : .3) for (let i = 0, n = r ? wild ? 24 : 12 : 1; i < n; i++) { const a = i / n * 2 * PI, p = x + r * sin(a), q = v + r * cos(a); if (!Own.on) { if (roomFor(p, q, .3)) return [p, q, 0]; continue; } if (!f && (inWild(Own.L, p, q) || this.hush(p, q))) continue; const base = Own.ys[f] + upAt(Own.L, f, p, q), y = Own.place.ground(p, q, base + .1); if ((abs(y - base) < .35 || land && !f && y === landAt(Own.L, p, q)) && !Own.place.hit(p, q, .3, y)) return [p, q, y]; }
     return null;
   },
+  /** The way to the old tree is on no map, and nobody jumps there: it wants to be found on foot. */
+  hush(x, v) { const K = v > 24 && Own.L.relief?.[0]?.open?.ways?.[0]; return !!K && (hypot(x + 12, v - 91) < 11 || K.some((p, i) => i && offLine(x, v, K[i - 1], p) < 4.5)); },
   /** Inside the room, if its door can be walked through; otherwise before it. */
   inside(q) {
     if (!q.door) return this.stand(q.x, q.v, q.f) || this.stand(q.x, q.v, q.f, 6, true); /* or on ground that isn't level, like the cricket ground's */ const s = sin(q.h), c = cos(q.h), d = q.door, y = Own.ys[q.f] + upAt(Own.L, q.f, d.x, d.v), hit = (x, v) => Own.place.hit(x, v, .24, y), clear = (a, b, x, v) => { for (let i = 0; i <= 12; i++) if (hit(mix(a, x, i / 12), mix(b, v, i / 12))) return false; return true; };

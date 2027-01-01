@@ -92,12 +92,6 @@ Talk.Pintu = {
     [['', 'Come, let’s go for cricket. You can bat first.']],
     [['', 'I told everyone cricket at half past four. You’re the first one I see.']],
   ],
-  // Found in an Academic Block room after rushing off for cricket (3-4 PM)
-  acadCricket: [
-    [['', 'Bro you came all the way here? Wait — still wearing formal shoes?']],
-    [['', 'They said the bat is in this room. Just checking before I head out.']],
-    [['', 'Good you came. Give me two minutes, waiting for Dipu and Joy to bring the ball.']],
-  ],
   // Shown something: polite, curious, checks in
   show: [
     [['Me', 'Look at this.'], .5, ['', 'Wait, where should I see? Oh, this screen. Looks really neat bro.']],
@@ -378,13 +372,13 @@ Object.assign(Answers, {
 const Pintu = {
   wait: 8, n: 0, act: '', t: 0, hits: 0, dirt: new Map(), kick: 0, HIT: .7, next: rnd(120, 280), DOOR: [-12.4, 5.5],
   awayNext: rnd(70, 125), awayBack: 0, ROAM_SPOTS: ['lobbyB', 'tea', 'porch', 'lobbyA'], VISIT_SPOTS: ['lobbyB', 'tea', 'porch', 'lobbyA', 'myCabin'],
-  ACAD_SPOTS: ['acadLab1', 'acadLab3', 'acadFaculty'],
   CRICKET_ASKS: [
     'Bro, coming for cricket? They’re getting ready near the Academic block.',
     'Hey bro, quick cricket match! Come on, don’t just sit here.',
     'Cricket time, bro! Coming or not? Everyone is already going to the Academic block.',
   ],
-  cricketAt: 900 + floor(random() * 60), cricketSpot: '', cricketState: '', cricketGone: false, cricketWait: 0,
+  /** He leaves when the others begin (Cricket.hours), from the Startup room straight to the ground. */
+  get cricketAt() { return typeof Cricket !== 'undefined' ? floor(Cricket.hours[0]) : 915; }, cricketSpot: '', cricketState: '', cricketGone: false, cricketWait: 0,
   SAYS: [
     'Sorry bro, I stepped on your QR sticker. Does it still scan?',
     'Oops, I stepped on the code again. Everything fine?',
@@ -397,7 +391,6 @@ const Pintu = {
   dirty(c) { return (this.dirt.get(c.node) || 0) > .5; },
   askPool(p) {
     const T = Talk.Pintu;
-    if (this.cricketSpot && p?.at === this.cricketSpot) return T.acadCricket;
     if (p?.at === 'pitch') return T.pitch;
     if (p?.at === 'badmPintu') return T.badm;
     if (p?.at === 'ne') return T.askDesk;
@@ -411,7 +404,7 @@ const Pintu = {
   own(p = this.p) {
     const T = Talk.Pintu, at = p?.at || 'myCabin';
     const odd = this.n > 3 && random() < (Folk.awake ? .36 : .16);
-    const kind = this.cricketSpot && at === this.cricketSpot ? 'acadCricket' : at === 'pitch' ? 'pitch' : odd ? 'odd' : at === 'badmPintu' ? 'badm' : at === 'myCabin' ? 'ownCabin' : at === 'ne' ? 'ownDesk' : 'ownRoam';
+    const kind = at === 'pitch' ? 'pitch' : odd ? 'odd' : at === 'badmPintu' ? 'badm' : at === 'myCabin' ? 'ownCabin' : at === 'ne' ? 'ownDesk' : 'ownRoam';
     const all = T[kind], key = 'Pintu' + kind;
     const left = all.map((_, i) => i).filter(i => !Folk.told.has(key + i));
     if (!left.length) {
@@ -430,6 +423,7 @@ const Pintu = {
     const p = this.p, F = Folk; if (!p) return; if (p.off || F.pintuBlind()) { this.act = ''; return; }
     const d = hypot(p.x - w.x, p.v - w.v), level = w.f === p.f && abs(w.y - p.y) < 1, quiet = !F.now && !F.with && !F.lines.length && !Desk.on;
     this.kick = 0;
+    if (typeof Cricket !== 'undefined' && Cricket.isBusyWith(p)) { this.act = ''; return; } // he plays: cricket-ask.js
     if (this.act) { this.step(dt, w, p, d, level, quiet); return; }
 
     // During work hours he stays mostly at his own desk (ne), roams around campus often,
@@ -440,12 +434,12 @@ const Pintu = {
     if (this.cricketState && m < this.cricketAt - 10) {
       this.cricketState = ''; this.cricketGone = false; this.cricketSpot = ''; this.cricketWait = 0; p.runs = false;
     }
-    // Clear running flag once Pintu reaches the Academic Block room
+    // Clear the running flag once he is at the ground
     if (this.cricketGone && p.at === this.cricketSpot && !p.path && !p.legs?.length && p.runs) p.runs = false;
-    // Random 3:00–4:00 PM cricket invite and rush to Academic Block
+    // When the others begin: he asks, if the player is near, and runs to the ground
     if (!Folk.pintuBlind() && m >= this.cricketAt && m < 992) {
       if (!this.cricketState) {
-        this.cricketSpot = this.ACAD_SPOTS[floor(random() * this.ACAD_SPOTS.length)];
+        this.cricketSpot = 'pitch';
         if (w.f === 0 && hypot(p.x - w.x, p.v - w.v) < 11 && quiet) {
           this.cricketState = 'ask';
           this.cricketWait = 16;
@@ -469,7 +463,7 @@ const Pintu = {
       if (this.VISIT_SPOTS.includes(p.sent)) p.sent = '';
       return;
     }
-    if (!workHrs) {
+    if (!workHrs || m > this.cricketAt - 10 && typeof Cricket !== 'undefined' && m < Cricket.hours[1]) { // he sets off from his desk
       if (this.VISIT_SPOTS.includes(p.sent)) p.sent = '';
     } else if (!p.path && !p.legs?.length && !F.with?.g.includes(p)) {
       if (p.at === 'ne' && !p.sent) {
@@ -522,7 +516,7 @@ const Pintu = {
   rushCricket(w) {
     const p = this.p;
     if (!p || this.cricketGone) return;
-    if (!this.cricketSpot) this.cricketSpot = this.ACAD_SPOTS[floor(random() * this.ACAD_SPOTS.length)];
+    this.cricketSpot = 'pitch';
     this.cricketState = 'gone';
     this.cricketGone = true;
     this.cricketWait = 0;

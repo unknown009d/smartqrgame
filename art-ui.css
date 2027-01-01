@@ -1159,15 +1159,15 @@ body:is(:not(.raised),.away,.inspecting,.phone-land,.cinema,.going-home,.given,.
 .web .face[data-go]:hover { outline: 2.5px solid var(--ui-focus); }
 
 /* Xikipedia & Evening Lamp keep Georgia serif */
-.web[data-site="xiki"] header.wiki, .web[data-site="lamp"] header.lamp {
+.web[data-site="xikipedia"] header.wiki, .web[data-site="news"] header.lamp {
   background: var(--ui-surf-2);
   border-bottom: 2px solid var(--ui-ink);
   color: var(--ui-txt);
 }
-.web[data-site="lamp"] header.lamp { color: #d67e66; }
-:root[data-ui-theme="light"] .web[data-site="lamp"] header.lamp { color: #7a2a18; }
-.web[data-site="xiki"] .serif h1, .web[data-site="xiki"] .serif h2,
-.web[data-site="lamp"] .serif h1, .web[data-site="lamp"] .serif h2 {
+.web[data-site="news"] header.lamp { color: #d67e66; }
+:root[data-ui-theme="light"] .web[data-site="news"] header.lamp { color: #7a2a18; }
+.web[data-site="xikipedia"] .serif h1, .web[data-site="xikipedia"] .serif h2,
+.web[data-site="news"] .serif h1, .web[data-site="news"] .serif h2 {
   border-bottom-color: var(--ui-line);
 }
 
