@@ -204,10 +204,26 @@ body.going-home.choosing:not(.touch) #lines{bottom:calc(3.5vh + 245px)!important
 #home-ui{position:fixed;inset:0;z-index:16;display:grid;place-items:center;padding:clamp(16px,4vh,36px);pointer-events:auto;color-scheme:dark;background:radial-gradient(ellipse 76% 68% at 50% 48%,#11262d99 0%,#060d10ee 66%,#000 100%)}#home-ui[hidden]{display:none}
 #home-defs .line{flood-color:#e9e1d2}
 @media(prefers-reduced-motion:reduce){#phone.buzz{animation:none}#spot i{animation:none}#last,#screen[data-hurt] :is(#glass,#app){animation:none!important}*{transition:none!important}}
+body #devpreview {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: block !important;
+  visibility: visible !important;
+  pointer-events: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: #fff;
+  font: 400 12px/1.2 "JetBrains Mono", monospace;
+  opacity: .2;
+}
 </style>
 <link rel="stylesheet" href="reels.css?v=9"><link rel="stylesheet" href="pause.css?v=1822"><link rel="stylesheet" href="controls.css?v=1765"><link rel="stylesheet" href="touch.css?v=1842"><link rel="stylesheet" href="pad.css?v=1766"><link rel="stylesheet" href="inspect.css?v=1809"><link rel="stylesheet" href="pc.css?v=1850"><link rel="stylesheet" href="desktop.css?v=1807"><link rel="stylesheet" href="wheel.css?v=1809"><link rel="stylesheet" href="dream.css?v=5"><link rel="stylesheet" href="bag.css?v=1817"><link rel="stylesheet" href="art-ui.css?v=36"><link rel="stylesheet" href="intro.css?v=15">
 </head>
 <body class="title intro-on" data-view="eyes">
+<p id="devpreview">- DEV PREVIEW BUILD v.0.6 -</p>
 <canvas id="stage" role="img" aria-label="The campus from above, with a person walking through it holding a phone and a white cane"></canvas>
 <div id="mood"></div><canvas id="cane-sense" aria-hidden="true" hidden></canvas><div id="daze" aria-hidden="true"></div><div id="pee-vignette" aria-hidden="true"></div><canvas id="nosebleed" aria-hidden="true"></canvas>
 <button id="pause-button" class="card" aria-label="Pause"></button>
