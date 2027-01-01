@@ -1,6 +1,6 @@
 'use strict';
 // The dream of whoever stays at home (Home in bus.js, the answer "I'll sleep"): thick mist, and in it people one knows, busy as every day,
-// only that their desks and shelves stand in the grass. A staircase straight ahead. Somewhere on it the next step bends away, and one falls.
+// only that their desks and shelves stand in the grass. A staircase straight ahead. Somewhere on it the next steps are simply gone, and one falls.
 // Then the dark room, the dead phone, and a word to whoever is playing. Every clock in the dream stands at three; nobody explains why.
 // Nothing of it is kept, and nobody mentions it later. The page is loaded again afterwards.
 const Dream = {
@@ -62,7 +62,7 @@ const Dream = {
     Sky.choose('16:20', true, false); Weather.v.set([.8, 1, 0, 0]); Weather.snow.fill(0); Weather.out = 1; Weather.turn++;
     this.still = R.send(this.stairsMesh().a); Wheel.close();
     { const m = new Mesh(), at = (i, k) => { const a = i * PI / 14, b = (k / 9 - .5) * PI; return [46 * cos(b) * sin(a), 46 * sin(b), 46 * cos(b) * cos(a)]; }; for (let i = 0; i < 28; i++) for (let k = 0; k < 9; k++) m.quad(at(i + 1, k), at(i, k), at(i, k + 1), at(i + 1, k + 1), [.7, .72, .74]); this.dome = R.send(m.a); } // the mist closes overhead, too: no sky
-    Object.assign(w, {x: 0, v: -6, y: 0, f: 0, h: 0, go: 1, gait: 0, path: null}); Object.assign(this, {h: 0, tilt: .02, vel: [0, 1.1], k: 0, fall: 0, roll: 0, wide: 0, t: 0, life: 0, stage: 'walk', talk: null, near: null, line: null, on: true, ready: true}); document.body.classList.add('dreaming');
+    Object.assign(w, {x: 0, v: -6, y: 0, f: 0, h: 0, go: 1, gait: 0, path: null}); Object.assign(this, {h: 0, tilt: .02, vel: [0, 1.1], k: 0, fall: 0, roll: 0, wide: 0, knock: 0, gone: undefined, t: 0, life: 0, stage: 'walk', talk: null, near: null, line: null, on: true, ready: true}); document.body.classList.add('dreaming');
   },
 
   // ---- The stairs ----
@@ -71,36 +71,24 @@ const Dream = {
   world(a, y, b) { const [x, v, h] = this.way, s = sin(h), c = cos(h); return [x + a * c + b * s, y, v - a * s + b * c]; },
   /** How high the step under a point of them is, or null beside them. */
   tread(x, v) { const [a, b] = this.local(x, v); if (abs(a) > this.WIDE || b < 0 || b >= this.N * this.TREAD) return null; const i = floor(b / this.TREAD); return this.gone !== undefined && i >= this.gone && i < this.gone + this.LOST ? null : (i + 1) * this.STEP; },
-  /** All of them, or only from [from] on, as the campus has them: pale treads, a yellow edge, rails of steel. [bend]: what happens to every point. */
-  stairsMesh(from = 0, to = this.N, bend = null, less = null) {
-    const m = new Mesh(), {STEP: h, TREAD: d, WIDE: W} = this, tone = [.76, .72, .66], edge = [.95, .72, .24], steel = [.64, .68, .70], n = bend ? 12 : 1, q = bend || (p => p);
-    const face = (a, b, c, e, col) => { const g = (i, k) => [0, 1, 2].map(z => mix(mix(a[z], b[z], i / n), mix(e[z], c[z], i / n), k)), rows = bend ? 3 : 1; for (let i = 0; i < n; i++) for (let k = 0; k < rows; k++) m.quad(q(g(i, k / rows)), q(g(i + 1, k / rows)), q(g(i + 1, (k + 1) / rows)), q(g(i, (k + 1) / rows)), col); };
-    for (let i = from; i < to; i++) {
+  /** As the campus has them: pale treads, a yellow edge, rails of steel. [less]: those that are gone. */
+  stairsMesh(less = null) {
+    const m = new Mesh(), {STEP: h, TREAD: d, WIDE: W} = this, tone = [.76, .72, .66], edge = [.95, .72, .24], steel = [.64, .68, .70];
+    const face = (a, b, c, e, col) => m.quad(a, b, c, e, col);
+    for (let i = 0; i < this.N; i++) {
       if (less && less(i)) continue; const v = i * d, y = (i + 1) * h, low = y - .30, x = W - .03;
       face([-x, y, v], [x, y, v], [x, y, v + d], [-x, y, v + d], tone); face([-x, low, v], [x, low, v], [x, y - .04, v], [-x, y - .04, v], tone.map(z => z * .86)); face([-x, y - .04, v - .006], [x, y - .04, v - .006], [x, y + .003, v - .006], [-x, y + .003, v - .006], edge); face([-x, y + .004, v - .006], [x, y + .004, v - .006], [x, y + .004, v + .045], [-x, y + .004, v + .045], edge);
-      face([x, low, v + d], [-x, low, v + d], [-x, low, v], [x, low, v], tone.map(z => z * .6)); for (const s of [-1, 1]) { const a = [s * x, low, v], b = [s * x, low, v + d], c = [s * x, y, v + d], e = [s * x, y, v]; s > 0 ? m.quad(...[a, b, c, e].map(q), tone.map(z => z * .8)) : m.quad(...[b, a, e, c].map(q), tone.map(z => z * .8)); }
+      face([x, low, v + d], [-x, low, v + d], [-x, low, v], [x, low, v], tone.map(z => z * .6)); for (const s of [-1, 1]) { const a = [s * x, low, v], b = [s * x, low, v + d], c = [s * x, y, v + d], e = [s * x, y, v]; s > 0 ? m.quad(a, b, c, e, tone.map(z => z * .8)) : m.quad(b, a, e, c, tone.map(z => z * .8)); }
       for (const s of [-1, 1]) { // the rail: one length for each step, a post at every third
-        const A = q([s * W, y + .92, v]), B = q([s * W, y + h + .92, v + d]), bar = (a, b, r) => { const e = [[r, 0], [0, r], [-r, 0], [0, -r]], post = abs(b[1] - a[1]) > .5, o = (p, [i_, j]) => post ? [p[0] + i_, p[1], p[2] + j] : [p[0] + i_, p[1] + j, p[2]]; for (let k = 0; k < 4; k++) { const z = e[(k + 1) % 4], mid = a.map((g, l) => (g + b[l]) / 2); m.tri(o(a, e[k]), o(b, e[k]), o(b, z), steel, mid); m.tri(o(a, e[k]), o(b, z), o(a, z), steel, mid); } };
-        bar(A, B, .028); if (i % 3 === 0) bar(q([s * W, y, v + .05]), q([s * W, y + .94, v + .05]), .018);
+        const A = [s * W, y + .92, v], B = [s * W, y + h + .92, v + d], bar = (a, b, r) => { const e = [[r, 0], [0, r], [-r, 0], [0, -r]], post = abs(b[1] - a[1]) > .5, o = (p, [i_, j]) => post ? [p[0] + i_, p[1], p[2] + j] : [p[0] + i_, p[1] + j, p[2]]; for (let k = 0; k < 4; k++) { const z = e[(k + 1) % 4], mid = a.map((g, l) => (g + b[l]) / 2); m.tri(o(a, e[k]), o(b, e[k]), o(b, z), steel, mid); m.tri(o(a, e[k]), o(b, z), o(a, z), steel, mid); } };
+        bar(A, B, .028); if (i % 3 === 0) bar([s * W, y, v + .05], [s * W, y + .94, v + .05], .018);
       }
     }
-    if (to === this.N) { // a door stands at their upper end, with light behind it
-      const y = this.N * h, v = this.N * d, k = [.43, .24, .12]; if (!bend) { m.box(-.62, v, -.5, v + .12, y, y + 2.15, k); m.box(.5, v, .62, v + .12, y, y + 2.15, k); m.box(-.62, v, .62, v + .12, y + 2.05, y + 2.2, k); m.box(-.95, v - .02, .95, v + 1.1, y - .2, y, tone); }
+    { // a door stands at their upper end, with light behind it
+      const y = this.N * h, v = this.N * d, k = [.43, .24, .12]; m.box(-.62, v, -.5, v + .12, y, y + 2.15, k); m.box(.5, v, .62, v + .12, y, y + 2.15, k); m.box(-.62, v, .62, v + .12, y + 2.05, y + 2.2, k); m.box(-.95, v - .02, .95, v + 1.1, y - .2, y, tone);
     }
     return m;
   },
-  /** Where it all runs to: just before the feet, where one sees it. */
-  point() { return [(this.BREAK + 2.4) * this.STEP - .05, (this.BREAK + 1.9) * this.TREAD]; },
-  /** Space gives way round the next step: it ripples, winds itself up, and runs into one point. */
-  bend(k) {
-    const [cy, cv] = this.point(), wave = sm(cl(k / .45)), wind_ = cl((k - .25) / .75) ** 2, R = .55 + 1.1 * k;
-    return ([x, y, v]) => {
-      let dx = x, dy = y - cy, dv = v - cv; const r = hypot(dx, dy, dv), near = exp(-(r / R) * (r / R)); dy += near * wave * .10 * sin(x * 5.5 + k * 17) * (1 - wind_); dv += near * wave * .07 * sin(x * 4 - k * 13);
-      const a = near * wind_ * 5.2, c = cos(a), s = sin(a), g = 1 - .97 * wind_ * exp(-((r / (R * .8)) ** 2)); [dx, dy] = [dx * c - dy * s, dx * s + dy * c];
-      return [dx * g, cy + dy * g - near * wind_ * .10, cv + dv * g];
-    };
-  },
-
   // ---- What happens ----
   /** A line, and who says it. [s]: for how long. */
   say(t, s = 2.2, who = '') { this.line = [t, s]; Home.line(t); if (who) { const b = document.createElement('b'); b.textContent = who; Home.el('lines').prepend(b); } },
@@ -117,23 +105,25 @@ const Dream = {
       const g = this.talk, l = max(1, hypot(f, r)), pace = (stair ? 1.0 : o.fast ? 1.9 : 1.4) / l, s = sin(this.h), c = cos(this.h), to = [(s * f + c * r) * pace, (c * f - s * r) * pace]; for (const k of [0, 1]) this.vel[k] += (to[k] - this.vel[k]) * min(1, dt * 5);
       if (g) { const p = g.p, d = hypot(p.x - w.x, p.v - w.v); if (g.turn > 0) { g.turn -= dt; this.h = ang(this.h + ang(atan2(p.x - w.x, p.v - w.v) - this.h) * min(1, dt * 4.5)); this.tilt += (.06 - this.tilt) * min(1, dt * 3); } if (d > 4.4) this.bye(); }
       this.step(dt, w); this.people(dt, w); this.lost(w, stair); this.offer(w, stair);
-      if (i >= this.BREAK - 1 && b > (this.BREAK - .7) * this.TREAD) { this.bye(); this.stage = 'bend'; this.t = 0; }
+      if (i >= this.BREAK - 1 && b > (this.BREAK - .7) * this.TREAD) { this.bye(); this.stage = 'gone'; this.t = 0; this.gone = this.BREAK; this.lose(this.still); this.still = this.R.send(this.stairsMesh(q => q >= this.BREAK && q < this.BREAK + this.LOST).a); if (!calm) this.thud(0); } // no warning
       else if (this.life > 200 && !stair && !this.talk) { this.bye(); this.stage = 'gone'; this.t = 0; } // whoever only stands about: the ground goes instead
-    } else if (this.stage === 'bend') { // short: there's no time to understand it
-      this.k = cl(this.t / (calm ? .6 : .8)); this.vel = this.vel.map(q => q * (1 - min(1, dt * 3.5))); this.step(dt, w); this.tilt += (.62 - this.tilt) * min(1, dt * 5);
-      if (this.k >= 1) { this.stage = 'gone'; this.t = 0; this.gone = this.BREAK; this.k = 0; this.lose(this.torn); this.torn = null; this.lose(this.still); this.still = this.R.send(this.stairsMesh(0, this.N, null, q => q >= this.BREAK && q < this.BREAK + this.LOST).a); }
     } else if (this.stage === 'gone') this.falling(dt, w, calm);
     w.h = this.h; w.tilt = this.tilt;
   },
   lose(m) { if (m) this.R.drop(m); },
-  /** For a moment only the step is missing. Then there's no ground either, and it goes down and down, past everything. */
+  /** The step is gone from one picture to the next, and the ground with it: down head first, tumbling, against the rail and whatever else is in the way. */
   falling(dt, w, calm) {
-    this.offer(null); if (calm) { Den.dark(cl(this.t / 1.1)); if (this.t > 1.6) this.wake(); return; }
-    const s = sin(this.way[2]), c = cos(this.way[2]); if (this.gone !== undefined && this.t < .5) { w.x += s * .9 * dt; w.v += c * .9 * dt; } if (this.t < .16) return;
-    if (!this.up) { this.up = this.DEEP; w.y += this.up; this.fall = 1.5; Weather.v[0] = 1; Weather.turn++; for (const o of this.air) { o.hidden = false; this.R.pose.delete(o); } this.spots = [.70, .46, .22].map((k, i) => { const p = this.folk[(i + 2) % 5], a = i * 2.2 + .4, x = w.x + s * .5 + 2.1 * sin(a), v = w.v + c * .5 + 2.1 * cos(a); return {p, x, v, y: k * this.DEEP}; }); }
-    const k = this.t - .16; this.fall += 18.5 * dt; w.y -= this.fall * dt; this.wide = cl(k / 1.7); this.tilt += (1.16 - this.tilt) * min(1, dt * 5 * min(1, k * 1.3)); Den.dark(.42 * this.wide ** 2); this.h = ang(this.h + dt * (.25 + .55 * this.wide)); this.roll = 24 * sin(k * 2.1) * min(1, k * 1.6);
+    this.offer(null); if (calm) { Den.dark(cl(this.t / 1.1)); if (this.t > 1.6) this.wake(); return; } if (this.t < .07) return;
+    const s = sin(this.way[2]), c = cos(this.way[2]);
+    if (!this.up) { this.up = this.DEEP; w.y += this.up; this.fall = 5; this.spin = [1.3, 2.2, 150]; this.hits = [.34, .86, 1.36]; this.knock = .7; Weather.v[0] = 1; Weather.turn++; for (const o of this.air) { o.hidden = false; this.R.pose.delete(o); } this.spots = [.70, .46, .22].map((k, i) => { const p = this.folk[(i + 2) % 5], a = i * 2.2 + .4, x = w.x + s * .5 + 2.1 * sin(a), v = w.v + c * .5 + 2.1 * cos(a); return {p, x, v, y: k * this.DEEP}; }); }
+    const k = this.t - .07, S = this.spin; if (k < .45) { w.x += s * 1.5 * dt; w.v += c * 1.5 * dt; }
+    if (k > this.hits[0]) { const n = 4 - this.hits.length, z = n % 2 ? -1 : 1; this.hits.shift(); this.knock = 1; this.fall *= .5; S[0] = z * 3.6; S[1] = n % 2 ? -3.4 : 2.6; S[2] = z * 420; this.thud(n); }
+    if (k > 1.9) S[1] = 3.4; this.knock = max(0, this.knock - dt * 2.6); this.fall += 30 * dt; w.y -= this.fall * dt; this.wide = cl(k / .9); Den.dark(.34 * cl(k / 2) ** 2);
+    this.h = ang(this.h + S[0] * dt); this.tilt += ((S[1] > 0 ? 1.3 : -.35) - this.tilt) * min(1, dt * abs(S[1]) * 1.6); this.roll += S[2] * dt; S[0] *= 1 - dt * .7; S[2] -= (S[2] * .9 + this.roll * 9) * dt; // it swings back and over to the other side
     if (w.y < .9) this.wake();
   },
+  /** Something hard. */
+  thud(n) { try { navigator.vibrate?.(90); } catch {} this.use.rumble?.(); if (!this.heard || Voice.ctx?.state !== 'running') return; const {noise} = this.use; noise(.28, 95, .8, .8).s.start(); noise(.07, 700 + 500 * n, .30, .7).s.start(); },
   /** Whichever way they go in the mist: after a while the stairs are in front of them again. */
   lost(w, stair) { if (stair || this.talk || !(abs(w.x) > 14 || w.v < -16 || w.v > this.FOOT + this.N * this.TREAD + 6)) return; Object.assign(w, {x: 0, v: 14.5, y: 0}); this.vel = [0, hypot(...this.vel)]; this.h = 0; },
   /** One step of the way, with things and people where they stand. */
@@ -164,24 +154,20 @@ const Dream = {
 
   // ---- What one sees ----
   cam(aspect) {
-    const w = this.w, calm = Haunt.calm, bob = calm ? 0 : .02 * abs(cos(w.gait * PI / .72)) * w.go, k = this.stage === 'bend' ? this.k : 0, breath = calm ? 0 : sin(this.life * .7) * .006, q = calm ? 0 : .022 * this.wide ** 2, jolt = f => q * sin(this.life * f);
-    return this.seen = Renderer.camera(w.x + jolt(71), w.y + 1.6 + bob + jolt(83), w.v + jolt(64), this.h + breath, this.tilt + breath + jolt(57), (64 - 7 * k + 38 * this.wide) * RAD, aspect, 0, 0, .05, 130);
+    const w = this.w, calm = Haunt.calm, bob = calm ? 0 : .02 * abs(cos(w.gait * PI / .72)) * w.go, breath = calm ? 0 : sin(this.life * .7) * .006, q = calm ? 0 : .022 * this.wide ** 2 + .11 * this.knock ** 2, jolt = f => q * sin(this.life * f);
+    return this.seen = Renderer.camera(w.x + jolt(71), w.y + 1.6 + bob + jolt(83), w.v + jolt(64), this.h + breath, this.tilt + breath + jolt(57), (64 + 38 * this.wide) * RAD, aspect, 0, 0, .05, 130);
   },
   lean() { return Haunt.calm ? 0 : this.roll + (this.stage === 'walk' ? .7 * sin(this.life * .31) : 0); },
   draw(R, W, H, wind) {
-    if (this.stage === 'awake' || !this.on) return null; const cam = this.cam(W / H), k = this.stage === 'bend' ? this.k : 0; this.warp = null;
-    if (k > 0) { // the picture itself is drawn in round the step, like water before a drain
-      const c = this.world(0, ...this.point()), [x, y, z] = Renderer.project(cam, ...c); if (z > .1 && !Haunt.calm) this.warp = [(x * .5 + .5) * W, (y * .5 + .5) * H, H * (.16 + .34 * k), k * k];
-      this.lose(this.torn); this.torn = R.send(this.stairsMesh(this.BREAK - 3, min(this.N - 1, this.BREAK + 11), this.bend(k)).a);
-    }
+    if (this.stage === 'awake' || !this.on) return null; const cam = this.cam(W / H);
     R.L === this.L || R.load(this.L); Weather.out = 1;
-    R.draw(cam, W, H, {people: r => this.figures(r), wind, mist: this.MIST * (this.up ? .42 : 1), codes: false, lift: 0}); this.warp = null; return cam;
+    R.draw(cam, W, H, {people: r => this.figures(r), wind, mist: this.MIST * (this.up ? .42 : 1), codes: false, lift: 0}); return cam;
   },
   MIST: .24,
   figures(R) {
     const gl = R.gl, u = R.lit.u, [x, v, h] = this.way, M = matrixOf(x, this.up, v, h), show = (p, glow, at = M) => { gl.uniformMatrix4fv(u.model, false, at); gl.uniform3f(u.stretch, 1, 1, 1); gl.uniform4f(u.paint, 0, 0, 0, 0); if (glow) gl.uniform3f(u.glow, .50, .35, .16); gl.bindVertexArray(p.vao); gl.drawArrays(gl.TRIANGLES, 0, p.n); if (glow) gl.uniform3f(u.glow, 0, 0, 0); };
     gl.uniform1f(u.facet, 0); show(this.dome, false, matrixOf(this.w.x, this.w.y + 1.6, this.w.v, 0));
-    if (this.torn && this.stage === 'bend') { if (!this.rest) { this.rest = R.send(this.stairsMesh(0, this.N, null, i => i >= this.BREAK - 3 && i < this.BREAK + 11).a); } show(this.rest); show(this.torn); } else show(this.still);
+    show(this.still);
     if (!this.lit) { const m = new Mesh(), y = this.N * this.STEP, z = this.N * this.TREAD + .07; m.quad([-.5, y, z], [.5, y, z], [.5, y + 2.05, z], [-.5, y + 2.05, z], [1, .93, .76]); this.lit = R.send(m.a); } show(this.lit, true);
     gl.uniform1f(u.facet, LOOK ? 0 : 1); R.rise = 0; const t = this.life;
     for (const c of this.clocks) { const a = c.r * RAD, at = (x, y, f) => [c.x + x * cos(a) + f * sin(a), c.y + .272 + y, c.v - x * sin(a) + f * cos(a)]; R.bar(at(0, 0, .085), at(0, .16, .085), .008, [.06, .06, .07]); R.bar(at(0, 0, .085), at(-.11, 0, .085), .011, [.06, .06, .07]); } // three
@@ -193,16 +179,16 @@ const Dream = {
   // ---- What one hears: little, as if through a wall. Nothing at all in silence (Q) ----
   get heard() { return Voice.on && !App.quietly; },
   sounds(dt) {
-    const c = Voice.ctx, {noise} = this.use; if (!c || c.state !== 'running') return; const loud = this.heard ? 1 : 0, S = this.snd ||= (() => { const air = noise(4, 190, 0, .5), rush = noise(4.2, 600, 0, .4), low = noise(4.4, 90, 0, .6), g = c.createGain(), os = [55, 55.6, 82].map(f => { const o = c.createOscillator(); o.frequency.value = f; o.connect(g); o.start(); return [o, f]; }); for (const q of [air, rush, low]) { q.s.loop = true; q.s.start(); } g.gain.value = 0; g.connect(c.destination); return {air, rush, low, g, os, trod: 0}; })();
-    const st = this.stage, k = st === 'bend' ? this.k : 0, to = (p, q, r = 6) => { p.value += (q * loud - p.value) * min(1, dt * r); }, quiet = st === 'gone' && this.t < .16 || st === 'awake', down = st === 'gone' && !quiet;
-    to(S.air.g.gain, quiet ? 0 : .05, quiet ? 40 : 1.5); to(S.g.gain, k * k * .10, st === 'bend' ? 14 : 60); for (const [o, f] of S.os) o.frequency.value = f * (1 + .5 * k - .9 * k * k * k); // it swells, goes down, and is cut off
+    const c = Voice.ctx, {noise} = this.use; if (!c || c.state !== 'running') return; const loud = this.heard ? 1 : 0, S = this.snd ||= (() => { const air = noise(4, 190, 0, .5), rush = noise(4.2, 600, 0, .4), low = noise(4.4, 90, 0, .6); for (const q of [air, rush, low]) { q.s.loop = true; q.s.start(); } return {air, rush, low, trod: 0}; })();
+    const st = this.stage, to = (p, q, r = 6) => { p.value += (q * loud - p.value) * min(1, dt * r); }, quiet = st === 'gone' && this.t < .07 || st === 'awake', down = st === 'gone' && !quiet;
+    to(S.air.g.gain, quiet ? 0 : .05, quiet ? 40 : 1.5);
     to(S.rush.g.gain, down ? .06 + .50 * this.wide ** 2 : 0, down ? 9 : 60); to(S.low.g.gain, down ? .40 * this.wide : 0, down ? 6 : 60); S.rush.f.frequency.value = 380 + 2300 * this.wide ** 2;
     if (st === 'walk') { const n = floor(this.w.gait / .72); if (n !== S.trod) { S.trod = n; if (loud) noise(.11, 170, .10, .8).s.start(); } }
   },
 
   // ---- Awake: a dark room, a fan, and what they say there ----
   wake() {
-    this.stage = 'awake'; this.t = 0; this.line = null; Home.line(''); Den.dark(1); this.warp = null; const calm = Haunt.calm, c = Voice.ctx, {noise} = this.use;
+    this.stage = 'awake'; this.t = 0; this.line = null; Home.line(''); Den.dark(1); const calm = Haunt.calm, c = Voice.ctx, {noise} = this.use;
     if (!calm) { try { navigator.vibrate?.([120, 40, 260]); } catch {} this.use.rumble?.(); }
     if (c && this.heard) { const at = (n, s) => n.s.start(c.currentTime + s); at(noise(.55, 48, calm ? .2 : 1.3, .8), 0); if (!calm) { at(noise(.10, 900, .34, .7), 0); at(noise(.30, 150, .55, .8), .02); } for (const [s, g] of [[.75, .50], [.98, .34], [1.55, .42], [1.78, .28], [2.5, .30], [2.74, .20], [3.6, .18], [3.86, .12]]) at(noise(.16, 58, g, .9), s); } // their heart
     const el = this.el = document.createElement('div'); el.id = 'awake'; el.className = calm ? 'calm' : ''; el.innerHTML = '<div class="room"><i class="window"></i><svg class="fan" viewBox="-100 -100 200 200" aria-hidden="true"><g><path d="M8 -9C40 -17 78 -15 92 -8L92 7C70 11 36 11 8 8Z"/><path d="M8 -9C40 -17 78 -15 92 -8L92 7C70 11 36 11 8 8Z" transform="rotate(120)"/><path d="M8 -9C40 -17 78 -15 92 -8L92 7C70 11 36 11 8 8Z" transform="rotate(240)"/><circle r="17"/></g></svg></div><i class="lid"></i><i class="lid low"></i><div class="phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 14v-4"/><rect x="2" y="6" width="16" height="12" rx="2"/><path class="last" d="M6 14v-4"/></svg></div>'; document.body.append(el);

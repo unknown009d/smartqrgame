@@ -1754,9 +1754,11 @@ const Endings = {
           this.record('willing');
           this.stop();
           if (typeof Dawn !== 'undefined' && typeof Offering !== 'undefined' && Offering.place()) {
-            if (typeof Haunt !== 'undefined') Haunt.stir?.();
-            if (typeof Trap !== 'undefined') Trap.find?.();
-            if (Own.place) Own.place.empty = true;
+            // It is day for the game until now: the night has to be fully on first, or it is all put back in the next frame (as in Hostel.faint)
+            Haunt.stir(); Haunt.reset(); Haunt.k = 1; Haunt.on = true; Own.place.empty = true;
+            Trap.find(); Trap.begin(w);
+            Den.s = {t: 0, act: 'dawn', den: null, gift: true}; Haunt.w = w; Haunt.frozen = 1;
+            App.stop(); Voice.stop();
             Dawn.begin(w, 'willing');
           } else {
             this.toBlindMorning();

@@ -1,11 +1,14 @@
 'use strict';
-// The full XIELIT campus (`original`) is the default at `/`; pass `?campus=simulator` for the legacy demo,
+// At `/` it is the campus that was published in the editor, or the one that comes with it;
+// `?campus=original` is always the one that comes with it, `?campus=simulator` the legacy demo,
 // or `?campus=<id>` / `?campus=nielit` for an editor campus.
 const Own = {
-  id: (() => { const q = new URLSearchParams(location.search).get('campus'); return q === 'simulator' ? null : (q || 'original'); })(), get on() { return !!this.id; }, L: null, place: null, scene: null, seen: [],
+  id: (() => { const q = new URLSearchParams(location.search).get('campus'); return q === 'simulator' ? null : (q || 'nielit'); })(), get on() { return !!this.id; }, L: null, place: null, scene: null, seen: [],
+  /** The campus that was published in the editor. The folder, where there is one, knows whether it still is. */
+  async live() { const there = await Store.list(); if (there && !there.levels.some(z => z.id === 'live')) return null; const q = await Store.get('live'); if (!q) return null; sound(structuredClone(q)); return q; },
   /** Reads it, and puts its map in place of the usual one. False if it isn't kept in this browser. */
   async load(you, rest) { // [rest]: a moment for the browser, so that the page doesn't look dead
-    let raw = null; if (this.id === 'original') raw = nielitCampus(); else if (this.id === 'nielit') { const mine = (await Store.all().catch(() => [])).filter(q => q.base === 'nielit' && q.touched).sort((a, z) => (z.saved || 0) - (a.saved || 0))[0]; raw = mine || nielitCampus(); if (mine) this.id = mine.id; } else raw = await Store.get(this.id); if (!raw) return false; const L = sound(renewed(renamed(raw)) || raw); await rest?.(); this.L = L; const place = this.place = new Place(L); this.ys = place.ys;
+    let raw = null; if (this.id === 'original') raw = nielitCampus(); else if (this.id === 'nielit') { raw = await this.live().catch(() => null) || nielitCampus(); } else raw = await Store.get(this.id); if (!raw) return false; const L = sound(renewed(renamed(raw)) || raw); await rest?.(); this.L = L; const place = this.place = new Place(L); this.ys = place.ys;
     for (const k in NODES) delete NODES[k]; const num = {}; L.points.forEach((p, i) => { num[p.id] = i + 1; NODES[i + 1] = {id: i + 1, x: p.x, v: p.v, f: p.f, name: p.name, type: p.type}; });
     EDGES.splice(0, EDGES.length, ...L.paths.map(p => { const a = NODES[num[p.a]], b = NODES[num[p.b]], up = abs(this.ys[a.f] - this.ys[b.f]), kind = a.f === b.f ? {road: 0, path: 1}[p.kind] ?? 2 : p.kind === 'lift' || p.kind !== 'stairs' && [a.type, b.type].includes('LIFT') ? 3 : 4; return {a: a.id, b: b.id, kind, closed: !!p.closed, was: !!p.closed, m: kind === 3 ? 6 + up : kind === 4 ? up * 2.4 : max(.1, hypot(a.x - b.x, a.v - b.v))}; }));
     CODES.splice(0, CODES.length, ...L.points.filter(p => p.code).map(p => ({node: num[p.id], x: p.code[0], v: p.code[1], f: p.f}))); PLACES.splice(0, PLACES.length, ...L.points.filter(p => p.go).map(p => num[p.id]));

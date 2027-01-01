@@ -32,7 +32,7 @@ const Eyes = {
     this.woke = false; this.gone_ = 0;
     const q = Seat.on, first = !Med.gl, seat = {x: w.x, v: w.v, y: q.y + q.top + .75, eye: q.top + .75, h: w.h, sunk: .53 - (q.grass ? q.top : 0) - (q.grass ? 0 : .46), on: q.grass ? 'floor' : true};
     this.box.className = 'soon'; this.box.hidden = false; // it has a size now, but isn't seen before its first picture
-    if (first) { Med.Q = {Own, Photos, Xocial, Badminton, Folk, Desk, Reels, Renderer, Sky, Haunt, Ink, Offering}; Med.SEAT = () => this.seat; Med.crowd = r => Folk.draw(r); Med.live = dt => this.run(dt); Med.onend = q => this.open(q); Med.ondie = () => this.died(); this.seat = seat; Med.init(this.canvas); } else { this.seat = seat; Med.sit(seat); }
+    if (first) { Med.Q = {Own, Photos, Xocial, Badminton, Folk, Desk, Reels, Renderer, Sky, Haunt, Ink, Offering}; Med.SEAT = () => this.seat; Med.crowd = r => { Folk.draw(r); Omen.draw(r); }; Med.live = dt => this.run(dt); Med.onend = q => this.open(q); Med.ondie = () => this.died(); this.seat = seat; Med.init(this.canvas); } else { this.seat = seat; Med.sit(seat); }
     Object.assign(Med.S, {night: Folk.awake && !this.day ? .5 : 0, calm: !!Haunt.calm}); Med.keys.f = Med.keys.r = Med.keys.d = 0;
     sim.hold(true); this.stage = 'in'; this.due = 0; this.see(.001); Med.lid = 0; Med.start(); Med.sound.silent = () => this.quiet; this.sound(); this.box.append(Med.gauge.el, Med.gauge.dn); clearTimeout(this.gone); Med.tick(.001); this.box.className = ''; this.x.hidden = !Touch.on; this.last = performance.now(); requestAnimationFrame(this.frame);
   },

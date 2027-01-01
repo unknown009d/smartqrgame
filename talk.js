@@ -149,6 +149,11 @@ const Talk = {
     dark: [{l: [['', 'Hostel ID card, please. No?'], ['', 'Then see the hostel from here. Nice, right?']]}, {l: [['', 'They’re making so much noise upstairs. Every year before this day.'], .8, ['', 'I mean, before exams.']]}, {l: [['', 'I saw your photo somewhere.'], 1, ['', 'Leave it. Card?']]}],
     taunt: [[['', 'Say that again and I’ll call the police.']]], me: [[['', 'Please go away.'], 1, ['', 'I’m saying it for your good.']]],
   },
+  'Hostel warden': {
+    hi: [[['', 'Yes? Which room?']], [['', 'Walk slowly. The floor is wet.']]], ask: [[['', 'Sixty boys, one washing machine. You do the maths.']], [['', 'Somebody cooked noodles in the iron again.']], [['', 'I signed every ID card myself. Don’t ask me the names.']]],
+    dark: [{l: [['', 'We have six rooms on that side. I counted them myself.'], .8, ['', 'Every year I count them again.']]}, {l: [['', 'On that night I go home early. Everybody here tells me to.']]}],
+    taunt: [[['', 'I’ve heard worse from first-years.']]], me: [[['', 'Your face I know. Your name I don’t. Same as with everybody.']]],
+  },
   Warden: {
     hi: [[['', 'Yes. Stand there only and say.']], [['', 'Good. You’re standing outside. Stay like that.']]], ask: [[['', 'Forty-two girls, one iron, no peace.']], [['', 'Gate closes at eight. At eight five I become deaf.']], [['', 'Boys come and say, “My sister is here.” Everybody’s sister is here.']]],
     dark: [{l: [['', 'At night they hear somebody on the stairs. I tell them it’s me.'], .8, ['', 'It’s not me.']]}, {l: [['', 'On that night I lock from inside. Whoever knocks, I don’t open.']]}],

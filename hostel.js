@@ -17,6 +17,7 @@ const Hostel = {
     if (!this.plan.angled) return; const F = Folk, [x, v] = this.P(99.1, 75.2), h = this.T / RAD, girls = Own.L.objects.find(q => q.m === 'hostelfront' && (q.o?.solid || q.o?.girls)); F.AT.hostel = [x, v, h + 180]; F.AT.porter = [...this.P(107.1, 60.95), h + 235]; F.AT.vdoor = [...this.P(106.9, 59.5), h + 90, 0];
     const road = [[84, -28.5], [100, -29], [113, -29.4], [127, -27.9], [139, -24.2], [147.4, -17.4], [151.8, -8.5], [152.7, .5]], up = [...road, [150.4, 9.6], [145.6, 16.6], [139.4, 25], [136.4, 30], [140, 33.8], [146.4, 38.6], [153, 43.5], [158.4, 47.7], [163.6, 51.6], [161.4, 58.6], [150.7, 78.5], [142.4, 92.4], this.P(99.1, 79)], down = [...road, [151, 11.2], [163.6, 23.8], [176.2, 36.4], [184, 27.6], [191.5, 17.6], [198.6, 6.8]], to = q => q.slice(0, q.findIndex(z => z[0] === 104)), go = (w, e, end) => [...to(w).filter(z => z[0] !== 84), ...e, end];
     if (!F.WAYS_0) F.WAYS_0 = [F.HOSTEL_WAYS, F.FIRE_HOSTEL_WAY]; const [W, E] = F.WAYS_0; F.HOSTEL_WAYS = W.map(w => go(w, up, [x, v])); F.FIRE_HOSTEL_WAY = go(E, up, [x, v]);
+    F.AT.bwarden = [...this.houses[0].at(-10.2, 1.35), h + 125]; if (!F.CAST.some(p => p.id === 'Hostel warden')) F.CAST.push({id: 'Hostel warden', look: {hair: 'short', grey: true, skin: '#a8693e', c: '#b9c4b4', wear: 'shirt', legs: '#4a3f36', glasses: true, belly: true, wide: 1.14, tall: .35}, day: [[0, 'bwarden']]});
     if (girls) { const g = girls.r * RAD, q = d => [girls.x + sin(g) * d, girls.v + cos(g) * d]; F.AT.hostelG = [...q(7.4), girls.r + 180]; F.GIRLS_WAYS = W.map(w => go(w, [...down, q(12)], q(7.4))); F.FIRE_GIRLS_WAY = go(E, [...down, q(12)], q(7.4)); if (girls.o?.girls) { const W_ = this.houses[1]; F.AT.warden = [...W_.at(8, 1.05), girls.r + 235]; if (!F.CAST.some(p => p.id === 'Warden')) F.CAST.push({id: 'Warden', look: {she: true, hair: 'bun', grey: true, skin: '#a8693e', c: '#5b3f6e', c2: '#d9b25a', wear: 'saree', glasses: true, wide: 1.1, tall: .25}, day: [[0, 'warden']]}); } }
   },
   ASLEEP: 1365, card: '', spot: null, found: 0, caught: 0, fade: null, room: 0, seen: false, scene: null, up: 0, peeps: null, told: 0, shutAt: 0,
@@ -42,7 +43,7 @@ const Hostel = {
   lines(w) {
     if (this.asleep) { this.enter(w); return; }
     if (this.card !== 'have') { const g = this.guard, q = 'Hostel ID card?'; if (g && !g.off && Folk.answers(q).length) Folk.faces(g, w, 6, [g.name, q]); else Folk.say(...Folk.one('gate', Talk.hostel.no)); return; }
-    this.card = 'taken'; Bag.drop('card'); this.found++; if (this.plan.angled) { this.enter(w); Folk.say(...Folk.one('card', Talk.hostel.card)); } else Folk.say(...Folk.one('card', Talk.hostel.card), () => this.enter(w));
+    this.card = 'taken'; Bag.drop('card'); this.found++; this.pass = !this.late; // for today he is Dipu if (this.plan.angled) { this.enter(w); Folk.say(...Folk.one('card', Talk.hostel.card)); } else Folk.say(...Folk.one('card', Talk.hostel.card), () => this.enter(w));
   },
   // ---- Whoever goes on into the corridors ----
   /** The two houses: a place in them from their middle (along the corridor, towards the front), and who keeps each. */
@@ -54,9 +55,9 @@ const Hostel = {
   AFTER: {'Hostel guard': ['Bring hostel ID card, then we’ll talk.', 'Play carrom, sit, eat. But not inside.', 'Go home. Your mother is waiting.'], Warden: ['Next time I’ll call your father.', 'You can sit in front. Inside, no.', 'I’m writing your name in the register.']},
   /** They stand in the corridor; whoever goes past them without being let in is called, followed, and taken out by the arm. */
   watch(dt, w) {
-    if (!this.plan.angled || !w) return; const F = Folk; if (Haunt.on || F.drag || this.fade || this.scene || !F.ready) { this.after = null; return; }
-    for (const h of this.houses) {
-      const g = F.by[h.id]; if (!g) continue; const [a, b] = h.back(w.x, w.v), far = abs(a) > 14 ? abs(a) > 60 || abs(b) > 60 : abs(b) > 60; if (far) { if (h.home) { h.home = false; F.set(g, h.post); } h.let = h.went = false; if (this.after?.h === h) this.after = null; continue; }
+    if (!this.plan.angled || !w) return; const F = Folk; { const W = F.by['Hostel warden']; if (W && !F.drag) W.off = this.late || Haunt.on || Visit.on; } /* he doesn't sleep here */ if (Haunt.on || F.drag || this.fade || this.scene || !F.ready) { this.after = null; return; }
+    if (this.late) this.pass = false; for (const h of this.houses) {
+      const g = F.by[h.id]; if (!g) continue; const [a, b] = h.back(w.x, w.v); if (h.boys) { if (this.hunt) { this.hunted(dt, w, h, g, a, b); continue; } if (this.pass) h.let = true; this.wrong(dt, w, h, a, b); } const far = abs(a) > 14 ? abs(a) > 60 || abs(b) > 60 : abs(b) > 60; if (far) { if (h.home) { h.home = false; F.set(g, h.post); } h.let = h.went = false; if (this.after?.h === h) this.after = null; continue; }
       const deep = abs(a) > 9.7 && abs(a) < 28.6 && abs(b) < 8.5 && w.y < 7, back = !deep && (abs(a) < 7.4 || abs(b) > 4.2 || abs(a) > 29), C = this.after?.h === h ? this.after : null;
       if (h.boys && this.asleep) { if (deep && !h.went) { h.went = true; this.enter(w); } if (back && h.went) this.left(h); this.after = C ? null : this.after; continue; }
       if (h.went && back) this.left(h); if (h.let) { if (deep) h.went = true; if (!C) continue; }
@@ -91,11 +92,34 @@ const Hostel = {
   },
   step(g, [x, v], fast, dt) { const d = hypot(x - g.x, v - g.v), to = atan2(x - g.x, v - g.v), go = min(d, fast * dt); g.h = ang(g.h + cl(ang(to - g.h), -9 * dt, 9 * dt)); g.x += sin(to) * go; g.v += cos(to) * go; g.y = Own.place.ground(g.x, g.v, g.y + .12); g.go = min(1, fast / 1.6) * (go > 1e-4 ? 1 : 0); g.gait = (g.gait || 0) + go; },
   /** Out of the corridor again on their own feet. */
-  left(h) { h.let = h.went = false; this.room = 0; this.peeps = null; this.gone?.(); if (h.boys) for (const d of this.doors()) d.push = undefined; },
+  left(h) { h.went = false; if (h.boys && this.pass) return; h.let = false; this.room = 0; this.peeps = null; this.gone?.(); if (h.boys) for (const d of this.doors()) d.push = undefined; },
+  // ---- Whoever goes in as Dipu ----
+  /** In the wrong wing the warden calls them, comes, and takes them over to Dipu's side. */
+  wrong(dt, w, h, a, b) {
+    const F = Folk, W = F.by['Hostel warden'], L = this.lead; if (!W || W.off) { this.lead = null; return; } const astray = this.pass && a < -9.7 && a > -28.6 && abs(b) < 8.5 && w.y < 7;
+    if (!L) { if (astray && !F.now && !F.lines.length && !F.with) { this.strays = (this.strays ?? -1) + 1; this.lead = {t: 0}; W.way = null; W.legs = []; F.say(...[[['Hostel warden', 'Dipu! Where are you going?'], .3, ['Hostel warden', 'I think your room is written on the other side.']], [['Hostel warden', 'Dipu, again?'], .3, ['Hostel warden', 'The other side. Come, I’ll take you.']]][this.strays % 2]); }
+      else if (W.home) { const [x, v] = F.AT.bwarden; if (hypot(x - W.x, v - W.v) < .2) { W.home = false; W.way = null; F.set(W, 'bwarden'); } else this.come(W, h, {x, v, y: .5}, -10.2, 1.35, 1.6, dt); } return; }
+    L.t += dt; if (!astray && a > -7) { this.lead = null; W.home = true; return; } const near = hypot(w.x - W.x, w.v - W.v) < 1.15 && abs(w.y - W.y) < .8;
+    if (!near) { if (L.t > .7) this.come(W, h, w, a, b, L.t > 9 ? 5 : 3, dt); return; } W.go = 0; W.h = ang(W.h + ang(atan2(w.x - W.x, w.v - W.v) - W.h) * min(1, dt * 6)); if (L.t < 3.4) return;
+    F.startDrag({actor: W, w, f: 0, free: true, soft: true, pace: 1.3, path: this.wayTo(w, h, a, b, h.at(11.6, 0)), onDoorOpen: (...q) => this.doorsBy(...q), onDone: () => { this.letGo(); this.lead = null; W.way = null; W.home = true; F.say(['Hostel warden', 'There. Go till the end.']); }});
+  },
+  /** The guard has looked it up in the register. He comes running, and this time it's out. */
+  hunted(dt, w, h, g, a, b) {
+    const F = Folk, q = this.hunt; q.t += dt; if (abs(b) > 13 || abs(a) > 31) { this.found_out(h); h.home = true; return; }
+    const d = hypot(w.x - g.x, w.v - g.v), level = abs(w.y - g.y) < .8; if (!q.said && d < 4.5 && level) { q.said = true; F.hush(); F.say(['Hostel guard', 'I just checked the records. You aren’t Dipu.'], .15, ['Hostel guard', 'Get the hell out!']); }
+    if (d < 1.1 && level && q.said) { this.hunt = null; this.scene = {at: [g.x, g.v]}; this.dragOut(w, 'day'); return; } this.doorsBy(g.x, g.v, g.x, g.v); this.come(g, h, w, a, b, q.t > 12 ? 6.4 : 4.4, dt);
+  },
+  found_out(h) { this.hunt = null; this.pass = false; this.letGo(); h.let = h.went = false; this.room = 0; this.peeps = null; },
+  /** What he says while he pulls; on a slow computer everybody does look the same, and the player knows whose fault that is. */
+  same() { return Gfx.bootQuality === 'low' ? [['Hostel guard', 'Everyone looks the same!!'], .5, ['Me', 'Hey, he scolded you, not me.'], .2, ['Me', `You’re the one with the potato ${Touch.on ? 'phone' : 'PC'}.`]] : [['Hostel guard', 'Don’t know why everyone looks the same in here.']]; },
+  /** On foot from where they are, down the stairs first if they are up there. */
+  wayTo(w, h, a, b, end) {
+    const s = sign(a) || 1, up = this.climbed(a, b, w.y), path = [[w.x, w.v]]; let from = [w.x, w.v]; if (up) { for (let m = up - .5; m > 0; m -= .5) path.push(h.at(...this.onFlight(s, m))); from = h.at(s * 27 - .65, -.2); path.push(from); }
+    const l = this.within_(h, from, end); if (l) path.push(...l); else path.push(h.at(a, 0)); path.push(end); return path;
+  },
   /** The way out by the door beside the wing, on foot and never dark: down the stairs if they are up there, along the corridor, over the steps. */
   wayOut(w, h, a, b) {
-    const s = sign(a) || 1, up = this.climbed(a, b, w.y), path = [[w.x, w.v]]; let from = [w.x, w.v]; if (up) { for (let m = up - .5; m > 0; m -= .5) path.push(h.at(...this.onFlight(s, m))); from = h.at(s * 27 - .65, -.2); path.push(from); }
-    const end = h.at(s * 7.85, 3), l = this.within_(h, from, end); if (l) path.push(...l); else path.push(h.at(s * 24, 0), h.at(s * 7.85, 0)); path.push(end, h.at(s * 7.85, 4.4), h.at(s * 7.85, 6.9)); return {path, to: h.at(s * 7.85, 8.5)};
+    const s = sign(a) || 1, path = this.wayTo(w, h, a, b, h.at(s * 7.85, 3)); path.push(h.at(s * 7.85, 4.4), h.at(s * 7.85, 6.9)); return {path, to: h.at(s * 7.85, 8.5)};
   },
   /** The doors open before them and fall shut again. */
   doorsBy(x, v, ax, av) { for (const d of Own.place.doors) if (!d.f && !d.shut && (hypot(d.o.x - x, d.o.v - v) < 2.2 || hypot(d.o.x - ax, d.o.v - av) < 2.2)) { d.push = 1; (this.pushed ||= new Set()).add(d); } },
@@ -136,9 +160,9 @@ const Hostel = {
     if (this.scene) { this.scene.t += dt; while (this.scene?.cues[0]?.[0] <= this.scene?.t) this.scene.cues.shift()[1](); return; }
     // By day somebody looks out of a door, and all of them shut as soon as one comes near
     if (this.peeps) for (const p of this.peeps) { const d = hypot(p.d.o.x - w.x, p.d.o.v - w.v); if (p.k && !p.gone) { p.d.push = p.k; if (d < 4.6 && !this.told) { this.told = 1; T.say(['', 'He is looking at me like he knows me.'], .5, ['Somebody', 'He came.'], .6, ['Somebody else', 'Shut the door.']); } if (d < (this.told ? 2.5 : 1.7)) { p.gone = true; p.d.push = 0; p.d.slow = 0; setTimeout(() => Night.shut(p.d.o.x, p.d.o.v), 330); } } }
-    if (!this.within(w)) return; const n = this.room += dt, [bx, , bv] = this.BOARD, sees = !this.seen && hypot(bx - w.x, bv - w.v) < 7.4 && abs(ang(atan2(bx - w.x, bv - w.v) - w.h)) < .5;
+    if (!this.within(w) || this.hunt) return; const n = this.room += dt, [bx, , bv] = this.BOARD, sees = !this.seen && hypot(bx - w.x, bv - w.v) < 7.4 && abs(ang(atan2(bx - w.x, bv - w.v) - w.h)) < .5;
     if (sees && n > .8) { this.seen = true; this.room = 1; T.lines = []; T.line = 0; T.know.add('glasses').add('ritual'); if (this.late) T.say(['', 'That’s the platform near the Library.'], .5, ['', 'That’s…']); else T.say(['', 'That’s me.']); Night.heart(.8); }
-    if (!this.late && this.seen && n > 6 || !this.late && n > 13) this.thrown(w); else if (this.late && (this.seen && n > 7.5 || n > 20)) this.torch(w);
+    if (!this.late && (this.seen && n > 3.2 || n > 25)) this.thrown(w); else if (this.late && (this.seen && n > 7.5 || n > 20)) this.torch(w);
   },
   NIGHT_THROW_LINES: [
     'Go home. And stay at home.',
@@ -156,13 +180,14 @@ const Hostel = {
     const H0 = this.plan.angled ? this.houses[0] : null, out = H0 && this.wayOut(w, H0, ...H0.back(w.x, w.v)), path = out ? out.path : [[w.x, w.v]];
     if (H0) ; else if (this.plan.angled && wx < 117) path.push(Q(max(wx, 112), 56.2), Q(117.2, 56.2)); else if (wv < 54.8) path.push(Q(117.5, 55.3));
     if (!H0) path.push(this.LAST, ...this.plan.drag.map(q => Q(...q)));
-    const lines = kind === 'day'
-      ? [['Hostel guard', 'He got his card back. You will not get anything back.'], .8, ['', 'He was not looking at the card.']]
+    let same = kind === 'day'; const lines = same
+      ? []
       : [['Hostel guard', this.NIGHT_THROW_LINES[this.nightThrowIdx++ % this.NIGHT_THROW_LINES.length]], .7, ['', 'He didn’t call the police. The phone was on the table.']];
     Folk.startDrag({
       actor: g, w, f: 0, path,
       shoveDir: O,
       shoveTo: out ? out.to : from(1.65), ...(out ? {free: true, pace: 1.5} : {}),
+      onWay: k => { if (same && k > .12 && !Folk.now && !Folk.lines.length) { same = false; Folk.say(...this.same()); } },
       onDoorOpen: (x, v, ax, av) => { if (out) this.doorsBy(x, v, ax, av);
         for (const d of this.doors()) if (d.last && (hypot(d.o.x - x, d.o.v - v) < 2.2 || hypot(d.o.x - ax, d.o.v - av) < 2.2)) d.push = 1;
       },
@@ -174,19 +199,20 @@ const Hostel = {
         return {f: 0, shoveDir: O, shoveTo: from(1.65)};
       },
       onShove: () => {
+        Folk.bossThrowRecent = 6.5; if (kind === 'day') { if (same) Folk.say(...this.same()); return; } // what he says on the way may go on
         Folk.lines = []; Folk.line = 0; Folk.now = null;
-        Folk.bossThrowRecent = 6.5;
         Folk.say(...lines);
       },
       onDone: () => {
-        if (out) { this.room = 0; this.peeps = null; this.letGo(); for (const d of this.doors()) d.push = undefined; for (const h of this.houses) h.let = h.went = false; g.way = null; H0.home = true; return; }
+        if (kind === 'day') this.pass = false; if (out) { this.room = 0; this.peeps = null; this.letGo(); for (const d of this.doors()) d.push = undefined; for (const h of this.houses) h.let = h.went = false; g.way = null; H0.home = true; return; }
         Folk.set(g, 'porter');
       },
     });
   },
-  /** By day: a hand on the shoulder. */
+  /** By day: once they have seen the board, the guard is on his way; in the old, straight house he stands there at once. */
   thrown(w) {
-    const h = ang(w.h + PI); this.scene = {t: 0, kind: 'day', at: [w.x + sin(h) * .95, w.v + cos(h) * .95, ang(h + PI)], cues: [[.15, () => { Night.patter(w.x, w.v, 0, 1.2); w.turnTo = h; }], [.7, () => { Folk.lines = []; Folk.line = 0; Folk.say(['Hostel guard', 'Wait.'], .5, ['Hostel guard', 'This is not your face.'], ['Hostel guard', 'Out.']); }], [4.6, () => { this.card = 'taken'; this.dragOut(w, 'day'); }]]}; w.path = null;
+    if (!this.plan.angled) { this.scene = {at: [...this.P(118.8, 55.3)]}; Folk.hush(); Folk.say(['Hostel guard', 'I just checked the records. You aren’t Dipu.'], .15, ['Hostel guard', 'Get the hell out!']); this.dragOut(w, 'day'); return; }
+    const h = this.houses[0], g = this.guard, [a, b] = h.back(g.x, g.v); this.hunt = {t: 0}; g.path = null; g.legs = []; g.sit = false; g.way = null; if (a < 15 || abs(b) > 4) { [g.x, g.v] = h.at(14.5, .4); g.y = Own.place.ground(g.x, g.v, .6); g.f = 0; } Night.patter?.(g.x, g.v, 0, 1.4);
   },
   /** By night: a light in the door. The first time they are only sent away. */
   torch(w) {

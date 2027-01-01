@@ -6,6 +6,7 @@ const Seat = {
   /** Where one sits on each of them: [to the right, ahead] of its middle, and how high. */
   ON: {
     chair: [[[0, .02]], .45], plasticchair: [[[0, .02]], .45], officechair: [[[0, .02]], .47], redchair: [[[0, .02]], .49], visitorchair: [[[0, .04]], .49], mouldchair: [[[0, .03]], .44], tabletchair: [[[0, .04]], .49], confchair: [[[0, .03]], .49], stool: [[[0, 0]], .47],
+    stoneseat: [[[0, 5.35]], .04],
     bench: [[[-.42, .02], [.42, .02]], .46], waiting: [[[-.53, .03], [0, .03], [.53, .03]], .42], sofa: [[[-.41, .08], [.41, .08]], .48], sofa3: [[[-.63, .08], [0, .08], [.63, .08]], .48], armchair: [[[0, .08]], .48], parkbench: [[[-.4, 0], [.4, 0]], .46], lawnbench: [[[-.4, .03], [.4, .03]], .46], schooldesk: [[[-.3, -.28], [.3, -.28]], .45],
   },
   init(use) { this.use = use; },
@@ -20,7 +21,7 @@ const Seat = {
     const y = Own.ys[o.f] + upAt(Own.L, o.f, o.x, o.v), s = scaleOf(o), h = o.r * RAD;
     if (o.m === 'planter') { const a = atan2(w.x - o.x, w.v - o.v), R = 1.78 * s[0]; return [{o, x: o.x + sin(a) * R, v: o.v + cos(a) * R, y, h: a, top: .68 * s[1]}]; } // on its rim, wherever they come to it
     const n = o.m === 'metalbench' ? (o.o?.four ? 4 : 3) : 0, [at, top] = n ? [Array.from({length: n}, (_, i) => [(i - (n - 1) / 2) * .52, .04]), .44] : this.ON[o.m];
-    const away = /parkbench|stool/.test(o.m) && (w.x - o.x) * sin(h) + (w.v - o.v) * cos(h) < 0 ? PI : 0; // nothing to lean on: they face the side they came from
+    const away = o.m === 'stoneseat' ? PI /* on the ground before the old tree, looking at it */ : /parkbench|stool/.test(o.m) && (w.x - o.x) * sin(h) + (w.v - o.v) * cos(h) < 0 ? PI : 0; // nothing to lean on: they face the side they came from
     return at.map(([a, b]) => { const [x, v] = local(o, a * s[0], b * s[2]); return {o, x, v, y, h: ang(h + away), top: top * s[1] + (o.y || 0)}; });
   },
   /** Somebody sits there, or it's the chair of someone who does so now. */
@@ -45,7 +46,7 @@ const Seat = {
   offers(w, try_) {
     if (this.on || this.going || this.busy || Folk.with || this.use.sport()) return; let best = null, least = 2.0;
     for (const o of this.seats()) {
-      if ((o.f || 0) !== w.f || o.hidden || hypot(o.x - w.x, o.v - w.v) > 3.4) continue; if (!o.f && Lore.mine && Desk.runs?.(false) && hypot(o.x - Lore.mine[0], o.v - Lore.mine[1]) < .7) continue;
+      if ((o.f || 0) !== w.f || o.hidden || hypot(o.x - w.x, o.v - w.v) > (o.m === 'stoneseat' ? 9 : 3.4)) continue; if (!o.f && Lore.mine && Desk.runs?.(false) && hypot(o.x - Lore.mine[0], o.v - Lore.mine[1]) < .7) continue;
       for (const q of this.spots(o, w)) { const d = hypot(q.x - w.x, q.v - w.v), a = d < .5 ? 0 : abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)); if (d + a * .5 > least || a > .75 || abs(q.y - w.y) > .9 || this.taken(q)) continue; least = d + a * .5; best = q; }
     }
     if (!best) { const g = this.grass(w); if (g && !this.taken(g)) try_(g.x + sin(w.h) * (g.block ? .2 : .9), g.v + cos(w.h) * (g.block ? .2 : .9), w.y, 2.0, {p: g.block ? [g.x, g.y + .3, g.v] : [g.x + sin(w.h) * 1.5, g.y + .5, g.v + cos(w.h) * 1.5], text: 'Sit down', do: () => this.sit(g, w)}); return; }

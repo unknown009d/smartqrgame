@@ -115,6 +115,14 @@ The owner is planning a new pitch and more mini games (31 Dec). The meditation s
 - Birds stop while something of the night is near. That is the whole effect.
 - In the game: `Q` means no sound at all.
 
+### The last room of the boys' hostel (`Omen` in `nowhere.js`, 2027-01-01)
+
+- The room at the end of the boys' hostel isn't empty in the flight: a board fills its wall. No faces, only seven dots, each joined by a thread to one in the middle, then "LATE NIGHT RITUAL" and "SHE IS STILL UNDER OUR CONTROL". It builds up while they're in the room and goes when they leave.
+- It hangs where the real board hangs (`Hostel.BOARD`), but larger, so that it can be read from the door. On foot the real one has the faces.
+- The subtitles there are the player's own ("Me"): `SAYS`, or `KNOWN` once they have seen the real board. Each once; they come again after 40 seconds away. No jokes in this room, and none of the vision's people stand in it.
+- Writing is made of thin rods (`ABC`), because the lines are drawn from shapes. A new word needs its letters there.
+- Not in a tour and not after the last day.
+
 ## What it gives in the game (`calm.js`)
 
 `Calm.got({deep, gain})` when they get up: `gain` .20 after the flight, .05 for breathing alone.

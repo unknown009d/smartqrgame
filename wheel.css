@@ -9,7 +9,7 @@
 #wheel button.left{left:auto;right:var(--x);flex-direction:row-reverse;text-align:right}
 #wheel button.sel{color:#ffc877}
 #wheel button:focus-visible{outline:3px solid #ffc877;outline-offset:2px;border-radius:8px}
-#wheel kbd{flex:none;min-width:24px;height:24px;box-sizing:border-box;display:grid;place-items:center;border:2px solid #f4efe6;border-radius:6px;background:#11181b;font:700 13px/1 inherit;font-family:inherit;color:#f4efe6;-webkit-text-stroke:0}
+#wheel kbd{flex:none;min-width:24px;height:24px;box-sizing:border-box;display:grid;place-items:center;border:2px solid #f4efe6;border-radius:6px;background:#11181b;font-size:16px;font-weight:800;line-height:1;color:#f4efe6;-webkit-text-stroke:0}
 #wheel button.sel kbd{background:#f0a044;border-color:#11181b;color:#11181b}
 body.choosing #lines{bottom:calc(3.5vh + 192px)}
 /* While they talk the hand with the phone is down, and the small map is out of the way of the words */

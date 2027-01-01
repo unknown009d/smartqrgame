@@ -94,6 +94,12 @@ The story scenes in `hostel.js` use an older plan. The wings are now 6 m longer;
 - [x] Doors with `o: {way: -1}` open only to that side, here into the rooms. Only boys look out of the doors (`Hostel.boy`); the door is pulled to with `Night.shut`.
 - [x] The warden stayed outside because `Folk.hush()` in `onShove` ends the drag before `onDone`: never call it there.
 
+## Fourth round (2027-01-01): going in as Dipu
+
+- [x] Showing the card counts for the whole day (`Hostel.pass`), until the guard finds out; before, it ended as soon as one crossed the middle, and the other wing threw the player out.
+- [x] In the left wing the `Hostel warden` (his post `bwarden`) calls “Dipu!” and walks the player over to the right wing (`wrong`, `startDrag` with `soft`). By night he isn't there.
+- [x] After the board the guard comes in (`hunt`, `hunted`): “I just checked the records. You aren’t Dipu.” On the way out: everyone looks the same in here; on low graphics the player answers that it's the potato PC (`same`).
+
 ## Left to do
 
 1. [ ] The owner looks at everything and says what is still different.
