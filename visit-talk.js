@@ -17,14 +17,14 @@ const Reunion = {
       bye: 'Message me when you reach home.',
     },
     Joy: {
-      hi: [['Hi, Joy.', ['', 'Hey, you survived!'], ['', 'We did your farewell also. You didn’t come. Cake was very good.'], {r: [['What did it say on the cake?', ['', 'Your name. One letter was wrong.']], ['You had it without me?', ['', 'Then what, we should waste the cake?']]]}]],
+      hi: [['Hi, Joy.', ['', 'Hey, you survived!'], ['', 'We even had your farewell. You didn’t come. The cake was very good.'], {r: [['What did it say on the cake?', ['', 'Your name. One letter was wrong.']], ['You had it without me?', ['', 'Then what, we should waste the cake?']]]}]],
       again: [['Hi again.', ['', 'You are roaming more than the Guard.']], ['Hi, Joy.', ['', 'Cake is finished, I told you.']]],
       ask: [
         ['Who has my drawer now?', ['', 'Me. They told me to clean it.'], ['', 'I found my own stapler.'], {r: [['I was going to give it back.', ['', 'After two years?']], ['That was my stapler.', ['', 'My name is written on it. I wrote it only because of you.']]]}],
         ['How’s Nayan?', ['', 'He brings tiffin from home.'], .3, ['', 'And he locks it. What did you tell him about me?']],
         ['How are you?', ['', 'Same. How is it there? Free lunch and all?'], {r: [['It’s okay.', ['', 'Okay is good. Okay is very good.']], ['I miss the tea here.', ['', 'I also miss it. You used to pay.']]]}],
       ],
-      so: [['So…', ['', 'So what? You came to stand only?']], ['Well…', ['', 'Sit na. Not that chair, that one is broken.']]],
+      so: [['So…', ['', 'So what? You came just to stand there?']], ['Well…', ['', 'Sit. Not that chair, that one is broken.']]],
       bye: 'Go, before I get you some work.',
     },
     Mampi: {
@@ -33,9 +33,9 @@ const Reunion = {
       ask: [
         ['What are you drawing?', ['', 'I made the button round. You would have fought with me.'], {r: [['How round?', ['', 'Full round.']], ['I would have lost.', ['', 'Yes. After two days.']]]}],
         ['How’s the new one?', ['', 'Nayan says yes to everything.'], .4, ['', 'Nobody fights with me now. It’s boring.']],
-        ['Did they take the violet?', ['', 'They made it blue. Sir likes blue.'], .3, ['', 'The violet I kept for my own work.']],
+        ['Did they take your last button?', ['', 'They made it blue. Sir likes blue.'], .3, ['', 'The one before that I kept for myself.']],
       ],
-      so: [['So…', ['', 'Say na. Or let me work.']], ['Well…', ['', 'You always do this. “Well”, and then nothing.']]],
+      so: [['So…', ['', 'Tell me. Or let me work.']], ['Well…', ['', 'You always do this. “Well”, and then nothing.']]],
       bye: 'Bye. Send me what you are making there. I’ll tell you honestly.',
     },
     Bikram: {
@@ -44,16 +44,16 @@ const Reunion = {
       ask: [
         ['Anything new?', ['', 'Same desk, same chair. Next month five years.'], {r: [['Will there be cake?', ['', 'Don’t tell Joy.']], ['That’s long.', ['', 'Now the chair is good.']]]}],
         ['How’s the new one?', ['', 'He’s okay. He asks before using the printer.']],
-        ['Did you miss me?', ['', 'After you left, the printer started working.'], .8, ['', 'Yes. Little bit.']],
+        ['Did you miss me?', ['', 'After you left, the printer started working.'], .8, ['', 'Yes. A little.']],
       ],
       so: [['So…', ['', 'Hm.']]],
       bye: 'Hm. Go safely.',
     },
     Rupa: {
-      hi: [['Hello, Rupa.', ['', 'Hello. Visitor or st…'], .5, ['', 'Ah. Visitor.'], {r: [['For me also it’s strange.', ['', 'I was going to scold you for being late.']], ['I have a pass.', ['', 'Number seven. That one has a good clip.']]]}]],
+      hi: [['Hello, Rupa.', ['', 'Hello. Visitor or st…'], .5, ['', 'Ah. Visitor.'], {r: [['It’s strange for me too.', ['', 'I was going to scold you for being late.']], ['I have a pass.', ['', 'Number seven. That one has a good clip.']]]}]],
       again: [['Hello again.', ['', 'Yes, visitor. Now I’ll remember.']]],
       ask: [
-        ['Is anything different?', ['', 'Now people come with your app. Nobody asks me the way.'], .4, ['', 'It’s okay. Less talking.'], {r: [['You liked it, no?', ['', 'Yes. I knew every door here.']], ['I’ll ask you something.', ['', 'You will ask ME the way? You worked here!']]]}],
+        ['Is anything different?', ['', 'Now people come with your app. Nobody asks me the way.'], .4, ['', 'It’s okay. Less talking.'], {r: [['You liked it, right?', ['', 'Yes. I knew every door here.']], ['I’ll ask you something.', ['', 'You will ask ME the way? You worked here!']]]}],
         ['Did anything come for me?', ['', 'One parcel came. I sent it back.'], {r: [['Why?', ['', 'You left. That is the rule.']], ['What was in it?', ['', 'Small box. I shook it once. I think it’s a charger.']]]}],
         ['My old extension?', ['', 'First week four people called for you. After that, one.'], .4, ['', 'The bank. For a loan.']],
       ],
@@ -64,7 +64,7 @@ const Reunion = {
       hi: [['Hi, Tuli. Still waiting?', ['', 'Now thirteen is going. I’m forty-one.'], .3, ['', 'It’s moving.'], {r: [['You should just go in.', ['', 'And if I lose my turn?']], ['They were at twelve when I left.', ['', 'You see? It’s moving.']]]}]],
       again: [['What number now?', ['', 'Still thirteen. That one talks a lot.']]],
       ask: [
-        ['How are you?', ['', 'You left, no? How did you do it?'], ['', 'Me they are not even calling inside.'], {r: [['I wrote a mail.', ['', 'That’s all? No token, nothing?']], ['I walked out.', ['', 'From the door? Simply?']]]}],
+        ['How are you?', ['', 'You left, right? How did you do it?'], ['', 'Me they are not even calling inside.'], {r: [['I wrote a mail.', ['', 'That’s all? No token, nothing?']], ['I walked out.', ['', 'From the door? Simply?']]]}],
         ['Shall I bring you a coffee?', ['', 'You are a guest now. How can I send you for coffee?'], .4, ['', 'Two sugar.'], {deed: 'coffee'}],
         ['What’s the interview for?', ['', 'I forgot in March. Now how to ask?']],
       ],
@@ -72,15 +72,15 @@ const Reunion = {
       bye: 'Bye. If there is a job there, tell me.',
     },
     Hradhe: {
-      hi: [['Hello, Hradhe.', ['', 'Arre, hello! Long time! All good na?'], {r: [['All good.', ['', 'Good good. Very good. Tell me something!']], ['Not bad. And you?', ['', 'First class! Only cough, cold and back pain.']]]}]],
-      again: [['Hello again.', ['', 'Arre, hello! Long time!'], .4, ['', 'Oh, we met just now, no?']]],
+      hi: [['Hello, Hradhe.', ['', 'Hello! Long time! All good?'], {r: [['All good.', ['', 'Good. Very good. Tell me something!']], ['Not bad. And you?', ['', 'First class! Only cough, cold and back pain.']]]}]],
+      again: [['Hello again.', ['', 'Hello! Long time!'], .4, ['', 'Oh, didn’t we just meet?']]],
       ask: [
         ['Still singing?', ['', 'I uploaded a new song! Seventeen people heard it.'], .4, ['', 'One was me.'], {r: [['Then sixteen.', ['', 'I have two phones. So fifteen.']], ['Sing it.', ['', 'Here? Everybody will come running.'], .4, ['', 'To stop me.']]]}],
         ['Do I look different?', ['', 'You got thin. Or fat.'], .4, ['', 'Something.']],
         ['How’s the language course?', ['', 'They asked, “Sir, will this come in the exam?” I said, life is an exam.'], .4, ['', 'They complained.']],
       ],
-      so: [['So…', ['', 'Haan, tell tell!']]],
-      bye: 'Okay okay! Subscribe na!',
+      so: [['So…', ['', 'Yes, tell me!']]],
+      bye: 'Okay okay! Please subscribe!',
     },
     'Mr. Saha': {
       hi: [['Hello, Mr. Saha.', ['', 'Shh.'], .7, ['', '…Good to see you.'], {r: [['Good to see you also, sir.', ['', 'Yes. Slowly.']], ['There’s nobody here.', ['', 'The books are there.']]]}]],
@@ -97,9 +97,9 @@ const Reunion = {
       hi: [['Hey, Dipu.', ['', 'Boss! You came!'], {r: [['Of course.', ['', 'I told Rana you’ll come. Now he has to give me ten rupees.']], ['Who fixes your phone now?', ['', 'I switch it off and on, like you taught me. Now everybody comes to me to get their phone fixed.']]]}]],
       again: [['Hey.', ['', 'Boss! Come, come.']]],
       ask: [
-        ['How’s the hostel?', ['', 'Same. New job has a hostel?'], {r: [['No. I pay rent.', ['', 'Rent! And food also?']], ['You have hot water now?', ['', 'We have water.']]]}],
+        ['How’s the hostel?', ['', 'Same. New job has a hostel?'], {r: [['No. I pay rent.', ['', 'Rent! And food too?']], ['You have hot water now?', ['', 'We have water.']]]}],
         ['Is Nayan any good?', ['', 'He says sorry to the shuttlecock.'], .3, ['', 'But he won.']],
-        ['How are the classes?', ['', 'I go every day. Till the door only.']],
+        ['How are the classes?', ['', 'I go every day. Only up to the door.']],
       ],
       so: [['So…', ['', 'So, one round. Loser buys samosa.']]],
       bye: 'Bye boss! One samosa is pending.',
@@ -112,11 +112,11 @@ const Reunion = {
         ['Did you get a helmet?', ['', 'No. But now I have a bike.']],
         ['Did you pass?', ['', 'I have to write it again.'], .4, ['', 'Everybody has to write it again.']],
       ],
-      so: [['So…', ['', 'You’ll pay for the tea na?']]],
+      so: [['So…', ['', 'You’ll pay for the tea, right?']]],
       bye: 'Bye. Bring food next time.',
     },
     Guard: {
-      hi: [['Hello.', ['', 'Hello hello. You have your pass? Good. Now you look like a VIP.']]],
+      hi: [['Hello.', ['', 'Hello, hello. You have your pass? Good. Now you look like a VIP.']]],
       again: [['Me again.', ['', 'Pass? Joking, joking. Go.']]],
       ask: [
         ['How’s the new boy?', ['', 'He wishes me every morning. You never did.'], {r: [['Good morning.', ['', 'Now it’s afternoon.']], ['I was always late.', ['', 'I know. I have it in the book.']]]}],
@@ -150,7 +150,7 @@ const Reunion = {
     Boss: {
       hi: [], again: [['Sir.', ['', 'Yes, yes. Good. Which department?'], ['Assistant', 'They resigned, sir.']]],
       ask: [
-        ['How’s the app doing, sir?', ['', 'The app is doing well. We have a new person. Same table.'], ['Assistant', 'Nayan, sir.'], ['', 'Him also.']],
+        ['How’s the app doing, sir?', ['', 'The app is doing well. We have a new person. Same table.'], ['Assistant', 'Nayan, sir.'], ['', 'Him too.']],
         ['Could I come back one day?', ['', 'Why not! There is a form for that.'], ['Assistant', 'There is no form, sir.'], {r: [['Then make one.', ['Boss', 'Write that down.'], ['Assistant', 'No, sir.']], ['I was only asking.', ['Boss', 'Very good. You should always ask.']]]}],
       ],
       so: [['So…', ['', 'Yes. Exactly.']]],
@@ -164,14 +164,14 @@ const Reunion = {
       bye: 'The door, please.',
     },
     Officer: {
-      hi: [['Hello.', ['', 'Notice period is one month.'], .3, ['', 'You gave us one minute.'], {r: [['Can I give the rest now?', ['', 'In instalments? For that also there is a form.']], ['It was a long minute.', ['', 'Here it is written, 04:00 to 04:01.']]]}]],
+      hi: [['Hello.', ['', 'Notice period is one month.'], .3, ['', 'You gave us one minute.'], {r: [['Can I give the rest now?', ['', 'In instalments? For that also there is a form.']], ['It was a long minute.', ['', 'Here it is written, 4:00 AM to 4:01 AM.']]]}]],
       again: [['Hello.', ['', 'Yes? Your name is not in any list.']]],
       ask: [['Is my file closed?', ['', 'It is with one officer.'], .4, ['', 'Me.']], ['Is there anything to sign?', ['', 'There is always something to sign. Sit.']]],
       so: [['So…', ['', 'Keep it on the table. Not that table.']]],
       bye: 'Close the door slowly. One file is behind it.',
     },
     'Officer 2': {
-      hi: [['Hello.', ['', 'Oh, it’s you. Your name is still in the lunch list.'], .3, ['', 'I’m eating it.']]], again: [['Hello.', ['', 'You came for the lunch, no?']]],
+      hi: [['Hello.', ['', 'Oh, it’s you. Your name is still in the lunch list.'], .3, ['', 'I’m eating it.']]], again: [['Hello.', ['', 'You came for the lunch, didn’t you?']]],
       ask: [['Who has my lunch now?', ['', 'On paper, you.']]], so: [['So…', ['', 'Please don’t tell anybody about the lunch.']]], bye: 'Bye. Thank you for the rice.',
     },
     'Officer 3': {
@@ -186,7 +186,7 @@ const Reunion = {
     student: {
       hi: [
         ['Hi.', ['', 'Do you work here?'], {r: [['Not any more.', ['', 'Lucky you.']], ['I used to.', ['', 'And you came back? Why?']]]}],
-        ['Hello.', ['', 'The app said left, and the lab was really there! Who made this?'], {r: [['No idea.', ['', 'If you find them, say thank you from me.']], ['I did.', ['', 'Haan haan. And I made the bus.']]]}],
+        ['Hello.', ['', 'The app said left, and the lab was really there! Who made this?'], {r: [['No idea.', ['', 'If you find them, say thank you from me.']], ['I did.', ['', 'Sure. And I made the bus.']]]}],
         ['Hi there.', ['', 'Hi. Visitor? The clean washroom is on the first floor.']],
       ], again: [['Hi.', ['', 'Hi.']], ['Hello.', ['', 'Oh, the visitor.']]],
       ask: [['Class now?', ['', 'It started already. I’m going slowly.']], ['What’s good in the canteen?', ['', 'The fan.']], ['Is the bus on time these days?', ['', 'It has its own time.']], ['How’s the course?', ['', 'On Tuesday I understood something. Now I forgot.']]],
@@ -200,7 +200,7 @@ const Reunion = {
       hi: [
         ['Hi.', ['', 'Hey! Weren’t you on leave?'], {r: [['I resigned.', ['', 'Oh. That is a long leave.']], ['Something like that.', ['', 'Nice. I’ll also resign soon. Six years I’m saying this.']]]}],
         ['Hello.', ['', 'Oh, you left?'], .3, ['', 'I sent you a mail yesterday.'], {r: [['What about?', ['', 'About your farewell.']], ['I didn’t get it.', ['', 'Oh! That’s why you didn’t reply.']]]}],
-        ['Hi there.', ['', 'Hi. New joining?'], .5, ['', 'Wait… you left, no?']],
+        ['Hi there.', ['', 'Hi. New joining?'], .5, ['', 'Wait… didn’t you leave?']],
         ['Hello.', ['', 'I have seen you somewhere. Accounts?']],
       ], again: [['Hi.', ['', 'Hi hi.']], ['Hello.', ['', 'Still here? Good.']]],
       ask: [['What’s new here?', ['', 'The printer.'], .5, ['', 'Sorry, it’s the same one. They only cleaned it.']], ['Busy?', ['', 'If the Boss comes, yes.']], ['How’s the coffee?', ['', 'They changed the machine. Now it’s bad in a new way.']], ['Is the Wi-Fi any better?', ['', 'The password is better. Now nobody knows it.']], ['Does the lift work?', ['', 'Going down, yes.']]],
@@ -211,13 +211,13 @@ const Reunion = {
   pintu() {
     let k = ''; try { k = localStorage.getItem('lastday_pintu') || ''; } catch { /* then as if nothing had been */ }
     const r = {r: [['Sorry, Pintu.', ['', 'Sorry and all, no need. Sit.']], ['I was tired.', ['', 'Tired means you sleep. Who resigns for that?']]]}, me = 'Hi, Pintu.';
-    return k === 'warned' ? [me, ['', 'That night you told me, don’t come tomorrow.'], ['', 'I came. You only didn’t come.'], .9, ['', 'Leave it. Did you eat?'], r] : k === 'saved' ? [me, ['', 'I wrote “see you tomorrow”, bro. I came also. I kept your tea.'], .9, ['', 'It got cold.'], r] : [me, ['', 'Bro! No call, no message, straight you came?'], r];
+    return k === 'warned' ? [me, ['', 'That night you told me, don’t come tomorrow.'], ['', 'I came. You only didn’t come.'], .9, ['', 'Leave it. Did you eat?'], r] : k === 'saved' ? [me, ['', 'I wrote “see you tomorrow”, bro. I even came. I kept your tea.'], .9, ['', 'It got cold.'], r] : [me, ['', 'Bro! No call, no message, straight you came?'], r];
   },
   /** What Pintu says without being asked, when they stand about near him. */
   OWN: [['Bro don’t touch anything. If it breaks, first they’ll blame the guest.'], ['Your chair is still making that noise.'], ['I told Nayan you wrote it all in one night. Don’t spoil it.'], ['Somebody asked me about your code. I said, “It’s art.” After that he didn’t ask.']],
   /** What they hear when they come near people who are among themselves. */
   CHATS: [
-    {id: 'v1', who: ['Joy', 'Mampi'], l: [['Joy', 'We should give them something na? Samosa?'], ['Mampi', 'You ate it.']]},
+    {id: 'v1', who: ['Joy', 'Mampi'], l: [['Joy', 'Shouldn’t we give them something? Samosa?'], ['Mampi', 'You ate it.']]},
     {id: 'v2', who: ['Joy', 'Bikram'], l: [['Joy', 'At least say you are happy to see them.'], ['Bikram', 'I said hm.']]},
     {id: 'v3', who: ['Mampi', 'Bikram'], l: [['Mampi', 'Nayan asked who is the oldest here.'], ['Bikram', 'What did you say?'], ['Mampi', 'The printer.']]},
     {id: 'v4', who: ['Boss', 'Assistant'], l: [['Boss', 'Who was that?'], ['Assistant', 'The app, sir.'], ['Boss', 'It became so tall.']]},
@@ -227,7 +227,7 @@ const Reunion = {
   ],
   /** Of the old ones, those which only have to do with themselves. */
   KEEP: new Set([1, 2, 4, 7, 63, 65, 70]),
-  TOGETHER: [['Joy', 'Arre, see who came!'], ['Mampi', 'Now we have to be nice?'], ['Bikram', 'Till six.']],
+  TOGETHER: [['Joy', 'See who came!'], ['Mampi', 'Now we have to be nice?'], ['Bikram', 'Till six.']],
   FIRE: [['Dipu', 'Guest will sit on this side. It’s warm.'], ['Joy', 'The smoke is also going to that side.'], .4, ['Bikram', 'Sit.']],
   DOOR: 'Ah, come, come! Good to see you. Which department?',
   /** On the wheel of the normal campus, and as good here: playing, coffee, somebody who isn't well. */
@@ -238,12 +238,12 @@ const Reunion = {
     for (const k of Object.keys(Answers)) if (!was.has(k)) delete Answers[k];
     Answers[this.DOOR] = [['I resigned.', ['Assistant', 'On mail, sir. At four in the morning.'], ['Boss', 'Very good. Carry on.']], ['I made the app, sir.', ['Boss', 'Ah, the app! For that we have one person.'], ['Assistant', 'This is that person, sir.'], ['Boss', 'Very good. Carry on.']]];
     T.chats = [...T.chats.filter(c => this.KEEP.has(c.id)), ...this.CHATS]; T.class = [[['Teacher', 'Please sit at the back. At least one person will listen.']], [['Teacher', 'We have a visitor. Everybody please wake up.']], [['A voice', 'Is that the inspection team?'], ['Teacher', 'No. But sit properly.']]];
-    T.follow = [['Yes? Do you want something?', 'You forgot the way? You worked here!'], ['You can walk with me also, no problem.', 'I don’t have your stapler.'], ['Okay, now it’s little strange.']];
-    T.eveHi = [[['', 'Good evening. It’s six, I’m going.']]]; T.passBye = ['Bye! Nice to see you.', 'Go home yaar, you don’t even work here!', 'Good night! Come again.', 'Bye, visitor.'];
-    T.after630 = [[['', 'You are free now, and still you are here at this time?']], [['', 'Arre, visitor! You’ll play one round?']], [['', 'At six everybody ran home. Only you came back.']]];
+    T.follow = [['Yes? Do you want something?', 'You forgot the way? You worked here!'], ['You can walk with me too, no problem.', 'I don’t have your stapler.'], ['Okay, now it’s a little strange.']];
+    T.eveHi = [[['', 'Good evening. It’s six, I’m going.']]]; T.passBye = ['Bye! Nice to see you.', 'Go home, you don’t even work here!', 'Good night! Come again.', 'Bye, visitor.'];
+    T.after630 = [[['', 'You are free now, and still you are here at this time?']], [['', 'A visitor! Want to play a round?']], [['', 'At six everybody ran home. Only you came back.']]];
     T.eveBye = ['Bye, good night.', 'Good night.']; T.eveByeReply = ['Good night!', 'Bye! Come again.', 'Good night. Go safely.'];
     for (const k of ['stuff', 'phoneWatch', 'phoneAsk']) T.bonfire[k] = T.bonfire[k].filter(q => !/"k":|3:03|ghost|with you/.test(JSON.stringify(q)));
-    T.badminton.packUp = ['We are going to the hostel. You also go home now.', 'Packing up. Good game, visitor.'];
+    T.badminton.packUp = ['We’re going to the hostel. You go home too.', 'Packing up. Good game, visitor.'];
     Folk.BOSS_KNOCK_LINES = [['Assistant', 'Visitors only with appointment. Your appointment is over.'], ['Assistant', 'He is telling me he is not here.']]; Folk.BOSS_THROW_LINES = ['You don’t even work here now!', 'And I was telling everybody you were a good person.']; Folk.BOSS_THROW_DARK = Folk.BOSS_THROW_LINES;
     Folk.bossThrowCount = 1; this.P.Pintu.hi = [this.pintu()]; Pintu.own = () => { const q = this.OWN.find((q, i) => !Folk.told.has('own' + i)); if (!q) return null; Folk.told.add('own' + this.OWN.indexOf(q)); return [['Pintu', q[0]]]; };
     // She only takes her walk; the card in the grass and the door without a number are of another time
@@ -283,7 +283,7 @@ const Reunion = {
   coffee() {
     const empty = (Bag.coffeeMeta?.fill ?? 1) <= .05; Bag.drop('coffee');
     if (empty) { Folk.words(['Me', 'Here. Got you a—'], .25, ['Tuli', 'It’s empty.'], .4, ['Tuli', 'It’s okay. You thought of me.']); return; }
-    Folk.errand = 'done'; Folk.words(['Me', 'Here. Your coffee.'], .3, ['Tuli', 'Even now you are bringing coffee for me.'], ['Tuli', 'They should have kept you only.']);
+    Folk.errand = 'done'; Folk.words(['Me', 'Here. Your coffee.'], .3, ['Tuli', 'Even now you are bringing coffee for me.'], ['Tuli', 'They should have kept you.']);
   },
 
   // ---- What they say on their own ----

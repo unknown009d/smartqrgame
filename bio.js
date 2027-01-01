@@ -46,10 +46,10 @@ const Bio = {
     return st;
   },
   fmt24Sec() {
-    if (typeof Haunt !== 'undefined' && Haunt.on) return '03:03:03';
+    if (typeof Haunt !== 'undefined' && Haunt.on) return '3:03:03 AM';
     const d = typeof Sky !== 'undefined' && Sky.date ? Sky.date() : new Date(2026, 11, 28, 9, 46, 34);
     const p = n => String(n).padStart(2, '0');
-    return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    return `${d.getHours() % 12 || 12}:${p(d.getMinutes())}:${p(d.getSeconds())} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
   },
   stampResult(st) {
     const d = typeof Sky !== 'undefined' && Sky.date ? Sky.date() : new Date(2026, 11, 28, 9, 46, 34);
@@ -237,7 +237,7 @@ const Bio = {
   screen(scene, o, off = false) {
     const gl = scene.gl;
     if (this.gl !== gl) { this.texs.clear(); this.gl = gl; }
-    const dead = off || (typeof Sky !== 'undefined' && Sky.powerOff());
+    const dead = off || this.dead || (typeof Sky !== 'undefined' && Sky.powerOff());
     const id = this.keyOf(o), st = this.stateOf(o), nowStr = this.fmt12(true);
     const spin = !dead && st.phase === 'load' ? Math.floor(st.spinT * 8) % 12 : 0;
     const detail = st.phase === 'neterr' ? st.errIdx : st.phase === 'caperr' ? st.capIdx : st.phase === 'err2' ? st.errMsg : '';

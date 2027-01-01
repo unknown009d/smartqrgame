@@ -81,10 +81,12 @@ const App = {
   you: null,                                      // the walker: x, v, h
   /** Asked to talk only when it's needed: the camera, the way and the light stay on, but no more warnings, places or greetings. It still answers, says the turns of a trip, and helps in an emergency. */
   quietly: (() => { try { return localStorage.getItem('quietapp') === '1'; } catch { return false; } })(), mustTalk: null,
-  get quiet() { return this.quietly && !this.mustTalk?.(); },
+  /** Another app is open on the phone, or they sit at the computer or with closed eyes (main.js). Then it neither starts by itself nor remarks on anything. */
+  elsewhere: null,
+  get quiet() { return (this.quietly || !!this.elsewhere?.()) && !this.mustTalk?.(); },
   setQuiet(on) { this.quietly = on; Voice.mute(); try { localStorage.setItem('quietapp', on ? '1' : '0'); } catch {} if (on) { Voice.stop(); this.caption = ''; if (this.phase !== 'go') this.visit = null; } },
   reset() { Voice.stop(); Object.assign(this, {phase: 'home', camera: false, detect: false, caption: '', dest: null, way: null, at: 0, walked: 0, told: 0, doubt: 9e9, node: null, source: '', buzz: 0, knock: 0, listening: false, last: '', visit: null, due: null, arrived: -1, sos: '', block: null, met: {}, wrongFor: 0, corrected: -99, inRow: 0, seen: {}, near: false}); Aura.set('off'); },
-  open() { if (this.phase !== 'home' || Voice.dead) return; this.phase = 'idle'; this.opened = this.t; Aura.assemble(); if (this.quiet) { this.caption = ''; this.locate(); return; } this.caption = 'Locating…'; Voice.say(`${greeting()} ${L.guide}`); Voice.add('', () => this.locate()); },
+  open() { if (this.phase !== 'home' || Voice.dead || this.elsewhere?.() && !this.mustTalk?.()) return; this.phase = 'idle'; this.opened = this.t; Aura.assemble(); if (this.quiet) { this.caption = ''; this.locate(); return; } this.caption = 'Locating…'; Voice.say(`${greeting()} ${L.guide}`); Voice.add('', () => this.locate()); },
   /** Where it thinks it is: a code in sight, or else roughly. */
   locate() {
     const tell = t => { if (!this.quiet) Voice.add(t); };

@@ -8,7 +8,7 @@ const Led = {
   WAKE: 7.2, // seconds until the phone starts
   begin() {
     this.stop(); Object.assign(this, {on: true, t: 0, asked: 0, wait: 0, been: false, hummed: false, tapped: 0, pulse: 0}); document.body.classList.add('unseeing'); App.setQuiet(false); /* whatever they told it that night, now they need its voice */ App.reset(); Trap.lines = []; Trap.line = 0; this.gather();
-    Den.dark(0); this.sing = 14; this.cues = [[.6, () => Night.birds()], [3.0, () => Trap.say('The gate.')], [5.0, () => Night.birds()], [this.WAKE, () => { Trap.lines = []; Trap.line = 0; App.open(); }]];
+    Den.dark(0); this.sing = 14; this.cues = [[.6, () => Night.birds()], [3.0, () => Trap.say('The gate.')], [5.0, () => Night.birds()], [this.WAKE, () => { Trap.lines = []; Trap.line = 0; if (Desk.app) Desk.leave(); App.open(); }]];
   },
   stop() { if (!this.on) return; this.on = false; this.scatter(); Choir.hush(); document.body.classList.remove('unseeing'); this.hum(0); const e = this.el('said'); if (e) e.hidden = true; },
   el: id => document.getElementById(id),

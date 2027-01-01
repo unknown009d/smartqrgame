@@ -7,7 +7,7 @@ Goal: the campus sounds like a real institute in Agartala. Nobody should have to
 | Decided by the owner | Still open (what this plan assumes) |
 |---|---|
 | Plain Indian English instead of clever one-liners; the first eight samples (section 5, A) are "much better" | The rest of the visit after Last Day in the new tone |
-| Hindi and Bengali are both mixed in | Which words, and who says "bhai", "dada", "bro" (section 2) |
+| Hindi and Bengali filler words are out again: clichéd (section 2) | |
 | Joy's biscuit jokes are annoying, and one doesn't know what to answer | The other people's profiles (section 3) |
 | The clues become a bit easier to understand | Typed look for office papers (section 4) |
 
@@ -23,42 +23,30 @@ Do:
 - Short everyday sentences, one thought each. Aim for under 90 characters.
 - Ask something back: "Had lunch?", "You're going now?", "What happened?"
 - Talk about what people here talk about: lunch, tea, the bus, rain, power cuts, leave, attendance, exams, the slow server, who is absent today.
-- Normal habits of Indian English, one at a time: "since morning", "also" at the end, "only" for stress, "na?", "He is on leave today", "Tell me", "Come, sit".
-- A joke may come from the situation: "Restart it." / "Three times I did."
+- Simple, correct English as people here really use it: "He is on leave today", "Tell me", "Come, sit". No tics (section 2).
+- A joke may come from the situation: "Restart it." / "I did. Three times."
 
 Don't:
 - No punchline one has to work out ("We call it Tuesday.").
 - No poetic or film-trailer lines by day ("One of us will stop one day.").
 - No British or German turns: "heading out", "mind the mat", "rather", "one more", "the usual", "I'd like to know", "Good day".
-- No caricature: no "do the needful" in talk, not "only" and "na" in the same sentence, no broken grammar for a laugh. Nobody is funny because of how they speak.
+- No caricature: no "do the needful" in talk, no broken grammar for a laugh. Nobody is funny because of how they speak.
 - No sentence that explains what one sees. No stage directions, no emojis.
 - Never say or write WHY it is the player. That rule stays.
 
 Before and after, the same thought:
-- "He's on his second tea." → "He already had tea two times."
+- "He's on his second tea." → "He already had tea twice."
 - "They said five minutes. They didn't say which five." → "They told me five minutes. It's four hours now."
 
-## 2. Hindi and Bengali
+## 2. Hindi and Bengali: almost none
 
-- Latin letters only. (`murmur.js` gives no voice to a line without a-z, and the subtitles are read by everybody.)
-- One word in about every third line, never two in one sentence. The line must be clear without knowing the word.
-- Only from this list, until the owner adds to it:
+The owner found the first mix clichéd and had it taken out the same day (2026-12-31). It read like a comedy about Indians.
 
-| Word | Use |
-|---|---|
-| arre | surprise, at the start |
-| na | at the end, "right?" or "please" |
-| accha | "I see", "okay" |
-| yaar | among friends |
-| chalo / cholo | "come, let's go" (Hindi / Bengali) |
-| bas | "enough", "that's all" |
-| pakka | "sure", "promise" |
-| dada, didi | to somebody older, to staff and guards; "Bikram da", "Rupa di" after a name |
-| bhai | among the students |
-| bro | Pintu, and students to the player |
-
-- None at all: the Boss, the Assistant in front of him, office papers, news, the app's voice.
+- Never: namaste, arre, yaar, na, accha, chalo, cholo, pakka, bhai, beta, haan, chhi, oye, timepass.
+- Never as a habit of speech: "only" or "also" at the end of a sentence, "no?" at the end, "since so long", "one time" for "once", "or what?", "Anybody is there?".
+- Stays: "bro" (Pintu, students), "sir", names such as "Bikram da" and "Rupa di", "Ma", food, and real places.
 - The five Hindi error texts in `bio.js` stay as they are.
+- What makes it this campus is what they talk about, not broken grammar.
 
 ## 3. Who talks how
 
@@ -66,30 +54,30 @@ Names in brackets are how the code calls them. Sample lines are the standard for
 
 | Who | How | Three lines |
 |---|---|---|
-| **Joy** (he) | Lunch, bus, slow laptop, office gossip. Warm, asks a lot. Bengali more than Hindi. Biscuits at most once in the whole game | "Arre, you came! Had lunch?" / "Cholo, before the fish finishes." / "You heard? Tomorrow the server is down again." |
-| **Mampi** (she) | Design, dry, but in plain words. Teases Joy | "They want the logo bigger. Again." / "Don't touch the screen na, I just cleaned it." / "Joy, let them sit first." |
+| **Joy** (he) | Lunch, bus, slow laptop, office gossip. Warm, asks a lot. Biscuits at most once in the whole game | "You came! Had lunch?" / "Come, before the fish is gone." / "You heard? Tomorrow the server is down again." |
+| **Mampi** (she) | Design, dry, but in plain words. Teases Joy | "They want the logo bigger. Again." / "Don't touch the screen, I just cleaned it." / "Joy, let them sit first." |
 | **Bikram** (he) | Older, few words, a bit tired, kind underneath | "Morning." / "Sit. You had tea?" / "Take your charger today. Don't forget." |
-| **Pintu** (he) | Very friendly, "bro", worries whether one is fine. Backend, notebook, cricket. Never a technical word that isn't explained by the sentence itself | "Bro, everything fine na? Did you eat?" / "Our app is giving too many turns na?" / "Evening cricket, come!" |
-| **Dipu** (he) | Student, talks fast, a bit scared, says "bhai" | "Bhai, attendance is 68 only." / "I'm not going up there." / "Give na, two minutes." |
+| **Pintu** (he) | Very friendly, "bro", worries whether one is fine. Backend, notebook, cricket. Never a technical word that isn't explained by the sentence itself | "Bro, everything fine? Did you eat?" / "Our app gives too many turns, right?" / "Evening cricket, come!" |
+| **Dipu** (he) | Student, talks fast, a bit scared | "My attendance is only 68." / "I'm not going up there." / "Give me two minutes." |
 | **Rana** (he) | Student, films everything, shows off, then backs out | "I'll go, what's there?" / "Wait, let me switch on the camera." / "Today I have fever actually." |
 | **Rupa** | Reception. Polite, quick, has said it a hundred times | "Yes, tell me?" / "Please sign here, with time." / "Sir is in a meeting, please sit." |
 | **Tuli** (she) | On the sofa, waiting for the interview since morning | "You're also waiting?" / "They told me five minutes. It's four hours now." / "Is there any coffee here?" |
 | **Hradhe** | Already sounds right. Small corrections only | |
 | **Mr. Saha** (he) | Librarian. Low voice, strict about books, old-fashioned English | "Slowly, please. People are reading." / "This one you had to return last month." / "We close at six. Come tomorrow." |
 | **Guard** | Friendly, practical, speaks simple English | "Yes yes, go." / "Everybody has to be out by eleven." / "At night I don't go inside. I check from here." |
-| **Hostel guard** | Rules, afraid of the warden | "Hostel ID card?" / "Without card not allowed. Warden will ask me only." / "Visitors Sunday only." |
-| **Sweeper** | Like an aunt | "Careful, it's wet there." / "You ate something?" / "Daily I clean, daily it's the same." |
+| **Hostel guard** | Rules, afraid of the warden | "Hostel ID card?" / "Not allowed without a card. The warden will ask me." / "Visitors only on Sunday." |
+| **Sweeper** | Like an aunt | "Careful, it's wet there." / "Did you eat?" / "I clean it every day. Every day it's the same." |
 | **Woman** (on the road) | Calm, simple, says "dear". The fortune scene keeps its nonsense words | |
 | **Boss** (`Boss`) | Formal, busy, polite at first. Full sentences | "Yes, what is it?" / "Give it to my assistant, please." / "This is not your concern." |
 | **Assistant** (she) | "Sir" in nearly every sentence, repeats what he said more politely | "Sir, the car has come." / "Sir is busy now. Please come later." / "I'll note it down, sir." |
 | **Officer** | Files, signatures, lunch | "Keep it there." / "One more signature is needed." / "Come after lunch." |
 | **Teacher** | Class voice | "Yes? Class is going on." / "Page forty, everybody." / "Attendance is short, please note." |
 | **Student, reader** | As Dipu and Rana, but shy | "Is the class cancelled?" / "Exam is on Tuesday. I started today." |
-| **Nayan** (new) | Eager, says "sir" to everybody | "Sir, good morning!" / "Sir, I have a small doubt." / "I came at nine, sir." |
+| **Nayan** (new) | Eager, says "sir" to everybody | "Sir, good morning!" / "Sir, I have a question." / "I came at nine, sir." |
 | **Ma** (chat) | Food, health, when are you coming | "Did you eat?" / "Don't sit so late." / "When are you coming home?" |
-| **Me** (the player) | The same plain English, short: what fits on the wheel, up to about 45 characters | "What happened?" / "Not yet. You?" / "Okay, I'm also leaving." |
+| **Me** (the player) | The same plain English, short: what fits on the wheel, up to about 45 characters | "What happened?" / "Not yet. You?" / "Okay, I'm leaving too." |
 
-**At night** sentences get shorter and the jokes stop. Bengali or Hindi only when somebody is scared ("Arre, who is there?").
+**At night** sentences get shorter and the jokes stop.
 
 **Every line one meets in a talk needs a real answer.** On 2026-12-31, 12 of Joy's 23 own lines, 14 of Mampi's and 14 of Bikram's had none. For each line: write two answers one would really give, each with a reply; or make the line a question the general answers fit; or delete it. Fewer lines that can be answered are better than many that can't.
 

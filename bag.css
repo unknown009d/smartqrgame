@@ -128,7 +128,7 @@ body.holding-item.raised #held-right.dragging{cursor:grabbing}
   rotate:-4deg;
 }
 
-/* ---- Dipu's Hostel ID card (thin PVC badge with front portrait + back rules/note) ---- */
+/* ---- Hostel ID card and visitor's pass: drawn in card.js ---- */
 .hr-card{
   position:relative;
   width:98%;
@@ -140,128 +140,24 @@ body.holding-item.raised #held-right.dragging{cursor:grabbing}
 .hr-card .hr-lanyard{
   position:absolute;
   left:50%;
-  top:-96px;
-  width:146px;
-  height:106px;
+  top:-97px;
+  width:178px;
+  height:auto;
   translate:-50% 0;
   pointer-events:none;
-  transform:translateZ(0);
+  transform:translateZ(3px);
 }
 .hr-card .hr-face{
-  border-radius:12px;
-  border:3px solid #181310;
-  background:#f3ecdb;
-  color:#182b33;
-  box-shadow:0 14px 28px #06121688;
-  overflow:hidden;
-  display:flex;
-  flex-direction:column;
+  border-radius:20px;
+  background:center/100% 100% no-repeat;
+  box-shadow:0 12px 24px #0e0b0866;
 }
 .hr-card .hr-front{transform:translateZ(1.5px)}
+.hr-card .hr-back{transform:translateZ(-1.5px) rotateY(180deg)}
 .hr-card .hr-edge{
-  border-radius:12px;
-  background:#b8b1a0;
-}
-.hr-card .hr-band{
-  background:#1f5182;
-  color:#fff;
-  padding:14px 12px 10px;
-  text-align:center;
-  border-bottom:3px solid #181310;
-  font:700 19px/1 Hind,"Segoe UI",sans-serif;
-  letter-spacing:.14em;
-}
-.hr-card .hr-band small{
-  display:block;
-  margin-top:3px;
-  font-size:10px;
-  font-weight:600;
-  letter-spacing:.12em;
-  opacity:.86;
-}
-.hr-card .hr-mid{
-  padding:14px 14px 10px;
-  display:grid;
-  gap:8px;
-  justify-items:center;
-  text-align:center;
-  flex:1;
-}
-.hr-card .hr-pic{
-  width:96px;
-  height:112px;
-  border-radius:8px;
-  border:2.6px solid #181310;
-  background:#d2dce2;
-  overflow:hidden;
-}
-.hr-card .hr-name{
-  font:700 25px/1 Hind,"Segoe UI",sans-serif;
-  letter-spacing:.04em;
-}
-.hr-card .hr-sub{
-  font:600 12.5px/1.2 Hind,"Segoe UI",sans-serif;
-  color:#4f646d;
-  text-transform:uppercase;
-  letter-spacing:.08em;
-}
-.hr-card .hr-room{
-  display:inline-block;
-  padding:3px 12px;
-  border-radius:999px;
-  border:2.2px solid #181310;
-  background:#a83226;
-  color:#fff;
-  font:700 13px/1 Hind,"Segoe UI",sans-serif;
-  letter-spacing:.05em;
-}
-.hr-card .hr-foot{
-  border-top:1.5px solid #18131026;
-  padding:7px 12px;
-  display:flex;
-  justify-content:space-between;
-  font:700 10.5px/1 Hind,"Segoe UI",sans-serif;
-  letter-spacing:.06em;
-  color:#4a5860;
-}
-.hr-card .hr-back{
-  transform:translateZ(-1.5px) rotateY(180deg);
-  padding:18px 15px 14px;
-  justify-content:space-between;
-}
-.hr-card .hr-rules{
-  font:500 12px/1.42 Hind,"Segoe UI",sans-serif;
-  color:#2b3a42;
-}
-.hr-card .hr-rules b{
-  display:block;
-  margin-bottom:5px;
-  font-size:12.5px;
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  color:#182b33;
-}
-.hr-card .hr-scribble{
-  padding:8px 6px;
-  border:2px dashed #7a181455;
-  border-radius:7px;
-  background:#fff8eb;
-  color:#7a1814;
-  font:700 16.5px/1.25 "Segoe Print","Bradley Hand",cursive;
-  text-align:center;
-  rotate:-2.5deg;
-}
-.hr-card .hr-barcode{
-  height:36px;
-  background:repeating-linear-gradient(90deg,#181310 0 3px,#0000 3px 6px,#181310 6px 8px,#0000 8px 12px,#181310 12px 17px,#0000 17px 20px);
-  border-radius:2px;
-}
-.hr-card .hr-code{
-  text-align:center;
-  font:700 11px/1 monospace;
-  letter-spacing:.14em;
-  color:#182b33;
-  margin-top:4px;
+  border-radius:20px;
+  background:#8d7a58;
+  inset:4px;
 }
 
 /* Subtle bottom rotation tip while holding an item up close */

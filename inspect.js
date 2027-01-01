@@ -99,7 +99,7 @@ const Inspect = {
     }
     this.at = 0;
   },
-  begin() { if (this.on || !this.w.can()) return; this.on = true; this.a = this.yaw = this.x = this.tilt = 0; this.zoom = this.zoomTo = 1; this.panX = this.panY = this.panXTo = this.panYTo = 0; this.ptrs.clear(); this.pinch0 = null; this.lastTap = 0; this.sel = 'up'; this.tries = 0; this.told = 0; document.body.classList.add('inspecting'); this.w.lift(); this.paint(); this.tick(0, {x: 0, y: 0}); },
+  begin() { if (this.on || !this.w.can()) return; this.w.out(); /* not in the hand yet: out with it first */ this.on = true; this.a = this.yaw = this.x = this.tilt = 0; this.zoom = this.zoomTo = 1; this.panX = this.panY = this.panXTo = this.panYTo = 0; this.ptrs.clear(); this.pinch0 = null; this.lastTap = 0; this.sel = 'up'; this.tries = 0; this.told = 0; document.body.classList.add('inspecting'); this.w.lift(); this.paint(); this.tick(0, {x: 0, y: 0}); },
   end() { if (!this.on) return; this.on = this.held = false; this.ptrs.clear(); this.pinch0 = null; this.zoom = this.zoomTo = 1; this.panX = this.panY = this.panXTo = this.panYTo = 0; document.body.classList.remove('inspecting'); const p = this.el('phone').style; p.transform = ''; p.removeProperty('--turned'); this.w.lift(); },
   toggle() { this.on ? this.end() : this.begin(); },
   /** One side further. */
@@ -132,13 +132,13 @@ const Inspect = {
     if (!Glass.dead) { this.shown = 0; this.w.pocket(); return; } const n = ++this.tries, say = (...l) => { Trap.lines = []; Trap.line = 0; Trap.say(...l); };
     if (Glass.empty) { this.empty_ = 2.1; if (n === 1) say(.7, 'Battery is dead.'); if (n === 4) say(this.w.charger() ? 'I have the charger. But where to plug it?' : 'Of course it’s dead. That’s why I need the charger.'); if (n === 10) say('Please. Only one minute. Only the light.'); return; }
     this.sick = (Haunt.calm ? .8 : [.5, .34, 1.15, .6][n % 4]) + .001; this.sick0 = this.sick; this.seed = random() * 99; if (Night.c) { const o = Night.from(undefined, undefined, .15); for (let i = 0; i < 5; i++) Night.rush(o, rnd(900, 5200), rnd(500, 3000), rnd(.02, .07), .13, {q: 3, at: i * .07 + rnd(0, .04), soft: .001}); Night.tone(o, 118, 96, .3, .06, {type: 'sawtooth', cut: 900}); }
-    if (n === 3) say('Oh no. I think the phone is broken.'); if (n === 8) say('Start na. Please. Start.'); if (n === 15) say('It’s gone. It will not start now.');
+    if (n === 3) say('Oh no. I think the phone is broken.'); if (n === 8) say('Start. Please start.'); if (n === 15) say('It’s gone. It will not start now.');
   },
   /** The volume, as the phone shows it. */
   level() { const v = Voice.vol, p = this.panel; p.style.setProperty('--v', v.toFixed(2)); p.dataset.v = v < .05 ? 0 : v < .55 ? 1 : 2; },
   // ---- What one sees ----
   tick(dt, mouse) {
-    const p = this.el('phone').style; if (this.on && !this.w.can(true)) this.end(); if (this.shown > 0) this.shown -= dt; if (this.empty_ > 0) this.empty_ -= dt; this.panel.classList.toggle('on', this.shown > 0 && this.lit); this.low.classList.toggle('on', this.empty_ > 0 && this.empty_ < 1.9 && Glass.dead); if (this.sick > 0) { this.sick -= dt; this.flicker(); } if (!this.on) return;
+    const p = this.el('phone').style; if (this.on && (!this.w.can(true) || document.body.classList.contains('holstered'))) this.end(); if (this.shown > 0) this.shown -= dt; if (this.empty_ > 0) this.empty_ -= dt; this.panel.classList.toggle('on', this.shown > 0 && this.lit); this.low.classList.toggle('on', this.empty_ > 0 && this.empty_ < 1.9 && Glass.dead); if (this.sick > 0) { this.sick -= dt; this.flicker(); } if (!this.on) return;
     if (mouse.x || mouse.y) { this.a += mouse.x * 105; if (abs(mouse.x) > .002) this.at = 0; if (this.zoomTo > 1.15) { this.panYTo -= mouse.y * 700; this.wheel(0); } /* near: down the page */ else this.tilt = cl(this.tilt + mouse.y * 26, -34, 34); if (this.side === 'volume') { this.move = cl((this.move || 0) + mouse.y, -.05, .05); if (this.move > .04) this.sel = 'down'; else if (this.move < -.04) this.sel = 'up'; } mouse.x = mouse.y = 0; } // in the hand it follows the mouse; then it comes to rest on the side it nearly shows
     if (!this.held && this.zoomTo <= 1.15 && (this.at += dt) > .22) { let best = null; for (let k = -1; k < 2; k++) for (const [s] of this.STOPS) { const q = (floor(this.a / 360) + k) * 360 + s; if (best === null || abs(q - this.a) < abs(best - this.a)) best = q; } this.a += (best - this.a) * min(1, dt * 5); this.tilt *= 1 - min(1, dt * 1.2); }
     const ease = min(1, dt * (Haunt.calm ? 30 : 12));
@@ -184,7 +184,7 @@ const Inspect = {
     g.font = '500 7.2px Rubik, "Segoe UI", sans-serif'; g.fillStyle = 'rgba(239,229,210,0.25)';
     g.fillText('Designed by Druba  ·  Assembled in Nowhere', W / 2, H * .822);
     g.fillText('Model L-0303  EMC 2812  XCC ID: LYM-XIELIT-04  3.13GHz', W / 2, H * .840);
-    g.fillText('S/N: MAAA0-NGIN-00  DO NOT FORGET CHARGER  04:00', W / 2, H * .858);
+    g.fillText('S/N: MAAA0-NGIN-00  DO NOT FORGET CHARGER  4:00 AM', W / 2, H * .858);
     // Etched regulatory-style icon row: XC, crossed-out bin, CE-style mark, 0303, alert circle
     const iy = H * .896; g.strokeStyle = 'rgba(239,229,210,0.28)'; g.fillStyle = 'rgba(239,229,210,0.28)'; g.lineWidth = 1.25; g.lineCap = 'round'; g.lineJoin = 'round';
     // XC mark

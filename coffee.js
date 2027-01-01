@@ -103,42 +103,42 @@ const Coffee = {
   CUP_LINES: {
     boss: [
       ['Excuse me! Did you just throw a cup at the Boss?!', 'Get out of my cabin. Right now.'],
-      ['Are you mad or what?! Pick that up and get out!', 'I don’t want to hear a word. Out.'],
+      ['Are you mad?! Pick that up and get out!', 'I don’t want to hear a word. Out.'],
       ['Sir, should I call the guard? You — leave right now.', 'What nonsense is this. Clean this up and go.'],
       ['Have you lost your mind?! That’s the Boss sitting there!', 'Enough. Just leave my room.'],
     ],
     bossSolo: ['Pick it up and get out of my cabin.', 'Do you think this is a joke? Leave right now.', 'What nonsense. Get out.'],
     Pintu: {
-      wet: ['Arre bhai, my shirt! Are you bowling bouncer at me or what?', 'Hey hey, chill yaar! What was that for?', 'Bhai, this is not cricket ball. Fully wet now!'],
-      empty: ['Wah, great aim, Kohli. Now pick it up yaar.', 'Bhai, why like this? Dustbin is right outside.'],
+      wet: ['My shirt! Do I look like a wicket to you?', 'Hey, relax! What was that for?', 'It’s a cup, not a cricket ball. I’m all wet now!'],
+      empty: ['Great aim. Now pick it up.', 'Why would you do that? The dustbin is right outside.'],
     },
     Tuli: {
-      wet: ['Excuse me! Are you blind or what?', 'Oh, very smart. Now who will clean this?', 'Arre! Straight on me only, seriously?'],
-      empty: ['Kya yaar, dustbin is not here. Pick it up.', 'What is wrong with you? Go throw it properly.'],
+      wet: ['Excuse me! Watch where you throw!', 'Oh, very smart. Now who will clean this?', 'Hey! Straight at me? Seriously?'],
+      empty: ['I’m not the dustbin. Pick it up.', 'What is wrong with you? Go throw it properly.'],
     },
     Hradhe: {
-      wet: ['Arre, easy bhai! What happened to you?', 'Whoa — careful yaar! You missed the bin by full ten feet.', 'Hey, not done yaar. Good thing it’s not boiling hot.'],
-      empty: ['Full wrong target, bhai. Pick it up.', 'Arre, you threw your cup on me only.'],
+      wet: ['Easy! What happened to you?', 'Whoa, careful! You missed the bin by ten feet.', 'Hey, not funny. Good thing it wasn’t hot.'],
+      empty: ['Wrong target. Pick it up.', 'You threw your cup at me!'],
     },
     Dipu: {
-      wet: ['Oye! Want to fight or what?', 'Arre bhai, kya kar raha hai? I’m not your practice wall!', 'Hey! Watch your hand yaar!'],
-      empty: ['Oye, throw in the dustbin, not on my head.', 'Very nice shot. Pick it up now.'],
+      wet: ['Hey! You want to fight?', 'What are you doing? I’m not your practice wall!', 'Hey! Watch your hand!'],
+      empty: ['Throw it in the dustbin, not on my head.', 'Very nice shot. Pick it up now.'],
     },
     Rana: {
-      wet: ['Oye, gone mad or what?', 'Bhai, seriously? Move before I throw back.', 'What is your problem yaar?'],
+      wet: ['Have you gone mad?', 'Seriously? Move before I throw it back.', 'What is your problem?'],
       empty: ['Pick it up. Not funny at all.', 'Don’t try this drama with me.'],
     },
     Joy: {
-      wet: ['Arre! What is wrong with you yaar?', 'Hey! Look what you did now!', 'Seriously? Right during office time?', 'You are cleaning this, not me.'],
-      empty: ['Excuse me? Dustbin is sitting right there.', 'Arre, watch it yaar!', 'Really? You threw a cup at me?'],
+      wet: ['Hey! What is wrong with you?', 'Hey! Look what you did now!', 'Seriously? Right during office time?', 'You are cleaning this, not me.'],
+      empty: ['Excuse me? Dustbin is sitting right there.', 'Watch it!', 'Really? You threw a cup at me?'],
     },
     Mampi: {
-      wet: ['Arre! What is wrong with you yaar?', 'Hey! Look what you did now!', 'Seriously? Right during office time?', 'You are cleaning this, not me.'],
-      empty: ['Excuse me? Dustbin is sitting right there.', 'Arre, watch it yaar!', 'Really? You threw a cup at me?'],
+      wet: ['Hey! What is wrong with you?', 'Hey! Look what you did now!', 'Seriously? Right during office time?', 'You are cleaning this, not me.'],
+      empty: ['Excuse me? Dustbin is sitting right there.', 'Watch it!', 'Really? You threw a cup at me?'],
     },
     Bikram: {
-      wet: ['Arre! What is wrong with you yaar?', 'Hey! Look what you did now!', 'Seriously? Right during office time?', 'You are cleaning this, not me.'],
-      empty: ['Excuse me? Dustbin is sitting right there.', 'Arre, watch it yaar!', 'Really? You threw a cup at me?'],
+      wet: ['Hey! What is wrong with you?', 'Hey! Look what you did now!', 'Seriously? Right during office time?', 'You are cleaning this, not me.'],
+      empty: ['Excuse me? Dustbin is sitting right there.', 'Watch it!', 'Really? You threw a cup at me?'],
     },
     Rupa: {
       wet: ['Excuse me! What nonsense is this?', 'Look at my desk now! Clean it up right away.', 'Have you gone completely mad?'],
@@ -161,28 +161,28 @@ const Coffee = {
       empty: ['Do I look like a dustbin to you?', 'Pick it up right now.'],
     },
     Guard: {
-      wet: ['Oye! Kya tamasha hai?', 'Hey! Behave yourself and pick that up.', 'Don’t do this drama here. Move along.'],
-      empty: ['Oye, pick it up right now.', 'Keep the campus clean, yaar.'],
+      wet: ['Hey! What is all this?', 'Hey! Behave yourself and pick that up.', 'Don’t do this drama here. Move along.'],
+      empty: ['Pick it up right now.', 'Keep the campus clean, please.'],
     },
     'Hostel guard': {
-      wet: ['Oye! Kya tamasha hai?', 'Hey! Behave yourself and pick that up.', 'Don’t do this drama here. Move along.'],
-      empty: ['Oye, pick it up right now.', 'Keep the campus clean, yaar.'],
+      wet: ['Hey! What is all this?', 'Hey! Behave yourself and pick that up.', 'Don’t do this drama here. Move along.'],
+      empty: ['Pick it up right now.', 'Keep the campus clean, please.'],
     },
     Sweeper: {
-      wet: ['Arre, I just mopped here! Pick it up!', 'Why do you people throw everywhere like this?', 'Now who will clean this? You?'],
+      wet: ['I just mopped here! Pick it up!', 'Why do you people throw everywhere like this?', 'Now who will clean this? You?'],
       empty: ['Dustbin is two steps away. Use it!', 'Don’t throw garbage on my floor.'],
     },
     Sage: {
-      wet: ['Arre, slow down, beta. Let it go.', 'Still rushing around? Pick it up.'],
+      wet: ['Slow down. Let it go.', 'Still rushing around? Pick it up.'],
       empty: ['Throwing things won’t fix anything.'],
     },
     Woman: {
       wet: ['Don’t. Leave me alone.'],
       empty: ['Don’t. Leave me alone.'],
     },
-    wet: ['Arre! Look at my clothes!', 'Oye, watch where you’re throwing!', 'Bhai, what the hell?', 'Mad or what yaar?', 'Do you have eyes or not?', 'Excuse me?! Threw it straight on me!', 'Kya problem hai, yaar?'],
-    water: ['Arre! Fully wet now!', 'Oye, it’s cold yaar — watch it!'],
-    empty: ['Arre, use the dustbin yaar.', 'Oye, watch it!', 'Pick it up, bhai.', 'Really? Threw an empty cup at me?', 'Full nice aim. Now pick it up.'],
+    wet: ['Hey! Look at my clothes!', 'Watch where you’re throwing!', 'What the hell?', 'Are you mad?', 'Do you have eyes or not?', 'Excuse me?! Threw it straight on me!', 'What’s your problem?'],
+    water: ['Hey! I’m all wet now!', 'It’s cold — watch it!'],
+    empty: ['Use the dustbin.', 'Watch it!', 'Pick it up.', 'Really? Threw an empty cup at me?', 'Full nice aim. Now pick it up.'],
   },
 
   t: 0,
@@ -640,7 +640,8 @@ const Coffee = {
     const pick = a => a[floor(random() * a.length)];
     p.to = atan2(w.x - p.x, w.v - p.v);
     p.held = max(p.held || 0, 5.2);
-    const wet = c.hadFill;
+    p.mad = 6; // they turn to whoever threw it, also in their chair (folk.js)
+    const wet = c.hadFill; if (wet && /^(Joy|Mampi|Bikram|Pintu|Dipu|Rupa|Tuli|Hradhe|Mr\. Saha|Officer( \d)?|Boss)$/.test(p.id)) this.later({...c, npcId: p.id, name: p.name}, 'hit');
     if (p.id === 'Boss') {
       p.gesture = 'what';
       p.gestureT = 5.5;
@@ -654,6 +655,7 @@ const Coffee = {
       if (aidNear) {
         aid.to = atan2(w.x - aid.x, w.v - aid.v);
         aid.held = max(aid.held || 0, 6.2);
+        aid.mad = 6;
       }
       this.bossCupHits++;
       Folk.lines = []; Folk.line = 0; Folk.now = null;
@@ -826,6 +828,7 @@ const Coffee = {
           c.y = floorY; c.landed = true; c.vx = c.vv = c.vy = 0;
           this.tone(240, 120, .07, .055, 'triangle');
           this.burst(.09, 980, 420, .05, 1.4);
+          if (c.thrownByPlayer && !c.hitNpc && !(typeof Haunt !== 'undefined' && Haunt.on)) { const d = this.findNpcDesks().find(q => q.f === c.f && hypot(q.x - c.x, q.v - c.v) < 2.4); if (d) this.later({...c, y: floorY, wet: c.fill > .05, npcId: d.npcId, name: d.name}, 'floor'); }
           if (typeof Haunt !== 'undefined' && Haunt.on && typeof Trap !== 'undefined') Trap.hear?.(c.x, c.v, c.f);
           if (c.fill > .05) {
             this.spills.push({f: c.f, x: c.x, y: floorY, v: c.v, r: .12 + random() * .04, h: c.h, drink: c.drink, milk: c.milk || 'none', art: c.art || '', frothed: !!c.frothed, roast: c.roast || '', cupType: c.cupType, ruined: false, shattered: false, life: 42});
@@ -892,7 +895,7 @@ const Coffee = {
       ['Rupa', 'desk'], ['Hradhe', 'langOffice'], ['Mr. Saha', 'books'],
       ['Boss', 'boss'], ['Officer', 'office2'], ['Officer 2', 'office1'], ['Officer 3', 'office3'],
     ];
-    const deskRe = /^(desk|readingdesk|frontdesk|blackdesk|pcdesk|boarddesk)$/;
+    const deskRe = /^(desk|readingdesk|frontdesk|blackdesk|pcdesk|boarddesk|execdesk)$/;
     const out = [];
     for (const [npcId, spot] of spots) {
       const pt = Folk.AT?.[spot]; if (!pt) continue;
@@ -949,7 +952,7 @@ const Coffee = {
       roast: m.roast || '',
       fill, sipped,
       generic: !!d.generic,
-      state: d.generic ? 'noticed' : 'placed', msgMode: '', noticeIn: 14 + random() * 12,
+      state: d.generic ? 'noticed' : 'placed', msgMode: '', noticeIn: 120 + random() * 60, milk: m.milk || 'none', // two or three minutes, then they come back to their table
     });
     Bag.drop('coffee');
     Bag.unequipAll?.({quiet: true});
@@ -998,46 +1001,39 @@ const Coffee = {
       const m = this.pendingMsgs[i];
       if ((m.t -= dt) <= 0) {
         this.pendingMsgs.splice(i, 1);
-        if (m.kind === 'group') Desk.pushGroup?.(m.from, m.text);
+        if (m.do) m.do(); else if (m.kind === 'group') Desk.pushGroup?.(m.from, m.text);
         else Desk.pushNpcDm?.(m.npcId, m.from, m.text);
       }
     }
-    const pick = a => a[floor(random() * a.length)];
     for (const cup of this.deskCups) {
       if (cup.state !== 'placed') continue;
-      cup.noticeIn -= dt;
-      const far = w.f !== cup.f || hypot(w.x - cup.x, w.v - cup.v) > 3.2;
-      if ((cup.noticeIn <= 0 && far) || cup.noticeIn <= -10) {
-        cup.state = 'noticed';
-        if (!cup.sipped && cup.fill >= .92) {
-          cup.msgMode = 'thanks';
-          const line = cup.drink === 'water'
-            ? pick(['hey thanks for the water!', 'oh thanks, needed water'])
-            : cup.drink === 'tea'
-              ? pick(['hey thanks for the tea!', 'oh nice, thanks for leaving tea on my table'])
-              : pick(['hey thanks for the coffee!', 'thanks for the coffee, needed this']);
-          Desk.pushNpcDm?.(cup.npcId, cup.name, line);
-        } else {
-          cup.msgMode = random() < .55 ? 'group' : 'dm';
-          const empty = cup.fill <= .05;
-          if (cup.msgMode === 'group') {
-            const msg = empty
-              ? pick([`who left their empty ${cup.drink} cup on my table??`, 'my desk is not a dustbin. whose empty cup is this'])
-              : pick(['who drank half of this and kept their cup on my table??', `seriously who drank half a ${cup.drink} and dumped the cup on my desk`]);
-            Desk.pushGroup?.(cup.name, msg);
-            const others = ['Joy', 'Mampi', 'Pintu', 'Dipu'].filter(n => n !== cup.npcId && !(n === 'Pintu' && typeof Endings !== 'undefined' && Endings.isPintuTaken()));
-            const who = pick(others);
-            this.pendingMsgs.push({t: 4.5, kind: 'group', from: who, text: pick(['wasn’t me', 'classic', 'check who just came from the pantry'])});
-          } else {
-            const msg = empty
-              ? pick(['bro come pick up your used cup from my desk, my table isn’t a bin', `warning you — don’t dump your empty ${cup.drink} cup on my table again`])
-              : pick(['hey don’t leave your half-drunk cup on my table again', 'bro come pick up your used cup from my desk, my table isn’t a bin', `warning you — don’t dump your ${cup.drink} cup on my table again`]);
-            Desk.pushNpcDm?.(cup.npcId, cup.name, msg);
-          }
-        }
-      }
+      if ((cup.noticeIn -= dt) > 0) continue;
+      cup.state = 'noticed'; const thanks = !cup.sipped && cup.fill >= .92; cup.msgMode = thanks ? 'thanks' : this.complain(cup); if (thanks) this.thank(cup);
     }
   },
+  // ---- What they write about it. A good thing is said to one person alone, a bad one before everybody ----
+  HIGH: /^(Officer|Mr\. Saha)/,
+  words(l, c) { const d = c.drink === 'coffee' && c.milk && c.milk !== 'none' ? 'cappuccino' : c.drink || 'coffee'; return l[floor(random() * l.length)].replace(/\{d\}/g, d).replace(/\{D\}/g, d[0].toUpperCase() + d.slice(1)); },
+  thank(c) {
+    if (typeof Chats === 'undefined' || !Chats.on) return; const C = Words.CUP, id = c.npcId, l = id === 'Boss' ? C.boss : id === 'Bikram' ? C.bikram : this.HIGH.test(id) ? C.officer : C.thanks, high = l !== C.thanks;
+    Chats.from(id, c.name, [this.words(l, c), ['You’re welcome!', high ? 'Good.' : 'tomorrow it’s my turn. remind me'], ['Tell the others too', high ? 'There is no need for that.' : 'no no. if I tell them, I have to share you']], high ? ['Noted.', null] : undefined);
+  },
+  /** Before everybody or to them alone: 'group' or 'dm'. The Boss doesn't write; his Assistant takes a picture. */
+  complain(c, what = 'cup') {
+    if (typeof Chats === 'undefined' || !Chats.on) return ''; const C = Words.CUP, id = c.npcId, high = this.HIGH.test(id), any = l => l[floor(random() * l.length)], more = high ? ['Mr. Saha', 'Guard', 'Rupa'].map((w, i) => [w, C.highOthers[i]]) : ['Joy', 'Mampi', 'Pintu', 'Bikram'].map((w, i) => [w, C.others[i]]), next = more.filter(q => q[0] !== id), one = any(next);
+    if (id === 'Boss' && what === 'hit') { Chats.post([['Assistant', 'Nobody throws anything at Sir. I can’t believe that I have to write this.'], ['Officer', 'Who was it??'], ['Bikram', 'Noted.']]); return 'group'; }
+    if (id === 'Boss') { const k = this.snapCup(c); Chats.post([['Assistant', '#' + k], ['Assistant', what === 'floor' ? 'This was lying in Sir’s cabin today.' : C.boss_[0]], ['Assistant', C.boss_[1]], any([['Officer 2', 'Shocking. It was not from my side, sir.'], ['Guard', 'I will check the camera.'], ['Officer', 'In all these years, never.']])]); return 'group'; }
+    if (what === 'hit') { if (high) { Chats.post([[id, any(C.hitHigh)], one]); return 'group'; } Chats.from(id, c.name, [this.words(C.hit, c), ['I’m so sorry', 'okay. you are bringing the tea for one week'], ['It slipped', 'it flew. I saw it fly']]); return 'dm'; }
+    if (high && random() < .85 || !high && id !== 'Bikram' && random() < .4) { Chats.post([[id, what === 'floor' ? this.words(c.wet ? C.spill : C.floor, c) : any(high ? C.high : C.group)], one]); return 'group'; }
+    Chats.from(id, c.name, [what === 'floor' ? this.words(c.wet ? C.spill : C.floor, c) : this.words(id === 'Pintu' ? C.dmPintu : id === 'Bikram' ? C.dmBikram : C.dm, c), ['Sorry, I forgot it there', id === 'Bikram' ? 'Hm.' : 'okay. next time take it with you. and wash it'], ['It wasn’t me', id === 'Bikram' ? 'I was sitting there.' : 'I didn’t say it was. but now I know']]); return 'dm';
+  },
+  /** The Assistant's picture of it: from above, as somebody holds a phone over a dirty cup. */
+  snapCup(c) {
+    const k = 'x_cup_' + (this.snaps = (this.snaps || 0) + 1), cup = {...c, drink: c.drink || 'coffee', fill: c.fill ?? 0}, P = Own.place; let a = 0; for (let i = 0; i < 12; i++) { const q = i * PI / 6 + (c.h || 0); if (!P.hit(c.x - sin(q) * .62, c.v - cos(q) * .62, .12, Own.ys[c.f] + 1.3)) { a = q; break; } }
+    Desk.STILLS[k] = () => ({x: c.x - sin(a) * .30, v: c.v - cos(a) * .30, f: c.f, y: c.y - Own.ys[c.f] + .36, h: a + .05, p: .74, fov: .74, who: r => { const keep = this.deskCups, n = this.wisps.length; this.deskCups = [cup]; this.drawDeskCups(r, {f: cup.f, x: cup.x, v: cup.v}); this.deskCups = keep; this.wisps.length = n; }}); return k;
+  },
+  /** Somebody will write about it, but not at once. */
+  later(c, what) { const at = this.told_ ??= {}, k = c.npcId + what; if (this.t - (at[k] ?? -1e9) < 400) return; at[k] = this.t; this.pendingMsgs.push({t: 120 + random() * 60, do: () => this.complain(c, what)}); },
 
   /** Shaking hands at critical bladder pressure drop any held water/coffee/tea cup or mug. */
   dropFromShake(w) {
@@ -1097,15 +1093,15 @@ const Coffee = {
       this.shatterSound();
       if (night && typeof Trap !== 'undefined') Trap.hear(w.x, w.v, w.f || 0);
       const line = night
-        ? pickLine(['Oh shit. I hope she didn’t hear.', 'Shit… that was so loud.', 'Arre yaar.'])
+        ? pickLine(['Oh shit. I hope she didn’t hear.', 'Shit… that was so loud.', 'Oh no.'])
         : cupType === 'mug'
-          ? pickLine(['Oh no… that was the Boss’s mug.', 'Arre yaar, the mug broke.', 'Oh shit.'])
-          : pickLine(['Oh shit…', 'Arre yaar, it broke.', 'Gone. One more cup gone.']);
+          ? pickLine(['Oh no… that was the Boss’s mug.', 'Oh no, the mug broke.', 'Oh shit.'])
+          : pickLine(['Oh shit…', 'Oh no, it broke.', 'Gone. One more cup gone.']);
       this.say(line, night);
     } else {
       this.burst(.24, 1050, 290, .13, 1.0);
       if (night && typeof Trap !== 'undefined') Trap.hear(w.x, w.v, w.f || 0);
-      this.say(night ? pickLine(['Oh shit…', 'Arre yaar.']) : pickLine(['Oh no, it fell.', 'Arre yaar…', 'Full coffee gone.']), night);
+      this.say(night ? pickLine(['Oh shit…', 'Oh no.']) : pickLine(['Oh no, it fell.', 'Oh no…', 'Full coffee gone.']), night);
     }
     if (typeof Folk !== 'undefined' && Folk.errand === 'carry') Folk.errand = 'coffee';
     Bag.drop('coffee');
@@ -1256,7 +1252,7 @@ const Coffee = {
       const y = w.y, cy = y + this.COUNTER_Y;
       // Real 3D camera-ray cone aiming (separates top-rack cups from group head, shot button & drip tray!)
       const cam = (typeof window !== 'undefined' && window.sim?.stageCam) || null;
-      let rayBest = null, rayScore = 1e9;
+      let rayBest = null, rayScore = 1e9, soft = null, softScore = .5; // [soft]: they stand before it and look roughly there
       const aimTry = (id, x, v, dy, far, text, fn, rad = .14) => {
         const d = hypot(x - w.x, v - w.v);
         if (d > far) return;
@@ -1270,6 +1266,9 @@ const Coffee = {
             if (miss < rad && miss < rayScore) {
               rayScore = miss;
               rayBest = {id, p: [x, py, v], text, do: () => { this.setAim(id); fn(); }};
+            } else if (miss < softScore) {
+              softScore = miss;
+              soft = {id, p: [x, py, v], text, do: () => { this.setAim(id); fn(); }};
             }
           }
         } else {
@@ -1360,6 +1359,7 @@ const Coffee = {
       aimTry('auto_coffee', this.AUTO_AT[0] - .11, this.AUTO_AT[1], .30, 2.0, this.autoOn ? 'Brewing…' : 'Get coffee', () => this.startAuto(w, 'coffee'), .16);
       aimTry('auto_tea', this.AUTO_AT[0] + .11, this.AUTO_AT[1], .30, 2.0, this.autoOn ? 'Brewing…' : 'Get tea', () => this.startAuto(w, 'tea'), .16);
 
+      rayBest ||= soft;
       if (rayBest) {
         this.setAim(rayBest.id);
         try_(rayBest.p[0], rayBest.p[2], y, 2.6, {p: rayBest.p, text: rayBest.text, do: rayBest.do});
@@ -1395,6 +1395,7 @@ const Coffee = {
         try_(-15.81, 14.19, w.y, 1.95, {p: [-15.81, w.y + 1.05, 14.19], text: this.waterOn ? 'Filling…' : (hasCup ? 'Refill water' : 'Get water'), do: () => this.startWater(w)});
       }
     }
+    else if (w.f === 0 && !Bag.has('coffee') && !(typeof Haunt !== 'undefined' && Haunt.on)) try_(-15.81, 14.19, w.y, 1.95, {p: [-15.81, w.y + 1.05, 14.19], text: 'Get water', do: () => this.say('All the cups here are torn. There are good ones upstairs.')});
     // Place held cup on an NPC's desk or any regular table/desk, or pick up a placed cup
     if (!(typeof Haunt !== 'undefined' && Haunt.on)) {
       if (typeof Bag !== 'undefined' && Bag.held === 'coffee') {
@@ -2034,6 +2035,7 @@ void main(){
         if (c.cupType !== 'takeaway') {
           const ly = cy + .010 + (h - .016) * c.fill;
           r.bar([cx, ly, cv], [cx, ly + .004, cv], r1 * .82, liq, r1 * .84);
+          if (c.fill < .9) { const t = cy + h + (c.cupType === 'paper' || c.cupType === 'water' ? .0042 : .0002); r.bar([cx, t, cv], [cx, t + .0006, cv], r1 * .86, liq.map((q, i) => q * .62 + body[i] * .06), r1 * .86); } // seen from above: down in the cup
           if (isWater) {
             r.bar([cx - r1 * .46, ly + .0046, cv - r1 * .32], [cx + r1 * .18, ly + .0046, cv - r1 * .48], .0020, [.96, .99, 1.0], .0016);
             r.bar([cx - r1 * .26, ly + .0046, cv + r1 * .06], [cx + r1 * .36, ly + .0046, cv - r1 * .14], .0014, [.96, .99, 1.0], .0012);

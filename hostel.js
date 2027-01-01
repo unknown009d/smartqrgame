@@ -33,8 +33,10 @@ const Hostel = {
   cut(f, long = .55, more) { if (!this.fade) this.fade = {t: 0, f, long, stay: 0, ...more}; },
   fading(dt, w) { const q = this.fade, end = q.long + q.stay; q.t += dt; w.path = null; Den.dark(cl(q.t < q.long ? q.t / q.long : 1 - (q.t - end - .25) / q.long)); if (q.t >= q.long && q.said) { q.said(); q.said = null; } if (q.t >= end && q.f) { const f = q.f; q.f = null; f(); } if (this.fade && q.t > end + q.long + .25) { this.fade = null; Den.dark(0); } },
   go(w, [x, v, h]) { Folk.put(x, v, h * RAD); w.path = null; w.y = Own.place.ground(x, v, .6); },
-  enter(w) { const in_ = f => this.plan.angled ? (Object.assign(this.houses[0], {let: true}), f()) : this.cut(() => { this.go(w, this.HALL); f(); }); in_(() => { this.room = 0; this.seen = false; this.told = 0; this.scene = null; this.peeps = this.late ? [] : this.doors().filter(d => !d.last).map((d, i) => ({d, k: i === 2 || i === 3 || i === 5 ? .34 : 0, look: Photos.someone(1300 + i * 11), i})); if (this.late) { Haunt.stir(); Folk.say(1.2, ['', 'Nobody woke up.']); } }); },
+  enter(w) { const in_ = f => this.plan.angled ? (Object.assign(this.houses[0], {let: true}), f()) : this.cut(() => { this.go(w, this.HALL); f(); }); in_(() => { this.room = 0; this.seen = false; this.told = 0; this.scene = null; this.peeps = this.late ? [] : this.doors().filter(d => !d.last).map((d, i) => ({d, k: i === 2 || i === 3 || i === 5 ? .34 : 0, look: this.boy(1300 + i * 11), i})); if (this.late) { Haunt.stir(); Folk.say(1.2, ['', 'Nobody woke up.']); } }); },
   leave(w, ...l) { this.cut(() => { this.go(w, this.OUT); if (this.plan.angled) for (const h of this.houses) h.let = h.went = false; this.gone?.(); this.room = 0; this.peeps = null; this.scene = null; for (const d of this.doors()) d.push = undefined; if (l.length) Folk.say(.8, ...l); }); },
+  /** One of the boys who live here. */
+  boy(n) { let q = Photos.someone(n); while (q.she) q = Photos.someone(++n); return q; },
   /** Whoever keeps the door. */
   get guard() { return Folk.by['Hostel guard']; },
   lines(w) {
@@ -47,9 +49,9 @@ const Hostel = {
   get houses() { const L = Own.L; if (this.houses_?.L === L) return this.houses_; const l = [['Hostel guard', 'porter', q => !q.o?.solid && !q.o?.girls], ['Warden', 'warden', q => q.o?.girls]].flatMap(([id, post, is], i) => { const o = L?.objects.find(q => q.m === 'hostelfront' && is(q)); if (!o) return []; const T = o.r * RAD, s = sin(T), c = cos(T), X = o.x - 7.85 * s, V = o.v - 7.85 * c; return [{id, post, T, boys: !i, let: false, went: false, at: (a, b) => [X + a * c + b * s, V - a * s + b * c], back: (x, v) => [(x - X) * c - (v - V) * s, (x - X) * s + (v - V) * c]}]; }); l.L = L; return this.houses_ = l; },
   /** Somebody takes them along, or they have a card to show. */
   get invited() { return this.card === 'have'; },
-  STOP: {'Hostel guard': [['Oye, stop there!', 'Only hostel boys go inside.'], ['Again you?', 'Stop, stop. Come back.'], ['Hello! That side is not for you.']], Warden: [['Excuse me! Where are you going?', 'This is girls’ hostel.'], ['You again. Come back from there.'], ['Stop. Nobody goes that side.']]},
+  STOP: {'Hostel guard': [['Stop there!', 'Only hostel boys go inside.'], ['Again you?', 'Stop, stop. Come back.'], ['Hello! That side is not for you.']], Warden: [['Excuse me! Where are you going?', 'This is girls’ hostel.'], ['You again. Come back from there.'], ['Stop. Nobody goes that side.']]},
   GRAB: {'Hostel guard': ['No card, no entry. Come. Out.', 'I told you nicely. Now walk.', 'Every day one new hero.'], Warden: ['Out. Walk with me.', 'I’m old, not blind. Come.', 'Come, come. Outside.']},
-  AFTER: {'Hostel guard': ['Bring hostel ID card, then we’ll talk.', 'Play carrom, sit, eat. But not inside.', 'Go home, bhai. Your mother is waiting.'], Warden: ['Next time I’ll call your father.', 'You can sit in front. Inside, no.', 'I’m writing your name in the register.']},
+  AFTER: {'Hostel guard': ['Bring hostel ID card, then we’ll talk.', 'Play carrom, sit, eat. But not inside.', 'Go home. Your mother is waiting.'], Warden: ['Next time I’ll call your father.', 'You can sit in front. Inside, no.', 'I’m writing your name in the register.']},
   /** They stand in the corridor; whoever goes past them without being let in is called, followed, and taken out by the arm. */
   watch(dt, w) {
     if (!this.plan.angled || !w) return; const F = Folk; if (Haunt.on || F.drag || this.fade || this.scene || !F.ready) { this.after = null; return; }
@@ -60,32 +62,62 @@ const Hostel = {
       if (h.went && back) this.left(h); if (h.let) { if (deep) h.went = true; if (!C) continue; }
       if (deep && !C && !h.let) { if (h.boys && this.invited) { if (F.t - (this.asked || -99) > 12) { this.asked = F.t; this.lines(w); } continue; } h.n = (h.n ?? -1) + 1; this.after = {h, t: 0}; F.hush(); g.path = null; g.legs = []; g.sit = false; F.say(...this.STOP[h.id][h.n % 3].map(l => [h.id, l])); continue; }
       if (C) { C.t += dt; if (!deep && back || h.let) { this.after = null; h.home = true; continue; }
-        const [ga, gb] = h.back(g.x, g.v), near = hypot(w.x - g.x, w.v - g.v); if (near < 1.1 && abs(w.y - g.y) < .7) { this.after = null; h.home = true; this.takeOut(w, h, a, b); continue; } if (w.y > g.y + 1 && abs(ga - a) < 1.6 || C.t > 24) { this.after = null; h.home = true; this.leave(w, [h.id, this.AFTER[h.id][h.n % 3]]); continue; }
-        this.step(g, this.toward(h, ga, gb, a, b) || [w.x, w.v], C.t < .7 ? 0 : 4.9, dt);
-      } else if (h.home) { const [x, v, r] = F.AT[h.post], [ga_, gb_] = h.back(g.x, g.v); if (hypot(x - g.x, v - g.v) < .15) { h.home = false; F.set(g, h.post); } else this.step(g, this.toward(h, ga_, gb_, 8, 1) || [x, v], 1.9, dt); }
+        const near = hypot(w.x - g.x, w.v - g.v); if (near < 1.1 && abs(w.y - g.y) < .8) { this.after = null; this.takeOut(w, h, a, b); continue; }
+        if (C.t > .7) this.come(g, h, w, a, b, C.t > 14 ? 6.4 : 4.9, dt); else g.go = 0;
+      } else if (h.home) { const [x, v, r] = F.AT[h.post]; if (hypot(x - g.x, v - g.v) < .2) { h.home = false; g.way = null; F.set(g, h.post); } else this.come(g, h, {x, v, y: .5}, 8, 1, 1.9, dt); }
     }
   },
-  /** Not through the walls: out of a room and into one by its door, up the stairs from their foot. */
-  gate(a, b) { return abs(a) > 9.5 && abs(b) > 1.9 ? abs(a) < 14.3 ? sign(a) * (b > 0 ? 12.3 : 11.4) : a : null; },
-  toward(h, ga, gb, a, b) { const G = this.gate(ga, gb), D = this.gate(a, b); if (G !== null && (D === null || sign(gb) !== sign(b) || abs(G - D) > .5)) return abs(ga - G) > .25 && abs(gb) > 2.6 ? h.at(G, gb) : h.at(G, sign(gb) * 1.2); if (D !== null && G === null) return abs(ga - D) > .25 ? h.at(D, cl(gb, -1.2, 1.2)) : h.at(D, sign(b) * 2.8); return null; },
-  step(g, [x, v], fast, dt) { const d = hypot(x - g.x, v - g.v), to = atan2(x - g.x, v - g.v), go = min(d, fast * dt); g.h = ang(g.h + cl(ang(to - g.h), -9 * dt, 9 * dt)); g.x += sin(to) * go; g.v += cos(to) * go; g.y = Own.place.ground(g.x, g.v, g.y + .1); g.go = min(1, fast / 1.6) * (go > 1e-4 ? 1 : 0); g.gait = (g.gait || 0) + go; },
+  /** The stairs at an end of the corridor, from their foot to the door on top, in the house's own measures. */
+  flight(s) { return [[s * 27 - .65, .3], [s * 27 - .65, 5.05], [s * 27 + .65, 5.05], [s * 27 + .65, 1.2]]; },
+  /** Whether somebody is on those stairs, and how far up in metres of way. */
+  climbed(a, b, y) { if (abs(a) < 25.7 || abs(a) > 28.4 || b < .45 || b > 5.7 || y < .4) return 0; const P = this.flight(sign(a)); return b > 4.5 ? 4.75 + cl(abs(a - P[0][0]), 0, 1.3) : y < 2.2 ? b - .3 : 6.05 + 5.05 - b; },
+  /** The place so far up. */
+  onFlight(s, m) { const P = this.flight(s); for (let i = 1; i < 4; i++) { const l = hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (m <= l || i === 3) { const t = min(1, m / l); return [mix(P[i - 1][0], P[i][0], t), mix(P[i - 1][1], P[i][1], t)]; } m -= l; } },
+  /** The way from one place in and round the house to another, over squares of 30 cm in its own measures; null if there's none. Only this house is searched, so it costs next to nothing. */
+  within_(h, from, to) {
+    const D = .3, A0 = -29.4, B0 = -21, W = 197, N = 137, place = Own.place; if (h.map?.place !== place) h.map = {place, ok: new Int8Array(W * N), y: new Float32Array(W * N)}; const M = h.map, at = c => h.at(A0 + (c / N | 0) * D, B0 + c % N * D);
+    const can = c => { if (!M.ok[c]) { const [x, v] = at(c), y = M.y[c] = place.ground(x, v, .6); M.ok[c] = y < .8 && !place.hit(x, v, .2, y) ? 1 : -1; } return M.ok[c] > 0; }, near = ([x, v]) => { const [a, b] = h.back(x, v), i = round((a - A0) / D), j = round((b - B0) / D); let best = -1, d = 1e9; for (let p = -4; p <= 4; p++) for (let q = -4; q <= 4; q++) { const I = i + p, J = j + q; if (I < 0 || J < 0 || I >= W || J >= N || hypot(p, q) >= d) continue; const c = I * N + J; if (can(c) && Own.clearLine(x, v, ...at(c), M.y[c] + .3, .06, 1)) { d = hypot(p, q); best = c; } } return best; };
+    const s = near(from), e = near(to); if (s < 0 || e < 0) return null; const was = new Int32Array(W * N).fill(-1), line = [e]; was[e] = e; // from the goal back, so that the way can be read off forwards
+    for (let n = 0; n < line.length && was[s] < 0; n++) { const c = line[n], i = c / N | 0, j = c % N, open = (p, q) => i + p >= 0 && i + p < W && j + q >= 0 && j + q < N && can(c + p * N + q) && abs(M.y[c + p * N + q] - M.y[c]) < .32; for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const k = c + p * N + q; if (!open(p, q) || was[k] >= 0 || p && q && (!open(p, 0) || !open(0, q))) continue; was[k] = c; line.push(k); } }
+    if (was[s] < 0) return null; const cells = [s]; while (cells.at(-1) !== e) cells.push(was[cells.at(-1)]); const P = cells.map(at), out = [P[0]]; for (let k = 0; k < P.length - 1;) { let z = min(P.length - 1, k + 40); while (z > k + 1 && !Own.clearLine(...P[k], ...P[z], max(M.y[cells[k]], M.y[cells[z]]), .2)) z = k + (z - k >> 1); out.push(P[z]); k = z; } out.push(to); return out;
+  },
+  /** The keeper goes there on their feet: by the doors, along the corridor and up the stairs, never through a wall. */
+  come(g, h, to, a, b, fast, dt) {
+    const [ga, gb] = h.back(g.x, g.v), up = this.climbed(ga, gb, g.y), top = this.climbed(a, b, to.y), s = sign(top ? a : ga); g.f = 0; if (hypot(to.x - g.x, to.v - g.v) < 1.8 && abs(to.y - g.y) < .5 && Own.clearLine(g.x, g.v, to.x, to.v, max(g.y, to.y), .12)) { g.way = null; this.step(g, [to.x, to.v], fast, dt); return; }
+    if (up || top && hypot(ga - this.flight(s)[0][0], gb - .3) < .35) { const m = up + cl((top && sign(a) === sign(ga) ? top : -.4) - up, -.5, .5); g.way = null; this.step(g, m <= .05 ? h.at(s * 27 - .65, -.3) : h.at(...this.onFlight(s, m)), fast * .8, dt); return; }
+    const [x, v] = top ? h.at(...this.flight(s)[0]) : [to.x, to.v]; g.wait = (g.wait || 0) - dt;
+    if (!g.way || !g.way.length || g.wait <= 0 && hypot(g.goal[0] - x, g.goal[1] - v) > .8) { g.goal = [x, v]; g.wait = .5; g.way = this.within_(h, [g.x, g.v], [x, v]) || []; if (hypot(x - g.x, v - g.v) < 2.2 && Own.clearLine(g.x, g.v, x, v, g.y, .16)) g.way = [[x, v]]; }
+    while (g.way.length > 1 && hypot(g.way[0][0] - g.x, g.way[0][1] - g.v) < .22) g.way.shift(); if (g.way.length) { this.step(g, g.way[0], fast, dt); if (hypot(g.way[0][0] - g.x, g.way[0][1] - g.v) < .05) g.way.shift(); } else g.go = 0;
+  },
+  step(g, [x, v], fast, dt) { const d = hypot(x - g.x, v - g.v), to = atan2(x - g.x, v - g.v), go = min(d, fast * dt); g.h = ang(g.h + cl(ang(to - g.h), -9 * dt, 9 * dt)); g.x += sin(to) * go; g.v += cos(to) * go; g.y = Own.place.ground(g.x, g.v, g.y + .12); g.go = min(1, fast / 1.6) * (go > 1e-4 ? 1 : 0); g.gait = (g.gait || 0) + go; },
   /** Out of the corridor again on their own feet. */
   left(h) { h.let = h.went = false; this.room = 0; this.peeps = null; this.gone?.(); if (h.boys) for (const d of this.doors()) d.push = undefined; },
-  /** By the arm back along the corridor, and off the porch. */
+  /** The way out by the door beside the wing, on foot and never dark: down the stairs if they are up there, along the corridor, over the steps. */
+  wayOut(w, h, a, b) {
+    const s = sign(a) || 1, up = this.climbed(a, b, w.y), path = [[w.x, w.v]]; let from = [w.x, w.v]; if (up) { for (let m = up - .5; m > 0; m -= .5) path.push(h.at(...this.onFlight(s, m))); from = h.at(s * 27 - .65, -.2); path.push(from); }
+    const end = h.at(s * 7.85, 3), l = this.within_(h, from, end); if (l) path.push(...l); else path.push(h.at(s * 24, 0), h.at(s * 7.85, 0)); path.push(end, h.at(s * 7.85, 4.4), h.at(s * 7.85, 6.9)); return {path, to: h.at(s * 7.85, 8.5)};
+  },
+  /** The doors open before them and fall shut again. */
+  doorsBy(x, v, ax, av) { for (const d of Own.place.doors) if (!d.f && !d.shut && (hypot(d.o.x - x, d.o.v - v) < 2.2 || hypot(d.o.x - ax, d.o.v - av) < 2.2)) { d.push = 1; (this.pushed ||= new Set()).add(d); } },
+  letGo() { for (const d of this.pushed || []) d.push = undefined; this.pushed = null; },
+  /** By the arm along the corridor and out. */
   takeOut(w, h, a, b) {
-    const g = Folk.by[h.id], n = h.n % 3, O = [sin(h.T), cos(h.T)], s = sign(a), path = [[w.x, w.v]], from = d => h.at(0, 14.45 + d); { const D = this.gate(a, b); if (D !== null) path.push(h.at(D, sign(b) * 2.7), h.at(D, sign(b) * 1)); } path.push(h.at(s * max(5, abs(a) - 3.4), 0)); this.gone?.(); Folk.hush(); Folk.say([h.id, this.GRAB[h.id][n]]);
-    Folk.startDrag({actor: g, w, f: 0, path, shoveDir: O, shoveTo: from(1.65), onMidCut: (pw, pg) => { this.room = 0; this.peeps = null; [pw.x, pw.v] = from(.55); pw.f = 0; pw.h = ang(h.T + PI); pw.y = Own.place.ground(pw.x, pw.v, .6); [pg.x, pg.v] = from(-.1); pg.f = 0; pg.h = ang(h.T); pg.y = Own.place.ground(pg.x, pg.v, .6); return {f: 0, shoveDir: O, shoveTo: from(1.65)}; }, onShove: () => { Folk.hush(); Folk.say([h.id, this.AFTER[h.id][n]]); }, onDone: () => { h.home = false; Folk.set(g, h.post); }});
+    const g = Folk.by[h.id], n = h.n % 3, {path, to} = this.wayOut(w, h, a, b); w.f = 0; w.path = null; this.gone?.(); Folk.hush(); Folk.say([h.id, this.GRAB[h.id][n]]);
+    Folk.startDrag({actor: g, w, f: 0, free: true, pace: 1.5, path, shoveDir: [sin(h.T), cos(h.T)], shoveTo: to, onDoorOpen: (...q) => this.doorsBy(...q), onShove: () => { this.room = 0; this.peeps = null; Folk.lines = []; Folk.line = 0; Folk.now = null; /* not hush(): that would end the scene here, and whoever threw them out would never walk back */ Folk.say([h.id, this.AFTER[h.id][n]]); }, onDone: () => { this.letGo(); g.way = null; h.home = true; }});
   },
   // ---- Who gives out the food ----
-  COOKS: [[3.1, -11.45, {she: true, hair: 'bun', skin: '#9c6238', c: '#c2622c', c2: '#3f7a4a', wear: 'saree', tall: .15}], [-3.6, -11.45, {hair: 'short', skin: '#8f5a34', c: '#e4e0d4', wear: 'shirt', legs: '#3a3f48', tall: .45}]],
-  get cooking() { const m = Sky.shown(); return this.plan.angled && !Haunt.on && m > 440 && m < 1320; },
-  mess(r, w) { this.drips(r, w); r.rise = 0; const h = this.houses[0]; if (!h || !this.cooking || hypot(...h.back(w.x, w.v)) > 34) return; r.rise = 0; const t = Folk.t, still = Haunt.calm ? 0 : 1; this.COOKS.forEach(([a, b, look], i) => { const [x, v] = h.at(a, b), k = .5 + .5 * sin(t * 1.3 + i * 2) * still, d = hypot(x - w.x, v - w.v), y = Own.place.ground(x, v, .6), to = d < 6 ? cl(ang(atan2(w.x - x, w.v - v) - h.T), -.9, .9) : 0; Photos.figure(r, x, y, v, look, {h: h.T + to * .35, face: to * .65, lean: .07, mouth: Folk.now?.who === 'Mess' ? .5 + .5 * sin(t * 13) : 0, arms: s => s > 0 ? [[.16 + .08 * k, 1.16 + .05 * k, .44], [.27, 1.06, .16]] : [[-.20, 1.10, .36], [-.27, 1.04, .10]]}); }); },
+  COOKS: [[3.1, -9.95, {she: true, hair: 'bun', skin: '#9c6238', c: '#c2622c', c2: '#3f7a4a', wear: 'saree', tall: .15}], [-3.6, -9.95, {hair: 'short', skin: '#8f5a34', c: '#e4e0d4', wear: 'shirt', legs: '#3a3f48', tall: .45}]],
+  mess(r, w) { this.drips(r, w); r.rise = 0; Mess.draw(r, w); }, // mess.js
   /** The taps that were never repaired: a drop swells, falls and breaks, in the cooler's tray, in the trough and from the old filter's pipe. */
   drips(r, w) { for (const h of this.plan.angled ? this.houses : []) { if (hypot(...h.back(w.x, w.v)) > 16) continue; r.rise = 0; const t = Haunt.calm ? .2 : Folk.t, W = [.72, .86, .92]; [[6.55, -2.39, 1.05, .88, 1.7], [6.27, -2.39, 1.05, .88, 3.1], [8.2, -3.02, .43, .01, 2.3], [-7.63, -2.87, 1.05, .775, 1.2], [-8.69, -2.87, 1.05, .775, 2.7]].forEach(([a, b, y1, y2, T], i) => { const [x, v] = h.at(a, b), y = Own.place.ground(x, v, .8), k = (t / T + i * .37) % 1 * T, F = sqrt((y1 - y2) / 4.9), s = k - (T - F - .28); if (s < 0) { const q = .006 + .008 * max(0, 1 + s / .8); r.cube(x, y + y1 - q, v, q, q * 1.7, q, 0, W); } else if (s < F) r.cube(x, y + y1 - 4.9 * s * s, v, .012, .034, .012, 0, W); else { const u = (s - F) / .28; for (let n = 0; n < 6; n++) { const c = n * 1.05 + i, d = .012 + .055 * u; r.cube(x + sin(c) * d, y + y2 + .06 * u * (1 - u) * 2.2 + .003, v + cos(c) * d, .007 * (1.2 - u), .007 * (1.2 - u), .007 * (1.2 - u), c, W); } if (u < .15 && h.drop !== i) { h.drop = i; const g = hypot(x - w.x, v - w.v); if (g < 7 && typeof Night !== 'undefined') Night.drop?.(.5 / (1 + g)); } } if (s < 0 && h.drop === i) h.drop = -1; }); } },
-  FOOD: [['What is today?', 'Dal.', 'And tomorrow?', 'Also dal. But tomorrow with love.'], ['Is there egg?', 'Egg is Wednesday. One egg.', 'One each?', 'One.'], ['One plate, please.', 'You’re from which room?', 'No room.', 'Then small plate.']],
+  /** The chips and the cold drinks in the store: nobody has ever got one. */
+  SNACK: {chips: ['The developer didn’t have enough tokens to write the code for this. At least for now.', 'I can see the chips. I can’t take the chips. Somebody forgot to write that part.', 'My hand went there and nothing happened. This is a missing function.', 'All the tokens went into the carrom board. Nothing was left for chips.', 'If I look properly, it’s only six small boxes with colour on them.', 'Maybe in the next update. They always say next update.'],
+    drink: ['Cold drinks. Fully drawn, not at all coded.', 'The door is not opening. The developer wrote “later” here and went to sleep.', 'It’s not even cold. Nobody wrote temperature in this game.', 'One bottle costs forty rupees. Coding one bottle costs more, it seems.', 'I’ll come back when the developer gets more tokens.']},
+  snack(kind) { const l = this.SNACK[kind], k = (this.ate ||= {}); k[kind] = ((k[kind] ?? -1) + 1) % l.length; if (!Folk.now) Folk.say(['Me', l[k[kind]]]); },
 
   offers(w, try_) {
-    if (!this.built || this.fade || this.scene) return; const y = w.y, A = this.plan.angled, H0 = A && this.houses[0]; if (A && this.cooking && !w.f) for (const [a, b] of this.COOKS) { const [x, v] = H0.at(a, -10.4); try_(x, v, y, 1.9, {p: [...H0.at(a, b).slice(0, 1), y + 1.3, H0.at(a, b)[1]], text: 'Ask for food', do: () => { const l = this.FOOD[this.food = ((this.food ?? -1) + 1) % this.FOOD.length]; Folk.say(...l.map((q, i) => [i % 2 ? 'Mess' : 'Me', q])); }}); }
+    if (!this.built || this.fade || this.scene) return; const y = w.y, A = this.plan.angled, H0 = A && this.houses[0]; if (A) Tales.offers(w, try_);
+    if (A && !w.f && !Haunt.on) for (const [a, b, h, text, kind] of [[-2.65, -11.95, .4, 'Take chips', 'chips'], [-4.55, -11.95, 1.2, 'Take a cold drink', 'drink']]) { const [x, v] = H0.at(a, b); if (hypot(x - w.x, v - w.v) < 3 && H0.back(w.x, w.v)[0] < -1) try_(x, v, y, 1.9, {p: [x, y + h, v], text, do: () => this.snack(kind)}); }
     if (!this.inside) {
       const [x, v] = this.DOOR; if (!w.f && !(A && (H0.let || this.after || this.asleep))) try_(x, v, y, 2.1, {p: [x, y + 1.2, v], text: 'Go in', do: () => this.lines(w)});
       if (this.card === 'lies' && !w.f) { const [a, b] = this.spot; try_(a, b, y, 1.7, {p: [a, y + .25, b], text: 'Pick it up', do: () => { this.card = 'have'; Bag.take('card'); Folk.say(['', 'A hostel ID card. “Dipu. Room 7.”'], .5, ['', 'On the back somebody has written, “There are only six rooms.”']); }}); }
@@ -103,7 +135,7 @@ const Hostel = {
     if (!this.inside || Folk.drag) return;
     if (this.scene) { this.scene.t += dt; while (this.scene?.cues[0]?.[0] <= this.scene?.t) this.scene.cues.shift()[1](); return; }
     // By day somebody looks out of a door, and all of them shut as soon as one comes near
-    if (this.peeps) for (const p of this.peeps) { const d = hypot(p.d.o.x - w.x, p.d.o.v - w.v); if (p.k && !p.gone) { p.d.push = p.k; if (d < 4.6 && !this.told) { this.told = 1; T.say(['', p.look.she ? 'She is looking at me like she knows me.' : 'He is looking at me like he knows me.'], .5, ['Somebody', 'He came.'], .6, ['Somebody else', 'Shut the door.']); } if (d < (this.told ? 2.5 : 1.7)) { p.gone = true; p.d.push = 0; p.d.slow = 0; setTimeout(() => Night.slam(p.d.o.x, p.d.o.v), 240); } } }
+    if (this.peeps) for (const p of this.peeps) { const d = hypot(p.d.o.x - w.x, p.d.o.v - w.v); if (p.k && !p.gone) { p.d.push = p.k; if (d < 4.6 && !this.told) { this.told = 1; T.say(['', 'He is looking at me like he knows me.'], .5, ['Somebody', 'He came.'], .6, ['Somebody else', 'Shut the door.']); } if (d < (this.told ? 2.5 : 1.7)) { p.gone = true; p.d.push = 0; p.d.slow = 0; setTimeout(() => Night.shut(p.d.o.x, p.d.o.v), 330); } } }
     if (!this.within(w)) return; const n = this.room += dt, [bx, , bv] = this.BOARD, sees = !this.seen && hypot(bx - w.x, bv - w.v) < 7.4 && abs(ang(atan2(bx - w.x, bv - w.v) - w.h)) < .5;
     if (sees && n > .8) { this.seen = true; this.room = 1; T.lines = []; T.line = 0; T.know.add('glasses').add('ritual'); if (this.late) T.say(['', 'That’s the platform near the Library.'], .5, ['', 'That’s…']); else T.say(['', 'That’s me.']); Night.heart(.8); }
     if (!this.late && this.seen && n > 6 || !this.late && n > 13) this.thrown(w); else if (this.late && (this.seen && n > 7.5 || n > 20)) this.torch(w);
@@ -121,20 +153,20 @@ const Hostel = {
     const Q = (x, v) => this.P(x, v), T = this.T + this.plan.turn, O = [sin(T), cos(T)], from = d => { const [x, v] = this.FRONT; return [x + O[0] * d, v + O[1] * d]; }, [wx, wv] = this.plan.back(w.x, w.v), gx = s?.at?.[0] ?? Q(118.8, 55.3)[0], gv = s?.at?.[1] ?? Q(118.8, 55.3)[1];
     this.scene = null;
     g.off = false; g.sit = false; g.f = 0; g.x = gx; g.v = gv; g.y = Own.place.ground(gx, gv, .6);
-    const path = [[w.x, w.v]];
-    if (this.plan.angled && wx < 117) path.push(Q(max(wx, 112), 56.2), Q(117.2, 56.2)); else if (wv < 54.8) path.push(Q(117.5, 55.3));
-    path.push(this.LAST, ...this.plan.drag.map(q => Q(...q)));
+    const H0 = this.plan.angled ? this.houses[0] : null, out = H0 && this.wayOut(w, H0, ...H0.back(w.x, w.v)), path = out ? out.path : [[w.x, w.v]];
+    if (H0) ; else if (this.plan.angled && wx < 117) path.push(Q(max(wx, 112), 56.2), Q(117.2, 56.2)); else if (wv < 54.8) path.push(Q(117.5, 55.3));
+    if (!H0) path.push(this.LAST, ...this.plan.drag.map(q => Q(...q)));
     const lines = kind === 'day'
       ? [['Hostel guard', 'He got his card back. You will not get anything back.'], .8, ['', 'He was not looking at the card.']]
       : [['Hostel guard', this.NIGHT_THROW_LINES[this.nightThrowIdx++ % this.NIGHT_THROW_LINES.length]], .7, ['', 'He didn’t call the police. The phone was on the table.']];
     Folk.startDrag({
       actor: g, w, f: 0, path,
       shoveDir: O,
-      shoveTo: from(1.65),
-      onDoorOpen: (x, v, ax, av) => {
+      shoveTo: out ? out.to : from(1.65), ...(out ? {free: true, pace: 1.5} : {}),
+      onDoorOpen: (x, v, ax, av) => { if (out) this.doorsBy(x, v, ax, av);
         for (const d of this.doors()) if (d.last && (hypot(d.o.x - x, d.o.v - v) < 2.2 || hypot(d.o.x - ax, d.o.v - av) < 2.2)) d.push = 1;
       },
-      onMidCut: (pw, pg) => {
+      onMidCut: out ? null : (pw, pg) => {
         this.room = 0; this.peeps = null;
         for (const d of this.doors()) d.push = undefined;
         [pw.x, pw.v] = from(.55); pw.f = 0; pw.h = ang(T + PI); pw.y = Own.place.ground(pw.x, pw.v, .6);
@@ -147,7 +179,7 @@ const Hostel = {
         Folk.say(...lines);
       },
       onDone: () => {
-        if (this.plan.angled) for (const h of this.houses) h.let = h.went = false;
+        if (out) { this.room = 0; this.peeps = null; this.letGo(); for (const d of this.doors()) d.push = undefined; for (const h of this.houses) h.let = h.went = false; g.way = null; H0.home = true; return; }
         Folk.set(g, 'porter');
       },
     });
@@ -179,7 +211,7 @@ const Hostel = {
     paper(1010, 250, 430, 330, .03, '#e9e2cf', (w, h) => { g.strokeStyle = INK; g.lineWidth = 3; const X = x => (x - 40) * 1.75, Y = v => -(v + 6) * 1.75; for (const [a, b, c2, d] of [[-21, 0, 16, 18], [36, -22, 100, 14], this.plan.angled ? [106, 66, 132, 84] : [86, 48, 122, 57]]) g.strokeRect(X(a), Y(d), X(c2) - X(a), Y(b) - Y(d)); g.beginPath(); g.moveTo(X(6), Y(-70)); g.lineTo(X(7), Y(-40)); g.lineTo(X(-2), Y(-8)); g.stroke(); const p = Offering.place(), x = X(p?.x ?? 6), y = Y(p?.v ?? 14); g.strokeStyle = RED; g.lineWidth = 6; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(x, y, 25 + i * 2, 20 + i * 2, i * .3, 0, 7); g.stroke(); } pen('4:00', x + 92, y + 72, 44, RED); });
     // Those of the years before, in an uneven row, and a thread from each to the one in the middle
     const at = [[120, 150], [310, 118], [505, 160], [700, 122], [118, 590], [300, 655], [1130, 640]], me = [660, 500]; for (const [i, f] of seven.slice(0, 7).entries()) paper(...at[i], 138, 178, (Photos.luck(i * 3 + 2) - .5) * .16, '#ece5d4', () => { g.drawImage(f.c, 20, 24, 160, 176, -60, -80, 120, 132); pen(f.q[2], 0, 80, 24); });
-    paper(...me, 250, 318, -.025, '#f3ecda', () => { g.drawImage(seven[7].c, 12, 14, 176, 200, -110, -142, 220, 250); pen(`${new Date().getFullYear()}`, 0, 144, 34, RED); });
+    paper(...me, 250, 318, -.025, '#f3ecda', () => { g.drawImage(seven[7].c, 12, 14, 176, 200, -110, -142, 220, 250); pen(`${Eve.year}`, 0, 144, 34, RED); });
     g.strokeStyle = RED; g.lineWidth = 3; for (const [x, y] of at) { g.beginPath(); g.moveTo(x, y - 80); g.quadraticCurveTo((x + me[0]) / 2, (y + me[1]) / 2 + 26, me[0], me[1] - 150); g.stroke(); } paper(905, 640, 190, 130, .07, '#e8dfa8', () => { pen('forgets the', 0, -14, 25); pen('charger. always.', 0, 22, 25); }); paper(470, 420, 150, 96, -.09, '#d8e2dc', () => { pen('jacket: fits', 0, 8, 23); });
     const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); this.gl = gl; this.canvas = c; return this.tex = t;
   },
@@ -189,7 +221,7 @@ const Hostel = {
     if (!this.built) return; r.rise = 0; const t = Folk.t, still = Haunt.calm ? 0 : 1; this.mess(r, w); r.rise = 0;
     if (!this.inside) { // his chair, and the card that somebody has lost
       const g = this.guard; if (this.asleep && g && hypot(g.x - w.x, g.v - w.v) < 40) { const wood = [.34, .20, .12]; r.cube(g.x, g.y + .40, g.v, .48, .05, .46, g.h, wood); r.cube(g.x - sin(g.h) * .22, g.y + .62, g.v - cos(g.h) * .22, .46, .42, .04, g.h, wood); for (const [a, b] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) r.cube(g.x + a, g.y, g.v + b, .04, .40, .04, 0, wood); }
-      if (this.card === 'lies' && !w.f) { const [x, v] = this.spot, y = Own.place.ground(x, v, .6) + .006; if (hypot(x - w.x, v - w.v) < 16) { r.cube(x, y, v, .15, .008, .10, .6, [.93, .95, .96]); r.cube(x - .02, y + .004, v + .01, .06, .008, .05, .6, [.22, .42, .72]); let a = [x + .06, y + .008, v + .05]; for (const [p, q] of [[.17, .09], [.24, -.03], [.15, -.12], [.05, -.10]]) { const b = [x + p, y + .008, v + q]; r.bar(a, b, .009, [.16, .32, .66]); a = b; } } }
+      if (this.card === 'lies' && !w.f) { const [x, v] = this.spot, y = Own.place.ground(x, v, .6) + .006; if (hypot(x - w.x, v - w.v) < 16) { Card.lie(r, 'card', x, y, v, .6, 1.35); } }
       return;
     }
     if (this.peeps) for (const p of this.peeps) if (p.k && !p.gone) { const o = p.d.o, [px, pv] = this.behind(p.d, -.20, .30); Photos.figure(r, px, w.y, pv, p.look, {h: atan2(w.x - o.x, w.v - o.v), lean: .03 * sin(t + p.i) * still}); }

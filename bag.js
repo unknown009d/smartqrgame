@@ -56,7 +56,7 @@ const Bag = {
     if (id === 'phone') return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="10" y="4" width="16" height="28" rx="3.2" fill="#23222b" stroke="${ink}" stroke-width="2.4"/><rect x="12.5" y="7" width="11" height="19" rx="1.5" fill="#4f4868"/><circle cx="18" cy="29" r="1.2" fill="${ink}"/></svg>`;
     if (id === 'empty') return `<svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V9.5a2 2 0 1 1 4 0V16M16 15V7.5a2 2 0 1 1 4 0V15M20 15V9.5a2 2 0 1 1 4 0V18M24 16V12.5a2 2 0 1 1 4 0V21a9 9 0 0 1-9 9h-2a8 8 0 0 1-8-8v-4a2 2 0 1 1 3 0"/></svg>`;
     if (id === 'note' || id === 'papers' || id?.startsWith('paper:')) return `<svg viewBox="0 0 36 36" width="32" height="32"><rect x="7" y="4" width="22" height="28" rx="2.5" fill="#f2ead7" stroke="#181310" stroke-width="2.4"/><path d="M11 11h14M11 16h14M11 21h10M11 26h12" stroke="#3a3028" stroke-width="2" stroke-linecap="round"/></svg>`;
-    if (id === 'card') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M12 2l6 6 6-6" fill="none" stroke="#3c608a" stroke-width="2.5"/><rect x="8" y="8" width="20" height="24" rx="3" fill="#f3ecdb" stroke="#181310" stroke-width="2.3"/><rect x="9" y="9" width="18" height="6" fill="#2f4b70"/><circle cx="14.5" cy="20.5" r="3" fill="#8f5932"/><path d="M20 19h5M20 23h5M11.5 27h13" stroke="#181310" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    if (id === 'card') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M11.5 2l6.5 6 6.5-6" fill="none" stroke="#181310" stroke-width="4.6"/><path d="M11.5 2l6.5 6 6.5-6" fill="none" stroke="#c04a36" stroke-width="2.2"/><rect x="8" y="8" width="20" height="25" rx="2.6" fill="#f1e4c6" stroke="#181310" stroke-width="2.3"/><path d="M9.2 9.2h17.6v5.4H9.2z" fill="#a4382b"/><path d="M9 14.8h18" stroke="#181310" stroke-width="1.5"/><path d="M11 17.5h7v8.5h-7z" fill="#86b2c4" stroke="#181310" stroke-width="1.4"/><circle cx="14.5" cy="20.6" r="1.9" fill="#8f5932"/><path d="M20.5 19.2h4.4M20.5 23.4h4.4M11.5 29.4h13" stroke="#27458c" stroke-width="1.7" stroke-linecap="round"/></svg>`;
     if (id === 'coffee') return `<svg viewBox="0 0 36 36" width="32" height="32"><path d="M10 11h16l-2 21H12z" fill="#f2ead8" stroke="#181310" stroke-width="2.3" stroke-linejoin="round"/><path d="M11 17h14l-1 9H12z" fill="#9a6b44" stroke="#181310" stroke-width="2"/><path d="M8 11h20l-1-4H9z" fill="#322c2a" stroke="#181310" stroke-width="2.2"/></svg>`;
     if (id === 'key') return `<svg viewBox="0 0 36 36" width="32" height="32"><g transform="rotate(-35 18 18)"><circle cx="18" cy="10" r="6" fill="#c79a3a" stroke="#181310" stroke-width="2.2"/><circle cx="18" cy="10" r="2.2" fill="#2b2622"/><rect x="16" y="16" width="4" height="15" rx="1" fill="#c79a3a" stroke="#181310" stroke-width="2"/><path d="M20 24h4v3h-2v2h3v2h-5z" fill="#9d7424" stroke="#181310" stroke-width="1.6"/></g></svg>`;
     if (id === 'racket') return `<svg viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"><ellipse cx="20" cy="12" rx="7" ry="9" transform="rotate(28 20 12)" fill="#efe8da22"/><path d="M16 19 9 31" stroke="#a93c33" stroke-width="3"/><path d="M11 27 8 32" stroke="#181310" stroke-width="4.2"/></svg>`;
@@ -85,7 +85,7 @@ const Bag = {
         ? (typeof Lore !== 'undefined' ? Lore.NOTE_DAY + (night ? Lore.NOTE_NIGHT_ADD : '') : '')
         : (p?.t || '');
       const col = isMy ? '#f2ead7' : (p?.c || '#ece2cd');
-      const backNote = night ? `<div class="hr-night-mark">03:03 · don’t look back</div>` : '';
+      const backNote = night ? `<div class="hr-night-mark">3:03 AM · don’t look back</div>` : '';
       return `<div class="hr-note" style="--sheet:${this.esc(col)}">
         <div class="hr-edge" style="transform:translateZ(0px)"></div>
         <div class="hr-face hr-front">${who ? `<p class="hr-who">${this.esc(who)}</p>` : ''}<p class="hr-body">${this.richText(raw)}</p></div>
@@ -95,48 +95,7 @@ const Bag = {
         </div>
       </div>`;
     }
-    if (id === 'card') {
-      return `<div class="hr-card">
-        <svg class="hr-lanyard" viewBox="0 0 150 112" aria-hidden="true">
-          <path d="M18 0 C32 42 54 78 68 92 M132 0 C118 42 96 78 82 92" fill="none" stroke="#181310" stroke-width="14" stroke-linecap="round"/>
-          <path d="M18 0 C32 42 54 78 68 92 M132 0 C118 42 96 78 82 92" fill="none" stroke="#2f6fb0" stroke-width="8" stroke-linecap="round"/>
-          <rect x="60" y="84" width="30" height="24" rx="5" fill="#9fb0bd" stroke="#181310" stroke-width="3.6"/>
-        </svg>
-        <div class="hr-edge" style="transform:translateZ(0px)"></div>
-        <div class="hr-face hr-front">
-          <div class="hr-band">XIELIT<small>HOSTEL IDENTITY</small></div>
-          <div class="hr-mid">
-            <div class="hr-pic">
-              <svg viewBox="0 0 100 120" width="100%" height="100%">
-                <rect width="100" height="120" fill="#d3dce2"/>
-                <path d="M12 120 Q12 80 50 80 Q88 80 88 120 Z" fill="#d8a62c" stroke="#181310" stroke-width="3.5"/>
-                <circle cx="50" cy="48" r="24" fill="#9b6339" stroke="#181310" stroke-width="3.5"/>
-                <path d="M26 44 Q28 18 50 18 Q72 18 74 44 Q64 32 50 32 Q36 32 26 44 Z" fill="#1b1817" stroke="#181310" stroke-width="2.5"/>
-                <circle cx="42" cy="50" r="2.6" fill="#181310"/><circle cx="58" cy="50" r="2.6" fill="#181310"/>
-                <path d="M43 60 Q50 64 57 60" fill="none" stroke="#181310" stroke-width="2.6" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div class="hr-name">DIPU</div>
-            <div class="hr-sub">Hostel Resident</div>
-            <span class="hr-room">Room 7</span>
-          </div>
-          <div class="hr-foot"><span>ID XLT-H-007</span><span>VALID</span></div>
-        </div>
-        <div class="hr-face hr-back">
-          <div class="hr-rules">
-            <b>Hostel Identity Card</b>
-            Return to Warden’s desk if found.<br>
-            Gate curfew: 9:30 PM sharp.<br>
-            Keep card visible on entry.
-          </div>
-          <div class="hr-scribble">There are only six rooms.</div>
-          <div>
-            <div class="hr-barcode"></div>
-            <div class="hr-code">007 · 0313 · 06</div>
-          </div>
-        </div>
-      </div>`;
-    }
+    if (id === 'card') return Card.html(id);
     return '';
   },
 
@@ -1175,15 +1134,18 @@ const Bag = {
   },
 
   tabDown() {
-    if (this.on) { this.close(true); return; }
+    if (this.on) return;
     this.open('hold');
   },
   tabUp() {
     if (!this.on || this.view !== 'wheel' || this.wheelMode !== 'hold') return;
+    // Held: letting go takes what they point at, or just shuts it, as in any game. Only a tap leaves the wheel open; then a click, Space or Tab chooses.
     const heldMs = performance.now() - this.tabAt;
-    if (heldMs >= 220 || hypot(this.aimX, this.aimY) > 18) this.commit();
-    else { this.wheelMode = 'tap'; this.w?.free?.(); this.render(); }
+    if (heldMs >= 200) this.pointed() ? this.commit() : this.close(true);
+    else { this.wheelMode = 'tap'; this.aimX = this.aimY = 0; this.startIdx = this.hoverIdx; this.render(); }
   },
+  /** Whether they chose something since it opened: with the caught mouse, the free one, the keys or a stick. */
+  pointed() { return hypot(this.aimX, this.aimY) > 18 || this.hoverIdx !== this.startIdx; },
   toggle() { this.on ? this.close(true) : this.open('tap'); },
 
   open(mode = 'tap') {
@@ -1191,7 +1153,7 @@ const Bag = {
     this.on = true; this.view = 'wheel'; this.wheelMode = mode; this.tabAt = performance.now();
     this.aimX = 0; this.aimY = 0;
     const slots = this.buildSlots();
-    this.hoverIdx = max(0, slots.findIndex(s => s.equipped));
+    this.startIdx = this.hoverIdx = max(0, slots.findIndex(s => s.equipped));
     this.el.hidden = false; document.body.classList.add('bagging');
     if (typeof ArtUI !== 'undefined') ArtUI.usedTab();
     if (mode === 'tap') this.w?.free?.();
@@ -1203,7 +1165,9 @@ const Bag = {
     this.el.hidden = true; document.body.classList.remove('bagging');
     if (restoreLock) this.w?.back?.();
   },
-  commit(idx = this.hoverIdx) {
+  /** [clicked]: that very piece; only then what's already in the hand is put away by it. */
+  commit(clicked) {
+    const idx = clicked ?? this.hoverIdx;
     if (this.view === 'pocket') {
       const list = this.pocketItems(this.pocketTab);
       const item = list[this.pocketIdx];
@@ -1212,7 +1176,7 @@ const Bag = {
     }
     const slot = this.slots[idx];
     this.close(true);
-    if (slot && !slot.disabled) this.equip(slot.id);
+    if (slot && !slot.disabled && !(slot.equipped && clicked === undefined)) this.equip(slot.id);
   },
   cyclePaper(d) {
     if (!this.paperOrder.length) return;
@@ -1351,7 +1315,7 @@ const Bag = {
     const k = e.key.toLowerCase();
     if (k === 'escape') { e.preventDefault(); if (!e.repeat) this.close(true); return true; }
     if (k === 'e') { e.preventDefault(); if (!e.repeat) this.setView(this.view === 'pocket' ? 'wheel' : 'pocket'); return true; }
-    if (k === 'tab') { e.preventDefault(); if (!e.repeat) { if (this.view === 'pocket') this.setView('wheel'); else this.close(true); } return true; }
+    if (k === 'tab') { e.preventDefault(); if (!e.repeat) { if (this.view === 'pocket') this.setView('wheel'); else if (this.pointed()) this.commit(); else this.close(true); } return true; }
     if (k === 'enter' || k === ' ') { e.preventDefault(); if (!e.repeat) this.commit(); return true; }
     if (k === 'b') { e.preventDefault(); if (!e.repeat) { this.close(true); this.stow(); } return true; }
     if (this.view === 'pocket') {
@@ -1420,15 +1384,7 @@ const Bag = {
       r.bar(pt(-.09, .13, .05), pt(.09, .09, .05), .015, [.16, .42, .78], .015);
       return;
     }
-    if (id === 'card') {
-      r.cube(x, y + .005, v, .078, .006, .100, h, [.91, .88, .80]);
-      r.cube(...pt(0, .007, .039), .078, .005, .022, h, [.14, .34, .54]);
-      r.cube(...pt(-.018, .009, .002), .024, .004, .032, h, [.66, .72, .76]);
-      r.cube(...pt(.016, .009, .004), .030, .004, .008, h, [.70, .24, .20]);
-      r.bar(pt(-.01, .007, .052), pt(-.08, .006, .15), .0045, [.17, .40, .68]);
-      r.bar(pt(.01, .007, .052), pt(.06, .006, .16), .0045, [.17, .40, .68]);
-      return;
-    }
+    if (id === 'card' || id === 'pass') { Card.lie(r, id, x, y, v, h); return; }
     if (id === 'key') {
       const gold = [.84, .63, .16], tag = [.90, .86, .76];
       r.bar(pt(-.035, .010, -.01), pt(.055, .010, .02), .009, gold);

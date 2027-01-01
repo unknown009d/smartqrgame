@@ -9,12 +9,12 @@ const Stray = {
   begin(w) {
     const T = Trap, H = Haunt, had = Glass.dead; Object.assign(this, {on: true, t: 0, m: 0, p: 0, at: [w.x, w.v], still: 0, foot: 0, late: 0, shut: 0, end: 0, drag: null, tried: false, cues: []}); T.release(); T.shut(); Object.assign(T, {opening: false, went: true, gone_: true, turnedBack: true, lines: [], line: 0}); T.hush(9999);
     Object.assign(H, {chase: false, her: null, ambush: null, safe: 1, grace: 9999, fear: 0, trail: [], next: 9999, small: 9999, extra: null, phantom: null}); Shades.clear(); Kid.clear(); Still.clear(); Stare.clear(); Stare.next = 9999; App.stop(); App.caption = ''; Voice.stop();
-    if (T.plugged) { T.say(.3, 'I’m out. I’m out.', 2.4, LEAVE[0]); this.cues.push([6.6, () => Night.callOut(w, T.house ? [0, 4] : [w.x, w.v + 40])]); if (!had) this.cues.push([15, () => { Glass.flat(); T.lamp = false; Night.click(); T.say(.9, 'No. Not now.', .5, 'And the charger is with me also.'); }]); }
-    else if (had) T.say(.8, 'I’m out. I’m out.', .8, 'Leave the charger. Tomorrow I’ll buy a new one.'); else { T.say(.2, 'Leave it. Tomorrow I’ll buy a new one.'); this.cues.push([3.6, () => { Glass.flat(); T.lamp = false; Night.click(); T.say(.9, 'And now it’s dead also. Very good.'); }]); }
+    if (T.plugged) { T.say(.3, 'I’m out. I’m out.', 2.4, LEAVE[0]); this.cues.push([6.6, () => Night.callOut(w, T.house ? [0, 4] : [w.x, w.v + 40])]); if (!had) this.cues.push([15, () => { Glass.flat(); T.lamp = false; Night.click(); T.say(.9, 'No. Not now.', .5, 'And I have the charger too.'); }]); }
+    else if (had) T.say(.8, 'I’m out. I’m out.', .8, 'Leave the charger. Tomorrow I’ll buy a new one.'); else { T.say(.2, 'Leave it. Tomorrow I’ll buy a new one.'); this.cues.push([3.6, () => { Glass.flat(); T.lamp = false; Night.click(); T.say(.9, 'And now it’s dead too. Very good.'); }]); }
     this.cues.push([T.plugged ? 10.5 : had ? 5.5 : 8.6, () => { this.shut = .001; Night.creak(T.gate.x, T.gate.v, 1.1); }]);
     this.cues.sort((a, b) => a[0] - b[0]);
     // By how far they've come
-    this.miles = [[.27, () => T.say('Now straight home. Then sleep.')], [.40, () => this.stand(w)], [.66, () => T.say(this.still > 1 ? 'Who’s there?' : 'It’s my own steps only.')], [.80, () => T.say('Why is there no sound at all?')], [.90, () => Night.heart(.8)], [.95, () => T.say('Almost home.')]];
+    this.miles = [[.27, () => T.say('Now straight home. Then sleep.')], [.40, () => this.stand(w)], [.66, () => T.say(this.still > 1 ? 'Who’s there?' : 'It’s just my own steps.')], [.80, () => T.say('Why is there no sound at all?')], [.90, () => Night.heart(.8)], [.95, () => T.say('Almost home.')]];
   },
   /** That many metres behind their back. */
   back(w, d) { return [w.x - sin(w.h) * d, w.v - cos(w.h) * d]; },

@@ -35,43 +35,43 @@ const Volleyball = {
   },
   soundBump(x, v, vol = .16) {
     if (!this.soundOk(x, v)) return;
-    const o = Night.from(x, v, vol);
+    const o = Court.from(x, v, vol);
     Night.tone(o, 165, 68, .085, .28, {type: 'triangle', soft: .003});
     Night.rush(o, 920, 320, .05, .10, {q: 1.6, soft: .002});
   },
   soundSet(x, v, vol = .10) {
     if (!this.soundOk(x, v)) return;
-    const o = Night.from(x, v, vol);
+    const o = Court.from(x, v, vol);
     Night.tone(o, 290, 145, .045, .16, {type: 'sine', soft: .002});
     Night.rush(o, 1750, 860, .028, .07, {q: 2.0, soft: .002});
   },
   soundSpike(x, v, perfect = false) {
     if (!this.soundOk(x, v)) return;
-    const o = Night.from(x, v, perfect ? .28 : .21);
+    const o = Court.from(x, v, perfect ? .28 : .21);
     Night.tone(o, perfect ? 240 : 190, 46, .11, perfect ? .36 : .28, {type: 'triangle', soft: .001});
     Night.rush(o, perfect ? 3200 : 2100, 420, .075, perfect ? .24 : .16, {q: 1.1, soft: .001});
     if (perfect) Night.tone(o, 760, 1180, .14, .16, {type: 'sine', soft: .004, at: .02});
   },
   soundBlock(x, v) {
     if (!this.soundOk(x, v)) return;
-    const o = Night.from(x, v, .24);
+    const o = Court.from(x, v, .24);
     Night.tone(o, 150, 52, .12, .32, {type: 'triangle', soft: .001});
     Night.rush(o, 1100, 260, .07, .18, {q: 1.4, soft: .001});
   },
   soundBounce(x, v, strength = 1) {
     if (!this.soundOk(x, v)) return;
-    const o = Night.from(x, v, .11 * cl(strength, .2, 1));
+    const o = Court.from(x, v, .11 * cl(strength, .2, 1));
     Night.tone(o, 115, 48, .07, .24, {type: 'triangle', soft: .004});
   },
   soundNet(x, v, cord = false) {
     if (!this.soundOk(x, v)) return;
-    const o = Night.from(x, v, cord ? .11 : .14);
+    const o = Court.from(x, v, cord ? .11 : .14);
     Night.tone(o, cord ? 310 : 165, cord ? 190 : 76, cord ? .06 : .14, .18, {type: 'triangle', soft: .002});
     Night.rush(o, 1280, 520, cord ? .04 : .10, .11, {q: 1.8, soft: .002});
   },
   soundFocus(on) {
     if (!this.soundOk(Folk.w?.x ?? this.CX, Folk.w?.v ?? this.CV, 40)) return;
-    const o = Night.from(Folk.w?.x ?? this.CX, Folk.w?.v ?? this.CV, on ? .18 : .11);
+    const o = Court.from(Folk.w?.x ?? this.CX, Folk.w?.v ?? this.CV, on ? .18 : .11);
     Night.tone(o, on ? 260 : 180, on ? 96 : 300, on ? .32 : .20, on ? .24 : .14, {type: 'sine', soft: .02});
   },
 
@@ -125,7 +125,7 @@ const Volleyball = {
       } else {
         p.hx = this.WAIT_SPOT[0]; p.hv = this.WAIT_SPOT[1]; p.hh = -1.15; p.side = 0;
       }
-      p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Own.place.ground(p.x, p.v, .2);
+      p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Court.ground(p.x, p.v, .2);
     }
     return this.startMatch(w, caller, pickup);
   },
@@ -172,22 +172,22 @@ const Volleyball = {
     mates.forEach((p, i) => {
       const [x, v, h] = matePos[i];
       p.side = 1; p.queue = false; p.hx = x; p.hv = v; p.hh = h;
-      p.x = x; p.v = v; p.h = h; p.y = Own.place.ground(x, v, .2); p.jumpY = 0; p.swing = 0; p.vPose = '';
+      p.x = x; p.v = v; p.h = h; p.y = Court.ground(x, v, .2); p.jumpY = 0; p.swing = 0; p.vPose = '';
     });
     opps.forEach((p, i) => {
       const [x, v, h] = oppPos[i];
       p.side = -1; p.queue = false; p.hx = x; p.hv = v; p.hh = h;
-      p.x = x; p.v = v; p.h = h; p.y = Own.place.ground(x, v, .2); p.jumpY = 0; p.swing = 0; p.vPose = '';
+      p.x = x; p.v = v; p.h = h; p.y = Court.ground(x, v, .2); p.jumpY = 0; p.swing = 0; p.vPose = '';
     });
     watchers.forEach((q, i) => {
       q.side = 0; q.queue = true;
       q.hx = this.WAIT_SPOT[0] + i * .5; q.hv = this.WAIT_SPOT[1] + i * 1.4;
       q.x = q.hx; q.v = q.hv; q.h = atan2(this.CX - q.x, this.CV - q.v);
-      q.y = Own.place.ground(q.x, q.v, .2); q.jumpY = 0; q.swing = 0; q.vPose = '';
+      q.y = Court.ground(q.x, q.v, .2); q.jumpY = 0; q.swing = 0; q.vPose = '';
     });
 
     w.x = -29.2; w.v = 14.5; w.h = -PI / 2;
-    w.y = Own.place.ground(w.x, w.v, .2);
+    w.y = Court.ground(w.x, w.v, .2);
 
     this.play = {
       pickup: !!pickup,
@@ -232,15 +232,8 @@ const Volleyball = {
   handoverOffer(w) {
     const pl = this.play;
     if (!pl || !w || Folk.with) return null;
-    if (w.x <= -27.2 && w.v >= 10.6 && w.v <= 18.4) return null;
-    let best = null, bestD = 2.6;
-    for (const q of pl.watchers) {
-      if (q.off || q.leaving) continue;
-      const d = hypot(q.x - w.x, q.v - w.v);
-      if (d < bestD) { bestD = d; best = q; }
-    }
-    if (!best) return null;
-    return {p: [best.x, best.y + 1.35, best.v], text: 'Sub out of volleyball', do: () => this.handOver(w, best)};
+    const to = Badminton.receiver(w, pl, w.x <= -27.2 && w.v >= 10.6 && w.v <= 18.4, pl.ball.state === 'flight', [...Badminton.vcast, ...Badminton.cast]);
+    return to && {p: to.p, text: 'Sub out of volleyball', do: () => this.handOver(w, to.q)};
   },
 
   handOver(w, receiver, quiet = false) {
@@ -731,7 +724,7 @@ const Volleyball = {
 
     // Warn player if they wander onto the south badminton court mid-match
     pl.wrongCourtT = max(0, (pl.wrongCourtT || 0) - dt);
-    if (w.v < 8.4 && w.x > -41 && w.x < -25.5 && pl.wrongCourtT <= 0 && !Folk.with && !Folk.now && typeof Talk !== 'undefined' && Talk.sportSwitch) {
+    if (!Court.host && w.v < 8.4 && w.x > -41 && w.x < -25.5 && pl.wrongCourtT <= 0 && !Folk.with && !Folk.now && typeof Talk !== 'undefined' && Talk.sportSwitch) {
       const bc = Badminton.cast.filter(p => !p.off && !p.leaving).sort((a, b) => hypot(a.x - w.x, a.v - w.v) - hypot(b.x - w.x, b.v - w.v))[0];
       const speaker = bc || pl.mates[0];
       if (speaker) {

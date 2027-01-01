@@ -68,7 +68,7 @@ Object.defineProperties(Dev, Object.getOwnPropertyDescriptors({
   knock() {
     const g = this.repos.smartqrnav, main = g.server.main, at = /^WAYS = \[\n/m, now = this.file(this.NIGHT) || '', T = at.test(now) ? now : DevSeed.NIGHT, had = this.walked, put = l => T.replace(at, m => `${m}${l.join('\n')}\n`), d = new Date(g.now()); d.setHours(3, 3, 0, 0); this.story.asked = true; let free = false;
     const rows = [...this.WAYS.filter(w => had.includes(w[0])), ...this.WAYS.filter(w => !had.includes(w[0]))].map(([k, a, b, o, why]) => { const known = had.includes(k), cost = known || free ? 1 : 0; if (!known) free = true; return `    edge("${a}", "${b}", opens="${o}", cost=${cost}),  # ${why}${known ? ' (walked)' : ''}`; });
-    g.pulls[15] = g.make('fix(route): there is a way\n\nThere are several. Closes #11.', g.with(g.tree(main), {[this.NIGHT]: put(rows)}), [main], ['303', 'sujit@xielitagt.in'], d.getTime()); this.pintu('update', {[this.NIGHT]: put(['    edge("main gate", "home", opens="always", cost=1),  # pintu: simple only'])});
+    g.pulls[15] = g.make('fix(route): there is a way\n\nThere are several. Closes #11.', g.with(g.tree(main), {[this.NIGHT]: put(rows)}), [main], ['303', 'sujit@xielitagt.in'], d.getTime()); this.pintu('update', {[this.NIGHT]: put(['    edge("main gate", "home", opens="always", cost=1),  # pintu: keep it simple'])});
     Desk.toast('web', 'Gitea', '303 opened a pull request', () => Desk.go('gitea/pintu/smartqrnav/pulls/15')); this.tell('who', 'bro who is this 303? he sent one PR. code is so clean, so it\'s not mine', 6);
   },
   /** The way in the pull request that costs nothing. */

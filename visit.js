@@ -10,16 +10,16 @@ const Handset = {
   /** [days]: how long ago it was. [say]: what they answer once, [gone]: the same after work, [near]: aloud, when one stands beside them. */
   CHATS: {
     ma: {name: 'Ma', about: 'Call after reaching home.', days: 1, status: 'online', log: [['Ma', '21:40', 'Did you reach?'], ['You', '21:41', 'yes Ma'], ['Ma', '21:41', 'Did you eat?']], chips: ['At the old office today', 'Ate, Ma'], say: 'Say hello to everybody. And eat there, if they ask.'},
-    pintu: {name: 'Pintu', who: 'Pintu', about: 'Maths, cricket, chai.', days: 9, log: [['Pintu', '10:31', 'bro your chair is empty'], ['Pintu', '10:32', 'resign means what??'], ['You', '11:05', 'Sorry. I’ll call you.'], ['Pintu', '11:05', 'call means call na'], ['Pintu', '18:20', 'bro come one day na. only for tea']], chips: ['I’m on campus', 'Tea?'], say: 'You came?? Come to the room na. Did you eat?', gone: 'Arre, I left already! Tell before coming na.', near: 'Bro. I’m right here.'},
+    pintu: {name: 'Pintu', who: 'Pintu', about: 'Maths, cricket, tea.', days: 9, log: [['Pintu', '10:31', 'bro your chair is empty'], ['Pintu', '10:32', 'resign means what??'], ['You', '11:05', 'Sorry. I’ll call you.'], ['Pintu', '11:05', 'a call means a call'], ['Pintu', '18:20', 'bro come one day. just for tea']], chips: ['I’m on campus', 'Tea?'], say: 'You came?? Come to the room. Did you eat?', gone: 'I left already! Tell me before you come.', near: 'Bro. I’m right here.'},
     joy: {name: 'Joy', who: 'Joy', about: 'Busy. If food came, call me.', days: 16, log: [['Joy', '13:10', 'we did your farewell'], ['You', '13:22', 'I wasn’t there'], ['Joy', '13:22', 'I know. more cake for us'], ['Joy', '13:40', 'we kept one piece for you'], ['Joy', '16:05', 'I ate it']], chips: ['Guess where I am', 'Any cake left?'], say: 'Come fast, samosa is still hot.', gone: 'I reached home. One samosa is in my drawer. Don’t tell Mampi.', near: 'You are standing there and messaging me?'},
-    mampi: {name: 'Mampi', who: 'Mampi', about: 'No, the logo is big enough.', days: 19, log: [['Mampi', '10:14', 'your mail had three spelling mistakes'], ['You', '10:30', 'Okay, ma’am.'], ['Mampi', '17:48', 'nobody here understands violet']], chips: ['I’m here today', 'Where’s my mug?'], say: 'Your mug is with me. I keep pens in it now. Sorry.', gone: 'I left at six. Your mug is on my desk.', near: 'I can see you typing.'},
-    dipu: {name: 'Dipu', who: 'Dipu', about: 'I did NOT scream on the second floor.', days: 20, log: [['Dipu', '12:02', 'boss you left??'], ['Dipu', '12:02', 'who will fix my phone now'], ['You', '12:15', 'Switch it off and on'], ['Dipu', '12:19', 'it worked. come back']], chips: ['I’m on campus', 'What are you doing?'], say: 'Boss! Badminton? Loser buys samosa.', near: 'Why are you typing, talk na.'},
+    mampi: {name: 'Mampi', who: 'Mampi', about: 'No, the logo is big enough.', days: 19, log: [['Mampi', '10:14', 'your mail had three spelling mistakes'], ['You', '10:30', 'Okay, ma’am.'], ['Mampi', '17:48', 'I still have nobody to talk about films with']], chips: ['I’m here today', 'Where’s my mug?'], say: 'Your mug is with me. I keep pens in it now. Sorry.', gone: 'I left at six. Your mug is on my desk.', near: 'I can see you typing.'},
+    dipu: {name: 'Dipu', who: 'Dipu', about: 'I did NOT scream on the second floor.', days: 20, log: [['Dipu', '12:02', 'boss you left??'], ['Dipu', '12:02', 'who will fix my phone now'], ['You', '12:15', 'Switch it off and on'], ['Dipu', '12:19', 'it worked. come back']], chips: ['I’m on campus', 'What are you doing?'], say: 'Boss! Badminton? Loser buys samosa.', near: 'Why are you typing? Just talk.'},
     ngin: {name: 'NGIN SmartQrNav', group: true, days: 21, log: [['You', '17:12', 'orb looks great now'], ['', '10:50', 'Assistant added Nayan'], ['Nayan', '10:52', 'Hello sir. Is there any document for this?'], ['', '11:02', 'Assistant removed you']]},
   },
   GROUP: [['Rupa', '09:41', 'Good morning all. Bus is late.'], ['Officer', '09:58', 'Whoever took my stapler.'], ['Joy', '10:20', 'anybody going to canteen?'], ['Mampi', '10:21', 'you just came from there'], ['Assistant', '10:44', 'One colleague has left the office. We wish them all the best.'], ['', '10:50', 'Assistant added Nayan'], ['Assistant', '10:51', 'Please welcome Nayan. Same desk.'], ['Joy', '10:52', 'welcome!! you brought tiffin?'], ['Nayan', '10:53', 'Good morning sir, good morning ma’am, good morning all'], ['Bikram', '10:58', 'Morning.'], ['', '11:02', 'Assistant removed you']],
   OUT: 'You can’t send messages to this group because you are not a member now.',
   PEOPLE: [
-    ['Ma', 'Yesterday, 21:30', ['Calling…', 'Ringing…', 'Ma: You went there? Say hello to everybody from me. Did you eat?', 'Call ended.']],
+    ['Ma', 'Yesterday, 9:30 PM', ['Calling…', 'Ringing…', 'Ma: You went there? Say hello to everybody from me. Did you eat?', 'Call ended.']],
     ['Pintu', 'Mobile', ['Calling…', 'Ringing…', 'Pintu: Bro! Why are you calling, just come here.', 'Call ended.']],
     ['Joy', 'Mobile', ['Calling…', 'Ringing…', 'Joy: Nobody calls any more. Is somebody ill?', 'Call ended.']],
     ['Mampi', 'Mobile', ['Calling…', 'Ringing…', 'Declined. (Text: write like a normal person.)']],
@@ -89,7 +89,7 @@ const Visit = {
   url: 'index.html?visit=1',
 
   WORDS: {
-    come: [['Guard', 'Arre, you! Come, come. First sign here.'], .3, ['Me', 'You know me.'], .25, ['Guard', 'I know you. This register doesn’t know you.']],
+    come: [['Guard', 'Oh, you! Come in. Sign here first.'], .3, ['Me', 'You know me.'], .25, ['Guard', 'I know you. This register doesn’t know you.']],
     pass: [['Guard', 'Here, your pass. If you lose it, I have to fill a form.']],
     shout: [['Guard', 'Pass! Pass! My pass!']],
     back: [['Guard', 'Come again. Next time bring sweets.']],
@@ -129,13 +129,10 @@ const Visit = {
     Bag.ITEMS.pass = {name: 'Visitor pass', note: 'XIELIT · Visitor'}; Bag.LABEL.pass = 'pass';
     wrap(Bag, 'list', was => { const h = this.pass && Bag.held === 'pass'; if (h) Bag.held = ''; /* it empties the hand of whatever it doesn't know */ const l = was(); if (h) Bag.held = 'pass'; return this.pass ? ['pass', ...l] : l; }); wrap(Bag, 'iconSvg', (was, id, ...a) => id === 'pass' ? was('card', ...a).replace('#2f4b70', '#a3402f').replace('#3c608a', '#a3402f') : was(id, ...a));
     wrap(Bag, 'drop', (was, id) => { if (id === 'pass') this.pass = false; was(id); }); wrap(Bag, 'pickBack', (was, id) => { if (id === 'pass') { this.pass = true; Bag.take('pass'); } else was(id); });
-    wrap(Bag, 'drawDropped', (was, r, it) => was(r, it?.id === 'pass' ? {...it, id: 'card'} : it)); wrap(Bag, 'build3d', (was, id) => id === 'pass' ? this.card() : was(id));
+    wrap(Bag, 'build3d', (was, id) => id === 'pass' ? this.card() : was(id));
   },
   card() {
-    return `<div class="hr-card"><svg class="hr-lanyard" viewBox="0 0 150 112" aria-hidden="true"><path d="M18 0 C32 42 54 78 68 92 M132 0 C118 42 96 78 82 92" fill="none" stroke="#181310" stroke-width="14" stroke-linecap="round"/><path d="M18 0 C32 42 54 78 68 92 M132 0 C118 42 96 78 82 92" fill="none" stroke="#a3402f" stroke-width="8" stroke-linecap="round"/><rect x="60" y="84" width="30" height="24" rx="5" fill="#9fb0bd" stroke="#181310" stroke-width="3.6"/></svg>
-      <div class="hr-edge" style="transform:translateZ(0px)"></div>
-      <div class="hr-face hr-front"><div class="hr-band" style="background:#a3402f">XIELIT<small>MAIN GATE</small></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;color:#181310"><b style="font-size:2em;letter-spacing:.06em">VISITOR</b><span style="font-size:4.2em;font-weight:800;line-height:1;color:#a3402f">7</span><span style="font-size:.95em">To meet: everybody</span></div><div class="hr-foot"><span>RETURN AT GATE</span><span>TODAY</span></div></div>
-      <div class="hr-face hr-back"><div class="hr-rules"><b>Visitor</b>Wear it where one can see it.<br>Out by 11 PM.<br>Lost pass: ₹50.</div><div class="hr-scribble">this one is the good one</div></div></div>`;
+    return Card.html('pass');
   },
 
   // ---- The gate ----

@@ -442,6 +442,7 @@ body.low #screen {
 #icons .web span { --tile-bg: #f2eadd; color: #2c5e9c; }
 #icons .xoutube span { --tile-bg: #a93c33; color: #f6efe2; }
 #icons .xocial span { --tile-bg: #33577f; color: #f6efe2; }
+#icons .xiktok span { --tile-bg: #1b1820; color: #f6efe2; }
 #icons .chats span { --tile-bg: #35825b; color: #f6efe2; }
 #icons .calls span { --tile-bg: #47824e; color: #f6efe2; }
 #icons .weather span { --tile-bg: linear-gradient(155deg,#437ba6,#78a9bd); color: #f6efe2; }
@@ -2166,3 +2167,16 @@ body.title #controls {
 }
 body.title #controls h3, body.title #controls dd { color: #544a3f !important; }
 body.title #controls dt { color: #1f1915 !important; }
+/* A message nobody has opened: the phone shakes in the hand, later ink dances round it (nudge.js) */
+#phone.ringing{animation:phone-ring .9s linear}
+@keyframes phone-ring{0%,38%,50%,88%,100%{translate:0;rotate:0deg}4%,12%,20%,28%,54%,62%,70%,78%{translate:-4px 1px;rotate:-.9deg}8%,16%,24%,32%,58%,66%,74%,82%{translate:4px -1px;rotate:.9deg}}
+#msg-ink{position:absolute;inset:-7% -9% 0;display:none;pointer-events:none;z-index:6}
+body.msg-waiting:not(.raised):not(.talking):not(.away):not(.inspecting) #msg-ink{display:block}
+body.msg-waiting :is(#hint-phone,#hint-flip){display:none!important}
+#msg-ink svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#msg-ink path{fill:none;stroke:#ffcf5c;stroke-width:6;stroke-linecap:round}#msg-ink .under{stroke:#151210;stroke-width:12}
+#msg-ink g{animation:ink-boil .5s steps(1) infinite}#msg-ink g:last-of-type{animation-delay:-.25s}
+@keyframes ink-boil{0%{opacity:1}50%{opacity:0}}
+#msg-ink .art-kbd-hint{position:absolute;left:50%;bottom:calc(100% + 6px);translate:-50% 0;font-size:20px}
+.touch #msg-ink kbd{display:none}
+@media (prefers-reduced-motion:reduce){#phone.ringing{animation:none}#msg-ink g{animation:none}#msg-ink g:last-of-type{display:none}}

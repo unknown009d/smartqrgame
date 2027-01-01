@@ -1,0 +1,29 @@
+/* The dream (dream.js): the picture, the subtitles, and what one needs to talk to people */
+body.dreaming #deck>:not(#use,#what){display:none!important}
+body.dreaming :is(#hud,#bag,#toast,#ping,.art-kbd-hint){opacity:0!important;pointer-events:none!important}
+body.dreaming #black{transition:none}
+body.dreaming #smash{opacity:1!important}
+
+/* Awake: a dark room as one sees it from the bed, and the phone. Below the subtitles (17) */
+#awake{position:fixed;inset:0;z-index:16;background:#020303;overflow:hidden}
+#awake .room{position:absolute;inset:-8vmax;background:radial-gradient(ellipse 60% 55% at 32% 34%,#131c22,#07090b 70%,#030405);animation:jerk .75s cubic-bezier(.2,.9,.3,1) both}
+#awake .window{position:absolute;left:17%;top:17%;width:24vmin;height:32vmin;transform:skewY(-9deg);opacity:.75;background:linear-gradient(#07090b 0 0) 50% 0/5% 100% no-repeat,linear-gradient(#07090b 0 0) 0 47%/100% 4% no-repeat,linear-gradient(200deg,#2b4152,#101c26);filter:blur(2px)}
+#awake .fan{position:absolute;left:50%;top:30%;width:78vmin;translate:-50% -50%;transform:scaleY(.42) rotate(-8deg);fill:#0b1013;stroke:#1d2a31;stroke-width:1.2}
+#awake .fan g{animation:turn 5.5s linear infinite}
+#awake .lid{position:absolute;left:-5%;right:-5%;top:0;height:52%;background:#000;border-radius:0 0 50% 50%/0 0 16% 16%;transform:translateY(-100%);animation:lid .5s .12s cubic-bezier(.3,.9,.4,1) backwards;transition:transform 1.2s ease-in}
+#awake .lid.low{top:auto;bottom:0;border-radius:50% 50% 0 0/16% 16% 0 0;transform:translateY(100%);animation-name:lidlow}
+#awake.shut .lid{transform:none}
+#awake .phone{position:absolute;left:50%;bottom:30vh;box-sizing:border-box;width:25vh;height:44vh;margin-left:-12.5vh;border:3px solid #1d2b30;border-radius:3.4vh;background:#060809;box-shadow:0 0 0 1px #2d434a,0 3vh 8vh #000;display:grid;place-items:center;color:#c8412e;transform:translateY(90vh) rotate(5deg);transition:transform .7s cubic-bezier(.2,.8,.3,1)}
+#awake.up .phone{transform:rotate(-5deg)}
+#awake .phone svg{width:11vh;opacity:0}
+#awake.press .phone svg{animation:last 2.1s steps(1) both}
+#awake.press .phone{animation:glowlast 2.1s steps(1) both}
+#awake .room{transition:filter 1.6s}#awake.you .room{filter:brightness(.35)}
+#awake.calm .room,#awake.calm .lid{animation:none}#awake.calm .fan g{animation-duration:14s}#awake.calm.press .phone svg{animation:lastcalm 2.1s both}#awake.calm.press .phone{animation:none}
+@keyframes jerk{0%{transform:translateY(-13vh) rotate(3.2deg) scale(1.16)}20%{transform:translateY(7vh) rotate(-2deg) scale(1.13)}42%{transform:translateY(-3vh) rotate(1deg) scale(1.07)}66%{transform:translateY(1vh) rotate(-.3deg) scale(1.02)}100%{transform:none}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes lid{from{transform:none}}@keyframes lidlow{from{transform:none}}
+@keyframes last{0%{opacity:0}14%{opacity:1}42%{opacity:0}54%{opacity:1}84%,100%{opacity:0}}
+@keyframes lastcalm{0%{opacity:0}25%,70%{opacity:1}100%{opacity:0}}
+@keyframes glowlast{0%{background:#060809}14%{background:#1a0d0b}42%{background:#060809}54%{background:#1a0d0b}84%,100%{background:#060809}}
+@media (prefers-reduced-motion:reduce){#awake .room,#awake .lid,#awake .fan g{animation:none}}

@@ -127,3 +127,24 @@ Use this checklist to fix items one by one: change `- [ ]` to `- [x] ~~...~~` as
 - [x] ~~`SLEEP_TIMESKIP_PLAN.md` says *always wake at `04:00 AM`, never `09:00 AM`* and includes passing walkers (`5B`); code jumps `calm` straight to `09:55 AM` (`endings.js:286, 759, 1305`) and uses footsteps audio only (`passers: []`).~~ **Not a bug:** the code is right, the plan is old: waking at 09:55 was decided later.
 - [x] ~~`HANDOVER.md` §2 says 4 catches with charger; code breaks the phone on catch 4 and triggers Dawn on catch 5.~~ **Fixed 31 Dec:** HANDOVER corrected.
 - [x] ~~`pc.js:106` & `web.js:116` still say `00:00` / midnight instead of `02:50` for `RouteHome`.~~ **Not a bug:** "midnight to six" is right: the power goes at 00:00.
+
+---
+
+## Seen while others played (31 December)
+
+All of these were run in the game on a PC, with keys sent by script. Not tried: a real mouse lock in a real browser, a phone, a controller.
+
+- [x] **Space did nothing right beside things and doors** (`folk.js` `offer`, `trap.js` `offer`, `coffee.js` `aimTry`): one had to look within about 40° of it. **Fixed:** what one stands right beside counts as well, and its word stays at the edge of the picture. On the ground floor the cooler says something too.
+- [x] **Knocking at the Boss's door was silent, and later they talked without end** (`folk.js` `knockBossDoor`): every press waited in a queue, its subtitle hidden. **Fixed:** they answer at once, one line at a time; whoever goes to another floor hears no more of it.
+- [x] **Coffee on the Boss** (`folk.js` `stepWashJob`): nobody hit turned round; from the conference room he found no way and "washed" sitting at the table, back turned. **Fixed:** he turns his chair, walks to his bathroom and comes back (`TO_BATH`). The error in `Folk.move` on that walk is gone as well.
+- [x] **Tab** (`bag.js`): a tap longer than 0.22 s shut the wheel again or put the thing away. **Fixed:** a tap under 0.2 s leaves it open; held longer, letting go takes what one points at or just shuts it (the owner's choice).
+- [x] **Esc** (`main.js` `escaped`): opened the pause menu in the middle of a talk and let go of the mouse. **Fixed:** it ends the talk, closes the wheel, puts back what one holds; the pause menu only when nothing is open. The view goes on without clicking.
+- [x] **`I` with an empty hand** showed the keys without a phone (`inspect.js`). **Fixed:** the phone comes out first.
+- [x] **The phone's light stayed on with the charger in the hand.** **Fixed** (`nudge.js`): it goes out; after 5 s the player thinks of the phone and has two answers; `F` brings phone and light back.
+- [x] **Messages went unnoticed, and people read the old chat** (`nudge.js`, `pc.js` `markNew`). **Fixed:** the phone buzzes, after 12 s ink dances round it; in the chat a line with a gap comes above the new ones.
+- [x] **The view slid when the phone came out by day** (`main.js` `middle`): 8% of the picture sideways against an empty hand, and 4° up with the phone raised. **Fixed:** straight ahead is always the middle; only the slight zoom on the raised phone is left.
+- [x] **The loading ring looked stuck** (`intro.css`). **Fixed:** a pulse runs along the filled part and stops at its end, also while the page is busy.
+- [x] **A first visit looked dead** (`main.js` `begin`, `intro.js`, `level.js`): the campus was built before anything was painted, about 10 s of an empty page. **Fixed:** the loading picture comes first (0.3 s), then the campus in steps; working out the ground and what one bumps into takes half as long. If a file doesn't come, the page loads itself again once, then says so; before, it waited for ever. The first visit is still the slowest: the graphics card has to prepare its programs (about 2 s).
+- [x] **The map didn't take one to the Cricket Ground** (`pause.js` `inside`): no level floor there, so nothing happened. **Fixed;** all other places were checked and have somewhere to stand.
+- [x] **People stuck on the badminton court** (`badminton.js`): whoever was going home when a match began stood still until it was over (18:25, colleagues), whoever arrived during one stood on the court inside the partner, and six people shared four waiting places. **Fixed:** they walk on, newcomers wait beside the court, eight places; they step round one another instead of walking through.
+- [x] **The racket could only be given to a few** (`badminton.js` `receiver`, `give`; the same for leaving volleyball): only to those waiting for their turn. **Fixed:** anyone near who isn't already playing or on the way home takes it and plays; on the court one looks at them between two rallies. At the hostel the word now stands at the person.

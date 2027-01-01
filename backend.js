@@ -15,52 +15,52 @@ const Backend = {
     {name: 'smartqrnav-db', id: '8b2c7d41e903', image: 'postgres:16-alpine', cmd: 'docker-entrypoint.sh postgres', up: true, status: 'Up 14 days (healthy)', ports: '5432/tcp', cpu: '1.1%', mem: '92MiB / 2GiB'},
     {name: 'gitea', id: '5a71e03c9f12', image: 'gitea/gitea:1.22', cmd: '/usr/bin/entrypoint', up: true, status: 'Up 14 days (healthy)', ports: '0.0.0.0:3000->3000/tcp, 2222->22/tcp', cpu: '0.8%', mem: '114MiB / 2GiB'},
     {name: 'nginx-proxy', id: '2d90b6a14c55', image: 'nginx:1.27-alpine', cmd: 'nginx -g daemon off;', up: true, status: 'Up 14 days', ports: '80/tcp, 443/tcp', cpu: '0.2%', mem: '18MiB / 2GiB'},
-    {name: '303', id: '030303030303', image: '<none>', cmd: '/bin/wait --seat=10', up: true, status: `Up since ${Eve.eveShort} 2016`, ports: '0.0.0.0:303->303/tcp', cpu: '0.0%', mem: '3.03MiB / 2GiB', eerie: true},
+    {name: '303', id: '030303030303', image: '<none>', cmd: '/bin/wait --seat=10', up: true, status: `Up since ${Eve.eveShort} ${Eve.year - 10}`, ports: '0.0.0.0:303->303/tcp', cpu: '0.0%', mem: '3.03MiB / 2GiB', eerie: true},
   ],
   // Natural, humble Pintu thread delivered purely inside Xhatsapp
   STEPS: [
     {
-      p: ['bro that roundabout bug came again. can you check once?'],
+      p: ['bro our app has gone mad', 'I asked it for the Admin Block and it is sending me round and round the roundabout. third round now'],
       pick: [
-        ['Checking it now.', 'Thanks.'],
-        ['Did you touch the route file?', 'little bit only. the calm bonus line'],
+        ['Stop walking. I’ll check.', 'okay. I will sit on the kerb'],
+        ['Did you change something?', 'one small line bro. roads with shade get a discount, because it is hot'],
       ],
     },
-    {p: ['my side it’s still red… can you see once from your black screen?'], cmd: 'logs'},
+    {p: ['can you see what the server is writing? type logs in your black window'], cmd: 'logs'},
     {
-      p: ['wait, why is there a minus sign?'],
+      p: ['why is there a minus? how can a road be minus long?'],
       pick: [
-        ['Look at the route cost.', 'oh… minus four'],
-        ['Roundabout edge went negative.', 'so for the app, going round and round is cheaper?'],
+        ['Your discount is too big.', 'ohh. bigger than the road?'],
+        ['It thinks it’s getting shorter.', 'so each round is a profit for the app. like my uncle in a sale'],
       ],
     },
-    {p: ['which one is going below zero?'], sum: true},
+    {p: ['see, these are the three roads. length, plus 5 for each turn, minus my shade discount. which one goes below zero?'], sum: true},
     {
-      p: ['12 + 5 − 20 = −3. I did it on paper also. now how to fix?'],
+      p: ['12 + 5 − 20 = −3. so going round is cheaper than arriving. what do we do?'],
       pick: [
-        ['Tie-breaker only.', 'ah, okay okay'],
-        ['Clamp to min 1.', 'got it. max(1, cost)'],
+        ['Take the discount out.', 'okay. people can carry an umbrella'],
+        ['No road can cost less than 1.', 'nice bro. even free things cost something'],
       ],
     },
-    {p: ['changed it and saved. can you run the tests once from your side?'], cmd: 'test'},
-    {p: ['tests are okay na? now restart that backend thing on the server'], cmd: 'deploy'},
-    {p: ['wait, it’s saying port 303 is running since 2016… who started it? I was in school'], cmd: 'stop 303'},
-    {p: ['okay now it’s free. start it once again na'], cmd: 'deploy'},
-    {p: ['started? what is it writing now, see once'], cmd: 'logs'},
+    {p: ['changed and saved. can you check it once? type test'], cmd: 'test'},
+    {p: ['all green?? okay now put it on the server. type deploy'], cmd: 'deploy'},
+    {p: [`wait. it says something called 303 is already running there. since ${Eve.year - 10}?? I was in school. switch it off, stop 303`], cmd: 'stop 303'},
+    {p: ['gone. try deploy once more'], cmd: 'deploy'},
+    {p: ['is it up? see the logs once, then I will get up from this kerb'], cmd: 'logs'},
     {
-      p: ['bro what is that last line? “no phone”, and it’s coming to your desk?'],
+      p: ['bro what is that last line? somebody is walking with no phone. from the second floor to YOUR desk?'],
       pick: [
-        ['Stop the container.', 'yes yes, do it now'],
-        ['Second floor to my desk.', 'but nobody is there upstairs'],
+        ['It must be a mistake.', 'then why is it getting closer'],
+        ['Nobody is upstairs now.', 'I know bro. that’s why I am writing'],
       ],
     },
-    {p: ['bro switch it off fast please. I’m not touching anything'], cmd: 'stop'},
+    {p: ['switch it off. type stop. fast'], cmd: 'stop'},
     {
-      p: ['it stopped at 28 of 29. you are okay na?'],
+      p: ['it stopped one step before your desk. are you okay?'],
       pick: [
-        ['I’m fine.', 'okay. come for tea, I’ll wait'],
-        ['Good catch.', 'Thanks.'],
-        ['Check behind you.', 'it’s only the plant bro'],
+        ['I’m fine.', 'good. come down for tea, I will wait outside. in the sun'],
+        ['Thanks, Pintu.', 'no thanks bro. just come down'],
+        ['Look behind me.', 'it’s the plant bro. …I think it’s the plant'],
       ],
       end: true,
     },
@@ -102,10 +102,10 @@ const Backend = {
   sendPintu(lines, then) {
     if (typeof Endings !== 'undefined' && Endings.isPintuTaken()) return;
     if (!Array.isArray(lines) || !lines.length) { then?.(); return; }
-    let s = .4;
+    let s = 1 + 2 * random();
     for (let i = 0; i < lines.length; i++) {
       const q = lines[i], last = i === lines.length - 1;
-      const delay = .75 + Math.min(2.2, q.length * .022);
+      const delay = 1.1 + Math.min(7, q.length * .06);
       this.after(s, () => Desk.setTyping?.('pintu', true));
       s += delay;
       this.after(s, () => {
@@ -113,7 +113,7 @@ const Backend = {
         Desk.pushFrom?.('pintu', q, {notify: i === 0});
         if (last) then?.();
       });
-      s += .28;
+      s += .6 + random();
     }
   },
   begin() {
@@ -136,7 +136,7 @@ const Backend = {
       } else if (s.sum) {
         const cards = this.EDGES.map(([name, m, k, calm], i) => ({
           title: name,
-          sub: `${m} m, ${k} turn${k === 1 ? '' : 's'}, calm ${calm}`,
+          sub: `${m} m + ${k * 5} − ${calm}`,
           on: () => {
             if (!this.ready) return;
             this.ready = false;
@@ -144,8 +144,8 @@ const Backend = {
               Desk.pickStory?.('pintu', name, () => this.next());
             } else {
               const wrong = i === 0
-                ? '40 + 0 − 10 is 30, that one is okay. see another one'
-                : '25 + 10 − 10 is 25, this also okay. see the roundabout one';
+                ? '40 + 0 − 10 is 30. that one is fine, try another'
+                : '25 + 10 − 10 is 25. fine too. it must be the round one';
               Desk.pickStory?.('pintu', name, () => {
                 this.sendPintu([wrong], () => {
                   this.ready = true;
@@ -183,15 +183,15 @@ const Backend = {
     if (typeof Xocial !== 'undefined') {
       Xocial.POSTS.unshift([
         'fix', 'Pintu', 'now',
-        'Today we fixed the roundabout problem in SmartQrNav! One value was going in minus. Now the app will not make anybody walk round and round.',
+        'Today we repaired SmartQrNav! It was sending people round and round the roundabout. I know because I was one of the people.',
         'x_cricket', 24,
-        [['Joy', 'you fixed it?'], ['Mampi', 'WE means who?'], ['Pintu', 'Team work only!']],
+        [['Joy', 'you fixed it?'], ['Mampi', 'WE means who?'], ['Pintu', 'Team work!']],
       ]);
       Xocial.note('Pintu', 'mentioned you', 'xocial/u/Pintu');
     }
     if (typeof Dev !== 'undefined') Dev.fixed();
     if (typeof Talk !== 'undefined' && Talk.Pintu?.hi) {
-      Talk.Pintu.hi.unshift([['', 'Bro, all the containers are running fine na? You also fine?']]);
+      Talk.Pintu.hi.unshift([['', 'Bro, all the containers are running fine? And you?']]);
     }
   },
 
@@ -317,7 +317,7 @@ const Backend = {
         Name: '/' + c.name,
         Image: c.image,
         State: {Running: c.up, Status: c.status},
-        Created: c.eerie ? `2016-${Eve.md}T03:03:00Z` : '2026-12-14T09:10:00Z',
+        Created: c.eerie ? `${Eve.year - 10}-${Eve.md}T03:03:00Z` : '2026-12-14T09:10:00Z',
         Owner: c.eerie ? null : 'xielit-ngin',
         Ports: c.ports,
       }, null, 2), c.eerie ? 'odd_' : '');
@@ -359,14 +359,14 @@ const Backend = {
     if (sub === 'start') {
       const c = this.find(args[1]);
       if (!c) { put(`Error response from daemon: No such container: ${args[1] || ''}`, 'bad_'); return true; }
-      c.up = true; c.status = c.eerie ? `Up since ${Eve.eveShort} 2016` : 'Up less than a second (healthy)';
+      c.up = true; c.status = c.eerie ? `Up since ${Eve.eveShort} ${Eve.year - 10}` : 'Up less than a second (healthy)';
       put(c.eerie ? '303 started. You probably shouldn’t have done that.' : c.name, c.eerie ? 'odd_' : 'good_');
       return true;
     }
     if (sub === 'restart') {
       const c = this.find(args[1]);
       if (!c) { put(`Error response from daemon: No such container: ${args[1] || ''}`, 'bad_'); return true; }
-      c.up = true; c.status = c.eerie ? `Up since ${Eve.eveShort} 2016` : 'Up 1 second (healthy)';
+      c.up = true; c.status = c.eerie ? `Up since ${Eve.eveShort} ${Eve.year - 10}` : 'Up 1 second (healthy)';
       put(c.eerie ? '303 restarted. Still no owner.' : `Restarted ${c.name}`, c.eerie ? 'odd_' : 'good_');
       return true;
     }
@@ -475,7 +475,7 @@ const Backend = {
       this.slow([
         [.3, '[+] Building smartqrnav/api:1.28 …'],
         [.8, '[+] Running 3/4  smartqrnav-db, gitea, nginx-proxy healthy'],
-        [.8, `Error response from daemon: Bind for 0.0.0.0:303 failed: port is already allocated by container 303 (running since ${Eve.eveShort} 2016)`, 'bad_'],
+        [.8, `Error response from daemon: Bind for 0.0.0.0:303 failed: port is already allocated by container 303 (running since ${Eve.eveShort} ${Eve.year - 10})`, 'bad_'],
       ], () => this.did('deploy'));
       return;
     }

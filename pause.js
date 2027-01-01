@@ -106,17 +106,18 @@ const Pause = {
   },
   /** Somewhere to stand, as near as can be: [x, v, height], or nothing. [land]: the open ground will do as well, however low it lies (the khai). */
   stand(x, v, f, far = 2.4, land = false) {
-    for (let r = 0; r <= far; r += .3) for (let i = 0, n = r ? 12 : 1; i < n; i++) { const a = i / n * 2 * PI, p = x + r * sin(a), q = v + r * cos(a); if (!Own.on) { if (roomFor(p, q, .3)) return [p, q, 0]; continue; } const base = Own.ys[f] + upAt(Own.L, f, p, q), y = Own.place.ground(p, q, base + .1); if ((abs(y - base) < .35 || land && !f && y === landAt(Own.L, p, q)) && !Own.place.hit(p, q, .3, y)) return [p, q, y]; }
+    const wild = Own.on && !f && land && inWild(Own.L, x, v); if (wild) far = 60; // nobody gets into the jungle: beside it, then
+    for (let r = 0; r <= far; r += wild ? .8 : .3) for (let i = 0, n = r ? wild ? 24 : 12 : 1; i < n; i++) { const a = i / n * 2 * PI, p = x + r * sin(a), q = v + r * cos(a); if (!Own.on) { if (roomFor(p, q, .3)) return [p, q, 0]; continue; } if (!f && inWild(Own.L, p, q)) continue; const base = Own.ys[f] + upAt(Own.L, f, p, q), y = Own.place.ground(p, q, base + .1); if ((abs(y - base) < .35 || land && !f && y === landAt(Own.L, p, q)) && !Own.place.hit(p, q, .3, y)) return [p, q, y]; }
     return null;
   },
   /** Inside the room, if its door can be walked through; otherwise before it. */
   inside(q) {
-    if (!q.door) return this.stand(q.x, q.v, q.f); const s = sin(q.h), c = cos(q.h), d = q.door, y = Own.ys[q.f] + upAt(Own.L, q.f, d.x, d.v), hit = (x, v) => Own.place.hit(x, v, .24, y), clear = (a, b, x, v) => { for (let i = 0; i <= 12; i++) if (hit(mix(a, x, i / 12), mix(b, v, i / 12))) return false; return true; };
+    if (!q.door) return this.stand(q.x, q.v, q.f) || this.stand(q.x, q.v, q.f, 6, true); /* or on ground that isn't level, like the cricket ground's */ const s = sin(q.h), c = cos(q.h), d = q.door, y = Own.ys[q.f] + upAt(Own.L, q.f, d.x, d.v), hit = (x, v) => Own.place.hit(x, v, .24, y), clear = (a, b, x, v) => { for (let i = 0; i <= 12; i++) if (hit(mix(a, x, i / 12), mix(b, v, i / 12))) return false; return true; };
     // Straight in; with something behind the door, round it
     if (!hit(d.x, d.v)) for (const t of [1.6, 1.3, 1, .7]) if (clear(d.x, d.v, d.x + s * t, d.v + c * t)) return this.stand(d.x + s * t, d.v + c * t, q.f, .9);
     if (!hit(d.x, d.v)) for (const e of [.2, .3, .4, .5]) for (const t of [1.2, .9, .6]) for (const l of [.5, -.5, .8, -.8, 1.2, -1.2]) { const a = d.x + s * e, b = d.v + c * e, x = d.x + s * t + c * l, v = d.v + c * t - s * l; if (clear(d.x, d.v, a, b) && clear(a, b, x, v)) return this.stand(x, v, q.f, .3); }
     if (!d.o?.locked) for (const t of [1.6, 1.2, 2]) { const p = this.stand(d.x + s * t, d.v + c * t, q.f, .9); if (p && (p[0] - d.x) * s + (p[1] - d.v) * c > .6) return p; } // something stands in the doorway itself
-    return this.stand(d.x - s * 1.1, d.v - c * 1.1, q.f, 1) || this.stand(q.x - s, q.v - c, q.f);
+    return this.stand(d.x - s * 1.1, d.v - c * 1.1, q.f, 1) || this.stand(q.x - s, q.v - c, q.f) || this.stand(q.x - s, q.v - c, q.f, 6, true);
   },
   isBossToilet(f, x, v) { return f === 2 && x >= 13.1 && x <= 15.8 && v >= 0 && v <= 3.15; },
   isBossRoom(f, x, v) { return f === 2 && ((x > 6.8 && x < 15.8 && v >= 0 && v < 5.3) || (x > 9.4 && x < 15.8 && v >= 5.3 && v < 11.2)); },

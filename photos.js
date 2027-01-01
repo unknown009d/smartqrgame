@@ -1,19 +1,19 @@
 'use strict';
-// The Boss's room at night: three large group photos in one row between its two doors, of three years in a row, this
-// year's last, with everybody who works there. Drawn, nobody real. In each of them one person wears dark round glasses, and the same man in yellow has a hand on their shoulder. Nobody says why.
+// The Boss's room: the group photos of the last seven years between its two doors, five above and the rest below, this
+// year's last, with everybody who works there. The same seven hang in the hostel (hostel.js). Drawn, nobody real. In each of them one person wears dark round glasses, and the same man in yellow has a hand on their shoulder. Nobody says why.
 // This year's hangs last, and its chair is still empty (trap.js).
 const Photos = {
-  FROM: 2015, N: 12, SHOW: [9, 10, 11], W: 1280, H: 762, WIDE: 1.10, STEP: 1.42, hung: undefined, tex: new Map(), shots: new Map(), told: 0,
+  FROM: Eve.year - 11 /* never a fixed year */, N: 12, SHOW: [4, 5, 6, 7, 8, 9, 10, 11], ROW: 5, W: 1280, H: 762, WIDE: .72, STEP: .835, hung: undefined, tex: new Map(), shots: new Map(), told: 0,
   SKIN: ['#c98d5e', '#b87a4c', '#a8693e', '#d6a072', '#93592f'], CLOTH: ['#c4452f', '#2f6f8f', '#e08a2a', '#4d7a45', '#7b3f73', '#d8c9a4', '#35456e', '#c9587c', '#e6e0cf', '#8a3b2a', '#4a8a86', '#b9a13a'], YOU: '#2c3824',
   YOU_LOOK: {hair: 'yours', skin: '#b87a4c', c: '#2c3824', jacket: '#2c3824', wear: 'coat', legs: '#17191e', shoes: 'formal'},
   PINTU_LOOK: {hair: 'short', skin: '#b87a4c', c: '#dedbd0', wear: 'pintuTee', beard: true, legs: '#36537a', shoes: 'sport', tall: .6},
   GUARD_LOOK: {hair: 'short', cap: '#152038', skin: '#94603a', c: '#24385c', wear: 'guardShirt', moustache: true, legs: '#162038', shoes: 'formal', wide: 1.18, tall: .62},
-  /** Where they hang: in one row over the sofa on the long wall between the Boss's two doors, with room between them, so that this year's is the last one. */
+  /** Where they hang: over the sofa on the long wall between the Boss's two doors, five in the upper row, the others in the middle below, so that this year's is the last one. */
   place() {
     if (this.hung !== undefined) return this.hung; const h = Trap.house; if (!h) return []; Trap.roomOf({x: 0, v: 0, f: 0}); this.hung = []; if (!Trap.known) return this.hung; const P = Own.place, y = P.ys[2], near = Own.L.objects.filter(o => o.f === 2 && !/^(door|laptop|panel)/.test(o.m) && hypot(o.x - 11.7, o.v - 4.6) < 4).map(o => ({o, e: made(Own.L, o), s: scaleOf(o), y: footOf(Own.L, o, P.ys)})).filter(q => q.e);
     for (const [n, i] of this.SHOW.entries()) {
-      const x = 11.76 + (n - (this.SHOW.length - 1) / 2) * this.STEP, up = 1.66, mid = 4.6; let v = mid; while (v - mid < 1.2 && !P.hit(x, v, .01, y + up, .1)) v += .01; if (v - mid >= 1.2 || ![-.54, .54].every(d => P.hit(x + d, v + .03, .01, y + up, .1) && !P.hit(x + d, v - .05, .01, y + up, .1))) continue;
-      if (near.some(q => q.y + q.e.box[4] * q.s[1] > y + up - .35 && q.y + q.e.box[1] * q.s[1] < y + up + .35 && [-.54, -.27, 0, .27, .54].some(d => { const [a, b] = Trap.own(q.o, x + d, v - .06); return a > q.e.box[0] * q.s[0] - .02 && a < q.e.box[3] * q.s[0] + .02 && b > q.e.box[2] * q.s[2] - .02 && b < q.e.box[5] * q.s[2] + .02; }))) continue;
+      const row = floor(n / this.ROW), many = min(this.ROW, this.SHOW.length - row * this.ROW), x = 11.76 + (n % this.ROW - (many - 1) / 2) * this.STEP, up = row ? 1.38 : 1.94, mid = 4.6, half = this.WIDE / 2 - .01; let v = mid; while (v - mid < 1.2 && !P.hit(x, v, .01, y + up, .1)) v += .01; if (v - mid >= 1.2 || ![-half, half].every(d => P.hit(x + d, v + .03, .01, y + up, .1) && !P.hit(x + d, v - .05, .01, y + up, .1))) continue;
+      if (near.some(q => q.y + q.e.box[4] * q.s[1] > y + up - .25 && q.y + q.e.box[1] * q.s[1] < y + up + .25 && [-half, -half / 2, 0, half / 2, half].some(d => { const [a, b] = Trap.own(q.o, x + d, v - .06); return a > q.e.box[0] * q.s[0] - .02 && a < q.e.box[3] * q.s[0] + .02 && b > q.e.box[2] * q.s[2] - .02 && b < q.e.box[5] * q.s[2] + .02; }))) continue;
       this.hung.push({year: this.FROM + i, i, x, v: v - .012, y: y + up, r: PI});
     }
     return this.hung;
@@ -31,9 +31,11 @@ const Photos = {
   /** Everybody, with the years they are there. Whoever wears the glasses was there the year before without them, and never again. */
   all() {
     if (this.crowd) return this.crowd; const all = [], last = this.FROM + this.N - 1; let n = 40; const add = (from, to, more) => { all.push({...this.someone(n++), from, to, ...more}); };
-    for (let i = 0; i < 4; i++) add(this.FROM, last); for (let y = this.FROM + 1; y < last; y++) add(y - 1 - (y % 3 === 0 && y - 2 >= this.FROM ? 1 : 0), y, {taken: y});
+    for (let i = 0; i < 4; i++) add(this.FROM, last); for (let y = this.FROM + 1; y < last; y++) add(y - 1 - (y % 3 === 0 && y - 2 >= this.FROM ? 1 : 0), y, {taken: y, ...(y === last - 1 ? {she: false, hair: 'short', wear: 'shirt'} : null) /* Sujit */});
     for (let y = this.FROM; y <= last; y++) while (all.filter(p => p.from <= y && p.to >= y && p.taken !== y).length < 38) add(y, y + floor(3.4 * this.luck(n * 3.1))); return this.crowd = all;
   },
+  /** What the years before were called, for whoever finds the list (pc.js): a name that goes with the face. */
+  names() { const she = ['Rekha', 'Kakoli', 'Mitali', 'Kabita', 'Shefali', 'Anita', 'Moumita', 'Jhuma', 'Dipali', 'Swapna'], he = ['Partha', 'Suman', 'Bijoy', 'Nirmal', 'Arindam', 'Kishore', 'Gautam', 'Uttam', 'Dilip', 'Subrata']; return this.all().filter(p => p.taken).map((p, i, l) => `${p.taken}  ${i === l.length - 1 ? 'Sujit' : (p.she ? she : he).shift()}`).join('\n'); },
 
   // ---- Taking them: the game's own people, in the porch before the real entrance, by day ----
   AT: [0, -4.7], RATIO: 1.8, WIDTH: 7.6,
@@ -393,7 +395,7 @@ const Photos = {
     rows[0].forEach((p, j) => this.figure(r, X + (j - 4) * .66 + .10 * (luck(j) - .5), .58, V + 2.12, p, badge(p))); rows[1].forEach((p, j) => this.figure(r, X + (j - 5) * .64 + .08 * (luck(j + 30) - .5), .30, V + 1.46, p, badge(p)));
     const cx = X + W / 2, seat = j => X + (j - 4.5) * W; [-4, -3, -2, -1, 0, 2, 3, 4, 5].forEach((k, j) => rows[2][j] && this.figure(r, X + (k - .5) * W + .06 * (luck(j + 20) - .5), 0, V + .82, rows[2][j], badge(rows[2][j]))); let n = 0; for (let j = 0; j < 10; j++) { this.chair(r, seat(j), 0, V); if (j !== 5 && sit[n]) this.figure(r, seat(j), 0, V, sit[n++], {sit: true}); }
     const pt = last && this.pintuTaken(), empty = last && !now && !pt; this.figure(r, cx - .30, 0, V + .47, lead, {hand: empty ? [cx - .10, .975, V + .20, -1] : [cx - .135, 1.105, V - .045, -1]}); // he is in every one of them, and no year older
-    const one = i === this.SHOW[0] /* her, in the first one that hangs there */ ? {hair: 'hers', skin: '#cfa27c', c: '#dedbd2', wear: 'kurta', she: true, wide: .84} : pt ? this.PINTU_LOOK : last ? this.YOU_LOOK : this.all().find(p => p.taken === year); if (!empty) this.figure(r, cx, 0, V, one, {sit: true, dark: pt || !last || now > 3}); this.head = [cx, 1.24, V - .06];
+    const one = pt ? this.PINTU_LOOK : last ? this.YOU_LOOK : this.all().find(p => p.taken === year); if (!empty) this.figure(r, cx, 0, V, one, {sit: true, dark: pt || !last || now > 3}); this.head = [cx, 1.24, V - .06];
   },
   /** The picture itself. It is drawn where the game is about to be drawn, and taken from there at once. */
   shoot(year, now) {
@@ -412,7 +414,7 @@ const Photos = {
     g.fillStyle = '#3a2a22'; g.font = `600 ${round((H - h - M) * .52)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${Trap.twist('XIELIT Agartala')}, ${year}`, W / 2, (H + h + M) / 2 + 3); return c;
   },
   /** They stand in front of this year's and look at it. */
-  tick(w) { this.prepare(w); if (w.f !== 2 || Haunt.frozen || Haunt.her || Trap.hide || Trap.line > 0) return; const q = this.place().at(-1); if (!q || q.i !== this.N - 1 || w.v > q.v || hypot(q.x - w.x, q.v - w.v) > 2.7 || this.told > this.now || abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) > .45 /* the sofa before it hides nothing */) return; Trap.say(...[['One chair is empty.'], ['That chair was empty, no?'], ['That’s my jacket.'], ['That’s me.', .8, '…When did they take this?'], ['I don’t have glasses like that.']][this.now]); this.told = this.now + 1; },
+  tick(w) { this.prepare(w); if (w.f !== 2 || Haunt.frozen || Haunt.her || Trap.hide || Trap.line > 0) return; const q = this.place().at(-1); if (!q || q.i !== this.N - 1 || w.v > q.v || hypot(q.x - w.x, q.v - w.v) > 2.7 || this.told > this.now || abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) > .3 /* the sofa before it hides nothing */) return; Trap.say(...[['One chair is empty.'], ['That chair was empty, wasn’t it?'], ['That’s my jacket.'], ['That’s me.', .8, '…When did they take this?'], ['I don’t have glasses like that.']][this.now]); this.told = this.now + 1; },
   draw(r) {
     const w = Haunt.w; if (w.f !== 2) return; const gl = r.gl, {u} = r.lit, wide = this.WIDE, high = wide * this.H / this.W; r.rise = 0; for (const q of this.place()) {
       if (hypot(q.x - w.x, q.v - w.v) > 14) continue; const n = [sin(q.r), cos(q.r)], x = q.x + n[0] * .012, v = q.v + n[1] * .012, wood = [.20, .11, .06]; for (const s of [-1, 1]) { const d = s * (wide / 2 + .026); r.cube(x, q.y + s * (high / 2 + .012) - .014, v, wide + .08, .028, .030, q.r, wood); r.cube(x + d * n[1], q.y - high / 2 - .026, v - d * n[0], .028, high + .052, .030, q.r, wood); }

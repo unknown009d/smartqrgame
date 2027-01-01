@@ -85,5 +85,7 @@ if (location.protocol !== 'file:') { Sky.set(); document.addEventListener('visib
 const Eve = (() => {
   const a = Sky.today(), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1), two = n => String(n).padStart(2, '0'), M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), m = M[a.getMonth()], md = `${two(a.getMonth() + 1)}-${two(a.getDate())}`;
-  return {eve: nth(a.getDate()), day: nth(b.getDate()), eveLong: `${a.getDate()} ${m}`, eveShort: `${a.getDate()} ${m.slice(0, 3)}`, month: m, dayMonth: M[b.getMonth()], md, iso: `${a.getFullYear()}-${md}`, file: `${two(b.getDate())}/${two(b.getMonth() + 1)}/${b.getFullYear()}`, weekday: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][b.getDay()]};
+  return {eve: nth(a.getDate()), day: nth(b.getDate()), eveLong: `${a.getDate()} ${m}`, eveShort: `${a.getDate()} ${m.slice(0, 3)}`, month: m, dayMonth: M[b.getMonth()], md, year: b.getFullYear(), iso: `${a.getFullYear()}-${md}`, file: `${two(b.getDate())}/${two(b.getMonth() + 1)}/${b.getFullYear()}`, weekday: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][b.getDay()]};
 })();
+/** Times as everybody says them: '17:34' → '5:34 PM'. */
+const h12 = s => String(s ?? '').replace(/\b([01]\d|2[0-3]):([0-5]\d)\b/g, (_, h, m) => `${h % 12 || 12}:${m} ${h < 12 ? 'AM' : 'PM'}`);

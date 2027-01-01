@@ -354,7 +354,7 @@ const Endings = {
     if (banner) this.revealBanner(banner);
   },
 
-  toAftermathMorning(banner = '09:30 · IN YOUR PLACE') {
+  toAftermathMorning(banner = '9:30 AM · IN YOUR PLACE') {
     this.stop();
     Trap.stop(); Trap.over = true;
     Haunt.on = false; Haunt.k = 0; Haunt.reset();
@@ -370,7 +370,7 @@ const Endings = {
     if (banner) this.revealBanner(banner);
   },
 
-  toBlindMorning(banner = '06:45 · THE WILLING WALK') {
+  toBlindMorning(banner = '6:45 AM · THE WILLING WALK') {
     this.stop();
     if (typeof Photos !== 'undefined') Photos.keep(true);
     this.setPintuTaken(false);
@@ -1011,7 +1011,7 @@ const Endings = {
         } else if (guard) {
           guard.go = 0; guard.mouth = (t >= 1.8 && t < 4.4) || (t >= 6.6 && t < 11.8) ? .5 + .5 * sin(t * 13) : 0;
         }
-        const g1 = s.atGate ? 'Arre… what are you doing out here at four in the morning?' : s.isIndoors ? 'Arre… what are you doing inside? It’s four in the morning.' : 'Arre… why are you still here at four in the morning?';
+        const g1 = s.atGate ? 'What are you doing out here at four in the morning?' : s.isIndoors ? 'What are you doing inside? It’s four in the morning.' : 'Why are you still here at four in the morning?';
         if (t >= 1.8) this.once('s1', () => this.line('Guard', g1, 2.7, w));
         if (t >= 4.6) this.once('s2', () => this.line('', 'The gate was locked! Somebody was upstairs, the lights went off, and—'));
         if (t >= 6.6) this.once('s3', () => this.line('Guard', 'Locked? No no, I never locked it today. And nobody is inside.', 2.8, w));
@@ -1115,7 +1115,7 @@ const Endings = {
       Den.dark(dt_ < .25 ? 1 : dt_ < 1.65 ? 1 - sm((dt_ - .25) / 1.4) : dt_ > 14.6 ? sm((dt_ - 14.6) / 2.0) : 0);
       if (dt_ >= 16.6) {
         this.settle(); this.record('shift');
-        this.toMorning('09:30', '09:30 · SHIFT CHANGE');
+        this.toMorning('09:30', '9:30 AM · SHIFT CHANGE');
       }
       return;
     }
@@ -1152,7 +1152,7 @@ const Endings = {
           this.sound('vibe', w);
           if (typeof Desk !== 'undefined') {
             Desk.recordPintuNight?.();
-            Desk.ping?.('Pintu · 03:24 AM', 'guard is saying light is on. coming inside to see');
+            Desk.ping?.('Pintu · 3:24 AM', 'guard is saying light is on. coming inside to see');
           }
         }
         return;
@@ -1219,7 +1219,7 @@ const Endings = {
       const st = Den.el?.('stage');
       if (st) st.style.filter = blur > .15 || bright > 1.005 ? `blur(${blur.toFixed(1)}px) brightness(${bright.toFixed(2)})` : '';
       // Title appears right on wake-up and stays until standing up cleanly
-      if (t >= .60) this.once('c0', () => this.revealBanner('09:55 · JUST ANOTHER SHIFT', 13600));
+      if (t >= .60) this.once('c0', () => this.revealBanner('9:55 AM · JUST ANOTHER SHIFT', 13600));
       if (col) {
         if (t < 4.4) { col.mouth = .24; col.lean = .24; col.nod = .48; }
         else if (t < 7.2) { const k = sm((t - 4.4) / 2.2); col.mouth = .5 + .5 * sin(t * 12); col.lean = mix(.24, .18, k); col.nod = mix(.48, .34, k); }
@@ -1301,10 +1301,10 @@ const Endings = {
       }
       if (wt >= 1.2) this.once('v1', () => { this.sound('vibe'); this.line('', 'Reminder: Charger is inside.'); });
       if (wt >= 4.4) this.once('v1c', () => this.line('', ''));
-      if (wt >= 9.0) this.once('v2', () => this.line('', '…Wait. I crossed this just now, no?'));
+      if (wt >= 9.0) this.once('v2', () => this.line('', '…Wait. Didn’t I just cross this?'));
       if (wt >= 12.0) {
         this.record('loop');
-        this.toMidnight('02:50 · THE GATE WAS OPEN', true);
+        this.toMidnight('2:50 AM · THE GATE WAS OPEN', true);
       }
       return;
     }
@@ -1513,7 +1513,7 @@ const Endings = {
           Night?.maaao?.(5.4, spots, 1.35, 4);
         });
         s.fireBoost = ct >= 1.2 && ct < 6.6 ? sm((ct - 1.2) / 4.2) : 0;
-        if (ct >= .3) this.once('pm1', () => this.line('Pintu', 'Bro? You are here? Bro, tell them na, I only came to see the light!', 2.9, w));
+        if (ct >= .3) this.once('pm1', () => this.line('Pintu', 'Bro? You’re here? Bro, tell them, I only came to see the light!', 2.9, w));
         if (ct >= 3.4) this.once('pm2', () => this.line('Pintu', 'Bro, please! Don’t stand there, do something!', 2.0, w));
         if (ct >= 5.5) this.once('pm3', () => this.line('Pintu', 'Why are you only looking—', 1.3, w));
         if (pintu) {
@@ -1574,7 +1574,7 @@ const Endings = {
         if (lead) lead.mouth = tt >= 1.1 && tt < 4.0 ? .5 + .5 * sin(tt * 11) : 0;
         if (!s.trayPrompted) {
           Den.dark(tt < 1.2 ? 1 - sm(tt / 1.2) : 0);
-          if (tt >= 1.1) this.once('pt1', () => this.line('Man in yellow', 'Keep your phone on the tray. The cane also.', 3.2, w));
+          if (tt >= 1.1) this.once('pt1', () => this.line('Man in yellow', 'Keep your phone on the tray. The cane too.', 3.2, w));
           if (tt >= 4.2) {
             s.trayPrompted = true;
             this.freeWalk = true; Haunt.frozen = 0; this.camFn = null;
@@ -1624,12 +1624,12 @@ const Endings = {
         }
         if (ht >= 3.6) this.once('pa1', () => this.line('Pintu', '…You are still here? I can hear you.', 2.8, w));
         if (ht >= 6.8) this.once('pa2', () => this.line('Pintu', 'I saw the light from outside. I thought you slept at your desk again.', 3.1, w));
-        if (ht >= 10.2) this.once('pa3', () => this.line('Pintu', 'I didn’t come for any charger also… I came to call you only.', 2.6, w));
+        if (ht >= 10.2) this.once('pa3', () => this.line('Pintu', 'I didn’t come for any charger… I came to get you.', 2.6, w));
         if (ht >= 13.0) this.once('pa4', () => this.line('Pintu', 'Go, bro. Don’t stand here and see me like this.', 3.2, w));
         if (ht >= 16.5) {
           this.setPintuTaken(true);
           this.record('pintu');
-          this.toAftermathMorning('09:30 · IN YOUR PLACE');
+          this.toAftermathMorning('9:30 AM · IN YOUR PLACE');
         }
       }
       return;
@@ -1729,7 +1729,7 @@ const Endings = {
           if (sp) sp.mouth = ((mt >= .1 && mt < 2.3) || (mt >= 4.9 && mt < 7.0)) ? .45 + .35 * sin(mt * 12) : 0;
           if (mt >= .1) this.once('wm1', () => this.line('Pintu', 'Bro…? Why did you come here?', 2.4, w));
           if (mt >= 2.7) this.once('wm2', () => this.line('Me', 'Go home, Pintu. Don’t look back.', 2.1, w));
-          if (mt >= 4.9) this.once('wm3', () => this.line('Pintu', 'Bro, what did you do? You also come—', 2.2, w));
+          if (mt >= 4.9) this.once('wm3', () => this.line('Pintu', 'Bro, what did you do? You come too—', 2.2, w));
           if (mt >= 7.3) this.once('wm4', () => this.line('Me', 'I’m fine, bro. Go.', 2.0, w));
           if (mt >= 9.4) {
             this.once('wm5', () => { this.line('', ''); s.pintuLeaving = true; s.stage = 'walk'; });
@@ -1785,7 +1785,7 @@ const Endings = {
           this.sound('tap');
           if (typeof Desk !== 'undefined') {
             const p = Desk.ensureChats?.().pintu;
-            if (p) p.log.push(['You', '02:50', 'Pintu, don’t come inside tonight. I’m fine.'], ['Pintu', '02:50', 'ok bro not coming. you also go home soon']);
+            if (p) p.log.push(['You', '02:50', 'Pintu, don’t come inside tonight. I’m fine.'], ['Pintu', '02:50', 'ok bro not coming. you go home soon too']);
           }
           this.line('Me', 'Pintu, don’t come inside tonight.');
         });

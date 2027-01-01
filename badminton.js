@@ -15,7 +15,7 @@ const SportDive = {
   reset() { this.t = 0; this.recT = 0; this.cd = 0; this.dx = 0; this.dv = 0; this.rollDir = 0; this.slowT = 0; this.autoSaved = false; },
   sound(x, v) {
     if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
-    const o = Night.from(x, v, .24);
+    const o = Court.from(x, v, .24);
     Night.rush(o, 1180, 380, .28, .18, {q: 1.1, soft: .02});
   },
   trigger(w, dirX, dirV, rollDir = 1, clutchSlow = false) {
@@ -194,8 +194,8 @@ const Badminton = {
     {id: 'court_racket', kind: 'racket', x: -26.7, dy: 0, v: 4.1, h: .8, label: 'Badminton racket', court: true},
     {id: 'court_vball', kind: 'vball', x: -26.5, dy: 0, v: 14.4, h: 0, label: 'Volleyball', court: true},
   ],
-  gearY(sp) { return (typeof Own !== 'undefined' && Own.place ? Own.place.ground(sp.x, sp.v, .6) : 0) + (sp.dy || 0); },
-  gearGrabY(sp) { return (typeof Own !== 'undefined' && Own.place ? Own.place.ground(sp.x, sp.v, .6) : 0) + (sp.grabDy ?? sp.dy ?? 0); },
+  gearY(sp) { return (typeof Own !== 'undefined' && Own.place ? Court.ground(sp.x, sp.v, .6) : 0) + (sp.dy || 0); },
+  gearGrabY(sp) { return (typeof Own !== 'undefined' && Own.place ? Court.ground(sp.x, sp.v, .6) : 0) + (sp.grabDy ?? sp.dy ?? 0); },
   takenGear: {racket: null, vball: null},
   pickupWalk: null, pickupCleanup: [], inviteWalk: null,
   WRAP_M: 590, WRAP_E: 1310,
@@ -208,7 +208,7 @@ const Badminton = {
   lateGreetT: 12, lateGreeted: 0, queued: false, queueT: 0, queueBy: null,
   readyStepIn: false, play: null, pintuRun: null, pintuDone: false, lookUp: 0,
   cutInT: 0, stray: null, strayLob: null, rallyCount: 0,
-  lightFixer: null, lightFixT: 0, lightYellT: 0, packCalled: false,
+  given: null, lightFixer: null, lightFixT: 0, lightYellT: 0, packCalled: false,
 
   init() {
     if (this.ready) return;
@@ -314,8 +314,14 @@ const Badminton = {
       [-26.2, 3.1],
       [-27.2, 6.8],
       [-26.5, 5.2],
+      [-25.3, 6.6],
+      [-25.4, 1.6],
+      [-28.6, 8.5],
+      [-30.6, 8.7],
     ];
   },
+  /** The two who only watch, until somebody gives them a racket. */
+  sits: p => (p.id === 'bs_sit' || p.id === 'bc1') && !p.seat,
 
   volleySlots() {
     return [
@@ -329,7 +335,7 @@ const Badminton = {
   },
 
   activeFolkPlayer(id, atKey) {
-    if (typeof Folk === 'undefined' || !Folk.by) return null;
+    if (typeof Folk === 'undefined' || !Folk.by || Court.host) return null; // these two play on the lawn
     const p = Folk.by[id];
     if (!p || p.off || p.path || p.legs?.length || p.at !== atKey || p.f !== 0) return null;
     if (p.rainRun || p.rainWait || p.rainSpot) return null;
@@ -339,7 +345,7 @@ const Badminton = {
   soundHit(x, v, isVolley, vol = .09) {
     if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
     if (!Folk.w || hypot(x - Folk.w.x, v - Folk.w.v) > 28) return;
-    const o = Night.from(x, v, vol);
+    const o = Court.from(x, v, vol);
     if (isVolley) {
       Night.tone(o, 138, 72, .08, .22, {type: 'triangle', soft: .004});
     } else {
@@ -350,21 +356,21 @@ const Badminton = {
 
   soundSmash(x, v) {
     if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
-    const o = Night.from(x, v, .18);
+    const o = Court.from(x, v, .18);
     Night.tone(o, 920, 160, .07, .24, {type: 'sawtooth', soft: .001});
     Night.rush(o, 2800, 900, .06, .18, {q: 1.4, soft: .001});
   },
 
   soundNet(x, v, cord = false) {
     if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
-    const o = Night.from(x, v, cord ? .09 : .13);
+    const o = Court.from(x, v, cord ? .09 : .13);
     Night.tone(o, cord ? 340 : 180, cord ? 220 : 88, cord ? .05 : .14, .18, {type: 'triangle', soft: .002});
     Night.rush(o, 1400, 620, cord ? .04 : .10, .11, {q: 1.8, soft: .002});
   },
 
   soundWhoosh(x, v, vol = .06) {
     if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
-    const o = Night.from(x, v, vol);
+    const o = Court.from(x, v, vol);
     Night.rush(o, 1200, 420, .09, .09, {q: 1.3, soft: .012});
   },
 
@@ -372,6 +378,7 @@ const Badminton = {
     if (!p) return false;
     if (this.inviteWalk?.p === p) return true;
     if (this.pintuRun?.p === p) return true;
+    if (this.given?.guest && this.given.p === p) return true;
     if (this.play && (this.play.npcs.includes(p) || this.play.watchers.includes(p))) return true;
     return false;
   },
@@ -410,7 +417,7 @@ const Badminton = {
     p.v += cos(p.h) * spd * dt;
     p.gait = (p.gait || 0) + spd * dt * 1.15;
     p.go = min(1.5, (p.go || 0) + (1.35 - (p.go || 0)) * min(1, dt * 8));
-    p.y = Own.place.ground(p.x, p.v, .2);
+    p.y = Court.ground(p.x, p.v, .2);
   },
 
   startMatch(w, inviter, withPintu = false, pickup = false, orig = null) {
@@ -424,16 +431,17 @@ const Badminton = {
     const colOn = (this.windowOf(m) === 'evening' && m < 1105) || this.windowOf(m) === 'lunch';
     const eligible = [];
     for (const p of this.cast) {
-      if (p.id === 'bs_sit' || p.id === 'bc1' || p.leaving) continue;
+      if (this.sits(p) || p.leaving) continue;
       if (p.role === 'colleague' && !colOn) continue;
       if (p.off) {
         p.off = false; p.leaving = false; p.wp = 0; p.badmPhone = false;
-        p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Own.place.ground(p.x, p.v, .2);
+        p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Court.ground(p.x, p.v, .2);
       }
       eligible.push(p);
     }
     const dipu = this.activeFolkPlayer('Dipu', 'badmDipu');
     if (dipu && !eligible.includes(dipu)) eligible.unshift(dipu);
+    if (this.given?.guest && !eligible.includes(this.given.p)) eligible.push(this.given.p);
     const pintu = withPintu && !Folk.pintuBlind?.() ? (Folk.by?.Pintu || null) : null;
     const forcePintu = !!(pintu && inviter === pintu && pickup);
     if (pintu && !pintu.off && (!pintu.path || forcePintu) && pintu.f === 0 && (!this.pintuDone || forcePintu)) {
@@ -469,25 +477,27 @@ const Badminton = {
       }
       // Put partner on east side north half; player on south half
       partner.side = 1; partner.queue = false; partner.hx = -29.6; partner.hv = 5.6; partner.hh = -PI / 2;
-      partner.x = partner.hx; partner.v = partner.hv; partner.h = partner.hh; partner.y = Own.place.ground(partner.x, partner.v, .2);
+      partner.x = partner.hx; partner.v = partner.hv; partner.h = partner.hh; partner.y = Court.ground(partner.x, partner.v, .2);
       opps[0].side = -1; opps[0].queue = false; opps[0].hx = -36.8; opps[0].hv = 2.7; opps[0].hh = PI / 2;
       opps[1].side = -1; opps[1].queue = false; opps[1].hx = -36.8; opps[1].hv = 5.7; opps[1].hh = PI / 2;
     } else {
       opps = [order[0]];
       opps[0].side = -1; opps[0].queue = false; opps[0].hx = -36.8; opps[0].hv = 4.2; opps[0].hh = PI / 2;
     }
-    for (const o of opps) { o.x = o.hx; o.v = o.hv; o.h = o.hh; o.y = Own.place.ground(o.x, o.v, .2); o.swing = 0; }
+    for (const o of opps) { o.x = o.hx; o.v = o.hv; o.h = o.hh; o.y = Court.ground(o.x, o.v, .2); o.swing = 0; }
     if (partner) partner.swing = 0;
 
     const npcs = [...(partner ? [partner] : []), ...opps];
     const watchers = this.cast.filter(p => !p.off && !p.leaving && !npcs.includes(p));
+    if (this.given?.guest && !npcs.includes(this.given.p)) watchers.push(this.given.p);
+    this.given = null;
     if (dipu && !npcs.includes(dipu) && !watchers.includes(dipu)) watchers.push(dipu);
     const pintuSide = this.activeFolkPlayer('Pintu', 'badmPintu');
     if (pintuSide && !npcs.includes(pintuSide) && !watchers.includes(pintuSide)) watchers.push(pintuSide);
     const wSpots = this.waitSpots();
     let wi = 0;
     for (const q of watchers) {
-      if (q.id === 'bs_sit' || q.id === 'bc1') continue;
+      if (this.sits(q)) continue;
       q.queue = true; q.side = 0;
       const ws = wSpots[wi++ % wSpots.length];
       q.hx = ws[0]; q.hv = ws[1];
@@ -495,7 +505,7 @@ const Badminton = {
       if (q.x > -40.2 && q.x < -27.0 && q.v > .8 && q.v < 7.6) {
         q.x = ws[0]; q.v = ws[1];
         q.h = atan2(this.CX - ws[0], this.CV - ws[1]);
-        q.y = Own.place.ground(q.x, q.v, .2);
+        q.y = Court.ground(q.x, q.v, .2);
         q.go = 0; q.swing = 0;
       }
     }
@@ -504,7 +514,7 @@ const Badminton = {
       w.x = -29.6;
       w.v = isDoubles ? 2.7 : 4.2;
       w.h = -PI / 2;
-      w.y = Own.place.ground(w.x, w.v, .2);
+      w.y = Court.ground(w.x, w.v, .2);
     }
 
     this.play = {
@@ -554,18 +564,44 @@ const Badminton = {
     return true;
   },
 
+  /** Whoever is near enough to take over; on the court one has to look at them, there Space is for the game. */
+  receiver(w, pl, onCourt, inAir, more = []) {
+    if (onCourt && inAir) return null;
+    const near = new Set([...pl.watchers, ...more, ...(Folk.all || [])]);
+    let best = null, least = Infinity;
+    for (const q of near) {
+      if (q.off || q.leaving || q.f || pl.npcs.includes(q) || this.pintuRun?.p === q || q.rainRun || q.runs || (q.id === 'Pintu' && Folk.pintuBlind?.())) continue;
+      const [x, v] = Court.host && Folk.all?.includes(q) && !pl.watchers.includes(q) ? Court.in(q.x, q.v) : [q.x, q.v];
+      const d = hypot(x - w.x, v - w.v), off = abs(ang(atan2(x - w.x, v - w.v) - w.h));
+      if (d > 2.6 || (onCourt && off > .5)) continue;
+      if (d + off < least) { least = d + off; best = {q, p: [x, q.y + (q.sit ? .95 : 1.35), v]}; }
+    }
+    return best;
+  },
+
   handoverOffer(w) {
     const pl = this.play;
     if (!pl || !w || Folk.with || pl.pintuExiting) return null;
-    if (w.x <= -27.8 && w.v >= 1.4 && w.v <= 7.0) return null;
-    let best = null, bestD = 2.4;
-    for (const q of pl.watchers) {
-      if (q.off || q.leaving || q.id === 'bs_sit' || q.id === 'bc1') continue;
-      const d = hypot(q.x - w.x, q.v - w.v);
-      if (d < bestD) { bestD = d; best = q; }
-    }
-    if (!best) return null;
-    return {p: [best.x, best.y + 1.35, best.v], text: 'Hand over racket', do: () => this.handOver(w, best)};
+    const to = this.receiver(w, pl, w.x <= -27.8 && w.v >= 1.4 && w.v <= 7.0, pl.shuttle.state === 'flight', this.cast);
+    return to && {p: to.p, text: 'Hand over racket', do: () => this.handOver(w, to.q)};
+  },
+
+  /** The one who got the racket plays on, until the next change of players. */
+  give(p) {
+    const guest = !!Folk.all?.includes(p);
+    if (!guest && !this.cast.includes(p)) return;
+    if (this.sits(p)) p.seat = [p.hx, p.hv, p.hh];
+    if (this.lightFixer === p) this.lightFixer = null;
+    if (guest) { p.path = null; p.legs = []; p.job = null; p.chair = null; p.go = 0; p.swing = 0; }
+    p.sit = false; p.queue = false; p.leaving = false;
+    p.hx = -29.6; p.hv = 4.2; p.hh = -PI / 2;
+    p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Court.ground(p.x, p.v, .2);
+    this.given = {p, guest};
+    this.rotateT = 40;
+  },
+  giveBack() {
+    const g = this.given; this.given = null;
+    if (g?.guest) { const p = g.p; p.at = ''; p.path = null; p.legs = null; p.go = 0; p.swing = 0; p.queue = false; }
   },
 
   handOver(w, receiver, quiet = false) {
@@ -575,26 +611,25 @@ const Badminton = {
     const almostWin = (us >= pl.pointTo - 2 && us > them) || (us >= 4 && us - them >= 2);
     const playingBad = (them - us >= 3) || (pl.myMisses >= 3 && them >= us);
     const closeGame = abs(us - them) <= 1 && (us + them >= 4);
-    const watchCand = pl.watchers.filter(q => !q.off && !q.leaving && q.id !== 'bs_sit' && q.id !== 'bc1' && q.id !== 'Pintu');
+    const watchCand = pl.watchers.filter(q => !q.off && !q.leaving && !this.sits(q) && q.id !== 'Pintu');
+    const m = typeof Sky !== 'undefined' ? Sky.shown() : 720;
     const rec = receiver || watchCand.slice().sort((a, b) => hypot(a.x - (w?.x ?? this.CX), a.v - (w?.v ?? this.CV)) - hypot(b.x - (w?.x ?? this.CX), b.v - (w?.v ?? this.CV)))[0] || pl.partner || pl.opps[0];
     const reactNpc = almostWin
       ? (pl.isDoubles && pl.partner && pl.partner.id !== 'Pintu' ? pl.partner : pl.opps.find(p => p.id !== 'Pintu') || rec)
       : (rec && rec.id !== 'Pintu' ? rec : pl.partner && pl.partner.id !== 'Pintu' ? pl.partner : pl.opps.find(p => p.id !== 'Pintu'));
-    const wasWatcher = rec && pl.watchers.includes(rec);
+    const near = rec && !pl.npcs.includes(rec);
 
     SportDive.lastLeft = {sport: 'badminton', at: performance.now()};
     this.endMatch('handover');
 
-    if (wasWatcher && rec && rec.id !== 'Pintu') {
+    if (near && this.windowOf(m)) {
       this.rotIdx++;
-      rec.queue = false;
-      rec.hx = -29.6; rec.hv = 4.2; rec.hh = -PI / 2;
-      rec.x = rec.hx; rec.v = rec.hv; rec.h = rec.hh; rec.y = Own.place.ground(rec.x, rec.v, .2);
+      this.give(rec);
     }
 
     if (!quiet && !Folk.with && !Folk.now) {
       if (pl.withPintu) {
-        Folk.say(['Pintu', 'Acha okay, I am also going then.']);
+        Folk.say(['Pintu', 'Okay, I am also going then.']);
       } else if (almostWin) {
         const pool = pl.isDoubles && pl.partner ? Talk.badmintonPlay.handoverWinTeam : Talk.badmintonPlay.handoverWinOpp;
         if (reactNpc) Folk.say([reactNpc.name, this.pickFresh('hoWin', pool)]);
@@ -612,6 +647,7 @@ const Badminton = {
   RAIN_MID: [2.0, -5.2],
   rainHuddle: false,
   startRainShelter() {
+    if (Court.host) { Court.runIn(); return; }
     this.rainHuddle = true;
     const all = [...this.cast, ...this.vcast];
     let idx = 0;
@@ -653,7 +689,7 @@ const Badminton = {
         p.x += sin(p.h) * spd * dt; p.v += cos(p.h) * spd * dt;
         p.gait = (p.gait || 0) + spd * dt;
         p.go = (p.go || 0) + (min(1, spd / 1.4) - (p.go || 0)) * min(1, dt * 7);
-        p.y = Own.place.ground(p.x, p.v, p.y + .2);
+        p.y = Court.ground(p.x, p.v, p.y + .2);
       } else {
         p.go += -p.go * min(1, dt * 7);
         const talk = typeof Folk !== 'undefined' && Folk.with?.g?.includes(p);
@@ -711,13 +747,13 @@ const Badminton = {
   soundFocus(on) {
     if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
     const w = Folk.w || {x: this.CX, v: this.CV};
-    const o = Night.from(w.x, w.v, on ? .18 : .11);
+    const o = Court.from(w.x, w.v, on ? .18 : .11);
     Night.tone(o, on ? 260 : 180, on ? 96 : 300, on ? .32 : .20, on ? .24 : .14, {type: 'sine', soft: .02});
   },
 
   soundPerfectSmash(x, v) {
     if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
-    const o = Night.from(x, v, .24);
+    const o = Court.from(x, v, .24);
     Night.tone(o, 1180, 120, .09, .30, {type: 'sawtooth', soft: .001});
     Night.rush(o, 3600, 720, .08, .22, {q: 1.2, soft: .001});
     Night.tone(o, 880, 1320, .14, .18, {type: 'sine', soft: .004, at: .02});
@@ -1176,7 +1212,7 @@ const Badminton = {
     if (!pl.badOffered && !pl.withPintu && !Folk.with && !Folk.now && ((them - us >= 3) || (pl.myMisses >= 3 && them >= 3))) {
       const offerer = (pl.isDoubles && pl.partner && pl.partner.id !== 'Pintu')
         ? pl.partner
-        : pl.watchers.find(q => !q.off && !q.leaving && q.id !== 'bs_sit' && q.id !== 'bc1' && q.id !== 'Pintu');
+        : pl.watchers.find(q => !q.off && !q.leaving && !this.sits(q) && q.id !== 'Pintu');
       if (offerer) {
         pl.badOffered = true;
         const line = this.pickFresh('badOffer', Talk.badmintonPlay.badPlayOffer);
@@ -1202,6 +1238,15 @@ const Badminton = {
       this.endMatch(wet ? 'rain' : 'closed');
       return;
     }
+    // Whoever was on the way home goes on; whoever comes only now waits beside the court
+    for (const p of [...this.cast, ...this.vcast]) if (p.leaving && !p.off && !this.pickupCleanup.includes(p)) this.stepLeave(p, dt, p.role === 'colleague' ? this.COL_EXIT : this.HOSTEL_EXIT);
+    for (const p of [this.activeFolkPlayer('Dipu', 'badmDipu'), this.activeFolkPlayer('Pintu', 'badmPintu')]) {
+      if (!p || pl.npcs.includes(p) || pl.watchers.includes(p) || this.pintuRun?.p === p) continue;
+      const free = this.waitSpots().find(s => !pl.watchers.some(q => !q.off && hypot(q.hx - s[0], q.hv - s[1]) < .5));
+      if (!free) continue;
+      p.queue = true; p.side = 0; p.swing = 0; [p.hx, p.hv] = free;
+      pl.watchers.push(p);
+    }
     // Exit automatically if player walks far away from the court
     if (hypot(w.x - this.CX, w.v - this.CV) > 12.5) {
       pl.offCourtT += dt;
@@ -1210,7 +1255,7 @@ const Badminton = {
 
     // Warn player if they wander onto the north volleyball court mid-match
     pl.wrongCourtT = max(0, (pl.wrongCourtT || 0) - dt);
-    if (w.v > 9.4 && w.x > -41 && w.x < -25.5 && pl.wrongCourtT <= 0 && !Folk.with && !Folk.now && typeof Talk !== 'undefined' && Talk.sportSwitch) {
+    if (!Court.host && w.v > 9.4 && w.x > -41 && w.x < -25.5 && pl.wrongCourtT <= 0 && !Folk.with && !Folk.now && typeof Talk !== 'undefined' && Talk.sportSwitch) {
       const vc = this.volleyOn ? this.vcast.filter(p => !p.off && !p.leaving).sort((a, b) => hypot(a.x - w.x, a.v - w.v) - hypot(b.x - w.x, b.v - w.v))[0] : null;
       const speaker = vc || pl.partner || pl.opps[0];
       if (speaker) {
@@ -1307,7 +1352,7 @@ const Badminton = {
     // Watchers keep facing the court
     for (const q of pl.watchers) {
       if (q.off || q.leaving) continue;
-      if (q.id === 'bs_sit' || q.id === 'bc1') {
+      if (this.sits(q)) {
         q.go = 0; q.swing = 0;
         const to = atan2(this.CX - q.x, this.CV - q.v);
         q.h = ang(q.h + cl(ang(to - q.h), -3 * simDt, 3 * simDt));
@@ -1333,12 +1378,12 @@ const Badminton = {
           Folk.say(['Pintu', this.pick(Talk.badmintonPlay.pintuLeave)]);
           this.pintuRun = {p: pintu, wp: 0};
         }
-        const sub = pl.watchers.find(q => !q.off && !q.leaving && q.id !== 'bs_sit' && q.id !== 'bc1' && q.id !== 'Pintu' && !pl.npcs.includes(q));
+        const sub = pl.watchers.find(q => !q.off && !q.leaving && !this.sits(q) && q.id !== 'Pintu' && !pl.npcs.includes(q));
         if (sub && pintu) {
           sub.queue = false; sub.side = 1;
           sub.hx = -29.6; sub.hv = 5.6; sub.hh = -PI / 2;
           sub.x = sub.hx; sub.v = sub.hv; sub.h = sub.hh;
-          sub.y = Own.place.ground(sub.x, sub.v, .2);
+          sub.y = Court.ground(sub.x, sub.v, .2);
           sub.swing = 0;
           pl.watchers.splice(pl.watchers.indexOf(sub), 1);
           if (pl.partner === pintu) pl.partner = sub;
@@ -1561,7 +1606,7 @@ const Badminton = {
     if (s.state === 'ground') {
       s.groundT += dt;
       if (!s.picker && s.groundT > .80 && pl.squabbleT <= 0 && !Folk.with) {
-        const cands = [...pl.npcs, ...pl.watchers.filter(q => !q.off && !q.leaving && q.id !== 'bs_sit' && q.id !== 'bc1')];
+        const cands = [...pl.npcs, ...pl.watchers.filter(q => !q.off && !q.leaving && !this.sits(q))];
         s.picker = cands.sort((a, b) => hypot(a.x - s.x, a.v - s.v) - hypot(b.x - s.x, b.v - s.v))[0] || null;
       }
       if (s.picker) {
@@ -1951,7 +1996,7 @@ const Badminton = {
   },
 
   courtLamp() {
-    return Own.L?.objects?.find(o => o.m === 'courtlight') || null;
+    return Court.host ? null : Own.L?.objects?.find(o => o.m === 'courtlight' && o.x < 0) || null; // the one at the hostel has no switch
   },
 
   setCourtLight(off) {
@@ -1961,7 +2006,7 @@ const Badminton = {
     Own.scene?.pose?.delete(o);
     Own.scene?.bake?.();
     if (typeof Night !== 'undefined' && Night.c && typeof Voice !== 'undefined' && Voice.on) {
-      const s = Night.from(o.x, o.v, .25);
+      const s = Court.from(o.x, o.v, .25);
       Night.tone(s, off ? 520 : 760, off ? 220 : 420, .035, .14, {type: 'square', soft: .002});
     }
   },
@@ -1990,7 +2035,7 @@ const Badminton = {
   tossStray(w) {
     if (!this.stray) return;
     this.stray = null;
-    const toP = this.cast.find(p => !p.off && !p.leaving && !p.queue && p.id !== 'bs_sit' && p.id !== 'bc1') || this.cast[0];
+    const toP = this.cast.find(p => !p.off && !p.leaving && !p.queue && !this.sits(p)) || this.cast[0];
     this.strayLob = {from: [w.x, w.y + 1.15, w.v], to: [toP.x, 1.45, toP.v], t: 0, dur: .85, peak: 3.1, toP};
     this.soundHit(w.x, w.v, false, .08);
   },
@@ -2009,7 +2054,7 @@ const Badminton = {
     p.h = ang(p.h + cl(ang(to - p.h), -3.5 * dt, 3.5 * dt));
     p.x += sin(p.h) * spd * dt; p.v += cos(p.h) * spd * dt;
     p.gait += spd * dt; p.go += (spd / 1.4 - p.go) * min(1, dt * 6);
-    p.y = Own.place.ground(p.x, p.v, .2);
+    p.y = Court.ground(p.x, p.v, .2);
     p.swing = max(0, p.swing - dt * 3);
   },
 
@@ -2029,13 +2074,13 @@ const Badminton = {
     }
     const isVol = sport === 'volleyball';
     const pool = isVol ? this.vcast.filter(p => !p.watch).slice(0, 5) : this.cast.filter(p => p.role === 'student' && p.id !== 'bs_sit').slice(0, 1);
-    const entry = isVol ? [[-23.5, 11.0], [-23.8, 12.2], [-24.0, 13.4], [-23.2, 14.5], [-23.6, 15.6]] : [[-23.5, -1.8]];
+    const entry = Court.host ? Court.entry() : isVol ? [[-23.5, 11.0], [-23.8, 12.2], [-24.0, 13.4], [-23.2, 14.5], [-23.6, 15.6]] : [[-23.5, -1.8]];
     const targets = isVol ? [[-31.3, 12.5], [-31.3, 16.5], [-35.7, 12.5], [-37.7, 14.5], [-35.7, 16.5]] : [[-36.8, 4.2]];
     const npcs = pool.map((p, i) => {
       const [sx, sv] = entry[i % entry.length];
       p.off = false; p.leaving = false; p.wp = 0; p.queue = false; p.sit = false; p.swing = 0;
       p.x = sx; p.v = sv; p.h = atan2(targets[i][0] - sx, targets[i][1] - sv);
-      p.y = Own.place.ground(sx, sv, .2);
+      p.y = Court.ground(sx, sv, .2);
       p.tx = targets[i][0]; p.tv = targets[i][1];
       return p;
     });
@@ -2057,7 +2102,7 @@ const Badminton = {
       if (d < .9) { p.go = 0; arrived++; continue; }
       this.driftTo(p, p.tx, p.tv, atan2(p.tx - p.x, p.tv - p.v), dt, 2.35);
     }
-    if (arrived >= pw.npcs.length || pw.t > 4.6) {
+    if (arrived >= pw.npcs.length || pw.t > (Court.host ? 9 : 4.6)) {
       this.pickupWalk = null;
       if (pw.sport === 'volleyball' && typeof Volleyball !== 'undefined') Volleyball.startMatch(w, pw.npcs[0], true);
       else this.startMatch(w, pw.npcs[0], false, true);
@@ -2125,7 +2170,7 @@ const Badminton = {
     const leg = iw.legs[0];
     if (!leg) { p.go += -p.go * min(1, dt * 7); return; }
     if (leg[3]) {
-      p.f = 0; p.x = leg[0]; p.v = leg[1]; p.y = Own.place.ground(p.x, p.v, Own.place.ys[0] + .2);
+      p.f = 0; p.x = leg[0]; p.v = leg[1]; p.y = Court.ground(p.x, p.v, Own.place.ys[0] + .2);
       iw.path = null;
       if (w.f === 0) iw.legs.shift();
       else { p.go = 0; return; }
@@ -2144,7 +2189,7 @@ const Badminton = {
       iw.waitT += dt;
       if (iw.waitT > 6.5 && !iw.nudged && !Folk.with && !Folk.now) {
         iw.nudged = true;
-        Folk.say([p.name, 'Coming, na? Court is this side.']);
+        Folk.say([p.name, 'You’re coming, right? The court is this side.']);
       }
       return;
     }
@@ -2163,7 +2208,7 @@ const Badminton = {
     p.v += (dv / d) * spd * dt;
     p.gait = (p.gait || 0) + spd * dt;
     p.go = (p.go || 0) + (min(1, spd / 1.4) - (p.go || 0)) * min(1, dt * 7);
-    p.y = Own.place.ground(p.x, p.v, p.y + .2);
+    p.y = Court.ground(p.x, p.v, p.y + .2);
   },
 
   tick(dt, w, m) {
@@ -2178,6 +2223,7 @@ const Badminton = {
     }
     const win = ok ? this.windowOf(m) : '';
     const wrapping = ok && this.isWrapping(m);
+    if (this.given && (!win || wrapping || this.given.p.off || this.given.p.leaving)) this.giveBack();
     this.cutInT = max(0, this.cutInT - dt);
     this.lightYellT = max(0, this.lightYellT - dt);
 
@@ -2237,6 +2283,7 @@ const Badminton = {
       this.rotateT -= dt;
       if (this.rotateT <= 0 && (!this.ball || this.ball.pause > 0)) {
         this.rotateT = 36 + random() * 18;
+        this.giveBack();
         this.doubles = sess && m >= sess.wind + 6 ? false : random() < .55;
         this.rotIdx++;
       }
@@ -2258,16 +2305,17 @@ const Badminton = {
         if (!p.off) { if (win === 'evening' && m >= 1110) { p.off = true; p.leaving = false; p.go = 0; p.swing = 0; p.queue = false; } else this.stepLeave(p, dt, this.COL_EXIT); }
         continue;
       }
-      const wantOn = !wrapping && !windLeave && (isCol ? colOn : !!win);
+      const wantOn = !wrapping && !windLeave && Court.turn('badminton') && (isCol ? colOn : !!win);
       if (wrapping || windLeave) { if (!p.off) this.stepLeave(p, dt, this.HOSTEL_EXIT); continue; }
       if (!wantOn) { p.off = true; p.leaving = false; p.go = 0; p.swing = 0; p.queue = false; continue; }
       if (p.off) {
         p.off = false; p.leaving = false; p.wp = 0;
+        if (p.seat) { [p.hx, p.hv, p.hh] = p.seat; p.seat = null; }
         if (p.id === 'bs_sit') p.sit = 'floor';
-        p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Own.place.ground(p.x, p.v, .2);
+        p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Court.ground(p.x, p.v, .2);
       }
       if (p === this.lightFixer) { p.queue = true; continue; }
-      if (p.id !== 'bs_sit' && p.id !== 'bc1') eligible.push(p);
+      if (!this.sits(p)) eligible.push(p);
       else {
         p.queue = false; p.go = 0; p.swing = 0;
         const talk = Folk.with?.g.includes(p);
@@ -2277,6 +2325,8 @@ const Badminton = {
     }
     if (!wrapping && dipu) eligible.unshift(dipu);
     if (!wrapping && pintu && this.pintuPlays) eligible.push(pintu);
+    const given = !wrapping && this.given?.p;
+    if (given && !eligible.includes(given)) eligible.push(given);
 
     // #4 Sideline student walks over to flip the court bulb switch back on
     if (this.lightFixer && !wrapping) {
@@ -2302,8 +2352,9 @@ const Badminton = {
       // Keep Dipu on court whenever present
       if (dipu) {
         const di = ordered.indexOf(dipu);
-        if (di >= nPlay) { ordered.splice(di, 1); ordered.unshift(dipu); }
+        if (di >= nPlay - !!given) { ordered.splice(di, 1); ordered.unshift(dipu); }
       }
+      if (given) { ordered.splice(ordered.indexOf(given), 1); ordered.splice(nPlay / 2, 0, given); }
       const wSpots = this.waitSpots();
       let wi = 0;
       ordered.forEach((p, i) => {
@@ -2333,7 +2384,7 @@ const Badminton = {
       const vslots = this.volleySlots();
       for (const p of this.vcast) {
         const windLeave = !!(sess && p.leaveOff != null && m >= sess.wind + p.leaveOff);
-        const wantOn = !wrapping && !windLeave && this.volleyOn && !!win;
+        const wantOn = !wrapping && !windLeave && (Court.host ? Court.turn('volleyball') : this.volleyOn) && !!win;
         if (wrapping || windLeave) { if (!p.off) this.stepLeave(p, dt, this.HOSTEL_EXIT); continue; }
         if (wantOn) {
           if (p.off) {
@@ -2344,7 +2395,7 @@ const Badminton = {
             } else {
               p.hx = -26.5; p.hv = 12.2; p.hh = -1.15; p.side = 0;
             }
-            p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Own.place.ground(p.x, p.v, .2);
+            p.x = p.hx; p.v = p.hv; p.h = p.hh; p.y = Court.ground(p.x, p.v, .2);
           }
           p.swing = max(0, p.swing - dt * 3.2);
           if (p.watch) {
@@ -2509,19 +2560,32 @@ const Badminton = {
     return bl;
   },
 
+  /** How far to turn off so as not to walk through somebody who is in the way. */
+  round(p, ux, uv, left) {
+    let turn = 0;
+    for (const q of [...this.cast, ...this.vcast, Folk.w, this.given?.p, this.activeFolkPlayer('Dipu', 'badmDipu'), this.activeFolkPlayer('Pintu', 'badmPintu')]) {
+      if (!q || q === p || q.off || q.f) continue;
+      const x = q.x - p.x, v = q.v - p.v, d = hypot(x, v), ahead = x * ux + v * uv;
+      if (d > 1.1 || ahead < -.1 || ahead > left + .3) continue;
+      const side = x * uv - v * ux; // > 0: they are on the right
+      const k = (1.1 - d) * 1.9 * (side > -.05 ? -1 : 1);
+      if (abs(k) > abs(turn)) turn = k;
+    }
+    return turn;
+  },
   driftTo(p, tx, tv, faceH, dt, maxSpd) {
     if (Folk.with?.g.includes(p)) { p.go = 0; return; }
     const dx = tx - p.x, dv = tv - p.v, d = hypot(dx, dv);
     if (d > .12) {
-      const spd = min(maxSpd, d * 2.6);
-      p.x += dx / d * spd * dt; p.v += dv / d * spd * dt;
+      const spd = min(maxSpd, d * 2.6), to = atan2(dx, dv) + (maxSpd < 2.2 ? this.round(p, dx / d, dv / d, d) : 0);
+      p.x += sin(to) * spd * dt; p.v += cos(to) * spd * dt;
       p.gait = (p.gait || 0) + spd * dt;
       p.go = (p.go || 0) + (spd / 1.4 - (p.go || 0)) * min(1, dt * 7);
     } else {
       p.go = (p.go || 0) * max(0, 1 - dt * 8);
     }
     p.h = ang(p.h + cl(ang(faceH - p.h), -5 * dt, 5 * dt));
-    p.y = Own.place.ground(p.x, p.v, .2);
+    p.y = Court.ground(p.x, p.v, .2);
   },
 
   launchBall(fromP, toP, isVolley, serve) {
@@ -2561,7 +2625,7 @@ const Badminton = {
     if (this.play && this.play.npcs.includes(p)) {
       return {arms: s => s > 0 ? [[.18, 1.02 + .78 * sw, .32 + .12 * sin(sw * PI)], [.26, 1.14, .08]] : null};
     }
-    if (p.id === 'Dipu' && p.at === 'badmDipu') {
+    if (this.given?.p === p || (p.id === 'Dipu' && p.at === 'badmDipu')) {
       return p.queue ? null : {arms: s => s > 0 ? [[.18, 1.02 + .78 * sw, .32 + .12 * sin(sw * PI)], [.26, 1.14, .08]] : null};
     }
     if (p.id === 'Pintu' && p.at === 'badmPintu' && this.pintuPlays && !p.queue) {
@@ -2570,11 +2634,25 @@ const Badminton = {
     return null;
   },
 
+  /** A shuttlecock for the films: the cork at [at], the feathers opening towards [dir]. [z]: its size, 1 is a real one. */
+  shuttleAt(r, at, dir, z = 1) {
+    const unit = q => { const l = hypot(...q) || 1; return q.map(k => k / l); }, x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], d = unit(dir), p = unit(x(d, abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), q = x(d, p), N = 12;
+    const on = (i, w, l) => { const a = i / N * PI * 2, c = cos(a) * w * z, s = sin(a) * w * z; return at.map((k, j) => k + d[j] * l * z + p[j] * c + q[j] * s); };
+    r.orb(...at, .0145 * z, .0145 * z, [.93, .90, .80]);
+    for (let i = 0; i < N; i++) { r.bar(on(i, .010, .008), on(i, .030, .072), .0032 * z, [.97, .96, .92]); r.bar(on(i, .021, .044), on(i, .031, .076), .0072 * z, [.97, .96, .92]); r.bar(on(i, .0205, .040), on(i + 1, .0205, .040), .0016 * z, [.62, .30, .24]); }
+  },
+  /** The real racket between two points: [hand] at the grip, the head towards [tip], its strings facing [face]. For films seen through the player's eyes. */
+  racketAt(r, hand, tip, face) {
+    this.buildRacketMeshes(r); if (!this.racketGpu || !r.gl || !r.lit?.u) return;
+    const unit = q => { const l = hypot(...q) || 1; return q.map(z => z / l); }, x = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], rise = r.rise || 0;
+    const H = [hand[0], hand[1] + rise, -hand[2]], Y = unit([tip[0] - hand[0], tip[1] - hand[1], hand[2] - tip[2]]), X = unit(x(Y, [face[0], face[1], -face[2]])), Z = x(X, Y), gl = r.gl, {u} = r.lit;
+    gl.uniformMatrix4fv(u.model, false, new Float32Array([...X, 0, ...Y, 0, ...Z, 0, ...H, 1])); gl.uniform3f(u.stretch, 1, 1, 1); gl.uniform4f(u.paint, 0, 0, 0, 0); gl.bindVertexArray(this.racketGpu.vao); gl.drawArrays(gl.TRIANGLES, 0, this.racketGpu.n);
+  },
   drawRacket(r, p, idle = false) {
     this.buildRacketMeshes(r);
     if (!this.racketGpu || !r.gl || !r.lit?.u) return;
     const s = sin(p.h), c = cos(p.h), sw = idle ? 0 : (p.swing || 0);
-    const at = (a, b, f) => [p.x + a * c + f * s, p.y + b, p.v - a * s + f * c];
+    const T = p.tall || 1, at = (a, b, f) => { f += (p.lean || 0) * b; return [p.x + a * c + f * s, p.y + b * T, p.v - a * s + f * c]; }; // [tall], [lean]: like the figure that holds it
     const hand = idle ? at(.25, .86, .08) : at(.18, 1.02 + .78 * sw, .32 + .12 * sin(sw * PI));
     const tip = idle ? at(.27, .36, .18) : at(.18 + .04 * sw, 1.02 + .78 * sw + .34 + .28 * sw, .32 + .24 + .18 * sin(sw * PI));
     const handGL = [hand[0], hand[1], -hand[2]], tipGL = [tip[0], tip[1], -tip[2]];
@@ -2611,7 +2689,7 @@ const Badminton = {
 
   grillSound(step, x, v) {
     if (typeof Night === 'undefined' || !Night.c || typeof Voice === 'undefined' || !Voice.on) return;
-    const o = Night.from(x, v, .32);
+    const o = Court.from(x, v, .32);
     if (step === 1) {
       Night.tone(o, 920, 420, .06, .18, {type: 'square', soft: .002});
       Night.rush(o, 2100, 1100, .04, .09, {q: 2.4, soft: .002});
@@ -2690,7 +2768,7 @@ const Badminton = {
   },
 
   grillOffer(w, try_) {
-    if (!w || w.f !== 0) return;
+    if (!w || w.f !== 0 || Court.host) return;
     const d = this.grillDoor();
     if (!d || !d.shut) return;
     const side = w.v >= d.o.v ? .14 : -.14;
@@ -2717,7 +2795,7 @@ const Badminton = {
     for (const p of list) {
       if (p.off) continue;
       if (typeof Folk !== 'undefined' && Folk.with?.g?.includes(p)) { out.push(p); continue; }
-      const isSide = isVolley ? !!p.watch : (p.queue || p.id === 'bs_sit' || p.id === 'bc1');
+      const isSide = isVolley ? !!p.watch : (p.queue || this.sits(p));
       if (isSide) {
         if (side < 1) { out.push(p); side++; }
       } else if (active < 2) {
@@ -2737,7 +2815,7 @@ const Badminton = {
     if (!this.ready || !Folk.here || Haunt.on) return;
     // Play-anytime gear pickups (Startup inner office, Admin Ground Floor Sports Room, Court sideline)
     if (typeof Bag !== 'undefined') {
-      for (const sp of this.GEAR_SPOTS) {
+      for (const sp of Court.gear(this.GEAR_SPOTS)) {
         const gy = this.gearGrabY(sp);
         if (this.takenGear[sp.kind] === sp.id && Bag.has(sp.kind)) {
           try_(sp.x, sp.v, gy, 2.2, {p: [sp.x, gy + .18, sp.v], text: `Put back ${sp.kind === 'racket' ? 'racket' : 'volleyball'}`, do: () => { Bag.drop(sp.kind); this.takenGear[sp.kind] = null; }});
@@ -2749,11 +2827,12 @@ const Badminton = {
         }
       }
       if (!this.pickupWalk && (typeof Weather === 'undefined' || (Weather.rain || 0) < .3) && !Sky.powerOff()) {
-        if (Bag.has('racket') && hypot(w.x - this.CX, w.v - this.CV) < 8.5) {
-          try_(this.CX, this.CV, .6, 9.0, {p: [this.CX, 1.35, this.CV], text: 'Play badminton', do: () => this.startPickup(w, 'badminton')});
+        const [bx, bv] = Court.host ? Court.mid : [this.CX, this.CV], [vx, vv] = Court.host ? Court.mid : [this.VX, this.VV];
+        if (Bag.has('racket') && hypot(w.x - bx, w.v - bv) < 8.5) {
+          try_(bx, bv, .6, 9.0, {p: [bx, 1.35, bv], text: 'Play badminton', do: () => this.startPickup(w, 'badminton')});
         }
-        if (Bag.has('vball') && hypot(w.x - this.VX, w.v - this.VV) < 9.5) {
-          try_(this.VX, this.VV, .6, 10.0, {p: [this.VX, 1.55, this.VV], text: 'Play volleyball', do: () => this.startPickup(w, 'volleyball')});
+        if (Bag.has('vball') && hypot(w.x - vx, w.v - vv) < 9.5) {
+          try_(vx, vv, .6, 10.0, {p: [vx, 1.55, vv], text: 'Play volleyball', do: () => this.startPickup(w, 'volleyball')});
         }
       }
     }
@@ -2762,7 +2841,7 @@ const Badminton = {
     }
     for (const p of this.shownCast(this.cast, false)) {
       if (p.leaving) continue;
-      if (p.rainWait || p.rainRun || p.queue || p.id === 'bs_sit' || p.id === 'bc1') try_(p.x, p.v, p.y, 2.6, {p: [p.x, p.y + (p.sit === 'floor' ? .85 : p.sit ? 1.0 : 1.35), p.v], text: 'Talk', do: () => Folk.open(p, w)});
+      if (p.rainWait || p.rainRun || p.queue || this.sits(p)) try_(p.x, p.v, p.y, 2.6, {p: [p.x, p.y + (p.sit === 'floor' ? .85 : p.sit ? 1.0 : 1.35), p.v], text: 'Talk', do: () => Folk.open(p, w)});
       else try_(p.x, p.v, p.y, 2.6, {p: [p.x, p.y + 1.35, p.v], text: 'Talk', do: () => Folk.faces(p, w, 5.5, [p.name, this.pick(Talk.badminton.busy)])});
     }
     for (const p of this.shownCast(this.vcast, true)) {
@@ -2774,7 +2853,7 @@ const Badminton = {
   drawGear(r, w) {
     if (!this.ready || !Folk.here || Haunt.on || w.f !== 0) return;
     r.rise = 0;
-    for (const sp of this.GEAR_SPOTS) {
+    for (const sp of Court.gear(this.GEAR_SPOTS)) {
       if (this.takenGear[sp.kind] === sp.id) continue;
       if (hypot(sp.x - w.x, sp.v - w.v) > 26) continue;
       const y0 = this.gearY(sp);
@@ -2805,7 +2884,7 @@ const Badminton = {
     const vPlaying = typeof Volleyball !== 'undefined' && !!Volleyball.play;
     r.rise = 0;
     for (const p of this.shownCast(this.cast, false)) {
-      const isWatch = p.id === 'bs_sit' || p.id === 'bc1';
+      const isWatch = this.sits(p);
       const inPlay = this.play ? this.play.npcs.includes(p) : false;
       const sheltering = !!(p.rainRun || p.rainWait || p.rainSpot);
       const idleHold = sheltering ? (!isWatch && !p.leaving) : (this.play ? (!isWatch && !inPlay && !p.leaving) : (p.queue && !p.leaving));
@@ -2817,6 +2896,7 @@ const Badminton = {
       Photos.figure(r, p.x, p.y, p.v, p.look, {h: p.h, sit: p.sit, gait: p.gait, go: p.go, ...(talking ? {face: cl(to, -.9, .9)} : null), ...(arms ? {arms} : null)});
       if (active || idleHold) this.drawRacket(r, p, idleHold);
     }
+    if (this.given?.guest) this.drawRacket(r, this.given.p, !!this.given.p.queue);
     const dipu = this.activeFolkPlayer('Dipu', 'badmDipu');
     if (dipu) this.drawRacket(r, dipu, this.play ? !this.play.npcs.includes(dipu) : !!dipu.queue);
     const pintu = this.play?.npcs.includes(Folk.by?.Pintu) ? Folk.by.Pintu : this.activeFolkPlayer('Pintu', 'badmPintu');

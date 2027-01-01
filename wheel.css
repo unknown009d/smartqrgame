@@ -27,3 +27,4 @@ body.talking:not(.raised):not(.inspecting) :is(#right,#cane){translate:0 100vh}
 body.choosing:not(.bigmap) #mapCard{opacity:0;pointer-events:none}
 @media(min-width:1500px) and (min-height:760px){body:not(.touch) #wheel{scale:1.2;bottom:calc(3.5vh + 104px)}body:not(.touch).choosing #lines{bottom:calc(3.5vh + 232px)}}
 @media(prefers-reduced-motion:no-preference){#wheel svg{animation:wheel .16s ease-out}@keyframes wheel{from{opacity:0;scale:.8}}}
+body.trapped.choosing:not(.touch):not(.hiding):not(.raised) #lines{left:50%;bottom:calc(3.5vh + 232px);max-width:min(760px,88vw)}

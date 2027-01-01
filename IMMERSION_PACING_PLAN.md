@@ -37,8 +37,8 @@
 
 ## Phase 2 — Forward-Only Clock, Subtle Time-Passage Engine & Pintu Work-to-Break Flow
 
-- [ ] **2A. Forward-only `Sky.shift`, `Sky.advance(mins)`, `Sky.advanceTo(targetMin)` (`simulator/sky.js`)** — Keep `Time: Now` faithful 1:1 on entry while allowing strictly forward-only time advances.
-- [ ] **2B. Create `simulator/timepass.js` (`TimePass`)** — Ultra-smooth, subtle cinematic transitions (`'work'`, `'reel'`, `'meditate'`), easing smoothly into and out of first-person, honoring `Haunt.calm`, with camera/sky drift shots (desk orbit, badminton court, someone walking/working, drifting sky).
+- [x] *(2026-12-31, as `TimePass.shift` in `timepass.js`)* **2A. Forward-only `Sky.shift`, `Sky.advance(mins)`, `Sky.advanceTo(targetMin)` (`simulator/sky.js`)** — Keep `Time: Now` faithful 1:1 on entry while allowing strictly forward-only time advances.
+- [ ] *(the file exists since 2026-12-31 for Xeels and meditation, without camera shots; work is open)* **2B. Create `simulator/timepass.js` (`TimePass`)** — Ultra-smooth, subtle cinematic transitions (`'work'`, `'reel'`, `'meditate'`), easing smoothly into and out of first-person, honoring `Haunt.calm`, with camera/sky drift shots (desk orbit, badminton court, someone walking/working, drifting sky).
 - [ ] **2C. Pintu workspace pull & work-to-break flow (`simulator/folk.js`, `simulator/backend.js`, `simulator/main.js`)** — Presentation-safe Xhatsapp ping after ~28s of free walking; after finishing Docker bug work, subtle forward-only transition to Lunch (`13:05`), Tea/Court (`16:48`), or Closing (`18:01`), with choice wheel option `"Not now, we’re testing the app."` to keep demos uninterrupted.
 
 ## Phase 3 — Lunch Routine, Pintu Tiffin & Funny Xoutube
@@ -54,14 +54,14 @@
 - [ ] **4C. Dipu tutorial tip (`simulator/pc.js`, `simulator/web.js`)** — End of Dipu's Badminton and Volleyball Xoutube tutorials mentions drinking water and meditating to get better at the game.
 - [x] ~~**4D. Washroom / Toilet pee & hand-wash (`simulator/wash.js`, `simulator/folk.js`, `simulator/main.js`)** — Interact with campus toilets/urinals to pee (3D curving stream with free mouse criss-cross aim, slight WASD wiggle, dynamic drying spits/puddles; 3 hydration colors: **pale light-yellow** when hydrated, **yellow** normally, **dark orange / light brown** when dehydrated), drink-driven bladder urgency with dark brown `#pee-vignette`, top-floor auto sensor flush vs `f=0/1` manual flush (~35% spill onto shirt reusing mirror wash stain), ~30% broken tap on `f=0/1` with 90 s slow yellowish stain fade, and random Indian English leave-without-washing self-thoughts.~~
 
-## Phase 5 — Xocial Reels & Subtle Doomscroll Time-Pass
+## Phase 5 — Xocial Reels (shown to the player as “Xeels”) & Subtle Doomscroll Time-Pass
 
-- [ ] **5A. Xocial Reels tab (`simulator/xocial.js`, `simulator/desktop.css`)** — Add `Reels` tab on PC and Phone with lightweight in-engine animated clips (normal campus clips + `Folk.awake`-gated eerie clips).
-- [ ] **5B. Subtle doomscroll skip** — After watching 2–3 unique reels (`>= 2.2s` each) by day, advance forward `35–55 min` (capped at `18:02`) via subtle `TimePass` `'reel'` vignette, then trigger delayed self-thought (*"Oh shit… I’ve been doomscrolling for that long? Didn’t even feel like it."*) when looking up.
+- [x] **5A. Xocial Reels tab (`simulator/reels.js`, `reels.css`, tab in `xocial.js`; built 2026-12-31)** — Add `Reels` tab on PC and Phone with lightweight in-engine animated clips (normal campus clips + `Folk.awake`-gated eerie clips).
+- [x] *(2026-12-31, `timepass.js`: five Xeels, not two or three)* **5B. Subtle doomscroll skip** *(needs 2A/2B; `Reels.spent` and `Reels.count` are already kept for it)* — After watching 2–3 unique reels (`>= 2.2s` each) by day, advance forward `35–55 min` (capped at `18:02`) via subtle `TimePass` `'reel'` vignette, then trigger delayed self-thought (*"Oh shit… I’ve been doomscrolling for that long? Didn’t even feel like it."*) when looking up.
 
 ## Phase 6 — Meditation System (Chairs, Benches & Grass)
 
-- [ ] **6A. Sit anywhere (`simulator/meditate.js`, `simulator/meditate.css`)** — Offer `"Sit & meditate"` at unoccupied chairs/benches and `"Sit on grass · Meditate"` on open outdoor lawn.
+- [ ] **6A. Sit anywhere** *(sitting itself is built in `seat.js`, 2026-12-31; meditating is only a playtest so far: `meditate-preview.html` with `meditate.js`, waiting for the owner's yes. It has 6C–6E in its own form; see `MEDITATION_PLAN.md`, which goes before this phase where they differ)* — Offer `"Sit & meditate"` at unoccupied chairs/benches and `"Sit on grass · Meditate"` on open outdoor lawn.
 - [ ] **6B. Timer picker** — Dynamic forward-only card (`5 min`, `30 min`, `1 hour`, `Until lunch (13:00)`, `Until office ends (18:00)`).
 - [ ] **6C. Breathing click-focus rhythm** — Hand-inked breath ring starting rushed (`3.2s` cycle) and calming to steady deep focus (`6.8s`) via `Click`/`Space` rhythm; boosts **Focus** (feeding Phase 4 sports & hydration state).
 - [ ] **6D. Procedural nature audio** — Breeze + bird chirps that warm and slow down as focus deepens (obeys `Q` silent mode).

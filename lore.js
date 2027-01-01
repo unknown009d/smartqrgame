@@ -51,8 +51,8 @@ const Lore = {
   },
   tick(dt, w) {
     if (!this.papers) { if (this.t_ === undefined) this.t_ = 0; if ((this.t_ += dt) > 1.5 && Trap.house !== null && Trap.house && Trap.ready()) this.scatter(); return; } this.w = w;
-    if (typeof Endings !== 'undefined' && Endings.isPintuTaken() && w.f === 2 && !this.pintuChair && !Folk.now) { const q = Photos.place().at(-1); if (q && w.v < q.v && hypot(q.x - w.x, q.v - w.v) < 2.7 && abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) < .5) { this.pintuChair = true; Endings.markRegretSeen(); Folk.say(['', 'That was supposed to be my chair.']); } }
-    if (Folk.awake && w.f === 2 && !this.chair && !Folk.now && !(typeof Endings !== 'undefined' && Endings.isPintuTaken())) { const q = Photos.place().at(-1); if (q && w.v < q.v && hypot(q.x - w.x, q.v - w.v) < 2.7 && abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) < .5) { this.chair = true; Folk.know.add('chair'); Folk.say(['', 'One chair is empty.'], 1.4, ['', 'Everybody is looking at it.']); } }
+    if (typeof Endings !== 'undefined' && Endings.isPintuTaken() && w.f === 2 && !this.pintuChair && !Folk.now) { const q = Photos.place().at(-1); if (q && w.v < q.v && hypot(q.x - w.x, q.v - w.v) < 2.7 && abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) < .3) { this.pintuChair = true; Endings.markRegretSeen(); Folk.say(['', 'That was supposed to be my chair.']); } }
+    if (Folk.awake && w.f === 2 && !this.chair && !Folk.now && !(typeof Endings !== 'undefined' && Endings.isPintuTaken())) { const q = Photos.place().at(-1); if (q && w.v < q.v && hypot(q.x - w.x, q.v - w.v) < 2.7 && abs(ang(atan2(q.x - w.x, q.v - w.v) - w.h)) < .3) { this.chair = true; Folk.know.add('chair'); Folk.say(['', 'One chair is empty.'], 1.4, ['', 'Everybody is looking at it.']); } }
     if (this.note > 0 && (this.note -= dt) <= 0) Desk.ping('XIELIT Official Group', 'what time is the ritual?');
   },
   offers(w, try_) {

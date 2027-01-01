@@ -7,7 +7,7 @@ const Keep = {
   META: {cupType: 'mug', drink: 'coffee', roast: '', fill: 0, sipped: true, frothed: false, milk: 'none', art: '', lidPopped: false, fromBoss: false},
   TEXT: 'This is to certify that ▒▒▒▒▒▒ worked here sincerely and left suddenly.\n\nConduct: good.\nAttendance: more than asked.\nStapler: pending.\n\nWe wish them well.',
   over(wrap) {
-    const P = Reunion.P; P.Mampi.ask.unshift(['Where’s my mug?', ['', 'It became a pen stand. Sorry.'], {r: [['Can I have it back?', () => this.give(), ['', 'Okay, take. I’ll keep the pens in the drawer.']], ['Keep it.', ['', 'I was keeping it only.'], .3, ['', 'But thank you.']]]}]);
+    const P = Reunion.P; P.Mampi.ask.unshift(['Where’s my mug?', ['', 'It became a pen stand. Sorry.'], {r: [['Can I have it back?', () => this.give(), ['', 'Okay, take. I’ll keep the pens in the drawer.']], ['Keep it.', ['', 'I was only keeping it safe.'], .3, ['', 'But thank you.']]]}]);
     P.Officer.ask.unshift(['Is my letter ready?', ['', 'Your experience letter? It’s ready since two weeks. Nobody told you?'], .3, ['', 'It’s on that desk. I can’t give it in your hand. That is the rule.']]);
     Bag.ITEMS.mug = {name: 'Your mug', note: 'Smells of ink'}; Bag.LABEL.mug = 'mug';
     wrap(Bag, 'list', was => { const h = this.mug && Bag.held === 'mug'; if (h) Bag.held = ''; const l = was(); if (h) Bag.held = 'mug'; return this.mug ? [...l, 'mug'] : l; });
@@ -16,7 +16,7 @@ const Keep = {
     wrap(Bag, 'draw3d', (was, ...a) => Bag.held === 'mug' ? as(() => was(...a)) : was(...a)); wrap(Bag, 'drawDropped', (was, r, it) => it?.id === 'mug' ? as(() => was(r, {...it, id: 'coffee'})) : was(r, it));
     wrap(Bag, 'iconSvg', (was, id, ...a) => id === 'mug' ? '<svg viewBox="0 0 36 36" width="32" height="32"><path d="M25 13h3a4 4 0 0 1 0 12h-3" fill="none" stroke="#181310" stroke-width="2.4"/><path d="M8 8h18v18a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#f2ead8" stroke="#181310" stroke-width="2.3" stroke-linejoin="round"/><path d="M9.200 17h15.600v4H9.200z" fill="#2e333d"/></svg>' : was(id, ...a));
     wrap(Lore, 'offers', (was, w, try_) => was(w, (x, v, y, far, q) => try_(x, v, y, far, q.text === 'Pick up note' ? {...q, text: 'Take the letter'} : q)));
-    wrap(Lore, 'open', (was, p) => { was(p); if (p.n === 'letter') P.Officer.ask = P.Officer.ask.filter(q => q[0] !== 'Is my letter ready?'); const o = Folk.by.Officer; if (p.n === 'letter' && o && !o.off && !o.path && o.at === 'office2') Folk.say(.6, ['Officer', 'Name spelling is wrong, no? For correction there is a form.']); });
+    wrap(Lore, 'open', (was, p) => { was(p); if (p.n === 'letter') P.Officer.ask = P.Officer.ask.filter(q => q[0] !== 'Is my letter ready?'); const o = Folk.by.Officer; if (p.n === 'letter' && o && !o.off && !o.path && o.at === 'office2') Folk.say(.6, ['Officer', 'Is your name spelled wrong? There’s a form for that.']); });
     Xocial.POSTS.splice(3, 0, ['v1', 'Joy', '3 w', 'Farewell party. The person who left could not come.', 'x_cake', 26, [['Mampi', 'who selected that font for the cake'], ['Pintu', 'miss you bro'], ['Dipu', 'any cake left?'], ['Joy', 'no']]]);
     Desk.STILLS.x_cake = () => { const x = -8.02, v = 6.56, y = Own.place.ground(-8.04, 6.56, .6) + .762, cx = x - .10, cv = v - .60, cy = y + .50; return {x: cx, v: cv, f: 0, y: cy, h: atan2(x - cx, v - cv), p: .66, fov: .72, who: r => this.cake(r, x, y, v)}; };
   },
@@ -45,10 +45,10 @@ const Guest = {
   WAY: [[-60, 'Go straight for about 12 steps to Inner Gate Junction.'], [-38, 'Keep going straight, about 16 steps to Admin-Academic Road Fork.'], [3, 'Reception is about 15 steps away.']],
   CHAT: [[['Visitor', 'Before this I was asking people the way. They say “there, there” and point.']], [['Visitor', 'Everybody is asking me if I’m lost. Then they ask me where the lab is.']], [['Visitor', 'You walk so quietly. You are there?'], .3, ['Me', 'Still here.']], [['Visitor', 'Before this it told me about one dog. Very nice dog.']]],
   over(wrap) {
-    const work = ['I worked on that app.', ['', 'This one? Really?'], .6, ['', 'Then walk with me little bit, if you have time.'], () => { this.mate = true; Folk.close(); }], good = ['Is it any good?', ['', 'It says sorry too much.'], .3, ['', 'But from the gate I came alone.'], {r: [work]}];
+    const work = ['I worked on that app.', ['', 'This one? Really?'], .6, ['', 'Then walk with me a little, if you have time.'], () => { this.mate = true; Folk.close(); }], good = ['Is it any good?', ['', 'It says sorry too much.'], .3, ['', 'But from the gate I came alone.'], {r: [work]}];
     Folk.CAST.push({id: 'Visitor', look: this.LOOK, cane: true, day: [[0, '']]}); Folk.AT.vrecep = [-8.05, 12.95, -90, 0];
     Reunion.P.Visitor = {hi: [], again: [['Hello again.', ['', 'Ah, the quiet one.']]],
-      ask: [good.slice(), work.slice(), ['Who are you here for?', ['', 'My son. He’s in the lab. He thinks I’ll call him from the gate to pick me up.'], {r: [['He’ll be surprised.', ['', 'He should be.']]]}], ['Does it ever get it wrong?', ['', 'One time it took me to the washroom.'], .3, ['', 'But I had to go, so it’s okay.']]],
+      ask: [good.slice(), work.slice(), ['Who are you here for?', ['', 'My son. He’s in the lab. He thinks I’ll call him from the gate to pick me up.'], {r: [['He’ll be surprised.', ['', 'He should be.']]]}], ['Does it ever get it wrong?', ['', 'Once it took me to the washroom.'], .3, ['', 'But I had to go, so it’s okay.']]],
       so: [['So…', ['', 'So. Which of us is waiting for the other?']]], bye: 'Bye. Mind the step.'};
     Answers[this.ASK] = [['Yes, me. I’ll move.', ['', 'No need, no need. It’s telling me to go from the side.'], {r: [good, work]}], ['Yes. Sorry.', ['', 'Now you sound like my phone.'], {r: [good, work]}]];
     wrap(Folk, 'wants', (was, p, m) => p.id === 'Visitor' ? this.began && m < 1074 && m > 960 ? 'vrecep' : '' : was(p, m)); wrap(Folk, 'busy', (was, p) => p.id === 'Visitor' && this.hold || was(p));
@@ -97,7 +97,7 @@ const Room = {
     if (!Hostel.built || !Folk.ready) return; const p = Folk.by.Dipu, F = Folk, idle = Visit.idle, g = Hostel.guard; if (g && !g.path) g.sit = false; Hostel.watch(dt, w);
     if (this.lead && p) {
       if (p.off || typeof Badminton !== 'undefined' && Badminton.play || Sky.shown() > 1330) this.lead = false; const d = hypot(p.x - w.x, p.v - w.v), to = q => hypot(q.x - Hostel.DOOR[0], q.v - Hostel.DOOR[1]);
-      this.hold = !!p.path && d > 6 && d < 40 && to(w) > to(p) && this.waited < 60; if (this.hold) this.waited += dt; if (!this.chat && idle && d < 6 && p.x > 10 && p.v < 25) { this.chat = true; F.say(['Dipu', 'It’s far, no? Now you know why I’m missing classes.']); }
+      this.hold = !!p.path && d > 6 && d < 40 && to(w) > to(p) && this.waited < 60; if (this.hold) this.waited += dt; if (!this.chat && idle && d < 6 && p.x > 10 && p.v < 25) { this.chat = true; F.say(['Dipu', 'It’s far, right? Now you know why I miss classes.']); }
     } else this.hold = false;
     if (!this.pinned) { this.pinned = true; const o = Own.L.objects.find(q => { const [x, v] = Hostel.plan.back(q.x, q.v); return q.m === 'noticeboard' && !q.f && x > 108 && x < 121 && v > 48 && v < 62; }); if (o) { o.t = 'Hot water:\nsix to ten past six.'; Own.scene?.pose.delete(o); } for (const [x, v, a, b] of this.BEDS) Own.place.add({x: Hostel.P(x, v)[0], v: Hostel.P(x, v)[1], c: cos(Hostel.T), s: sin(Hostel.T), x1: -a / 2, x2: a / 2, v1: -b / 2, v2: b / 2, y1: 0, y2: Hostel.plan.angled ? .98 : .5, step: false, mat: 'door'}); }
     if (!Hostel.inside || F.drag) return;

@@ -20,7 +20,7 @@ const Loop = {
     const hold = (...l) => { this.stops = true; this.said = true; w.path = null; w.turnTo = atan2(x - w.x, v - w.v); this.talked = this.round; Folk.hush(); Folk.faces({id: '', name: M, x, v, y: w.y, f: 0}, w, 6, ...l); }, M = 'Man on the road';
     if (k === 'stop' && d < 3.4) hold([M, 'Stop.'], .5, [M, 'There’s nothing on that side.']);
     if (k === 'again' && d < 3.4) hold([M, 'You came again.']);
-    if (k === 'blind' && d < 3.4) { Folk.know.add('glasses'); hold([M, 'Who’s there? Somebody is there?']); }
+    if (k === 'blind' && d < 3.4) { Folk.know.add('glasses'); hold([M, 'Who’s there? Is somebody there?']); }
     if (k === 'cane' && d < 2.6) say(['', 'His cane.'], .8, ['', 'He wouldn’t get far without it.']);
     if (k === 'me' && d < 13 && !this.saw) { this.saw = true; Night.heart(.6); Folk.say(['', 'That’s my jacket.']); } if (k === 'me' && !this.gone && (d < 3 || this.saw && d < 11 && abs(ang(atan2(x - w.x, v - w.v) - w.h)) > 1)) { this.gone = true; this.talked = this.round; Night.heart(1); }
   },

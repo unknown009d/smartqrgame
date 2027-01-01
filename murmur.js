@@ -13,13 +13,14 @@ const Murmur = {
   voice(id) { const k = {Pintu: 0, 'Mr. Saha': 1, Boss: 3, Bikram: 2, Joy: 1, Dipu: 2, Rana: 0, Guard: 3, Mampi: 1, Rupa: 0, Tuli: 3, Assistant: 2}[id]; return k ?? floor(this.hash(id) * 9973 / 7) % 4; },
   /** Who says it, and where they are. */
   who(name, w) {
+    if (typeof Dream !== 'undefined' && Dream.on) return Dream.folk.find(p => p.name === name) || {};
     const T = Folk;
     const hit = T.with?.g.find(q => q.name === name || q.id === name)
       || (name === 'Teacher' || /voice$/.test(name) ? T.classes?.find(k => k.in)?.t : null)
       || (name === 'Hostel guard' && Hostel.scene ? {x: Hostel.scene.at[0], v: Hostel.scene.at[1]} : name === 'Man on the road' ? {x: Loop.near(w)[1], v: Loop.near(w)[2]} : name === 'Driver' && Bus.s ? Bus.where(Bus.s.at) : null);
     if (hit) return hit; if (name === 'Pintu' && Pal.s) return Pal.s; // at night (pintu.js)
     const cast = typeof Endings !== 'undefined' && Endings.on && Endings.actors?.find(q => q.show && (q.id === name || ({'Man in yellow': ['lead'], Guard: ['guard'], Pintu: ['pintu', 'safePintu']}[name] || []).includes(q.id))); if (cast) return cast;
-    const pool = [...(T.all || []), ...(typeof Badminton !== 'undefined' ? [...(Badminton.cast || []), ...(Badminton.vcast || [])] : [])]
+    const pool = [...(T.all || []), ...(typeof Mess !== 'undefined' ? Mess.people() : []), ...(typeof Badminton !== 'undefined' ? [...(Badminton.cast || []), ...(Badminton.vcast || [])] : []), ...(typeof Cricket !== 'undefined' && Cricket.cast || [])]
       .filter(q => (q.id === name || q.name === name) && !q.off && (q.f ?? 0) === w.f && hypot(q.x - w.x, q.v - w.v) < 30)
       .sort((a, b) => hypot(a.x - w.x, a.v - w.v) - hypot(b.x - w.x, b.v - w.v));
     return pool[0] || {};

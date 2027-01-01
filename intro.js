@@ -101,12 +101,34 @@ const Intro = {
     }
   },
 
+  /** The loading picture is there to be seen (or takes too long). Building the campus keeps the browser busy for seconds: begun earlier, all of that would be spent on an empty page. */
+  shown() {
+    const t0 = performance.now();
+    return new Promise(done => {
+      const look = () => { if (!this.on || this.imgDone || performance.now() - t0 > 2500) this.rest().then(done); else setTimeout(look, 40); };
+      look();
+    });
+  },
+  /** So much is loaded; and a moment for the browser to show it. */
+  rest(val) {
+    if (val) this.setBar(val, 400);
+    return new Promise(done => { let once = false; const go = () => { if (!once) { once = true; setTimeout(done, 20); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 160); /* a page in the background draws nothing */ });
+  },
+  /** A file didn't come, or one of them broke off: once more by itself, then a word and a way out. Nobody waits before a picture that never ends. */
+  begun: false,
+  trouble() {
+    if (this.begun) return;
+    let n = 9; try { n = +sessionStorage.getItem('sim_again') || 0; sessionStorage.setItem('sim_again', n + 1); } catch {}
+    if (n < 1) { location.reload(); return; }
+    const f = document.getElementById('fail'), a = document.createElement('a'); if (!f) return;
+    a.href = location.href; a.textContent = 'Load it again'; f.hidden = false; f.replaceChildren('Something went wrong while loading. ', a); this.quit();
+  },
+
   setBar(val, ms = 600) {
     this.barVal = Math.max(this.barVal, Math.min(1, val));
     if (this.bar) {
-      const c = 2 * Math.PI * 16;
-      this.bar.style.transition = `stroke-dashoffset ${ms}ms cubic-bezier(.22,.61,.36,1)`;
-      this.bar.style.strokeDashoffset = (c * (1 - this.barVal)).toFixed(2);
+      this.bar.style.transition = `--p ${ms}ms cubic-bezier(.22,.61,.36,1), opacity .3s ease`;
+      this.bar.style.setProperty('--p', this.barVal.toFixed(3));
     }
   },
 
@@ -154,7 +176,7 @@ const Intro = {
     el.innerHTML = `<div class="intro-frame"><img class="intro-img" alt="" draggable="false" decoding="async" loading="eager"><div class="intro-vignette"></div></div>
       <div class="intro-title"></div>
       <aside class="intro-tip"><span class="it-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 18.2v-7.4"/><circle cx="12" cy="6.6" r="1.5" fill="currentColor" stroke="none"/></svg></span><p></p></aside>
-      <div class="intro-foot" aria-hidden="true"><svg class="intro-ring" viewBox="0 0 40 40"><circle class="intro-ring-track" cx="20" cy="20" r="16"/><circle class="intro-ring-fill" cx="20" cy="20" r="16"/></svg></div>
+      <div class="intro-foot" aria-hidden="true"><svg class="intro-ring" viewBox="0 0 40 40"><circle class="intro-ring-track" cx="20" cy="20" r="16"/><circle class="intro-ring-fill" cx="20" cy="20" r="16"/></svg><i class="intro-shine"></i></div>
       <button type="button" class="intro-go"><kbd>Space</kbd><span>Continue</span></button>`;
 
     el.querySelector('.intro-title').textContent = this.GAME_TITLE;
@@ -162,7 +184,7 @@ const Intro = {
     this.applyMode(this.detectMode(), true);
 
     const img = el.querySelector('.intro-img');
-    this.bar = el.querySelector('.intro-ring-fill');
+    this.bar = el.querySelector('.intro-foot');
 
     // Keep tip hidden until the image is ready so the frame reads as one deliberate loading card.
     this.setBar(0.16, 450);
@@ -181,7 +203,7 @@ const Intro = {
       this.imgDone = true;
       clearTimeout(this.imgFallbackTimer);
       el.classList.add('has-tip');
-      this.setBar(this.isReady ? 0.82 : 0.62, 750);
+      this.setBar(this.isReady ? 0.82 : 0.3, 500);
       this.maybeFinish();
     };
 
@@ -245,6 +267,7 @@ const Intro = {
     });
     this._onKey = e => {
       if (!this.on) return;
+      if (!this.isReady) { e.stopPropagation(); return; } // there is no campus yet to walk in
       if (this.canSkip && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault();
         e.stopPropagation();
@@ -273,6 +296,7 @@ const Intro = {
   ready(opts = {}) {
     if (this.isReady || !this.el) return;
     this.isReady = true;
+    try { sessionStorage.removeItem('sim_again'); } catch {}
     this.onEnter = opts.enter || null;
     if (this.imgDone) this.setBar(0.84, 650);
     this.maybeFinish();
@@ -326,5 +350,6 @@ const Intro = {
   },
 };
 
+document.addEventListener('DOMContentLoaded', () => Intro.trouble()); // every script has had its turn by then: has main.js begun?
 if (document.body) Intro.init();
 else addEventListener('DOMContentLoaded', () => Intro.init(), {once: true});

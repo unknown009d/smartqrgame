@@ -134,6 +134,8 @@ body.intro-on :is(#right,#keys,#pause-button,#pocket,#quiet,#goal,#spot,#art-rin
   letter-spacing: 0.02em;
 }
 
+/* How much is loaded, 0 to 1: the ring and its pulse both go by it. */
+@property --p { syntax: "<number>"; inherits: true; initial-value: .08; }
 /* Minimal circular loading indicator in the bottom-right corner with generous margin */
 .intro-foot {
   position: absolute;
@@ -160,11 +162,33 @@ body.intro-on :is(#right,#keys,#pause-button,#pocket,#quiet,#goal,#spot,#art-rin
   stroke: rgba(246,239,226,0.18);
 }
 .intro-ring-fill {
-  stroke: #e6dac2;
+  stroke: rgba(230,218,194,.62);
   stroke-dasharray: 100.531;
-  stroke-dashoffset: 92.488;
-  transition: stroke-dashoffset .45s ease;
+  stroke-dashoffset: calc(100.531px * (1 - var(--p)));
 }
+/* Along what is loaded runs a pulse, quick at first, slower towards the end, and stops where the loading has got to; then the next.
+   Only transform and opacity move: the browser keeps those going while the page itself is busy building the campus. */
+.intro-foot > * { grid-area: 1 / 1; }
+.intro-shine {
+  width: 34px;
+  height: 34px;
+  -webkit-mask: radial-gradient(circle, transparent 11.8px, #000 12.4px 14.8px, transparent 15.4px), conic-gradient(#000 calc(var(--p) * 360deg), transparent 0);
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle, transparent 11.8px, #000 12.4px 14.8px, transparent 15.4px) intersect, conic-gradient(#000 calc(var(--p) * 360deg), transparent 0);
+}
+.intro-shine::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: conic-gradient(transparent 270deg, #fff 350deg, transparent 359deg);
+  will-change: transform, opacity;
+  animation: intro-pulse 1.7s infinite, intro-pulse-seen 1.7s linear infinite;
+}
+@keyframes intro-pulse {
+  0% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.2,.75,.25,1); }
+  72%, 100% { transform: rotate(calc(var(--p) * 360deg + 6deg)); }
+}
+@keyframes intro-pulse-seen { 0%, 100% { opacity: 0; } 7%, 74% { opacity: 1; } }
 #intro.can-skip .intro-foot { opacity: 0; }
 
 /* Returning-visitor [SPACE] CONTINUE prompt matching #smash / #hint-phone */

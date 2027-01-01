@@ -9,17 +9,17 @@ const Nayan = {
     hi: [],
     again: [['Hi, Nayan.', ['', 'Hello, sir! I didn’t change anything.']], ['Me again.', ['', 'Come, sir. It’s your chair. I mean, my chair.'], .3, ['', 'Our chair.']]],
     ask: [
-      ['Any doubts?', ['', 'One doubt. There is a file called final_final_2. Which one is final?'], {r: [['None of them.', ['', 'Okay, sir. I’m writing it.']], ['The one without a name.', ['', 'I deleted that one, sir.']]]}],
+      ['Any doubts?', ['', 'One question. There is a file called final_final_2. Which one is final?'], {r: [['None of them.', ['', 'Okay, sir. I’m writing it.']], ['The one without a name.', ['', 'I deleted that one, sir.']]]}],
       ['Did you find my things?', ['', 'There were four chargers in the drawer. All are yours, sir?'], {r: [['Give me one.', () => Nayan.give(), ['', 'Take two, sir.']], ['Keep them.', ['', 'I have one, sir. I take it home every day.']]]}],
       ['What are you writing?', ['', 'In your code it’s written “fix later”. Later means when, sir?'], {r: [['Now, I think.', ['', 'Oh.']], ['Later means you.', ['', 'Oh.'], .4, ['', 'From when, sir?']]]}],
       ['Is Mampi nice to you?', ['', 'Mampi ma’am is asking, can the button be more round? How round is normal, sir?'], {r: [['More than you think.', ['', 'More than I… okay, sir.']], ['Let her draw it.', ['', 'She did, sir. Now it is a circle.']]]}],
-      ['And Bikram?', ['', 'On Tuesday Bikram sir talked to me. He said “hm”.'], {r: [['For him that’s a lot.', ['', 'Yes sir, I wrote the date also.']]]}],
-      ['What do they say about me?', ['', 'For everything they tell me how you did it. For tea also.'], {r: [['How did I do the tea?', ['', 'Two sugar, sir. And no talking.']]]}],
+      ['And Bikram?', ['', 'On Tuesday Bikram sir talked to me. He said “hm”.'], {r: [['For him that’s a lot.', ['', 'Yes sir, I wrote the date too.']]]}],
+      ['What do they say about me?', ['', 'They tell me how you did everything. Even tea.'], {r: [['How did I do the tea?', ['', 'Two sugar, sir. And no talking.']]]}],
     ],
-    so: [['So…', ['', 'Sir, should I write this also?']], ['Well…', ['', 'Yes, sir. Or no, sir?']]],
+    so: [['So…', ['', 'Sir, should I write this too?']], ['Well…', ['', 'Yes, sir. Or no, sir?']]],
     bye: 'Bye, sir. Thank you, sir.',
   },
-  CHAIR: 'Sir, sorry, is this your chair? I can stand.', WROTE: 'You are the… you wrote all this?', WORK: 'I have some work left only.',
+  CHAIR: 'Sir, sorry, is this your chair? I can stand.', WROTE: 'You are the… you wrote all this?', WORK: 'I just have some work left.',
 
   over(wrap) {
     const [x, v] = Lore.mine, wrote = {r: [['Most of it.', ['', 'Even the part that says “don’t ask”?']], ['It was like this when I came.', ['', 'Pintu sir said the same.']]]};
@@ -40,8 +40,8 @@ const Nayan = {
   /** What stands on the wheel before everything else. */
   offers() {
     const l = [], late = Sky.shown() >= Folk.CLOSE, F = Folk;
-    if (!this.stand && !this.going) l.push({s: 'Can I sit for two minutes?', do: () => { F.with.over = true; F.words(['Me', 'Can I sit for two minutes?'], .25, ['Nayan', 'Yes sir, please. I’ll stand here only.']); F.say(() => { F.close(); this.stand = true; this.at = this.up = 0; }); }});
-    if (!this.told) l.push({s: late ? 'Go home, Nayan.' : 'Go home at six.', do: () => { F.sayer = 'Nayan'; F.answer([late ? 'Go home, Nayan.' : 'Go home at six.', ['', this.WORK], {r: [['Leave it. It’ll be here tomorrow also.', ['', 'Okay, sir. I’m writing it.'], () => { this.told = true; if (Sky.shown() >= 1092) { F.close(); this.pack = 3.2; this.stand = false; } }]]}], ''); }});
+    if (!this.stand && !this.going) l.push({s: 'Can I sit for two minutes?', do: () => { F.with.over = true; F.words(['Me', 'Can I sit for two minutes?'], .25, ['Nayan', 'Yes sir, please. I’ll just stand here.']); F.say(() => { F.close(); this.stand = true; this.at = this.up = 0; }); }});
+    if (!this.told) l.push({s: late ? 'Go home, Nayan.' : 'Go home at six.', do: () => { F.sayer = 'Nayan'; F.answer([late ? 'Go home, Nayan.' : 'Go home at six.', ['', this.WORK], {r: [['Leave it. It’ll still be here tomorrow.', ['', 'Okay, sir. I’m writing it.'], () => { this.told = true; if (Sky.shown() >= 1092) { F.close(); this.pack = 3.2; this.stand = false; } }]]}], ''); }});
     return l;
   },
   tick(dt, w) {
@@ -53,9 +53,9 @@ const Nayan = {
     // On the way out: with them, not before them
     { const g = Trap.gate, to = q => hypot(q.x - g.x, q.v - g.v); this.hold = this.going === 'walk' && !!p.path && d > 5 && d < 32 && to(w) > to(p) && this.waited < 40; if (this.hold) this.waited += dt; }
     if (this.going === 'bus' && d < 14 && idle) once('six', ['Nayan', 'Sir, I’m going! See, exactly six!']);
-    if (this.going === 'walk' && idle && d < 8) { if (p.v < -3) once('dark', ['Nayan', 'It got dark, sir. I didn’t notice only.']) || Trap.past(p) > -7 && once('night', ['Nayan', 'Good night, sir.']); }
+    if (this.going === 'walk' && idle && d < 8) { if (p.v < -3) once('dark', ['Nayan', 'It got dark, sir. I didn’t even notice.']) || Trap.past(p) > -7 && once('night', ['Nayan', 'Good night, sir.']); }
     if (Desk.on) { this.at += dt; this.up = 0; const see = this.stand && idle; if (Desk.vid?.c?.isConnected) this.video = true; if (see && this.at > 4) once('wall', ['Nayan', 'That is my wallpaper, sir. Sorry.']) || this.video && once('video', ['Nayan', 'Sir, I didn’t see this video before.']) || this.at > 45 && once('work', ['Nayan', 'Sir, is this for work?']); return; }
-    if (this.stand) { const [x, v] = Lore.mine, away = hypot(w.x - x, w.v - v); if (this.at) { this.up += dt; if (idle && this.up > .5) once('up', ['Nayan', this.video ? 'I’ll not tell anybody about the videos, sir.' : 'Finished, sir? It was exactly two minutes.']); if (this.up > 3.5 && idle && away > .6 || away > 5) { this.stand = false; this.at = 0; } } else if (away > 6) this.stand = false; }
+    if (this.stand) { const [x, v] = Lore.mine, away = hypot(w.x - x, w.v - v); if (this.at) { this.up += dt; if (idle && this.up > .5) once('up', ['Nayan', this.video ? 'I won’t tell anybody about the videos, sir.' : 'Finished, sir? It was exactly two minutes.']); if (this.up > 3.5 && idle && away > .6 || away > 5) { this.stand = false; this.at = 0; } } else if (away > 6) this.stand = false; }
     if (p.at !== 'nay' || p.path || !idle || this.told) return; const same = d < 5 && !F.blocked(w, p.x, p.v, p.y);
     if (!same) { this.near = 0; return; } this.near = (this.near || 0) + dt;
     if (!this.said.has('chair')) { if (d < 3 && this.near > .5) { this.said.add('chair'); p.seen_ = true; F.faces(p, w, 5, ['Nayan', this.CHAIR]); } } else if (m >= 1092 && this.near > 1.2) once('late', ['Nayan', 'Only five minutes more, sir.']);
@@ -77,7 +77,7 @@ const Nayan = {
 
   // ---- The computer, as a guest ----
   SHUT: new Set(['studio', 'emu', 'chats', 'term', 'files', 'pc', 'bin', 'note']),
-  PLAN: {'-20': 'First day!! Bus at 9:45', '-19': 'Learn the names', '-12': 'Joy sir’s birthday? He says every month.', '-8': 'Ask somebody: “fix later”', '-3': 'Bikram sir said “hm”', 0: '17:30 Finish\n18:00 Bus', 1: 'Mampi ma’am: how round?', 2: 'Washing'},
+  PLAN: {'-20': 'First day!! Bus at 9:45', '-19': 'Learn the names', '-12': 'Joy sir’s birthday? He says every month.', '-8': 'Ask somebody: “fix later”', '-3': 'Bikram sir said “hm”', 0: '5:30 PM Finish\n6:00 PM Bus', 1: 'Mampi ma’am: how round?', 2: 'Washing'},
   PICS: [['gate', 'First day'], ['x_lunch', 'Lunch with everybody'], ['x_cricket', 'I was the stump'], ['x_joy', 'Joy sir. He said delete it.'], ['x_sky', 'Sky']],
   guest(wrap) {
     document.head.append(h_('style', {}, 'body.visiting .begin_ .rows:not(.one),body.visiting .begin_ .grid+h4,body.visiting .quick>div>.net:nth-child(n+2),body.visiting .quick>p{display:none!important}.guest-shut{display:grid;place-content:center;justify-items:center;gap:6px;height:100%;padding:16px;text-align:center;font-size:16px}.guest-shut b{font-size:19px}body.visiting.atpc #lines{visibility:visible!important;z-index:60}'));
@@ -90,7 +90,7 @@ const Nayan = {
   /** The web and Xocial, on the computer and on the phone: only what an ordinary day would show. */
   web(wrap) {
     const dark = /^(news\/(ghost|thief|drunk|road|old)|xikipedia\/|xoutube\/(corridor|road)|xocial\/believers|page\/(jacket|leave))/; Web.INDEX = Web.INDEX.filter(q => !dark.test(q[0])).map(q => q[0] === 'xocial' ? [q[0], q[1], 'Posts from people near you.', q[3]] : q);
-    for (const k of ['corridor', 'road', 'live']) delete Web.VIDEOS[k]; for (const k of ['ghost', 'thief', 'drunk', 'road', 'old']) delete Web.NEWS[k]; Web.NEWS.bus = ['Bus to the campus late again', 'gate', 'The bus reaches the campus between 9:45 and 10:00, says the company. It goes back at 18:00 sharp.', 'Readers are asking how it is sharp in the evening and never in the morning. The company says they are checking.', [['daily_rider', 'they are checking since June'], ['Rupa', 'Good morning. I finished two books in that bus.']]];
+    for (const k of ['corridor', 'road', 'live']) delete Web.VIDEOS[k]; for (const k of ['ghost', 'thief', 'drunk', 'road', 'old']) delete Web.NEWS[k]; Web.NEWS.bus = ['Bus to the campus late again', 'gate', 'The bus reaches the campus between 9:45 and 10:00 AM, says the company. It goes back at 6:00 PM sharp.', 'Readers are asking how it is sharp in the evening and never in the morning. The company says they are checking.', [['daily_rider', 'they are checking since June'], ['Rupa', 'Good morning. I finished two books in that bus.']]];
     Web.WIKI = {}; Web.MORE = ['Did you mean: ', 'bus timing agartala', 'how round is a normal button', 'git push what does it do', 'samosa near me', 'office chair bending to left side', 'coffee machine is not stopping'];
     { const was = Browser.prototype.at_xoogle; Browser.prototype.at_xoogle = function (q) { const l = was.call(this, q).flat(9).filter(Boolean).filter(e => !/hit/.test(e.className) || e.dataset.go), n = q ? Web.find(q).length : 0, all = l.flatMap(e => [e, ...e.querySelectorAll('*')]); for (const e of all) if (e.className === 'faint') e.textContent = !q ? 'Searched here most this week: “how round is normal”' : n ? `About ${n * 214} results` : 'No results. Try fewer words.'; return l; };
       const news = Browser.prototype.at_news; Browser.prototype.at_news = function (k) { return news.call(this, Web.NEWS[k] ? k : 'bus'); }; }

@@ -37,8 +37,10 @@ LANE: 1.9, STOP: 1.5, L: 8.6, W: 2.35, EVE: 1081.2, FAST: 9, SEATS: 7,
 };
 /** Home in the evening. And then, ten to three. */
 const Home = {
-  on: false, choosing: false, ended: false, s: null, use: null,
+  on: false, choosing: false, s: null, use: null,
   init(use) { this.use = use; },
+  /** Nothing in the campus can be reached; only the wheel, while it's asked. */
+  get shut() { return this.on && !this.choosing; },
   el(id) { return document.getElementById(id); },
   line(t) {
     const e = this.el('lines'); if (!e) return;
@@ -55,13 +57,13 @@ const Home = {
   },
   go(w) {
     if (this.on) return;
-    this.on = true; this.choosing = false; this.ended = false;
+    this.on = true; this.choosing = false;
     this.line('');
     Folk.hush(); Folk.lines = []; Folk.now = null; Folk.line = 0;
     if (typeof Wheel !== 'undefined') Wheel.close?.();
     if (typeof Bag !== 'undefined') Bag.close?.();
     if (typeof Inspect !== 'undefined') Inspect.end?.();
-    App.stop?.(); Voice.stop?.(); this.use?.free();
+    App.stop?.(); Voice.stop?.(); this.use?.still?.();
     document.body.classList.add('going-home');
     this.s = {stage: 'fadein', t: 0, w};
   },
@@ -78,7 +80,7 @@ const Home = {
       else if (s.t >= 3.3 && s.t < 4.8) this.line('Phone is at four percent…');
       else if (s.t >= 5.1 && s.t < 7.8) this.line('Oh no. I left my charger in the office.');
       else this.line('');
-      if (s.t >= 8.0) { this.line(''); s.stage = 'ask'; s.t = 0; this.showChoice(); }
+      if (s.t >= 8.0) { this.line(''); s.stage = 'ask'; s.t = 0; this.ask(); }
       return;
     }
     if (s.stage === 'ask') {
@@ -126,71 +128,31 @@ const Home = {
       return;
     }
     if (s.stage === 'no') {
-      if (s.t >= .25 && s.t < 3.7) this.line('No yaar. That ghost and all, at night? I’ll not go.');
+      if (s.t >= .25 && s.t < 3.7) this.line('No. With that ghost around, at night? I won’t go.');
       else if (s.t >= 4.0 && s.t < 6.2) this.line('Good night…');
       else if (s.t >= 6.5 && s.t < 8.4) this.line('zzz…');
       else this.line('');
-      if (s.t >= 8.7) { this.line(''); Night.drone?.(0); s.stage = 'end'; s.t = 0; this.showEnd(); }
+      if (s.t >= 8.7) { this.line(''); Night.drone?.(0); s.stage = 'dream'; s.t = 0; Den.dark(1); try { Dream.open(w); } catch (e) { console.error(e); location.reload(); } }
       return;
     }
-    if (s.stage === 'end') Den.dark(1);
+    if (s.stage === 'dream') Dream.tick(dt, w); // dream.js; it ends with the page loaded again
   },
-  showChoice() {
-    const ui = this.el('home-ui'); if (!ui) return;
-    this.line('');
-    const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
-    const card = mk('div', 'home-card');
-    const noPhone = typeof Endings !== 'undefined' && Endings.isPintuTaken();
-    const kick = mk('span', 'home-kicker', 'Home · After dinner');
-    const h = mk('h2', '', noPhone ? 'Stay home tonight' : 'Go back to campus tonight?');
-    const p = mk('p', '', noPhone ? 'Your phone is not with you now. Better go in the morning.' : 'Your charger is in the office. Go now and bring it, or sleep?');
-    const btns = mk('div', 'home-btns');
-    if (!noPhone) {
-      const yes = mk('button', 'yes', 'Go and bring it');
-      yes.onclick = () => this.pick(true);
-      btns.append(yes);
-    }
-    const no = mk('button', noPhone ? 'yes' : 'no', noPhone ? 'Sleep till morning' : 'No, sleep');
-    no.onclick = () => this.pick(false);
-    btns.append(no);
-    card.append(kick, h, p, btns);
-    ui.replaceChildren(card);
-    ui.hidden = false;
-    this.choosing = true;
-    btns.firstElementChild?.focus?.({preventScroll: true});
+  /** Asked in the dark, like in any talk: the wheel. */
+  ask() {
+    const no = {s: 'No. I’ll sleep.', do: () => this.pick(false)}, gone = typeof Endings !== 'undefined' && Endings.isPintuTaken();
+    this.line(gone ? 'And my phone is not with me. Better in the morning.' : 'Should I go now and bring it?');
+    this.choosing = true; Wheel.open(gone ? [no] : [{s: 'Yes. I’ll go and bring it.', do: () => this.pick(true)}, no]);
   },
   pick(yes) {
     if (!this.choosing || !this.s) return;
-    if (yes && typeof Endings !== 'undefined' && Endings.isPintuTaken()) yes = false;
-    this.choosing = false;
-    const ui = this.el('home-ui');
-    if (ui) { ui.hidden = true; ui.replaceChildren(); }
+    this.choosing = false; this.line('');
     this.s.stage = yes ? 'yes' : 'no';
     this.s.t = 0;
   },
-  showEnd() {
-    const ui = this.el('home-ui'); if (!ui) return;
-    const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; };
-    const card = mk('div', 'home-end');
-    const b = mk('b', '', 'Come back at 3:00');
-    const sp = mk('span', '', 'Good night. If you are brave, come at 3:00 AM.');
-    const btn = mk('button', '', 'Back to title');
-    btn.onclick = () => location.reload();
-    card.append(b, sp, btn);
-    ui.replaceChildren(card);
-    ui.hidden = false;
-    this.ended = true;
-    btn.focus?.({preventScroll: true});
-  },
   key(e) {
     const k = (e.key || '').toLowerCase();
-    if (/^(arrow(left|right|up|down)|tab| |enter|escape|w|a|s|d|e|f|h|i|m|p|q|r|t)$/.test(k)) e.preventDefault?.();
-    if (!this.choosing && !this.ended) return;
-    const ui = this.el('home-ui'); if (!ui) return;
-    const btns = [...ui.querySelectorAll('button')]; if (!btns.length) return;
-    const i = btns.indexOf(document.activeElement);
-    if (k === 'arrowleft' || k === 'arrowup') btns[(i - 1 + btns.length) % btns.length]?.focus?.({preventScroll: true});
-    else if (k === 'arrowright' || k === 'arrowdown' || k === 'tab') btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length]?.focus?.({preventScroll: true});
-    else if ((k === 'enter' || k === ' ') && !e.repeat) (i >= 0 ? btns[i] : btns[0])?.click?.();
+    if (/^(arrow(left|right|up|down)|tab| |enter|escape|w|a|s|d|e|f|h|i|m|p|q|r|t|[1-6])$/.test(k)) e.preventDefault?.();
+    if (Dream.on) { if (!e.repeat) Dream.key(k); return; }
+    if (this.choosing && !e.repeat) Wheel.key(k === 'a' || k === 'w' ? 'arrowleft' : k === 'd' || k === 's' ? 'arrowright' : k);
   },
 };

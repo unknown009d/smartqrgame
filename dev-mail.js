@@ -4,7 +4,7 @@
 Object.defineProperties(Dev, Object.getOwnPropertyDescriptors({
   MAILER: 'smartqrnav-mailer', MAILS: 'contact@pintu.click', PASS: ['chai bhat momo roti', 'luci chop dosa puri'], SETTINGS: 'backend/settings.py', STACK: [['smartqrnav-db', .7], ['gitea', 1.1], ['smartqrnav-api', 1.4], ['smartqrnav-mailer', 1.6], ['nginx-proxy', 1.9]],
   /** What the player says to Pintu, and what comes back. [6]: he is typing for so long. */
-  CHAT: [['Your mail password is in the code.', 'auto generated one bro. nobody can guess it'], ['Nobody has to guess. It’s written there.', 'but server is private only na'], ['Delete it and make a new one. Please.', 'ok ok one sec bro', 6, 'done. old one deleted', 'luci chop dosa puri'], ['Arre not here!', 'why? xhatsapp is end to end encrypted bro. Xeta itself told'], ['Okay. Whatever.']],
+  CHAT: [['Your mail password is in the code.', 'auto generated one bro. nobody can guess it'], ['Nobody has to guess. It’s written there.', 'but the server is private anyway'], ['Delete it and make a new one. Please.', 'ok ok one sec bro', 6, 'done. old one deleted', 'luci chop dosa puri'], ['Not here!', 'why? xhatsapp is end to end encrypted bro. Xeta itself told'], ['Okay. Whatever.']],
   /** seen: they have read the password; at: how far the chat is; fresh: Pintu has made a new one; done: it is out of the code and the mail works. */
   post: {}, prs: [], mailer: null, draft: null, online: false,
   loadMail(d) { this.post = {seen: false, at: 0, fresh: false, done: false, talked: false, ma: false, chat: false, ...d?.post}; this.prs = (d?.prs || []).map(p => ({...p, said: true})); this.online = !!d?.online; this.chatting = false; if (this.post.done) this.calm(); if (this.post.talked) this.told(); },
@@ -58,11 +58,11 @@ Object.defineProperties(Dev, Object.getOwnPropertyDescriptors({
     Desk.setStoryUI('pintu', [{label: me, on: () => { this.chatting = true; go(0); }}], null);
   },
   /** After a build of what they pushed. */
-  readMail(b) { const T = this.repos.smartqrnav.tree(b.id), S = Check.secret(T[this.SETTINGS]); if ('.env' in T) this.tell('env', 'bro what is this .env file? can I delete it?', 3); else if (S.from === 'code' && S.pass === this.PASS[1]) this.tell('same', 'see? you also did same like me only', 3); this.finish(); },
+  readMail(b) { const T = this.repos.smartqrnav.tree(b.id), S = Check.secret(T[this.SETTINGS]); if ('.env' in T) this.tell('env', 'bro what is this .env file? can I delete it?', 3); else if (S.from === 'code' && S.pass === this.PASS[1]) this.tell('same', 'see? you did the same as me', 3); this.finish(); },
   /** He no longer says that it stands in the settings. */
   calm() { for (const l of Object.values(Talk.Pintu)) if (Array.isArray(l)) for (let i = l.length; i--;) if (Array.isArray(l[i]) && /^I wrote the mail password inside/.test(l[i][0]?.[1])) l.splice(i, 1); },
   /** It was talked through: he has learned something. */
-  told() { Talk.Pintu.hi.push([['', 'Bro, I changed my bank password also. Now it’s only in my notebook. Who will hack paper?']]); if (!this.post.chat) Talk.chats.push({id: 'bank', who: ['Joy', 'Mampi'], l: [['Joy', 'Pintu is telling everybody you saved his bank account.'], ['Mampi', 'But his bank was not there only.'], ['Joy', 'Don’t tell him. He bought samosa for everybody.'], () => { this.post.chat = true; this.save(); }]}); },
+  told() { Talk.Pintu.hi.push([['', 'Bro, I changed my bank password too. Now it’s only in my notebook. Who will hack paper?']]); if (!this.post.chat) Talk.chats.push({id: 'bank', who: ['Joy', 'Mampi'], l: [['Joy', 'Pintu is telling everybody you saved his bank account.'], ['Mampi', 'But his bank wasn’t even there.'], ['Joy', 'Don’t tell him. He bought samosa for everybody.'], () => { this.post.chat = true; this.save(); }]}); },
 
   // ---- Pull requests of their own ----
   /** Branches on the server that could become one. */

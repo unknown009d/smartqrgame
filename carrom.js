@@ -74,9 +74,9 @@ const Carrom = {
   WORDS: {
     come: ['Wait, wait! We are also coming.', 'Who is playing? Three more are coming.', 'Carrom? Now? Okay, move, move.'],
     ready: ['Okay. You start.', 'Now we are four. You start.', 'You are my partner. Please don’t make me lose.'],
-    sit: ['Sit, sit. You are with me.', 'Finally one more person! Sit.', 'Come na. We are losing.'], hit: ['Shot!', 'So clean, yaar.', 'Again, again!', 'Don’t smile now only.', 'Who taught you this?'], miss: ['Put more powder.', 'So close! No, not close.', 'The board is bent. It’s not your fault.', 'Very nice shot. It went nowhere.'],
+    sit: ['Sit, sit. You are with me.', 'Finally one more person! Sit.', 'Come on. We are losing.'], hit: ['Shot!', 'So clean.', 'Again, again!', 'Don’t smile yet.', 'Who taught you this?'], miss: ['Put more powder.', 'So close! No, not close.', 'The board is bent. It’s not your fault.', 'Very nice shot. It went nowhere.'],
     foul: ['Striker went in. Minus ten.', 'You put the wrong one inside, bro.', 'Minus ten. Keep one back.'], queen: ['Queen! Queen!', 'Gone! Queen is gone.'], power: ['The full hostel heard that.', 'What did the board do to you, bro?', 'Bro, this is carrom, not cricket.'], slip: ['Say your finger slipped.', 'Hit it, bro. Don’t touch it with love.'],
-    won: ['We won! Samosa from their side.', 'Finished! See their faces.'], lost: ['We lost. Tell them it was the wind.', 'One more, one more. That was only practice.'], bye: ['You’re going? Wash your hand, it’s full of powder.', 'Okay. We’ll tell everybody you were winning.', 'Bye. We are keeping your seat two minutes only.'], theirs: ['See? Like this.', 'Easy, easy.', 'Hehe.'], quiet: ['Whose turn?', 'Don’t blow on the board!', 'Your elbow is inside. Foul, foul.', 'White is ours, no? Then whose is black?'],
+    won: ['We won! Samosa from their side.', 'Finished! See their faces.'], lost: ['We lost. Tell them it was the wind.', 'One more, one more. That was only practice.'], bye: ['You’re going? Wash your hand, it’s full of powder.', 'Okay. We’ll tell everybody you were winning.', 'Bye. We’ll keep your seat for two minutes.'], theirs: ['See? Like this.', 'Easy, easy.', 'Hehe.'], quiet: ['Whose turn?', 'Don’t blow on the board!', 'Your elbow is inside. Foul, foul.', 'White is ours, right? Then whose is black?'],
   },
   add(T) { const old = this.tables.findIndex(q => q.id === T.id); if (old >= 0) this.tables.splice(old, 1); Object.assign(T, {board: new CarromBoard(T.at), seat: T.seat || 1.12, s: 1, u: 0, a: 0, c: 0, flick: 0, phase: 'rest', t: .8, score: [0, 0], run: 0, spin: 0}); this.tables.push(T); return T; },
   pick(k, T) { const l = T.words?.[k] || this.WORDS[k], q = l.filter(t => t !== this.last[k]), t = q[floor(random() * q.length)] ?? l[0]; this.last[k] = t; return t; },
@@ -122,7 +122,7 @@ const Carrom = {
     const p = this.play, q = p.qte, u = q.t / q.dur, d = late ? 1 : abs(u - q.sweet); p.qte = null; p.flash = .4; this.hum(false); document.body.classList.toggle('badminton-focus', p.focusT > 0); if (!this.mine) { this.ring(null); return; }
     const how = d <= .095 ? 'perfect' : d <= .20 ? 'good' : 'miss'; this.ring(how); if (how === 'perfect') { p.perfFxVal = 1; p.kick = 1; p.slowT = .55; } p.how = how; this.shot(how === 'perfect' ? 5.2 : how === 'good' ? 3.9 : 1.3, how === 'miss' ? (random() < .5 ? -1 : 1) * .16 : 0);
   },
-  shot(speed, off = 0) { const {T} = this.play; T.board.shoot(0, T.u, T.a + off, speed); T.phase = 'roll'; T.flick = 1; T.c = 0; this.taps++; this.keys(true); T.board.sound(...T.board.start(0, T.u), 620, .10 + .05 * speed); },
+  shot(speed, off = 0) { const {T} = this.play; T.board.shoot(0, T.u, T.a + off, speed); T.phase = 'roll'; T.flick = 1; T.c = 0; this.taps++; T.board.sound(...T.board.start(0, T.u), 620, .10 + .05 * speed); },
   /** Mouse and the A and D keys, from main.js: the mouse moves the point on the board one aims at, the picture stays still. */
   steer(dt, side, mx, my) {
     const p = this.play, T = p.T, b = T.board, slow = p.focusT > 0 || p.qte ? .35 : p.charging ? .6 : 1, E = b.S - .03, q = T.pt ||= [0, .1]; if (T.gang?.in === 'in') { p.look[0] = cl(p.look[0] + mx * .6, -.6, .6); mx = my = 0; } else p.look[0] *= max(0, 1 - dt * 3);
@@ -130,10 +130,8 @@ const Carrom = {
     if (this.mine && side && !p.qte) { const go = sign(side), step = side * dt * .26 * (slow < 1 ? .45 : 1); let u = cl(T.u + step, -.2, .2); while (!b.free(0, u) && abs(u) < .2) u = cl(u + go * .004, -.2, .2); if (b.free(0, u)) T.u = u; }
     { const x = q[0] - T.u, v = q[1] + .27, d = hypot(x, v); if (d < .07) { const k = .07 / (d || 1); q[0] = cl(T.u + (d ? x * k : 0), -E, E); q[1] = -.27 + (d ? v * k : .07); } } T.a0 = cl(atan2(q[0] - T.u, q[1] + .27), -1.5, 1.5); if (T.s === 0) T.a = T.a0; const w = Folk.w; if (w) w.h = ang((T.at()[3] || 0) + p.look[0]); return w?.h;
   },
-  /** The keys, until a few shots are made; like the other key hints at the bottom of the picture. */
+  /** The button for getting up; the other keys are shown by keys.js. */
   keys(on) {
-    let el = document.getElementById('hint-carrom'); if (!el) { el = document.createElement('div'); el.id = 'hint-carrom'; el.className = 'art-kbd-hint'; el.setAttribute('aria-hidden', 'true'); const k = (t, w) => `<kbd>${t}</kbd><span>${w}</span>`, dot = '<span style="opacity:.45">·</span>'; el.innerHTML = [k('A', '').replace('<span></span>', '') + k('D', 'Slide'), k('Space', 'Hold to shoot'), k('E', 'Focus'), k('F', 'Power shot')].join(dot); el.style.cssText = 'left:50%;bottom:72px;translate:-50% 0;font-size:15px'; document.body.append(el); }
-    el.classList.toggle('on', on && this.taps < 4);
     let x = document.getElementById('carrom-exit'); if (!x) { x = document.createElement('button'); x.id = 'carrom-exit'; x.innerHTML = '<kbd>B</kbd><span>Exit</span>'; for (const n of ['mousedown', 'pointerdown']) x.addEventListener(n, e => e.stopPropagation()); x.onclick = e => { e.stopPropagation(); x.blur(); this.end(); }; document.body.append(x); } x.hidden = !on;
   },
 
@@ -180,12 +178,10 @@ const Carrom = {
 
   // ---- What one sees ----
   SLEEVE: [.17, .22, .14], CUFF: [.11, .15, .09], SKIN: [.72, .48, .32],
-  /** The arm in front of one's eyes, from the lower right as in the drawing, a finger bent behind the striker. */
+  /** The arm in front of one's eyes, from the lower right as in the drawing, a round fist behind the striker, as everywhere in the game: no fingers. */
   arm(r, T, look = null) {
     const b = T.board, {bar, orb} = b.pen(r, 1), skin = look ? colour(look.skin) : this.SKIN, slv = look ? colour(look.c) : this.SLEEVE, cuff = look ? slv : this.CUFF, s = sin(T.a), c = cos(T.a), rest = T.s !== 0 || T.phase === 'roll' && T.flick <= 0, [sx, sv] = rest ? [.34, -.57] : b.start(0, T.u).map(q => q * b.K), bk = rest ? 0 : .050 + .028 * T.c, hx = sx - s * bk + .016 * c, hv = sv - c * bk - .016 * s, y = rest ? .055 : .048;
-    bar(sx + .36, .12, sv - .50, hx + .13, .105, hv - .20, .052, slv, .046); bar(hx + .13, .105, hv - .20, hx + .075, .085, hv - .115, .044, cuff, .038); bar(hx + .085, .088, hv - .13, hx + .018, y + .004, hv - .028, .027, skin, .024); orb(hx, y, hv, .032, .022, skin);
-    if (rest) { for (const q of [-.020, 0, .020]) bar(hx + q, y, hv + .015, hx + q - .006, y - .016, hv + .058, .0085, skin); return; } const f = T.flick, tip = mix(.026 - .010 * T.c, .064, f), up = .010 * T.c * (1 - f), K = (a, e, z) => [hx + s * a + c * e, z, hv + c * a - s * e];
-    bar(...K(.012, -.006, y + .008), ...K(tip * .62, -.012, y + .010 + up), .0088, skin); bar(...K(tip * .62, -.012, y + .010 + up), ...K(tip, -.014, y - .012 + up), .0080, skin); bar(...K(.004, -.024, y - .004), ...K(.030, -.022, y - .014), .0085, skin); for (const q of [.008, .022]) bar(...K(.010, q, y + .004), ...K(.030, q, y - .010), .0085, skin);
+    bar(sx + .36, .12, sv - .50, hx + .13, .105, hv - .20, .052, slv, .046); bar(hx + .13, .105, hv - .20, hx + .075, .085, hv - .115, .044, cuff, .038); bar(hx + .085, .088, hv - .13, hx + .018, y + .004, hv - .028, .027, skin, .024); { const f = rest ? 0 : T.flick * .034; orb(hx + s * f, y + .006, hv + c * f, .037, .030, skin); }
   },
   /** The beam: shaded on the wood as far as the shot goes, off the frame, on to the first piece; warm as far as the power reaches. */
   beam(r, T, n, reach = 0) {
@@ -205,8 +201,8 @@ const Carrom = {
   /** Somebody on the stool of seat [s], shooting if it is their turn. */
   sitter(r, T, s, look) {
       const b = T.board, [, , top, h = 0] = T.at(), g = -(T.legs ?? top), t = Folk.t || 0, still = Haunt.calm ? 0 : 1, [x, v] = b.out(...b.side(s, 0, -T.seat)), mine = T.s === s && (T.phase === 'aim' || T.flick > 0), H = h - s * PI / 2, lean = (mine ? .16 : .07) + .012 * sin(t * 1.2 + s * 2) * still, up = top + .06 + .42 - (top + g), hf = T.seat - .27 * b.K, sp = Folk.now?.who === this.name(T, s) && this.play?.T === T;
-      const hand = mine ? [T.u * b.K + .02 * cos(T.a) - sin(T.a) * (.05 + .03 * T.c), up, hf - cos(T.a) * (.05 + .03 * T.c)] : [.20, up - .10, T.seat - .27 * b.K - .28];
-      Photos.figure(r, x, top + g, v, look, {h: H, sit: true, lean, nod: mine ? .30 : .16, face: mine ? 0 : cl(.25 * sin(t * .5 + s * 2.1), -.3, .3) * still, mouth: sp ? .5 + .5 * sin(t * 13) : 0, arms: q => { const R = q > 0 ? hand : [-.20, up - .10, T.seat - .27 * b.K - .28], f = R[2] - lean * R[1]; return [[R[0], R[1], f], [mix(q * .22, R[0], .35), up - .14, f * .45]]; }});
+      const hand = mine ? [T.u * b.K + .02 * cos(T.a) - sin(T.a) * (.05 + .03 * T.c), up, hf - cos(T.a) * (.05 + .03 * T.c)] : [.15, up - .19, .30];
+      Photos.figure(r, x, top + g, v, look, {h: H, sit: true, lean, nod: mine ? .30 : .16, face: mine ? 0 : cl(.25 * sin(t * .5 + s * 2.1), -.3, .3) * still, mouth: sp ? .5 + .5 * sin(t * 13) : 0, arms: q => { const reach = mine && q > 0, R = reach ? hand : [q * .15, up - .19, .30], f = R[2] - lean * R[1]; return [[R[0], R[1], f], reach ? [mix(.30, R[0], .35), up + .09, f * .5] /* over the frame, not through it */ : [q * .27, up - .07, f * .3]]; }});
   },
   draw(r, w) {
     if (!Own.on || !w) return; const p = this.play; for (const T of this.tables) { const [x, v] = T.at(), d = hypot(x - w.x, v - w.v); if (!T.shown() || d > 60) continue; const mine = p?.T === T; if (mine && this.mine && !p.qte?.done) this.beam(r, T, p.focusT > 0 || p.qte ? 2 : 1, p.charging ? (.75 + 2.65 * p.charge ** 1.25) ** 2 / 2.1 : 0); if (mine && this.mine) this.point(r, T); this.table(r, T, {me: mine ? 'eyes' : null, near: d < 9}); if (T.gang) for (const g of T.gang.l) if (!g.done) Photos.figure(r, g.x, T.at()[2] - (T.legs ?? T.at()[2]), g.v, T.cast[g.s - 1].look, {h: g.h, gait: g.gait, go: g.go}); else if (T.gang.in === 'in') this.sitter(r, T, g.s, T.cast[g.s - 1].look); T.more?.(r); }

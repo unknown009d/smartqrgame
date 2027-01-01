@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>After the meditation</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#efe9dd;font:13px/1.35 Hind,"Segoe UI",system-ui,sans-serif}
+#game{position:fixed;inset:44px 0 0;width:100%;height:calc(100% - 44px);border:0}
+nav{position:fixed;inset:0 0 auto;height:44px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#14110f;overflow-x:auto;white-space:nowrap}
+button,a{font:inherit;font-weight:600;color:#efe9dd;background:#efe9dd14;border:1px solid #efe9dd2b;border-radius:6px;padding:4px 10px;min-height:30px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,a:hover{background:#efe9dd26}
+button[aria-pressed=true]{background:#efe9dd;color:#171310}
+button:focus-visible,a:focus-visible{outline:2px solid #f0b454;outline-offset:2px}
+i{width:1px;height:22px;background:#efe9dd2b;flex:none;margin:0 6px}
+</style>
+</head>
+<body>
+<nav id="bar"></nav>
+<iframe id="game" title="Game" allow="autoplay; fullscreen; gyroscope; accelerometer"></iframe>
+<script>
+'use strict';
+// The real game with calm.js and calm-media.js put into it, to try what a meditation gives. The game itself doesn't load them yet (MEDITATION_PLAN.md).
+const V = 9, game = document.getElementById('game'), bar = document.getElementById('bar'), q = new URLSearchParams(location.search); let at = q.get('at') || 'night', brought = {deep: 0, gain: 0}; try { brought = JSON.parse(sessionStorage.getItem('calm-try')) || brought; } catch {}
+let gain = brought.gain || .2, W = null, sim = null; const wait = ms => new Promise(r => setTimeout(r, ms)), run = s => W.eval(s);
+const give = () => { if (!sim) return; run('Calm').lose(); run('Calm').got({deep: gain ? 1 : 0, gain}); };
+const GO = {
+  night() { run(`(() => { const w = Haunt.w; w.f = 2; w.x = -9; w.v = 9.3; w.h = PI / 2; w.path = null; })()`); },
+  court() { run(`Badminton.startMatch(Folk.w, null, true)`); }, volleyball() { run(`Volleyball.startMatch(Folk.w, null)`); }, day() {},
+};
+const TIME = {night: '02:55', court: '16:30', volleyball: '16:30', day: '16:30'};
+async function start(k) {
+  at = TIME[k] ? k : 'night'; sim = null; paint(); game.src = `index.html?campus=original&time=${TIME[at]}&calm=${V}`; await new Promise(r => { game.onload = r; }); W = game.contentWindow; for (let i = 0; i < 400 && !(W.sim && W.sim.R); i++) await wait(150);
+  for (const f of ['calm.js', 'calm-media.js']) await new Promise((r, no) => { const s = W.document.createElement('script'); s.src = `${f}?v=${V}`; s.onload = r; s.onerror = no; W.document.body.append(s); });
+  run('Calm').init(); sim = W.sim; const mine = W; while (W === mine && game.contentWindow.sim === sim && W.document.body.classList.contains('title')) await wait(250); if (game.contentWindow.sim !== sim) return; await wait(900); try { GO[at](); } catch (e) { console.error(e); } give(); game.focus();
+}
+const add = (t, f, on) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { f(); b.blur(); game.focus(); paint(); }; if (on) b.on = on; bar.append(b); return b; }, line = () => bar.append(document.createElement('i')), paint = () => { for (const b of bar.querySelectorAll('button')) if (b.on) b.setAttribute('aria-pressed', b.on()); };
+{ const a = document.createElement('a'); a.href = 'meditate-preview.html'; a.textContent = 'Meditate'; bar.append(a); } line();
+for (const [k, t] of [['night', 'Night'], ['court', 'Badminton'], ['volleyball', 'Volleyball'], ['day', 'Evening']]) add(t, () => start(k), () => at === k); line();
+for (const [g, t] of [[0, 'Not calm'], [.05, 'Focus +5%'], [.2, 'Focus +20%']]) add(t, () => { gain = g; give(); }, () => gain === g);
+paint(); start(at);
+</script>
+</body>
+</html>
